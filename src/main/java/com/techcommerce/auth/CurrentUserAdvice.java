@@ -1,7 +1,7 @@
 package com.techcommerce.auth;
 
 import com.techcommerce.store.Store;
-import com.techcommerce.store.StoreRepository;
+import com.techcommerce.store.StoreService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
@@ -10,15 +10,14 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
-import java.util.Optional;
 
 @ControllerAdvice
 public class CurrentUserAdvice {
 
-    private final StoreRepository storeRepository;
+    private final StoreService storeService;
 
-    public CurrentUserAdvice(StoreRepository storeRepository) {
-        this.storeRepository = storeRepository;
+    public CurrentUserAdvice(StoreService storeService) {
+        this.storeService = storeService;
     }
 
     @ModelAttribute("currentUser")
@@ -37,7 +36,7 @@ public class CurrentUserAdvice {
 
     @ModelAttribute("activeStores")
     public List<Store> activeStores() {
-        return storeRepository.findByActiveTrueOrderByIdAsc();
+        return storeService.findActiveStores();
     }
 
     @ModelAttribute("currentStore")
@@ -45,7 +44,7 @@ public class CurrentUserAdvice {
         String storeId = readCookie(request, "SELECTED_STORE_ID");
         if (storeId == null) return null;
         try {
-            return storeRepository.findById(Long.parseLong(storeId)).filter(Store::isActive).orElse(null);
+            return storeService.findById(Long.parseLong(storeId)).filter(Store::isActive).orElse(null);
         } catch (NumberFormatException e) {
             return null;
         }
