@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -159,6 +160,101 @@
     </div>
 </section>
 
+<%-- SECTION 2.5: FEATURED PRODUCTS & RECENTLY VIEWED (TV2) --%>
+<c:if test="${not empty featuredProducts}">
+    <section class="w-full py-10 px-4 sm:px-6 lg:px-8 bg-surface" id="featured-products">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Sản phẩm nổi bật</h2>
+                    <p class="text-xs text-on-surface-variant mb-0">
+                        <c:choose>
+                            <c:when test="${not empty currentStore}">
+                                Tồn kho thực tế tại <c:out value="${currentStore.name}"/> (<c:out value="${currentStore.code}"/>)
+                            </c:when>
+                            <c:otherwise>Hiển thị tồn kho tổng trên toàn hệ thống</c:otherwise>
+                        </c:choose>
+                    </p>
+                </div>
+                <a href="${pageContext.request.contextPath}/products" class="text-xs font-semibold text-primary-container hover:text-primary text-decoration-none inline-flex items-center gap-1">
+                    <span>Xem tất cả sản phẩm</span>
+                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <c:forEach var="p" items="${featuredProducts}">
+                    <c:set var="defVar" value="${p.defaultVariant}"/>
+                    <c:set var="stock" value="${not empty productStockMap[p.id] ? productStockMap[p.id] : 0}"/>
+                    <a href="${pageContext.request.contextPath}/products/${p.slug}"
+                       class="group rounded-2xl bg-surface-container-lowest p-4 shadow-sm hover:shadow-xl border border-surface-container-high transition-all flex flex-col justify-between text-decoration-none">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-2 py-0.5 rounded bg-surface-container text-[11px] font-mono font-semibold text-primary">
+                                    <c:out value="${p.brand.name}"/>
+                                </span>
+                                <c:choose>
+                                    <c:when test="${stock == 0}">
+                                        <span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[10px] font-semibold">Hết hàng</span>
+                                    </c:when>
+                                    <c:when test="${stock <= 5}">
+                                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Chỉ còn <c:out value="${stock}"/></span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed/40 text-tertiary text-[10px] font-semibold">Sẵn hàng (<c:out value="${stock}"/>)</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                            <div class="w-full h-36 rounded-xl bg-surface-container-low overflow-hidden mb-3 flex items-center justify-center">
+                                <c:choose>
+                                    <c:when test="${not empty p.thumbnailUrl}">
+                                        <img src="<c:out value='${p.thumbnailUrl}'/>" alt="<c:out value='${p.name}'/>" loading="lazy"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="material-symbols-outlined text-4xl text-outline">devices</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                            <h3 class="text-sm font-headline font-bold text-on-surface group-hover:text-primary-container transition-colors line-clamp-2 mb-1">
+                                <c:out value="${p.name}"/>
+                            </h3>
+                        </div>
+                        <div class="pt-2.5 mt-2 border-t border-surface-container">
+                            <c:if test="${not empty defVar}">
+                                <div class="font-mono text-sm font-bold text-primary-container">
+                                    <fmt:formatNumber value="${defVar.price}" type="number" groupingUsed="true"/>₫
+                                </div>
+                            </c:if>
+                        </div>
+                    </a>
+                </c:forEach>
+            </div>
+        </div>
+    </section>
+</c:if>
+
+<c:if test="${not empty recentlyViewedProducts}">
+    <section class="w-full py-8 px-4 sm:px-6 lg:px-8 bg-surface-container-low" id="recently-viewed">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-lg font-headline font-bold text-on-surface mb-4">Bạn vừa xem</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <c:forEach var="rv" items="${recentlyViewedProducts}">
+                    <a href="${pageContext.request.contextPath}/products/${rv.slug}"
+                       class="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high hover:shadow-md transition-all text-decoration-none">
+                        <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 mb-1"><c:out value="${rv.name}"/></div>
+                        <c:if test="${not empty rv.defaultVariant}">
+                            <div class="font-mono text-xs font-bold text-primary-container">
+                                <fmt:formatNumber value="${rv.defaultVariant.price}" type="number" groupingUsed="true"/>₫
+                            </div>
+                        </c:if>
+                    </a>
+                </c:forEach>
+            </div>
+        </div>
+    </section>
+</c:if>
+
 <%-- SECTION 3: STITCH 3-BRANCH SHOWROOM GRID --%>
 <section class="w-full py-12 px-4 sm:px-6 lg:px-8 bg-surface" id="showroom-network">
     <div class="max-w-7xl mx-auto">
@@ -197,7 +293,7 @@
                         </div>
 
                         <div class="w-full h-36 rounded-xl overflow-hidden mb-4 bg-surface-container">
-                            <img class="w-full h-full object-cover" alt="${st.name}" src="${branchPhoto}"/>
+                            <img class="w-full h-full object-cover" loading="lazy" alt="<c:out value='${st.name}'/>" src="<c:out value='${not empty st.imageUrl ? st.imageUrl : branchPhoto}'/>"/>
                         </div>
 
                         <h3 class="text-base font-headline font-bold text-on-surface mb-2"><c:out value="${st.name}"/></h3>
