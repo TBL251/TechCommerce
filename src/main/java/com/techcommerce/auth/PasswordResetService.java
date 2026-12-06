@@ -92,6 +92,7 @@ public class PasswordResetService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
+        user.incrementTokenVersion();
         userRepository.save(user);
 
         jwtService.revokeAllUserTokens(user.getId());

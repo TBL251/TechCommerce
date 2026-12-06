@@ -20,23 +20,29 @@
 
     <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 sm:p-8 space-y-6 shadow-sm">
         <div class="text-center space-y-3">
-            <div class="w-14 h-14 mx-auto rounded-2xl tc-mint-pill inline-flex items-center justify-center">
-                <span class="material-symbols-outlined text-[32px]">check_circle</span>
+            <div class="w-14 h-14 mx-auto rounded-2xl ${paymentFailed ? 'bg-error-container text-on-error-container' : 'tc-mint-pill'} inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[32px]">${paymentFailed ? 'error' : 'check_circle'}</span>
             </div>
             <div class="space-y-2 flex flex-col items-center">
                 <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
-                <div class="ux u008" data-copy-value="<c:out value='${orderCode}'/>" data-copied-label="Đã sao chép mã đơn">
-                    <div class="u008-box">
-                        <code class="u008-code"><em>MÃ ĐƠN</em>#<b class="u008-cmd"><c:out value="${orderCode}"/></b></code>
-                        <button class="u008-btn" type="button" aria-label="Sao chép mã đơn hàng">
-                            <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
-                            <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
-                        </button>
-                        <span class="u008-tip" role="status"></span>
+                <c:if test="${not empty orderCode}">
+                    <div class="ux u008" data-copy-value="<c:out value='${orderCode}'/>" data-copied-label="Đã sao chép mã đơn">
+                        <div class="u008-box">
+                            <code class="u008-code"><em>MÃ ĐƠN</em>#<b class="u008-cmd"><c:out value="${orderCode}"/></b></code>
+                            <button class="u008-btn" type="button" aria-label="Sao chép mã đơn hàng">
+                                <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                                <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                            </button>
+                            <span class="u008-tip" role="status"></span>
+                        </div>
                     </div>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface mb-0">Đặt hàng &amp; Thanh toán thành công</h1>
-                <p class="text-xs text-on-surface-variant mb-0">Chi nhánh đã trừ tồn kho giữ máy và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.</p>
+                </c:if>
+                <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface mb-0">
+                    <c:out value="${paymentFailed ? 'Giao dịch thanh toán chưa hoàn tất' : 'Đặt hàng thành công'}"/>
+                </h1>
+                <p class="text-xs text-on-surface-variant mb-0">
+                    <c:out value="${not empty errorMessage ? errorMessage : 'Chi nhánh đã trừ tồn kho giữ máy và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.'}"/>
+                </p>
             </div>
         </div>
 

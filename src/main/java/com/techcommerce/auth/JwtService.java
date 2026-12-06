@@ -60,6 +60,7 @@ public class JwtService {
                 .claim("email", user.getEmail())
                 .claim("fullName", user.getFullName())
                 .claim("role", user.getRole())
+                .claim("tv", user.getTokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(accessExpirationSeconds)));
         if (user.getStoreId() != null) {
@@ -84,7 +85,9 @@ public class JwtService {
             String role = claims.get("role", String.class);
             Number storeNum = claims.get("storeId", Number.class);
             Long storeId = storeNum != null ? storeNum.longValue() : null;
-            return Optional.of(new UserPrincipal(userId, email, fullName, role, storeId));
+            Number tvNum = claims.get("tv", Number.class);
+            int tv = tvNum != null ? tvNum.intValue() : 0;
+            return Optional.of(new UserPrincipal(userId, email, fullName, role, storeId, tv));
         } catch (JwtException | IllegalArgumentException ex) {
             return Optional.empty();
         }

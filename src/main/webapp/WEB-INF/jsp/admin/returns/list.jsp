@@ -73,8 +73,8 @@
                             </label>
                         </div>
                         <div>
-                            <label class="block font-semibold text-on-surface mb-1">Biên bản kỹ thuật viên</label>
-                            <textarea name="technicianNote" rows="3" class="w-full p-3 rounded-xl border border-outline-variant bg-surface text-on-surface"><c:out value="${selectedReturn.technicianNote}"/></textarea>
+                            <label for="return-tech-note" class="block font-semibold text-on-surface mb-1">Biên bản kỹ thuật viên</label>
+                            <textarea id="return-tech-note" name="technicianNote" rows="3" class="w-full p-3 rounded-xl border border-outline-variant bg-surface text-on-surface"><c:out value="${selectedReturn.technicianNote}"/></textarea>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="submit" name="decision" value="APPROVED"

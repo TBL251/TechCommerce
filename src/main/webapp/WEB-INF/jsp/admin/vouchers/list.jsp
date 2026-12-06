@@ -18,23 +18,23 @@
             <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Phát hành mã ưu đãi mới</h2>
             <form action="${ctx}/admin/vouchers" method="post" class="space-y-3 text-xs m-0">
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                <div><label class="block font-semibold mb-1">Mã voucher</label><input name="code" required placeholder="VD: SUMMER300" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
-                <div><label class="block font-semibold mb-1">Mô tả ưu đãi</label><input name="description" placeholder="Giảm cho đơn Laptop & Phụ kiện" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div><label for="vch-code" class="block font-semibold mb-1">Mã voucher</label><input id="vch-code" name="code" type="text" required placeholder="VD: SUMMER300" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
+                <div><label for="vch-desc" class="block font-semibold mb-1">Mô tả ưu đãi</label><input id="vch-desc" name="description" type="text" placeholder="Giảm cho đơn Laptop & Phụ kiện" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block font-semibold mb-1">Loại giảm</label>
-                        <select name="discountType" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <label for="vch-type" class="block font-semibold mb-1">Loại giảm</label>
+                        <select id="vch-type" name="discountType" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
                             <option value="FIXED">Số tiền cố định (₫)</option>
                             <option value="PERCENT">Phần trăm (%)</option>
                         </select>
                     </div>
-                    <div><label class="block font-semibold mb-1">Giá trị giảm</label><input name="discountValue" type="number" required min="1" value="300000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                    <div><label for="vch-value" class="block font-semibold mb-1">Giá trị giảm</label><input id="vch-value" name="discountValue" type="number" required min="1" value="300000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div><label class="block font-semibold mb-1">Đơn tối thiểu (₫)</label><input name="minOrderAmount" type="number" min="0" value="5000000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
-                    <div><label class="block font-semibold mb-1">Giới hạn lượt</label><input name="usageLimit" type="number" min="1" value="200" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                    <div><label for="vch-min-order" class="block font-semibold mb-1">Đơn tối thiểu (₫)</label><input id="vch-min-order" name="minOrderAmount" type="number" min="0" value="5000000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                    <div><label for="vch-limit" class="block font-semibold mb-1">Giới hạn lượt</label><input id="vch-limit" name="usageLimit" type="number" min="1" value="200" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 </div>
-                <div><label class="block font-semibold mb-1">Hạn sử dụng</label><input name="validUntil" value="31/12/2026" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div><label for="vch-valid-until" class="block font-semibold mb-1">Hạn sử dụng</label><input id="vch-valid-until" name="validUntil" type="text" value="31/12/2027" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Phát hành voucher</button>
             </form>
         </aside>

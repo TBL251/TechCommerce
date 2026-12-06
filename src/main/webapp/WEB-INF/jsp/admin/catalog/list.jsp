@@ -72,24 +72,24 @@
             <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Thêm sản phẩm SKU mới</h2>
             <form action="${ctx}/admin/catalog/products" method="post" class="space-y-3 text-xs m-0">
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                <div><label class="block font-semibold mb-1">Mã SKU</label><input name="sku" required placeholder="VD: IPAD-M4-256" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
-                <div><label class="block font-semibold mb-1">Tên sản phẩm</label><input name="name" required placeholder="iPad Pro M4 11 inch 256GB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div><label for="cat-prod-sku" class="block font-semibold mb-1">Mã SKU</label><input id="cat-prod-sku" name="sku" type="text" required placeholder="VD: IPAD-M4-256" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
+                <div><label for="cat-prod-name" class="block font-semibold mb-1">Tên sản phẩm</label><input id="cat-prod-name" name="name" type="text" required placeholder="iPad Pro M4 11 inch 256GB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block font-semibold mb-1">Danh mục</label>
-                        <select name="categoryId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <label for="cat-prod-category" class="block font-semibold mb-1">Danh mục</label>
+                        <select id="cat-prod-category" name="categoryId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
                             <c:forEach var="cat" items="${categories}"><option value="${cat.id}"><c:out value="${cat.name}"/></option></c:forEach>
                         </select>
                     </div>
                     <div>
-                        <label class="block font-semibold mb-1">Thương hiệu</label>
-                        <select name="brandId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <label for="cat-prod-brand" class="block font-semibold mb-1">Thương hiệu</label>
+                        <select id="cat-prod-brand" name="brandId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
                             <c:forEach var="b" items="${brands}"><option value="${b.id}"><c:out value="${b.name}"/></option></c:forEach>
                         </select>
                     </div>
                 </div>
-                <div><label class="block font-semibold mb-1">Giá bán (VNĐ)</label><input name="price" type="number" required min="100000" step="10000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
-                <div><label class="block font-semibold mb-1">Thông số nổi bật</label><input name="specCpu" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div><label for="cat-prod-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="cat-prod-price" name="price" type="number" required min="100000" step="10000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div><label for="cat-prod-spec" class="block font-semibold mb-1">Thông số nổi bật</label><input id="cat-prod-spec" name="specCpu" type="text" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu sản phẩm vào DB</button>
             </form>
         </aside>
@@ -108,8 +108,10 @@
         <form action="${ctx}/admin/catalog/categories" method="post" class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-3 text-xs m-0">
             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
             <h2 class="text-sm font-headline font-bold text-on-surface mb-1">Thêm danh mục mới</h2>
-            <input name="name" required placeholder="Tên danh mục (VD: Máy tính bảng)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
-            <input name="subtitle" placeholder="Mô tả ngắn (VD: iPad, Galaxy Tab)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <label for="new-cat-name" class="sr-only">Tên danh mục mới</label>
+            <input id="new-cat-name" name="name" type="text" required aria-label="Tên danh mục mới" placeholder="Tên danh mục (VD: Máy tính bảng)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <label for="new-cat-sub" class="sr-only">Mô tả danh mục</label>
+            <input id="new-cat-sub" name="subtitle" type="text" aria-label="Mô tả danh mục" placeholder="Mô tả ngắn (VD: iPad, Galaxy Tab)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
             <button type="submit" class="w-full h-9 rounded-xl bg-primary text-white font-semibold border-0">Thêm danh mục</button>
         </form>
     </div>
@@ -127,8 +129,10 @@
         <form action="${ctx}/admin/catalog/brands" method="post" class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-3 text-xs m-0">
             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
             <h2 class="text-sm font-headline font-bold text-on-surface mb-1">Thêm thương hiệu mới</h2>
-            <input name="name" required placeholder="Tên hãng (VD: MSI, LG)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
-            <input name="description" placeholder="Mô tả ngắn" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <label for="new-brand-name" class="sr-only">Tên thương hiệu mới</label>
+            <input id="new-brand-name" name="name" type="text" required aria-label="Tên thương hiệu mới" placeholder="Tên hãng (VD: MSI, LG)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <label for="new-brand-desc" class="sr-only">Mô tả thương hiệu</label>
+            <input id="new-brand-desc" name="description" type="text" aria-label="Mô tả thương hiệu" placeholder="Mô tả ngắn" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
             <button type="submit" class="w-full h-9 rounded-xl bg-primary text-white font-semibold border-0">Thêm thương hiệu</button>
         </form>
     </div>

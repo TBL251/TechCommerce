@@ -78,13 +78,13 @@
                     <form action="${ctx}/admin/orders/${selectedOrder.id}/status" method="post" class="space-y-3 m-0">
                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                         <div>
-                            <label class="block font-semibold text-on-surface mb-1">Số Serial / IMEI xuất kho</label>
-                            <input name="serialNote" type="text" value="<c:out value='${selectedOrder.serialNote}'/>" placeholder="VD: C02M4X9L8Q1P"
+                            <label for="order-serial-note" class="block font-semibold text-on-surface mb-1">Số Serial / IMEI xuất kho</label>
+                            <input id="order-serial-note" name="serialNote" type="text" value="<c:out value='${selectedOrder.serialNote}'/>" placeholder="VD: C02M4X9L8Q1P"
                                    class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                         </div>
                         <div>
-                            <label class="block font-semibold text-on-surface mb-1">Chuyển trạng thái đơn</label>
-                            <select name="status" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                            <label for="order-next-status" class="block font-semibold text-on-surface mb-1">Chuyển trạng thái đơn</label>
+                            <select id="order-next-status" name="status" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
                                 <option value="PREPARING" ${selectedOrder.status == 'PREPARING' ? 'selected' : ''}>Đang chuẩn bị hàng</option>
                                 <option value="READY_PICKUP" ${selectedOrder.status == 'READY_PICKUP' ? 'selected' : ''}>Sẵn sàng nhận tại quầy (15')</option>
                                 <option value="SHIPPING" ${selectedOrder.status == 'SHIPPING' ? 'selected' : ''}>Đang giao hàng</option>

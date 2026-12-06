@@ -1,5 +1,6 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.common.validation.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -30,6 +31,9 @@ public class AddressService {
                 || !StringUtils.hasText(addressLine) || !StringUtils.hasText(city)) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ thông tin địa chỉ nhận hàng.");
         }
+        if (!ValidationUtils.isValidVietnamPhone(phone)) {
+            throw new IllegalArgumentException("Số điện thoại nhận hàng không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
+        }
 
         List<UserAddress> current = addressRepository.findByUserIdOrderByDefaultAddressDescIdDesc(userId);
         if (current.size() >= MAX_ADDRESSES_PER_USER) {
@@ -43,7 +47,7 @@ public class AddressService {
         UserAddress address = new UserAddress();
         address.setUserId(userId);
         address.setRecipientName(recipientName.trim());
-        address.setPhone(phone.trim());
+        address.setPhone(ValidationUtils.normalizePhone(phone));
         address.setAddressLine(addressLine.trim());
         address.setCity(city.trim());
         address.setDefaultAddress(shouldBeDefault);

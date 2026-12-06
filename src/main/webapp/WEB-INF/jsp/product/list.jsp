@@ -52,8 +52,8 @@
 
                 <!-- Thương hiệu -->
                 <div class="space-y-2 pb-4 border-b border-outline-variant/60">
-                    <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Thương hiệu</h2>
-                    <select name="brand" onchange="this.form.submit()"
+                    <label for="filter-brand" class="block text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Thương hiệu</label>
+                    <select id="filter-brand" name="brand" onchange="this.form.submit()"
                             class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
                         <option value="">Tất cả thương hiệu</option>
                         <c:forEach var="b" items="${brands}">

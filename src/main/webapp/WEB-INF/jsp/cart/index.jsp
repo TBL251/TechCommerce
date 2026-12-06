@@ -13,7 +13,7 @@
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
     <!-- Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 -->
     <div class="max-w-lg mx-auto">
-        <div class="ux u444" data-steps="Giỏ hàng|Thanh toán|Hoàn tất" data-current="0" data-links="${ctx}/cart|${ctx}/checkout|${ctx}/order/success">
+        <div class="ux u444" data-steps="Giỏ hàng|Thanh toán|Hoàn tất" data-current="0" data-links="${ctx}/cart|${ctx}/checkout|">
             <ol class="u444-st" aria-label="Tiến trình đặt hàng"></ol>
             <p class="u444-live" role="status"></p>
         </div>
@@ -89,17 +89,17 @@
                                                 <button class="u018-b pl" type="button" aria-label="Tăng 1"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></button>
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-2 text-[11px] text-on-surface-variant">
+                                        <div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
                                             <form action="${ctx}/cart/save-later" method="post" class="m-0">
                                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                                 <input type="hidden" name="productId" value="${line.product().id}"/>
-                                                <button type="submit" class="border-0 bg-transparent p-0 text-on-surface-variant hover:text-primary">Lưu mua sau</button>
+                                                <button type="submit" class="min-h-[28px] px-2 rounded-lg inline-flex items-center justify-center border-0 bg-transparent text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors">Lưu mua sau</button>
                                             </form>
-                                            <span>·</span>
+                                            <span aria-hidden="true">·</span>
                                             <form action="${ctx}/cart/remove" method="post" class="m-0">
                                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                                 <input type="hidden" name="productId" value="${line.product().id}"/>
-                                                <button type="submit" class="border-0 bg-transparent p-0 text-on-surface-variant hover:text-error">Xóa</button>
+                                                <button type="submit" aria-label="Xóa <c:out value='${line.product().name}'/> khỏi giỏ hàng" class="min-h-[28px] min-w-[28px] px-2 rounded-lg inline-flex items-center justify-center border-0 bg-transparent text-on-surface-variant hover:text-error hover:bg-error-container transition-colors">Xóa</button>
                                             </form>
                                         </div>
                                     </div>
@@ -143,7 +143,8 @@
             <form action="${ctx}/cart/voucher" method="post" class="space-y-2 m-0">
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div class="flex gap-2">
-                    <input id="voucher-code-input" name="code" type="text" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..."
+                    <label for="voucher-code-input" class="sr-only">Mã giảm giá</label>
+                    <input id="voucher-code-input" name="code" type="text" aria-label="Mã giảm giá" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..."
                            class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
                     <button type="submit" class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0">Áp dụng</button>
                 </div>

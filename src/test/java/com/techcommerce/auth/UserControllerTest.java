@@ -167,8 +167,9 @@ class UserControllerTest {
                 .andExpect(redirectedUrl("/profile"))
                 .andExpect(flash().attributeExists("error"));
 
-        // Change password valid -> message flash
-        mockMvc.perform(post("/profile/change-password")
+        // Change password valid -> message flash, issues rotated auth cookie, and invalidates old token
+        Cookie staleCookie = authCookie;
+        var pwdRes = mockMvc.perform(post("/profile/change-password")
                         .with(csrf())
                         .cookie(authCookie)
                         .param("currentPassword", "InitialPass123!")
@@ -176,7 +177,16 @@ class UserControllerTest {
                         .param("confirmPassword", "NextPass123!"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"))
-                .andExpect(flash().attributeExists("message"));
+                .andExpect(flash().attributeExists("message"))
+                .andReturn();
+
+        Cookie rotatedCookie = pwdRes.getResponse().getCookie(JwtService.ACCESS_COOKIE_NAME);
+        assertThat(rotatedCookie).isNotNull();
+        authCookie = rotatedCookie;
+
+        mockMvc.perform(get("/profile").cookie(staleCookie))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/auth/login"));
 
         // Add two addresses, switch default, and delete
         mockMvc.perform(post("/profile/addresses")
