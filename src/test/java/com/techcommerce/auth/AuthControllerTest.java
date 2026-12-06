@@ -208,13 +208,17 @@ class AuthControllerTest {
                         .param("password", "Pass1234!"))
                 .andExpect(status().isForbidden());
 
-        // Repeated navigation to unimplemented/404 feature routes preserves currentUser in model & request
+        // Navigation to implemented storefront routes and unimplemented 404 routes preserves currentUser in request
         for (String path : new String[]{"/products", "/orders", "/cart"}) {
-            MvcResult notFoundRes = mockMvc.perform(get(path).cookie(staffCookie))
-                    .andExpect(status().isNotFound())
+            MvcResult okRes = mockMvc.perform(get(path).cookie(staffCookie))
+                    .andExpect(status().isOk())
                     .andReturn();
-            assertThat(notFoundRes.getRequest().getAttribute("currentUser")).isInstanceOf(UserPrincipal.class);
+            assertThat(okRes.getRequest().getAttribute("currentUser")).isInstanceOf(UserPrincipal.class);
         }
+        MvcResult notFoundRes = mockMvc.perform(get("/nonexistent-feature-route").cookie(staffCookie))
+                .andExpect(status().isNotFound())
+                .andReturn();
+        assertThat(notFoundRes.getRequest().getAttribute("currentUser")).isInstanceOf(UserPrincipal.class);
     }
 
     @Test
