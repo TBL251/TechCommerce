@@ -18,28 +18,36 @@
                 <c:if test="${not empty query}">
                     <input type="hidden" name="q" value="<c:out value='${query}'/>"/>
                 </c:if>
-                <div class="flex items-center justify-between gap-2 pb-4 border-b border-outline-variant/60">
-                    <label for="inStockCheck" class="text-xs font-semibold text-on-surface cursor-pointer leading-snug">
-                        Chỉ hiện còn hàng
-                        <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
+                <!-- Lucian UX/UI Prompt #433 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#433 -->
+                <div class="ux u433 pb-4 border-b border-outline-variant/60">
+                    <label for="inStockCheck" class="u433-row u433-sw-row">
+                        <span class="text-xs font-semibold leading-snug">
+                            Chỉ hiện còn hàng
+                            <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
+                        </span>
+                        <input id="inStockCheck" class="u433-in" type="checkbox" role="switch" name="inStock" value="true" ${inStockOnly ? 'checked' : ''}
+                               onchange="this.form.submit()">
+                        <span class="u433-sw" aria-hidden="true"></span>
                     </label>
-                    <input id="inStockCheck" type="checkbox" name="inStock" value="true" ${inStockOnly ? 'checked' : ''}
-                           onchange="this.form.submit()" class="w-4 h-4 accent-[#14B8A6] cursor-pointer">
                 </div>
 
-                <!-- Danh mục -->
-                <div class="space-y-2 pb-4 border-b border-outline-variant/60">
+                <!-- Danh mục (Lucian #433 radio) -->
+                <div class="ux u433 space-y-2 pb-4 border-b border-outline-variant/60">
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Danh mục</h2>
-                    <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
-                        <input type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
-                        <span>Tất cả danh mục</span>
-                    </label>
-                    <c:forEach var="cat" items="${categories}">
-                        <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
-                            <input type="radio" name="category" value="${cat.slug}" ${selectedCategory == cat.slug ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
-                            <span><c:out value="${cat.name}"/></span>
+                    <div class="u433-rg" role="radiogroup" aria-label="Lọc danh mục">
+                        <label class="u433-row">
+                            <input class="u433-in" type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''} onchange="this.form.submit()">
+                            <span class="u433-rd" aria-hidden="true"></span>
+                            <span>Tất cả danh mục</span>
                         </label>
-                    </c:forEach>
+                        <c:forEach var="cat" items="${categories}">
+                            <label class="u433-row">
+                                <input class="u433-in" type="radio" name="category" value="${cat.slug}" ${selectedCategory == cat.slug ? 'checked' : ''} onchange="this.form.submit()">
+                                <span class="u433-rd" aria-hidden="true"></span>
+                                <span><c:out value="${cat.name}"/></span>
+                            </label>
+                        </c:forEach>
+                    </div>
                 </div>
 
                 <!-- Thương hiệu -->
@@ -54,24 +62,28 @@
                     </select>
                 </div>
 
-                <!-- Mức giá -->
-                <div class="space-y-2 pb-4 border-b border-outline-variant/60">
+                <!-- Mức giá (Lucian #433 radio) -->
+                <div class="ux u433 space-y-2 pb-4 border-b border-outline-variant/60">
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Mức giá</h2>
-                    <div class="space-y-1.5 text-xs">
-                        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${empty selectedPriceRange ? 'bg-primary-fixed text-primary font-semibold' : 'text-on-surface'}">
-                            <input type="radio" name="priceRange" value="" ${empty selectedPriceRange ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
+                    <div class="u433-rg" role="radiogroup" aria-label="Lọc mức giá">
+                        <label class="u433-row px-2 py-1 rounded-lg ${empty selectedPriceRange ? 'bg-primary-fixed text-primary font-semibold' : ''}">
+                            <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange ? 'checked' : ''} onchange="this.form.submit()">
+                            <span class="u433-rd" aria-hidden="true"></span>
                             <span>Tất cả mức giá</span>
                         </label>
-                        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${selectedPriceRange == 'under15' ? 'bg-primary-fixed text-primary font-semibold' : 'text-on-surface'}">
-                            <input type="radio" name="priceRange" value="under15" ${selectedPriceRange == 'under15' ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
+                        <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == 'under15' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
+                            <input class="u433-in" type="radio" name="priceRange" value="under15" ${selectedPriceRange == 'under15' ? 'checked' : ''} onchange="this.form.submit()">
+                            <span class="u433-rd" aria-hidden="true"></span>
                             <span>Dưới 15 triệu</span>
                         </label>
-                        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${selectedPriceRange == '15to30' ? 'bg-primary-fixed text-primary font-semibold' : 'text-on-surface'}">
-                            <input type="radio" name="priceRange" value="15to30" ${selectedPriceRange == '15to30' ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
+                        <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == '15to30' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
+                            <input class="u433-in" type="radio" name="priceRange" value="15to30" ${selectedPriceRange == '15to30' ? 'checked' : ''} onchange="this.form.submit()">
+                            <span class="u433-rd" aria-hidden="true"></span>
                             <span>15 – 30 triệu</span>
                         </label>
-                        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${selectedPriceRange == 'over30' ? 'bg-primary-fixed text-primary font-semibold' : 'text-on-surface'}">
-                            <input type="radio" name="priceRange" value="over30" ${selectedPriceRange == 'over30' ? 'checked' : ''} onchange="this.form.submit()" class="accent-[#2563EB]">
+                        <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == 'over30' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
+                            <input class="u433-in" type="radio" name="priceRange" value="over30" ${selectedPriceRange == 'over30' ? 'checked' : ''} onchange="this.form.submit()">
+                            <span class="u433-rd" aria-hidden="true"></span>
                             <span>Trên 30 triệu</span>
                         </label>
                     </div>
@@ -111,10 +123,33 @@
 
             <c:choose>
                 <c:when test="${empty products}">
-                    <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-10 text-center space-y-3">
-                        <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
-                        <p class="text-sm font-semibold text-on-surface mb-0">Không có sản phẩm nào khớp bộ lọc hiện tại.</p>
-                        <a href="${ctx}/products" class="inline-flex px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold text-decoration-none">Xem toàn bộ danh mục</a>
+                    <!-- Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092 -->
+                    <div class="ux u092">
+                        <div class="u092-art" aria-hidden="true">
+                            <svg viewBox="0 0 150 92">
+                                <path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134"/>
+                                <g class="u092-lens"><circle cx="34" cy="38" r="20"/><path class="gl" d="M24 30a12 12 0 0 1 8-5"/><path d="M48 52l14 14"/></g>
+                            </svg>
+                        </div>
+                        <p class="u092-nt">Không tìm thấy sản phẩm khớp bộ lọc hiện tại</p>
+                        <p class="u092-ns">Thử nới lỏng một bộ lọc hoặc chọn nhanh từ khóa phổ biến bên dưới</p>
+                        <div class="u092-sgs">
+                            <c:if test="${not empty query}">
+                                <a class="u092-sg" href="${ctx}/products?category=${selectedCategory}&amp;brand=${selectedBrand}&amp;priceRange=${selectedPriceRange}">
+                                    <s><c:out value="${query}"/></s><span>Bỏ từ khóa</span>
+                                    <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg>
+                                </a>
+                            </c:if>
+                            <c:if test="${not empty selectedPriceRange}">
+                                <a class="u092-sg" href="${ctx}/products?q=${query}&amp;category=${selectedCategory}&amp;brand=${selectedBrand}">
+                                    <s>Mức giá</s><span>Mở rộng mức giá</span>
+                                    <svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg>
+                                </a>
+                            </c:if>
+                            <a class="u092-sg" href="${ctx}/products?q=MacBook"><b>MacBook</b><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg></a>
+                            <a class="u092-sg" href="${ctx}/products?q=iPhone"><b>iPhone</b><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg></a>
+                            <a class="u092-sg" href="${ctx}/products"><b>Xem toàn bộ danh mục</b><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg></a>
+                        </div>
                     </div>
                 </c:when>
                 <c:otherwise>

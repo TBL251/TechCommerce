@@ -32,9 +32,31 @@
 
     <c:choose>
         <c:when test="${empty orders}">
-            <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-10 text-center space-y-3">
-                <p class="text-sm font-semibold text-on-surface mb-0">Bạn chưa có đơn hàng nào.</p>
-                <a href="${ctx}/products" class="inline-flex px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold text-decoration-none">Đặt mua sản phẩm ngay</a>
+            <!-- Lucian UX/UI Prompt #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#440 -->
+            <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant">
+                <div class="ux u440 py-10">
+                    <div class="u440-ill" aria-hidden="true">
+                        <svg class="u440-il" viewBox="0 0 160 120">
+                            <ellipse class="sh" cx="80" cy="116" rx="50" ry="5"/>
+                            <path class="sp" d="M138 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
+                            <path class="sp" d="M20 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/>
+                            <path class="sp" d="M128 70l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+                            <g class="fol">
+                                <path class="bk" d="M28 34a8 8 0 0 1 8-8h22a6 6 0 0 1 4.6 2.2l4.6 5.8H124a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z"/>
+                                <g class="doc"><rect class="p" x="50" y="24" width="60" height="58" rx="6"/><rect class="hd" x="57" y="31" width="20" height="5" rx="2.5"/><rect class="ln" x="57" y="42" width="44" height="3.5" rx="1.75"/><rect class="ln" x="57" y="50" width="36" height="3.5" rx="1.75"/></g>
+                                <path class="fr" d="M22 56a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8.6l-4.4 44a8 8 0 0 1-8 7.4H34.4a8 8 0 0 1-8-7.4z"/>
+                                <path class="fh" d="M30 48h100a8 8 0 0 1 8 8.6l-.3 3H22.1l-.1-3.6A8 8 0 0 1 30 48z"/>
+                            </g>
+                        </svg>
+                        <span class="u440-burst"><i style="--a:-60deg;--c:var(--ux-warn)"></i><i style="--a:-25deg;--c:var(--ux-mint)"></i><i style="--a:10deg;--c:var(--ux-accent-2)"></i><i style="--a:45deg;--c:var(--ux-warn)"></i><i style="--a:-95deg;--c:var(--ux-accent)"></i><i style="--a:80deg;--c:var(--ux-mint)"></i></span>
+                    </div>
+                    <p class="u440-h">Bạn chưa có đơn hàng nào</p>
+                    <p class="u440-sub">Đặt mua thiết bị để theo dõi tiến trình giữ máy 15 phút và bảo hành trực tuyến.</p>
+                    <a href="${ctx}/products" class="u440-go">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Đặt mua sản phẩm ngay</span>
+                    </a>
+                </div>
             </div>
         </c:when>
         <c:otherwise>
@@ -57,11 +79,14 @@
                                 <div class="text-sm font-headline font-bold text-on-surface"><c:out value="${ord.firstItemSummary}"/></div>
                                 <div class="text-xs text-on-surface-variant"><c:out value="${ord.fulfillmentLabel}"/> · <c:out value="${ord.paymentLabel}"/></div>
                             </div>
-                            <div class="md:col-span-4 grid grid-cols-4 gap-1 text-[10px] font-medium text-center">
-                                <div class="py-1 rounded-md ${ord.stepIndex >= 1 ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface-variant'}">Đặt đơn</div>
-                                <div class="py-1 rounded-md ${ord.stepIndex >= 2 ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface-variant'}">Giữ máy</div>
-                                <div class="py-1 rounded-md ${ord.stepIndex >= 3 ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface-variant'}">Giao vận</div>
-                                <div class="py-1 rounded-md ${ord.stepIndex >= 4 ? 'bg-[#14B8A6] text-white' : 'bg-surface-container-low text-on-surface-variant'}">Hoàn tất</div>
+                            <!-- Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 -->
+                            <div class="md:col-span-4">
+                                <div class="ux u444 is-compact ${ord.stepIndex >= 4 ? 'is-done-mint' : ''}"
+                                     data-steps="Đặt đơn|Giữ máy|Giao vận|Hoàn tất"
+                                     data-current="${ord.stepIndex >= 4 ? 4 : (ord.stepIndex > 0 ? ord.stepIndex - 1 : 0)}"
+                                     data-readonly="true">
+                                    <ol class="u444-st" aria-label="Tiến độ đơn hàng ${ord.orderCode}"></ol>
+                                </div>
                             </div>
                             <div class="md:col-span-2 flex sm:flex-col items-center sm:items-end justify-between gap-2">
                                 <span class="font-mono text-sm font-bold text-primary"><c:out value="${ord.totalFormatted}"/></span>
