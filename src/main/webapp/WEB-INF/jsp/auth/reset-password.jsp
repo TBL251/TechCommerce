@@ -8,14 +8,24 @@
 <body>
 <div class="relative">
     <div class="mb-5">
-        <h1 class="text-2xl font-headline font-bold tracking-tight text-on-surface mb-1">Thiết lập mật khẩu mới</h1>
+        <h1 class="text-xl sm:text-2xl font-headline font-bold tracking-tight text-on-surface mb-1">Thiết lập mật khẩu mới</h1>
         <p class="text-xs text-on-surface-variant mb-0">Nhập mật khẩu mới tối thiểu 8 ký tự cho tài khoản của bạn</p>
     </div>
 
+    <!-- Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072 -->
     <c:if test="${not empty error}">
-        <div class="mb-4 p-3 rounded-xl bg-error-container text-on-error-container text-xs font-medium flex items-center gap-2" role="alert">
-            <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
-            <span><c:out value="${error}"/></span>
+        <div class="ux u072 mb-3">
+            <ul class="u072-list">
+                <li class="u072-it">
+                    <div>
+                        <div class="u072-a" role="alert" style="--c:var(--ux-danger)">
+                            <span class="u072-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 4.5v4M8 11.2h.01"/></svg></span>
+                            <div class="u072-tx"><b>Không thể cập nhật</b><p><c:out value="${error}"/></p></div>
+                            <button class="u072-x" type="button" aria-label="Đóng thông báo lỗi"><svg viewBox="0 0 13 13"><path d="M3 3l7 7M10 3l-7 7"/></svg></button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
         </div>
     </c:if>
 
@@ -25,28 +35,42 @@
         </c:if>
         <input type="hidden" name="token" value="<c:out value='${token}'/>"/>
 
-        <div>
-            <label class="block text-xs font-semibold text-on-surface mb-1.5" for="newPassword">Mật khẩu mới</label>
-            <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-outline text-[19px] pointer-events-none">lock</span>
-                <input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#0f52ba] transition-all border-0"
-                       id="newPassword" name="newPassword" type="password" minlength="8" required autocomplete="new-password"
-                       placeholder="Tối thiểu 8 ký tự"/>
+        <!-- Lucian UX/UI Prompt #036 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#036 -->
+        <div class="ux u036">
+            <label class="u036-lab" for="newPassword">Mật khẩu mới</label>
+            <div class="u036-box">
+                <input id="newPassword" name="newPassword" class="u036-in" type="password" minlength="8" required
+                       autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" aria-describedby="reset-pwd-rules">
+                <button class="u036-eye" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="u036-lid"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></g>
+                        <circle class="u036-pupil" cx="12" cy="12" r="3"/>
+                        <path class="u036-slash" d="M4 4l16 16"/>
+                    </svg>
+                </button>
             </div>
+            <div class="u036-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="u036-lv"><span>Độ mạnh</span><b class="u036-word" aria-live="polite"></b></p>
+            <ul id="reset-pwd-rules" class="u036-rules">
+                <li class="u036-r" data-r="len"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></i>Từ 8 ký tự</li>
+                <li class="u036-r" data-r="up"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></i>Chữ in hoa</li>
+                <li class="u036-r" data-r="num"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></i>Có chữ số</li>
+                <li class="u036-r" data-r="sym"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></i>Ký tự đặc biệt</li>
+            </ul>
         </div>
 
         <div>
             <label class="block text-xs font-semibold text-on-surface mb-1.5" for="confirmPassword">Xác nhận mật khẩu mới</label>
             <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3.5 text-outline text-[19px] pointer-events-none">lock_reset</span>
-                <input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#0f52ba] transition-all border-0"
+                <input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"
                        id="confirmPassword" name="confirmPassword" type="password" minlength="8" required autocomplete="new-password"
                        placeholder="Nhập lại mật khẩu mới"/>
             </div>
         </div>
 
         <button type="submit"
-                class="w-full h-11 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 border-0">
+                class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 border-0">
             <span class="material-symbols-outlined text-[18px]">check_circle</span>
             <span>Lưu mật khẩu mới</span>
         </button>
