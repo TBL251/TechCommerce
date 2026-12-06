@@ -64,10 +64,12 @@
 
                     <form action="${ctx}/admin/returns/${selectedReturn.id}/decision" method="post" class="space-y-4 m-0">
                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                        <div class="space-y-2">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="restock" value="true" ${selectedReturn.restockItem ? 'checked' : ''} class="w-4 h-4 accent-[#14B8A6]">
-                                <span class="text-on-surface font-medium">Cộng lại +1 vào tồn kho chi nhánh <span class="font-mono font-bold"><c:out value="${selectedReturn.storeCode}"/></span> sau khi duyệt</span>
+                        <!-- Lucian UX/UI Prompt #433 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#433 -->
+                        <div class="ux u433">
+                            <label class="u433-row">
+                                <input class="u433-in" type="checkbox" name="restock" value="true" ${selectedReturn.restockItem ? 'checked' : ''}>
+                                <span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>
+                                <span>Cộng lại +1 vào tồn kho chi nhánh <span class="font-mono font-bold"><c:out value="${selectedReturn.storeCode}"/></span> sau khi duyệt</span>
                             </label>
                         </div>
                         <div>

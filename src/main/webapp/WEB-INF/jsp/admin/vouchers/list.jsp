@@ -54,7 +54,19 @@
                     <tbody class="divide-y divide-outline-variant/40">
                     <c:forEach var="v" items="${vouchers}">
                         <tr class="hover:bg-surface-container-low/40">
-                            <td class="py-3.5 px-4 font-mono font-bold text-primary"><c:out value="${v.code}"/></td>
+                            <td class="py-3.5 px-4">
+                                <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
+                                <div class="ux u008 is-sm" data-copy-value="<c:out value='${v.code}'/>" data-copied-label="Đã sao chép">
+                                    <div class="u008-box">
+                                        <code class="u008-code"><b class="u008-cmd"><c:out value="${v.code}"/></b></code>
+                                        <button class="u008-btn" type="button" aria-label="Sao chép mã <c:out value='${v.code}'/>">
+                                            <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                                            <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                                        </button>
+                                        <span class="u008-tip" role="status"></span>
+                                    </div>
+                                </div>
+                            </td>
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-on-surface"><c:out value="${v.discountLabel}"/> · Từ <c:out value="${v.minOrderFormatted}"/></div>
                                 <div class="text-[11px] text-on-surface-variant mt-0.5"><c:out value="${v.description}"/></div>
