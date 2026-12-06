@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -19,18 +20,35 @@ public class CurrentUserAdvice {
 
     private final StoreRepository storeRepository;
     private final CommerceService commerceService;
+    private final UserRepository userRepository;
 
-    public CurrentUserAdvice(StoreRepository storeRepository, CommerceService commerceService) {
+    public CurrentUserAdvice(
+            StoreRepository storeRepository,
+            CommerceService commerceService,
+            UserRepository userRepository
+    ) {
         this.storeRepository = storeRepository;
         this.commerceService = commerceService;
+        this.userRepository = userRepository;
     }
 
     @ModelAttribute("currentUser")
     public UserPrincipal currentUser(HttpServletRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UserPrincipal principal) {
-            request.setAttribute("currentUser", principal);
-            return principal;
+        if (auth != null) {
+            if (auth.getPrincipal() instanceof UserPrincipal principal) {
+                request.setAttribute("currentUser", principal);
+                return principal;
+            }
+            if (auth.getPrincipal() instanceof UserDetails springUser) {
+                UserPrincipal resolved = userRepository.findByEmailIgnoreCase(springUser.getUsername())
+                        .map(UserPrincipal::from)
+                        .orElse(null);
+                if (resolved != null) {
+                    request.setAttribute("currentUser", resolved);
+                    return resolved;
+                }
+            }
         }
         Object attr = request.getAttribute("currentUser");
         if (attr instanceof UserPrincipal principal) {

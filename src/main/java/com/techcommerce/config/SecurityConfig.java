@@ -3,8 +3,10 @@ package com.techcommerce.config;
 import com.techcommerce.auth.JwtAuthenticationFilter;
 import com.techcommerce.auth.JwtService;
 import com.techcommerce.auth.OAuth2AuthenticationSuccessHandler;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,11 +22,27 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.util.StringUtils;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.util.ServletRequestPathUtils;
 
 @Configuration
 public class SecurityConfig {
+
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+            "img-src 'self' data: https:",
+            "connect-src 'self'",
+            "frame-ancestors 'self'",
+            "base-uri 'self'",
+            "form-action 'self'"
+    );
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -36,29 +54,45 @@ public class SecurityConfig {
             HttpSecurity http,
             JwtAuthenticationFilter jwtAuthenticationFilter,
             OAuth2AuthenticationSuccessHandler oAuth2SuccessHandler,
+            @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping handlerMapping,
             @Value("${app.oauth2.google.client-id:}") String googleClientId,
             @Value("${app.oauth2.google.client-secret:}") String googleClientSecret
     ) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/payments/vnpay/ipn", "/WEB-INF/**", "/error/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/error/**"))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.sameOrigin())
                         .contentTypeOptions(cto -> {})
                         .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()"))
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/", "/stores/**", "/products/**", "/compare", "/wishlist",
-                                "/cart/**", "/api/cart/**", "/api/products/suggest", "/api/vouchers/preview",
-                                "/api/payments/vnpay/ipn", "/payments/vnpay/return",
-                                "/auth/**", "/error/**", "/health-jsp", "/api/health",
-                                "/assets/**", "/WEB-INF/**", "/favicon.ico"
-                        ).permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/WEB-INF/**").denyAll()
                         .requestMatchers("/admin/users/**", "/admin/stores/**", "/admin/catalog/**", "/admin/vouchers/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**", "/staff/**").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/returns/**", "/chat/**").authenticated()
-                        .anyRequest().permitAll()
+                        .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/products/suggest").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/", "/health-jsp", "/stores", "/stores/select",
+                                "/products", "/products/**", "/compare", "/wishlist", "/cart",
+                                "/payments/vnpay/return", "/assets/**", "/favicon.ico"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/products/*/questions", "/compare/toggle", "/wishlist/toggle",
+                                "/cart/add", "/cart/update", "/cart/remove", "/cart/save-later", "/cart/voucher"
+                        ).permitAll()
+                        .requestMatchers("/auth/**", "/oauth2/**", "/login/oauth2/**", "/error/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/**").denyAll()
+                        .requestMatchers(HttpMethod.DELETE, "/**").denyAll()
+                        .requestMatchers(HttpMethod.PATCH, "/**").denyAll()
+                        .requestMatchers(req -> HttpMethod.GET.matches(req.getMethod()) && !hasControllerHandler(handlerMapping, req)).permitAll()
+                        .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
@@ -66,6 +100,8 @@ public class SecurityConfig {
                                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                                 response.setContentType("application/json;charset=UTF-8");
                                 response.getWriter().write("{\"status\":401,\"error\":\"Vui lòng đăng nhập\"}");
+                            } else if (request.getRequestURI().startsWith("/WEB-INF/")) {
+                                response.sendError(HttpServletResponse.SC_FORBIDDEN);
                             } else {
                                 response.sendRedirect(request.getContextPath() + "/auth/login");
                             }
@@ -111,5 +147,15 @@ public class SecurityConfig {
 
         return http.build();
     }
-}
 
+    private static boolean hasControllerHandler(RequestMappingHandlerMapping handlerMapping, HttpServletRequest request) {
+        try {
+            if (!ServletRequestPathUtils.hasCachedPath(request)) {
+                ServletRequestPathUtils.parseAndCache(request);
+            }
+            return handlerMapping.getHandler(request) != null;
+        } catch (Exception ex) {
+            return true;
+        }
+    }
+}

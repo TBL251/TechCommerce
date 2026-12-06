@@ -1,6 +1,20 @@
 package com.techcommerce.config;
 
+import com.techcommerce.auth.EmailVerificationOtpRepository;
+import com.techcommerce.auth.PasswordResetTokenRepository;
+import com.techcommerce.auth.RefreshTokenRepository;
+import com.techcommerce.auth.UserAddressRepository;
 import com.techcommerce.auth.UserRepository;
+import com.techcommerce.commerce.BranchInventoryRepository;
+import com.techcommerce.commerce.BrandRepository;
+import com.techcommerce.commerce.CategoryRepository;
+import com.techcommerce.commerce.ProductQuestionRepository;
+import com.techcommerce.commerce.ProductRepository;
+import com.techcommerce.commerce.ReturnRequestRepository;
+import com.techcommerce.commerce.ShopOrderRepository;
+import com.techcommerce.commerce.SupportMessageRepository;
+import com.techcommerce.commerce.VoucherRepository;
+import com.techcommerce.commerce.WishlistItemRepository;
 import com.techcommerce.store.StoreRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +42,21 @@ class DevOpsAndSeederTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired private UserAddressRepository userAddressRepository;
+    @Autowired private PasswordResetTokenRepository passwordResetTokenRepository;
+    @Autowired private RefreshTokenRepository refreshTokenRepository;
+    @Autowired private EmailVerificationOtpRepository emailVerificationOtpRepository;
+    @Autowired private CategoryRepository categoryRepository;
+    @Autowired private BrandRepository brandRepository;
+    @Autowired private ProductRepository productRepository;
+    @Autowired private BranchInventoryRepository branchInventoryRepository;
+    @Autowired private VoucherRepository voucherRepository;
+    @Autowired private ShopOrderRepository shopOrderRepository;
+    @Autowired private ReturnRequestRepository returnRequestRepository;
+    @Autowired private ProductQuestionRepository productQuestionRepository;
+    @Autowired private SupportMessageRepository supportMessageRepository;
+    @Autowired private WishlistItemRepository wishlistItemRepository;
+
     @Test
     void seedsDefaultStoresAndDemoAccountsIdempotently() {
         userRepository.deleteAll();
@@ -35,14 +65,41 @@ class DevOpsAndSeederTest {
         storeRepository.flush();
 
         demoDataSeeder.seedIfEmpty();
+        Instant now = Instant.now();
         assertThat(storeRepository.count()).isEqualTo(3);
         assertThat(userRepository.findByEmailIgnoreCase("admin@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("staff.hn@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("customer@techcommerce.store")).isPresent();
+        assertThat(userAddressRepository.count()).isGreaterThanOrEqualTo(3);
+        assertThat(passwordResetTokenRepository.count()).isGreaterThanOrEqualTo(1);
+        assertThat(passwordResetTokenRepository.findAll()).noneMatch(t -> t.isValid(now));
+        assertThat(refreshTokenRepository.count()).isGreaterThanOrEqualTo(1);
+        assertThat(refreshTokenRepository.findAll()).noneMatch(t -> t.isActive(now));
+        assertThat(emailVerificationOtpRepository.count()).isGreaterThanOrEqualTo(1);
+        assertThat(emailVerificationOtpRepository.findAll()).noneMatch(o -> o.isValid(now));
+        assertThat(categoryRepository.count()).isGreaterThanOrEqualTo(5);
+        assertThat(brandRepository.count()).isGreaterThanOrEqualTo(8);
+        assertThat(productRepository.count()).isGreaterThanOrEqualTo(12);
+        assertThat(branchInventoryRepository.count()).isGreaterThanOrEqualTo(36);
+        assertThat(voucherRepository.count()).isGreaterThanOrEqualTo(4);
+        assertThat(shopOrderRepository.count()).isGreaterThanOrEqualTo(5);
+        assertThat(returnRequestRepository.count()).isGreaterThanOrEqualTo(3);
+        assertThat(productQuestionRepository.count()).isGreaterThanOrEqualTo(4);
+        assertThat(supportMessageRepository.count()).isGreaterThanOrEqualTo(4);
+        assertThat(wishlistItemRepository.count()).isGreaterThanOrEqualTo(3);
 
-        // Calling a second time is idempotent
+        long addressCount = userAddressRepository.count();
+        long resetCount = passwordResetTokenRepository.count();
+        long refreshCount = refreshTokenRepository.count();
+        long otpCount = emailVerificationOtpRepository.count();
+
+        // Calling a second time is strictly idempotent across all tables
         demoDataSeeder.seedIfEmpty();
         assertThat(storeRepository.count()).isEqualTo(3);
+        assertThat(userAddressRepository.count()).isEqualTo(addressCount);
+        assertThat(passwordResetTokenRepository.count()).isEqualTo(resetCount);
+        assertThat(refreshTokenRepository.count()).isEqualTo(refreshCount);
+        assertThat(emailVerificationOtpRepository.count()).isEqualTo(otpCount);
     }
 
     @Test

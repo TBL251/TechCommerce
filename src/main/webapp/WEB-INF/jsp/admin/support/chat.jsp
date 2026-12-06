@@ -11,11 +11,11 @@
 <div class="space-y-6">
     <div>
         <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Chat hỗ trợ chi nhánh &amp; Duyệt hỏi đáp Q&amp;A</h1>
-        <p class="text-xs text-on-surface-variant mb-0">Trả lời trực tiếp khách hàng tại chi nhánh và phản hồi câu hỏi công khai lên trang chi tiết sản phẩm.</p>
+        <p class="text-xs text-on-surface-variant mb-0">Trả lời trực tiếp khách hàng thuộc phạm vi chi nhánh và phản hồi câu hỏi công khai lên trang chi tiết sản phẩm.</p>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <!-- Live Branch Chat Messages + Real Reply Form (7 cols) -->
+        <!-- Live Branch Chat Messages + Real DB-Scoped Reply Form (7 cols) -->
         <div class="xl:col-span-7 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
             <div class="px-5 py-3.5 border-b border-outline-variant/60 flex items-center justify-between">
                 <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Luồng hội thoại chi nhánh (${fn:length(messages)})</h2>
@@ -29,7 +29,7 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tc-branch-chip"><c:out value="${msg.threadCode}"/> · <c:out value="${msg.storeCode}"/></span>
                                 <span class="font-semibold text-on-surface">
-                                    ${msg.senderRole == 'STAFF' ? 'Nhân viên hỗ trợ' : msg.customerName}
+                                    <c:out value="${msg.senderRole == 'STAFF' ? 'Nhân viên hỗ trợ' : msg.customerName}"/>
                                 </span>
                                 <span class="text-[11px] text-primary font-medium"><c:out value="${msg.productRef}"/></span>
                             </div>
@@ -38,28 +38,32 @@
                         <span class="text-[11px] text-on-surface-variant shrink-0"><c:out value="${msg.createdAtFormatted}"/></span>
                     </div>
                 </c:forEach>
+                <c:if test="${empty messages}">
+                    <div class="p-6 text-center text-on-surface-variant">Chưa có tin nhắn hỗ trợ nào trong phạm vi chi nhánh này.</div>
+                </c:if>
             </div>
 
-            <form action="${ctx}/admin/chat/reply" method="post" class="p-4 border-t border-outline-variant/60 bg-surface-container-low/50 space-y-2.5 m-0 text-xs">
-                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                <div class="grid grid-cols-2 gap-2">
-                    <select name="threadCode" class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-mono">
-                        <option value="CH-101">CH-101 · Phạm Gia Huy (HN-01)</option>
-                        <option value="CH-102">CH-102 · Vũ Thảo Linh (HCM-01)</option>
-                        <option value="CH-103">CH-103 · Đỗ Đức Anh (DN-01)</option>
-                    </select>
-                    <select name="storeCode" class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-mono">
-                        <option value="HN-01">Chi nhánh HN-01</option>
-                        <option value="HCM-01">Chi nhánh HCM-01</option>
-                        <option value="DN-01">Chi nhánh DN-01</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <input name="message" type="text" required placeholder="Nhập nội dung phản hồi cho khách hàng..."
-                           class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary">
-                    <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 shrink-0">Gửi phản hồi</button>
-                </div>
-            </form>
+            <c:if test="${not empty threads}">
+                <form action="${ctx}/admin/chat/reply" method="post" class="p-4 border-t border-outline-variant/60 bg-surface-container-low/50 space-y-2.5 m-0 text-xs">
+                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                    <div>
+                        <label for="chat-thread-select" class="block font-semibold text-on-surface mb-1">Chọn hội thoại khách hàng</label>
+                        <select id="chat-thread-select" name="threadCode" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-mono">
+                            <c:forEach var="th" items="${threads}">
+                                <option value="<c:out value='${th.threadCode()}'/>">
+                                    <c:out value="${th.threadCode()}"/> · <c:out value="${th.customerName()}"/> (<c:out value="${th.storeCode()}"/> · <c:out value="${th.productRef()}"/>)
+                                </option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <label for="chat-reply-message" class="sr-only">Nội dung phản hồi khách hàng</label>
+                        <input id="chat-reply-message" name="message" type="text" required aria-label="Nội dung phản hồi khách hàng" placeholder="Nhập nội dung phản hồi cho khách hàng..."
+                               class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary">
+                        <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 shrink-0">Gửi phản hồi</button>
+                    </div>
+                </form>
+            </c:if>
         </div>
 
         <!-- Product Q&A Moderation + Real Answer Form (5 cols) -->
@@ -87,7 +91,8 @@
                             <c:otherwise>
                                 <form action="${ctx}/admin/questions/${qa.id}/answer" method="post" class="flex gap-2 pt-1 m-0">
                                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                    <input name="answer" type="text" required placeholder="Nhập câu trả lời kỹ thuật..."
+                                    <label for="qa-ans-${qa.id}" class="sr-only">Câu trả lời cho câu hỏi #${qa.id}</label>
+                                    <input id="qa-ans-${qa.id}" name="answer" type="text" required aria-label="Câu trả lời kỹ thuật cho câu hỏi #${qa.id}" placeholder="Nhập câu trả lời kỹ thuật..."
                                            class="flex-1 h-8 px-2.5 rounded-lg border border-outline-variant bg-surface text-on-surface">
                                     <button type="submit" class="h-8 px-3 rounded-lg bg-primary text-white text-[11px] font-semibold border-0 shrink-0">Đăng</button>
                                 </form>

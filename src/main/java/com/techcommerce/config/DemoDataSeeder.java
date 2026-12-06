@@ -1,6 +1,15 @@
 package com.techcommerce.config;
 
+import com.techcommerce.auth.EmailVerificationOtp;
+import com.techcommerce.auth.EmailVerificationOtpRepository;
+import com.techcommerce.auth.JwtService;
+import com.techcommerce.auth.PasswordResetToken;
+import com.techcommerce.auth.PasswordResetTokenRepository;
+import com.techcommerce.auth.RefreshToken;
+import com.techcommerce.auth.RefreshTokenRepository;
 import com.techcommerce.auth.User;
+import com.techcommerce.auth.UserAddress;
+import com.techcommerce.auth.UserAddressRepository;
 import com.techcommerce.auth.UserRepository;
 import com.techcommerce.commerce.CommerceDataSeeder;
 import com.techcommerce.store.Store;
@@ -14,6 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 @Component
 public class DemoDataSeeder implements ApplicationRunner {
 
@@ -21,6 +33,10 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
+    private final UserAddressRepository userAddressRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final EmailVerificationOtpRepository emailVerificationOtpRepository;
     private final PasswordEncoder passwordEncoder;
     private final CommerceDataSeeder commerceDataSeeder;
     private final boolean seedOnStartup;
@@ -28,12 +44,20 @@ public class DemoDataSeeder implements ApplicationRunner {
     public DemoDataSeeder(
             StoreRepository storeRepository,
             UserRepository userRepository,
+            UserAddressRepository userAddressRepository,
+            PasswordResetTokenRepository passwordResetTokenRepository,
+            RefreshTokenRepository refreshTokenRepository,
+            EmailVerificationOtpRepository emailVerificationOtpRepository,
             PasswordEncoder passwordEncoder,
             CommerceDataSeeder commerceDataSeeder,
             @Value("${app.seed-demo-data:false}") boolean seedOnStartup
     ) {
         this.storeRepository = storeRepository;
         this.userRepository = userRepository;
+        this.userAddressRepository = userAddressRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.emailVerificationOtpRepository = emailVerificationOtpRepository;
         this.passwordEncoder = passwordEncoder;
         this.commerceDataSeeder = commerceDataSeeder;
         this.seedOnStartup = seedOnStartup;
@@ -90,11 +114,81 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         String defaultHash = passwordEncoder.encode("Password123!");
         ensureUser("admin@techcommerce.store", "Quản Trị Tổng", "0901000001", defaultHash, "ADMIN", null);
-        ensureUser("staff.hn@techcommerce.store", "Nhân Viên Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
+        User staffHn = ensureUser("staff.hn@techcommerce.store", "Nhân Viên Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
         ensureUser("staff.hcm@techcommerce.store", "Nhân Viên Chi Nhánh TP.HCM", "0901000003", defaultHash, "STAFF", hcm.getId());
-        ensureUser("customer@techcommerce.store", "Khách Hàng Mẫu", "0901000004", defaultHash, "CUSTOMER", null);
+        User customer = ensureUser("customer@techcommerce.store", "Khách Hàng Mẫu", "0901000004", defaultHash, "CUSTOMER", null);
+
+        seedUserAddresses(customer, staffHn);
+        seedHistoricalAuthRecords(customer, defaultHash);
         commerceDataSeeder.seedIfEmpty();
-        log.info("Ensured demo stores (HN-01, HCM-01, DN-01), accounts, and full commerce demo data are seeded.");
+        log.info("Ensured demo stores (HN-01, HCM-01, DN-01), accounts, addresses, historical auth records, and full commerce demo data are seeded.");
+    }
+
+    private void seedUserAddresses(User customer, User staffHn) {
+        if (customer != null && userAddressRepository.findByUserIdOrderByDefaultAddressDescIdDesc(customer.getId()).isEmpty()) {
+            UserAddress home = new UserAddress();
+            home.setUserId(customer.getId());
+            home.setRecipientName("Khách Hàng Mẫu");
+            home.setPhone("0901000004");
+            home.setAddressLine("120 Cầu Giấy, Phường Quan Hoa, Quận Cầu Giấy");
+            home.setCity("Hà Nội");
+            home.setDefaultAddress(true);
+            userAddressRepository.save(home);
+
+            UserAddress office = new UserAddress();
+            office.setUserId(customer.getId());
+            office.setRecipientName("Khách Hàng Mẫu (Văn phòng)");
+            office.setPhone("0901000004");
+            office.setAddressLine("245 Nguyễn Thị Minh Khai, Phường Nguyễn Cư Trinh, Quận 1");
+            office.setCity("TP.HCM");
+            office.setDefaultAddress(false);
+            userAddressRepository.save(office);
+        }
+        if (staffHn != null && userAddressRepository.findByUserIdOrderByDefaultAddressDescIdDesc(staffHn.getId()).isEmpty()) {
+            UserAddress staffAddr = new UserAddress();
+            staffAddr.setUserId(staffHn.getId());
+            staffAddr.setRecipientName("Nhân Viên Chi Nhánh Hà Nội");
+            staffAddr.setPhone("0901000002");
+            staffAddr.setAddressLine("120 Cầu Giấy, Quận Cầu Giấy");
+            staffAddr.setCity("Hà Nội");
+            staffAddr.setDefaultAddress(true);
+            userAddressRepository.save(staffAddr);
+        }
+    }
+
+    // Seed only already-used/revoked/verified historical rows so no live auth tokens or OTPs are exposed.
+    private void seedHistoricalAuthRecords(User customer, String defaultHash) {
+        Instant now = Instant.now();
+        if (customer != null && passwordResetTokenRepository.count() == 0) {
+            PasswordResetToken prt = new PasswordResetToken();
+            prt.setUserId(customer.getId());
+            prt.setTokenHash(JwtService.sha256Hex("techcommerce-seed-used-password-reset-history-v1"));
+            prt.setCreatedAt(now.minus(2, ChronoUnit.DAYS));
+            prt.setExpiresAt(now.minus(2, ChronoUnit.DAYS).plus(15, ChronoUnit.MINUTES));
+            prt.setUsedAt(now.minus(2, ChronoUnit.DAYS).plus(3, ChronoUnit.MINUTES));
+            passwordResetTokenRepository.save(prt);
+        }
+        if (customer != null && refreshTokenRepository.count() == 0) {
+            RefreshToken rt = new RefreshToken();
+            rt.setUserId(customer.getId());
+            rt.setTokenHash(JwtService.sha256Hex("techcommerce-seed-revoked-refresh-token-history-v1"));
+            rt.setCreatedAt(now.minus(3, ChronoUnit.DAYS));
+            rt.setExpiresAt(now.minus(1, ChronoUnit.DAYS));
+            rt.setRevokedAt(now.minus(2, ChronoUnit.DAYS));
+            refreshTokenRepository.save(rt);
+        }
+        if (emailVerificationOtpRepository.count() == 0) {
+            EmailVerificationOtp otp = new EmailVerificationOtp();
+            otp.setEmail("customer@techcommerce.store");
+            otp.setOtpHash(JwtService.sha256Hex("techcommerce-seed-verified-otp-history-v1"));
+            otp.setFullName("Khách Hàng Mẫu");
+            otp.setPhone("0901000004");
+            otp.setPasswordHash(defaultHash);
+            otp.setAttempts(1);
+            otp.setExpiresAt(now.minus(7, ChronoUnit.DAYS).plus(10, ChronoUnit.MINUTES));
+            otp.setVerifiedAt(now.minus(7, ChronoUnit.DAYS).plus(2, ChronoUnit.MINUTES));
+            emailVerificationOtpRepository.save(otp);
+        }
     }
 
     private Store ensureStore(String code, String name, String address, String city, String phone) {
@@ -111,19 +205,18 @@ public class DemoDataSeeder implements ApplicationRunner {
         });
     }
 
-    private void ensureUser(String email, String fullName, String phone, String passwordHash, String role, Long storeId) {
-        if (userRepository.existsByEmailIgnoreCase(email)) {
-            return;
-        }
-        User u = new User();
-        u.setEmail(email);
-        u.setFullName(fullName);
-        u.setPhone(phone);
-        u.setPasswordHash(passwordHash);
-        u.setRole(role);
-        u.setStoreId(storeId);
-        u.setAuthProvider("LOCAL");
-        u.setEnabled(true);
-        userRepository.save(u);
+    private User ensureUser(String email, String fullName, String phone, String passwordHash, String role, Long storeId) {
+        return userRepository.findByEmailIgnoreCase(email).orElseGet(() -> {
+            User u = new User();
+            u.setEmail(email);
+            u.setFullName(fullName);
+            u.setPhone(phone);
+            u.setPasswordHash(passwordHash);
+            u.setRole(role);
+            u.setStoreId(storeId);
+            u.setAuthProvider("LOCAL");
+            u.setEnabled(true);
+            return userRepository.save(u);
+        });
     }
 }

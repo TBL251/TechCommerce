@@ -6,12 +6,25 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.util.StringUtils;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 @Entity
 @Table(name = "vouchers")
 public class Voucher {
+
+    public static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DMY_STRICT = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter ISO_STRICT = DateTimeFormatter.ofPattern("uuuu-MM-dd")
+            .withResolverStyle(ResolverStyle.STRICT);
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -41,7 +54,7 @@ public class Voucher {
     private int usedCount;
 
     @Column(name = "valid_until", nullable = false, length = 40)
-    private String validUntil = "31/12/2026";
+    private String validUntil = "31/12/2027";
 
     @Column(nullable = false)
     private boolean active = true;
@@ -49,15 +62,67 @@ public class Voucher {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    public static LocalDate parseExpiryDate(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            throw new IllegalArgumentException("Vui lòng nhập hạn sử dụng voucher (dd/MM/yyyy).");
+        }
+        String trimmed = raw.trim();
+        try {
+            if (trimmed.contains("/")) {
+                return LocalDate.parse(trimmed, DMY_STRICT);
+            }
+            return LocalDate.parse(trimmed, ISO_STRICT);
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("Ngày hết hạn không hợp lệ (định dạng chuẩn dd/MM/yyyy).");
+        }
+    }
+
+    public static String formatExpiryDate(LocalDate date) {
+        return DMY_STRICT.format(date);
+    }
+
+    public boolean isExpired() {
+        return isExpiredOn(LocalDate.now(VN_ZONE));
+    }
+
+    public boolean isExpiredOn(LocalDate referenceDate) {
+        try {
+            LocalDate expiry = parseExpiryDate(this.validUntil);
+            return referenceDate.isAfter(expiry);
+        } catch (IllegalArgumentException ex) {
+            return true;
+        }
+    }
+
+    public boolean isValidForSubtotal(long subtotal) {
+        return isValidForSubtotalOn(subtotal, LocalDate.now(VN_ZONE));
+    }
+
+    public boolean isValidForSubtotalOn(long subtotal, LocalDate referenceDate) {
+        if (!active || isExhausted() || isExpiredOn(referenceDate) || discountValue <= 0 || subtotal <= 0 || subtotal < minOrderAmount) {
+            return false;
+        }
+        if ("PERCENT".equalsIgnoreCase(discountType) && discountValue > 100) {
+            return false;
+        }
+        return true;
+    }
+
     public long calculateDiscount(long subtotal) {
-        if (!active || usedCount >= usageLimit || subtotal < minOrderAmount) {
+        return calculateDiscountOn(subtotal, LocalDate.now(VN_ZONE));
+    }
+
+    public long calculateDiscountOn(long subtotal, LocalDate referenceDate) {
+        if (!isValidForSubtotalOn(subtotal, referenceDate)) {
             return 0;
         }
         if ("PERCENT".equalsIgnoreCase(discountType)) {
             long pct = Math.round(subtotal * (discountValue / 100.0));
-            return maxDiscount > 0 ? Math.min(pct, maxDiscount) : pct;
+            long capped = maxDiscount > 0 ? Math.min(pct, maxDiscount) : pct;
+            return Math.min(capped, subtotal);
         }
-        return Math.min(discountValue, subtotal);
+        long cappedFixed = maxDiscount > 0 ? Math.min(discountValue, maxDiscount) : discountValue;
+        return Math.min(cappedFixed, subtotal);
     }
 
     public String getDiscountLabel() {
