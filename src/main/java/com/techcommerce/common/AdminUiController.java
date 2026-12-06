@@ -1,10 +1,12 @@
 package com.techcommerce.common;
 
+import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.store.StoreRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -123,30 +125,38 @@ public class AdminUiController {
     }
 
     @GetMapping("/inventory")
-    public String inventory(@RequestParam(required = false) Long storeId, Model model) {
-        var stores = storeRepository.findByActiveTrueOrderByIdAsc();
-        Long activeStoreId = storeId != null ? storeId : (stores.isEmpty() ? null : stores.get(0).getId());
+    public String inventory(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @RequestParam(required = false) Long storeId,
+            Model model
+    ) {
+        Long scopedStoreId = commerceService.resolveScopedStoreId(currentUser, storeId);
+        var stores = commerceService.listManageableStores(currentUser);
+        Long activeStoreId = scopedStoreId != null ? scopedStoreId : (stores.isEmpty() ? null : stores.get(0).getId());
         model.addAttribute("stores", stores);
         model.addAttribute("selectedStoreId", activeStoreId);
-        model.addAttribute("inventories", commerceService.listBranchInventories(activeStoreId));
+        model.addAttribute("inventories", commerceService.listBranchInventories(currentUser, activeStoreId));
         return "admin/inventory/list";
     }
 
     @PostMapping("/inventory/{id}/adjust")
     public String adjustInventory(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int delta,
             @RequestParam(required = false) Integer exactQty,
             @RequestParam(required = false) Long storeId,
             RedirectAttributes ra
     ) {
+        Long scopedStoreId = commerceService.resolveScopedStoreId(currentUser, storeId);
         try {
-            var inv = commerceService.adjustInventory(id, delta, exactQty);
+            var inv = commerceService.adjustInventory(currentUser, id, delta, exactQty);
+            scopedStoreId = inv.getStore().getId();
             ra.addFlashAttribute("message", "Đã cập nhật tồn kho " + inv.getProduct().getSku() + " tại " + inv.getStore().getCode() + ": " + inv.getQuantity() + " máy.");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return storeId != null ? "redirect:/admin/inventory?storeId=" + storeId : "redirect:/admin/inventory";
+        return scopedStoreId != null ? "redirect:/admin/inventory?storeId=" + scopedStoreId : "redirect:/admin/inventory";
     }
 
     @GetMapping("/vouchers")
@@ -187,25 +197,29 @@ public class AdminUiController {
     }
 
     @GetMapping("/orders")
-    public String orders(@RequestParam(required = false) Long selectedId, Model model) {
-        var all = commerceService.listAllOrders();
-        var active = all.stream().filter(o -> selectedId != null && o.getId().equals(selectedId))
-                .findFirst().orElse(all.isEmpty() ? null : all.get(0));
-        model.addAttribute("orders", all);
+    public String orders(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @RequestParam(required = false) Long selectedId,
+            Model model
+    ) {
+        var scopedOrders = commerceService.listManageableOrders(currentUser);
+        var active = commerceService.selectManageableOrder(currentUser, scopedOrders, selectedId);
+        model.addAttribute("orders", scopedOrders);
         model.addAttribute("selectedOrder", active);
-        model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
+        model.addAttribute("stores", commerceService.listManageableStores(currentUser));
         return "admin/orders/list";
     }
 
     @PostMapping("/orders/{id}/status")
     public String updateOrderStatus(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
             @PathVariable Long id,
             @RequestParam String status,
             @RequestParam(required = false) String serialNote,
             RedirectAttributes ra
     ) {
         try {
-            var o = commerceService.updateOrderStatus(id, status, serialNote);
+            var o = commerceService.updateOrderStatus(currentUser, id, status, serialNote);
             ra.addFlashAttribute("message", "Đã cập nhật đơn " + o.getOrderCode() + " sang trạng thái: " + o.getStatusLabel() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -214,17 +228,21 @@ public class AdminUiController {
     }
 
     @GetMapping("/returns")
-    public String returns(@RequestParam(required = false) Long selectedId, Model model) {
-        var all = commerceService.listReturnRequests();
-        var active = all.stream().filter(r -> selectedId != null && r.getId().equals(selectedId))
-                .findFirst().orElse(all.isEmpty() ? null : all.get(0));
-        model.addAttribute("returns", all);
+    public String returns(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @RequestParam(required = false) Long selectedId,
+            Model model
+    ) {
+        var scopedReturns = commerceService.listManageableReturns(currentUser);
+        var active = commerceService.selectManageableReturn(currentUser, scopedReturns, selectedId);
+        model.addAttribute("returns", scopedReturns);
         model.addAttribute("selectedReturn", active);
         return "admin/returns/list";
     }
 
     @PostMapping("/returns/{id}/decision")
     public String decideReturn(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
             @PathVariable Long id,
             @RequestParam String decision,
             @RequestParam(required = false) String technicianNote,
@@ -232,7 +250,7 @@ public class AdminUiController {
             RedirectAttributes ra
     ) {
         try {
-            var r = commerceService.decideReturn(id, decision, technicianNote, restock);
+            var r = commerceService.decideReturn(currentUser, id, decision, technicianNote, restock);
             ra.addFlashAttribute("message", "Đã xử lý phiếu " + r.getReturnCode() + " (" + r.getStatusLabel() + ").");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -241,23 +259,22 @@ public class AdminUiController {
     }
 
     @GetMapping({"/chat", "/questions"})
-    public String support(Model model) {
-        model.addAttribute("messages", commerceService.listAllSupportMessages());
+    public String support(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
+        model.addAttribute("messages", commerceService.listManageableSupportMessages(currentUser));
+        model.addAttribute("threads", commerceService.listManageableSupportThreads(currentUser));
         model.addAttribute("questions", commerceService.listAllQuestions());
         return "admin/support/chat";
     }
 
     @PostMapping("/chat/reply")
     public String replyChat(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
             @RequestParam String threadCode,
-            @RequestParam(defaultValue = "HN-01") String storeCode,
-            @RequestParam(defaultValue = "Khách hàng") String customerName,
-            @RequestParam(defaultValue = "Tư vấn sản phẩm") String productRef,
             @RequestParam String message,
             RedirectAttributes ra
     ) {
         try {
-            commerceService.replySupportThread(threadCode, storeCode, customerName, productRef, message);
+            commerceService.replySupportThread(currentUser, threadCode, message);
             ra.addFlashAttribute("message", "Đã gửi phản hồi tới hội thoại " + threadCode + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -266,9 +283,14 @@ public class AdminUiController {
     }
 
     @PostMapping("/questions/{id}/answer")
-    public String answerQuestion(@PathVariable Long id, @RequestParam String answer, RedirectAttributes ra) {
+    public String answerQuestion(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @PathVariable Long id,
+            @RequestParam String answer,
+            RedirectAttributes ra
+    ) {
         try {
-            commerceService.answerQuestion(id, answer);
+            commerceService.answerQuestion(currentUser, id, answer);
             ra.addFlashAttribute("message", "Đã đăng câu trả lời lên trang sản phẩm.");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());

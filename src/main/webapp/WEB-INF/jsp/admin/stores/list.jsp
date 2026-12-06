@@ -60,30 +60,30 @@
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block font-semibold text-on-surface mb-1">Mã chi nhánh</label>
-                        <input name="code" type="text" required placeholder="VD: CT-01" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface">
+                        <label for="store-code" class="block font-semibold text-on-surface mb-1">Mã chi nhánh</label>
+                        <input id="store-code" name="code" type="text" required placeholder="VD: CT-01" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface">
                     </div>
                     <div>
-                        <label class="block font-semibold text-on-surface mb-1">Thành phố</label>
-                        <input name="city" type="text" required placeholder="Cần Thơ" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <label for="store-city" class="block font-semibold text-on-surface mb-1">Thành phố</label>
+                        <input id="store-city" name="city" type="text" required placeholder="Cần Thơ" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
                     </div>
                 </div>
                 <div>
-                    <label class="block font-semibold text-on-surface mb-1">Tên showroom</label>
-                    <input name="name" type="text" required placeholder="TechCommerce Cần Thơ" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                    <label for="store-name" class="block font-semibold text-on-surface mb-1">Tên showroom</label>
+                    <input id="store-name" name="name" type="text" required placeholder="TechCommerce Cần Thơ" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
                 </div>
                 <div>
-                    <label class="block font-semibold text-on-surface mb-1">Địa chỉ chi tiết</label>
-                    <input name="address" type="text" required placeholder="88 Đường 30/4, Ninh Kiều" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                    <label for="store-address" class="block font-semibold text-on-surface mb-1">Địa chỉ chi tiết</label>
+                    <input id="store-address" name="address" type="text" required placeholder="88 Đường 30/4, Ninh Kiều" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block font-semibold text-on-surface mb-1">Giờ mở cửa</label>
-                        <input name="openingHours" type="text" value="08:30 - 21:30" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
+                        <label for="store-hours" class="block font-semibold text-on-surface mb-1">Giờ mở cửa</label>
+                        <input id="store-hours" name="openingHours" type="text" value="08:30 - 21:30" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                     </div>
                     <div>
-                        <label class="block font-semibold text-on-surface mb-1">Hotline</label>
-                        <input name="phone" type="text" value="02923888999" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
+                        <label for="store-phone" class="block font-semibold text-on-surface mb-1">Hotline</label>
+                        <input id="store-phone" name="phone" type="text" value="02923888999" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                     </div>
                 </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 transition-colors">

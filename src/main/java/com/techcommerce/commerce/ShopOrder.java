@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -76,6 +77,12 @@ public class ShopOrder {
     @Column(name = "serial_note", nullable = false, length = 120)
     private String serialNote = "";
 
+    @Column(name = "stock_restored", nullable = false)
+    private boolean stockRestored = false;
+
+    @Column(name = "payment_txn_ref", length = 80)
+    private String paymentTxnRef;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -127,7 +134,11 @@ public class ShopOrder {
         return first.getProductName() + " và " + (items.size() - 1) + " sản phẩm khác";
     }
 
-    public boolean isReturnEligible() { return "COMPLETED".equalsIgnoreCase(status); }
+    public boolean isReturnEligible() {
+        return "COMPLETED".equalsIgnoreCase(status)
+                && createdAt != null
+                && !createdAt.isBefore(Instant.now().minus(7, ChronoUnit.DAYS));
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -165,6 +176,10 @@ public class ShopOrder {
     public void setTotalAmount(long totalAmount) { this.totalAmount = totalAmount; }
     public String getSerialNote() { return serialNote; }
     public void setSerialNote(String serialNote) { this.serialNote = serialNote; }
+    public boolean isStockRestored() { return stockRestored; }
+    public void setStockRestored(boolean stockRestored) { this.stockRestored = stockRestored; }
+    public String getPaymentTxnRef() { return paymentTxnRef; }
+    public void setPaymentTxnRef(String paymentTxnRef) { this.paymentTxnRef = paymentTxnRef; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public List<OrderItem> getItems() { return items; }

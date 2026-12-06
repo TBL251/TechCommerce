@@ -13,9 +13,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -33,6 +37,13 @@ public class GlobalExceptionHandler {
 
     public GlobalExceptionHandler(CurrentUserAdvice currentUserAdvice) {
         this.currentUserAdvice = currentUserAdvice;
+    }
+
+    @RequestMapping("/error/400")
+    public String error400Page(HttpServletResponse response, Model model) {
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        model.addAttribute("errorMessage", "Tham số hoặc dữ liệu yêu cầu không hợp lệ.");
+        return "error/400";
     }
 
     @RequestMapping("/error/403")
@@ -56,13 +67,25 @@ public class GlobalExceptionHandler {
         return "error/500";
     }
 
-    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    @ExceptionHandler({
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class,
+            ServletRequestBindingException.class,
+            MaxUploadSizeExceededException.class
+    })
+    public Object handleBadRequest(Exception ex, HttpServletRequest request, HttpServletResponse response) {
+        log.warn("Bad request on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return respond(HttpStatus.BAD_REQUEST, "Tham số yêu cầu không hợp lệ hoặc bị thiếu.", "error/400", request, response);
+    }
+
+    @ExceptionHandler({ NoResourceFoundException.class, NoHandlerFoundException.class })
     public Object handleNotFound(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         return respond(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu", "error/404", request, response);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public Object handleAccessDenied(AccessDeniedException ex, HttpServletRequest request, HttpServletResponse response) {
+    public Object handleAccessDenied(AccessDeniedException ex, HttpServletRequest request,
+            HttpServletResponse response) {
         return respond(HttpStatus.FORBIDDEN, "Từ chối truy cập", "error/403", request, response);
     }
 
@@ -73,11 +96,12 @@ public class GlobalExceptionHandler {
     }
 
     private Object respond(HttpStatus status, String message, String viewName,
-                           HttpServletRequest request, HttpServletResponse response) {
+            HttpServletRequest request, HttpServletResponse response) {
         String uri = request.getRequestURI();
         String accept = request.getHeader("Accept");
         boolean wantsJson = uri.startsWith("/api/")
-                || (accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE) && !accept.contains(MediaType.TEXT_HTML_VALUE));
+                || (accept != null && accept.contains(MediaType.APPLICATION_JSON_VALUE)
+                        && !accept.contains(MediaType.TEXT_HTML_VALUE));
 
         if (wantsJson) {
             Map<String, Object> body = new LinkedHashMap<>();

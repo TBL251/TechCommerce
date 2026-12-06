@@ -208,6 +208,9 @@
                         </td>
                         <td class="py-3.5 px-4 pr-6 text-right">
                             <c:choose>
+                                <c:when test="${not empty currentUser && currentUser.id == u.id}">
+                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-surface-container-low text-on-surface-variant">Đang đăng nhập</span>
+                                </c:when>
                                 <c:when test="${empty currentUser || currentUser.role == 'ADMIN'}">
                                     <form action="${pageContext.request.contextPath}/admin/users/${u.id}/toggle-status" method="post" class="inline"
                                           <c:if test="${u.enabled}">data-ux-confirm-title="Khóa tài khoản này?" data-ux-confirm-body="Người dùng sẽ không thể đăng nhập cho đến khi quản trị viên mở khóa lại." data-ux-confirm-ok="Khóa tài khoản"</c:if>>

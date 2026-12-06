@@ -26,11 +26,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="${pageContext.request.contextPath}/assets/js/tailwind-config.js?v=5.0"></script>
+    <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.1" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -352,8 +351,8 @@
     <div class="ux u436">
         <div class="u436-d" role="alertdialog" aria-modal="true" tabindex="-1">
             <div class="u436-ic" aria-hidden="true"></div>
-            <h3>Xác nhận xóa?</h3>
-            <p>Hành động này không thể hoàn tác.</p>
+            <p class="u436-title">Xác nhận xóa?</p>
+            <p class="u436-desc">Hành động này không thể hoàn tác.</p>
             <div class="u436-bs">
                 <button type="button" class="u436-no">Hủy</button>
                 <button type="button" class="u436-ok">Xóa</button>
@@ -364,6 +363,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.0"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.1"></script>
 </body>
 </html>

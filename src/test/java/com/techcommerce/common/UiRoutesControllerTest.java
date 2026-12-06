@@ -5,6 +5,7 @@ import com.techcommerce.commerce.ProductRepository;
 import com.techcommerce.commerce.ShopOrderRepository;
 import com.techcommerce.commerce.VoucherRepository;
 import com.techcommerce.config.DemoDataSeeder;
+import com.techcommerce.store.StoreRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +45,7 @@ class UiRoutesControllerTest {
     @Autowired private ShopOrderRepository orderRepository;
     @Autowired private BranchInventoryRepository inventoryRepository;
     @Autowired private VoucherRepository voucherRepository;
+    @Autowired private StoreRepository storeRepository;
 
     @BeforeEach
     void seedDemo() {
@@ -70,17 +72,17 @@ class UiRoutesControllerTest {
         mockMvc.perform(get("/compare")).andExpect(status().isOk()).andExpect(view().name("product/compare-wishlist"));
         mockMvc.perform(get("/wishlist")).andExpect(status().isOk()).andExpect(view().name("product/compare-wishlist"));
         mockMvc.perform(get("/cart")).andExpect(status().isOk()).andExpect(view().name("cart/index"));
-        mockMvc.perform(get("/order/success")).andExpect(status().isOk()).andExpect(view().name("order/success"));
     }
 
     @Test
     void anonymousCheckoutAndOrdersRedirectToLogin() throws Exception {
         mockMvc.perform(get("/checkout")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/auth/login"));
         mockMvc.perform(get("/orders")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/auth/login"));
+        mockMvc.perform(get("/order/success")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/auth/login"));
     }
 
     @Test
-    @WithMockUser(roles = "CUSTOMER")
+    @WithMockUser(username = "customer@techcommerce.store", roles = "CUSTOMER")
     void authenticatedCustomerCanAddToCartApplyVoucherAndPlaceRealOrderInDb() throws Exception {
         var mbp = productRepository.findBySlug("macbook-pro-14-m4").orElseThrow();
         long ordersBefore = orderRepository.count();
@@ -108,9 +110,10 @@ class UiRoutesControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "STAFF")
+    @WithMockUser(username = "staff.hn@techcommerce.store", roles = "STAFF")
     void staffAccessesBranchOpsAndAdjustsInventoryButIsForbiddenFromAdminOnlyRoutes() throws Exception {
-        var firstInv = inventoryRepository.findAll().get(0);
+        var hnStore = storeRepository.findByCode("HN-01").orElseThrow();
+        var firstInv = inventoryRepository.findByStoreIdOrderByProductIdAsc(hnStore.getId()).get(0);
         int qtyBefore = firstInv.getQuantity();
 
         mockMvc.perform(get("/admin/inventory")).andExpect(status().isOk()).andExpect(view().name("admin/inventory/list"));
@@ -128,7 +131,7 @@ class UiRoutesControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
+    @WithMockUser(username = "admin@techcommerce.store", roles = "ADMIN")
     void adminAccessesAllManagementViewsCreatesVoucherAndExportsRealCsv() throws Exception {
         mockMvc.perform(get("/admin/stores")).andExpect(status().isOk()).andExpect(model().attributeExists("stores"));
         mockMvc.perform(get("/admin/catalog")).andExpect(status().isOk()).andExpect(model().attributeExists("products", "categories", "brands"));

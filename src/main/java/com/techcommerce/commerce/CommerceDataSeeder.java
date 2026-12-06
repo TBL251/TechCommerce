@@ -226,7 +226,7 @@ public class CommerceDataSeeder {
                 "customer@techcommerce.store", "120 Cầu Giấy, Hà Nội", "PICKUP", "VNPAY", "PAID", "COMPLETED",
                 28490000L, 200000L, "PICKUP15", "F2L9981234VN", Instant.now().minus(3, ChronoUnit.DAYS),
                 iphone16, 1);
-        ensureOrder("TC-20261129-004", customerId, dn, "Trần Anh Tuấn", "0936778899",
+        ShopOrder ord5 = ensureOrder("TC-20261129-004", customerId, dn, "Trần Anh Tuấn", "0936778899",
                 "tuan.tran@example.com", "88 Nguyễn Văn Linh, Đà Nẵng", "PICKUP", "VNPAY", "PAID", "COMPLETED",
                 27990000L, 0L, null, "C02M3A7712VN", Instant.now().minus(5, ChronoUnit.DAYS),
                 mba13, 1);
@@ -238,7 +238,7 @@ public class CommerceDataSeeder {
         ensureReturn("RT-2026-017", ordCompleted, hn, "Trần Thu Hà", "Dell UltraSharp U2723QE 27\" 4K",
                 "Phát hiện 1 điểm sáng góc phải màn hình khi test tại nhà.", 13490000L, "APPROVED",
                 "Đã xác nhận lỗi tấm nền, duyệt đổi mới nguyên seal.", false);
-        ensureReturn("RT-2026-014", ordCompleted, hcm, "Lê Hoàng Nam", "MacBook Air 13\" M3 16GB/256GB",
+        ensureReturn("RT-2026-014", ord5, hcm, "Lê Hoàng Nam", "MacBook Air 13\" M3 16GB/256GB",
                 "Khách đổi nâng cấp sang MacBook Pro 14 M4 trong hạn 7 ngày.", 27990000L, "RESTOCKED",
                 "Máy còn mới 100%, đã nhập lại kho HCM-01.", true);
 

@@ -14,3 +14,6 @@ spring:
 app:
   jwt:
     secret: test-only-jwt-secret-key-at-least-32-characters-long!!
+  vnpay:
+    tmn-code: TESTTMN1
+    hash-secret: test-only-vnpay-hmac-sha512-secret-key-for-unit-tests

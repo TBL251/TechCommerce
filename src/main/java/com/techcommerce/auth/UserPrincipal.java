@@ -5,15 +5,21 @@ public record UserPrincipal(
         String email,
         String fullName,
         String role,
-        Long storeId
+        Long storeId,
+        int tokenVersion
 ) {
+    public UserPrincipal(Long id, String email, String fullName, String role, Long storeId) {
+        this(id, email, fullName, role, storeId, 0);
+    }
+
     public static UserPrincipal from(User user) {
         return new UserPrincipal(
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                user.getStoreId()
+                user.getStoreId(),
+                user.getTokenVersion()
         );
     }
 
@@ -35,5 +41,9 @@ public record UserPrincipal(
 
     public Long getStoreId() {
         return storeId;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 }

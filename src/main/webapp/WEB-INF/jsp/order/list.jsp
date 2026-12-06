@@ -102,7 +102,8 @@
                         <c:if test="${ord.returnEligible}">
                             <form id="ret-form-${ord.id}" action="${ctx}/orders/${ord.id}/return" method="post" class="hidden pt-3 border-t border-outline-variant/50 flex flex-col sm:flex-row gap-2 m-0">
                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                <input name="reason" type="text" required placeholder="Nhập lý do đổi trả trong 7 ngày (lỗi kỹ thuật, đổi cấu hình...)"
+                                <label for="ret-reason-${ord.id}" class="sr-only">Lý do đổi trả đơn <c:out value="${ord.orderCode}"/></label>
+                                <input id="ret-reason-${ord.id}" name="reason" type="text" required aria-label="Lý do đổi trả đơn <c:out value='${ord.orderCode}'/>" placeholder="Nhập lý do đổi trả trong 7 ngày (lỗi kỹ thuật, đổi cấu hình...)"
                                        class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
                                 <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
                                     Gửi yêu cầu thẩm định

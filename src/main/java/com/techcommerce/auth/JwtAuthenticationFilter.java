@@ -57,8 +57,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (tokenOpt.isPresent()) {
             Optional<UserPrincipal> principalOpt = jwtService.parseAccessToken(tokenOpt.get());
             if (principalOpt.isPresent()) {
-                Optional<User> userOpt = userRepository.findById(principalOpt.get().id());
-                if (userOpt.isPresent() && userOpt.get().isEnabled() && !userOpt.get().isCurrentlyLocked(now)) {
+                UserPrincipal tokenPrincipal = principalOpt.get();
+                Optional<User> userOpt = userRepository.findById(tokenPrincipal.id());
+                if (userOpt.isPresent()
+                        && userOpt.get().isEnabled()
+                        && !userOpt.get().isCurrentlyLocked(now)
+                        && userOpt.get().getTokenVersion() == tokenPrincipal.tokenVersion()) {
                     setSecurityContext(userOpt.get(), request);
                     return;
                 }
