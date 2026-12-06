@@ -32,9 +32,19 @@
                 <!-- Gallery (5 cols) -->
                 <div class="lg:col-span-5 space-y-3">
                     <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 space-y-3">
-                        <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
                             <span class="px-2.5 py-0.5 rounded-full tc-mint-pill font-semibold"><c:out value="${product.badgeText}"/></span>
-                            <span class="font-mono text-on-surface-variant">SKU: <c:out value="${product.sku}"/></span>
+                            <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
+                            <div class="ux u008 is-sm" data-copy-value="<c:out value='${product.sku}'/>" data-copied-label="Đã sao chép SKU">
+                                <div class="u008-box">
+                                    <code class="u008-code"><em>SKU</em><span class="u008-cmd"><c:out value="${product.sku}"/></span></code>
+                                    <button class="u008-btn" type="button" aria-label="Sao chép mã SKU">
+                                        <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                                        <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                                    </button>
+                                    <span class="u008-tip" role="status"></span>
+                                </div>
+                            </div>
                         </div>
                         <div class="rounded-xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
                             <img id="detail-main-img" src="<c:out value='${product.imageUrl}'/>" alt="<c:out value='${product.name}'/>" class="w-full h-full object-cover"/>
@@ -124,13 +134,27 @@
                                 <span class="material-symbols-outlined text-[17px]">compare_arrows</span><span>So sánh cấu hình</span>
                             </button>
                         </form>
-                        <form action="${ctx}/wishlist/toggle" method="post" class="m-0">
-                            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                            <input type="hidden" name="productId" value="${product.id}"/>
-                            <button type="submit" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-error border-0 bg-transparent p-0">
-                                <span class="material-symbols-outlined text-[17px]">favorite</span><span>Lưu yêu thích</span>
+                        <!-- Lucian UX/UI Prompt #022 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#022 -->
+                        <div class="ux u022" data-count="${product.reviewCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
+                            <button class="u022-btn" type="button" aria-pressed="false" aria-label="Lưu vào danh sách yêu thích">
+                                <span class="u022-ring" aria-hidden="true"></span>
+                                <span class="u022-dot" style="--a:0deg;--c:#FF4D6D;--c2:#FFB26B" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:51deg;--c:#3B82F6;--c2:#FF7A93" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:103deg;--c:#FFB547;--c2:#14B8A6" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:154deg;--c:#FF4D6D;--c2:#3B82F6" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:206deg;--c:#14B8A6;--c2:#FFB547" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:257deg;--c:#FF7A93;--c2:#3B82F6" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-dot" style="--a:309deg;--c:#3B82F6;--c2:#FF4D6D" aria-hidden="true"><i></i><i></i></span>
+                                <span class="u022-heart" aria-hidden="true">
+                                    <svg viewBox="0 0 52 52">
+                                        <defs><linearGradient id="u022-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A93"/><stop offset="1" stop-color="#F0264D"/></linearGradient></defs>
+                                        <path class="u022-f" d="M26 45S5 33 5 18.5C5 11.6 10.4 7 16.4 7c4.3 0 7.6 2.3 9.6 5.6C28 9.3 31.3 7 35.6 7 41.6 7 47 11.6 47 18.5 47 33 26 45 26 45z"/>
+                                        <path class="u022-o" d="M26 45S5 33 5 18.5C5 11.6 10.4 7 16.4 7c4.3 0 7.6 2.3 9.6 5.6C28 9.3 31.3 7 35.6 7 41.6 7 47 11.6 47 18.5 47 33 26 45 26 45z"/>
+                                    </svg>
+                                </span>
                             </button>
-                        </form>
+                            <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${product.reviewCount}"/></span><span></span></span> yêu thích</p>
+                        </div>
                     </div>
                 </div>
             </div>

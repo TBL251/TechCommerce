@@ -10,6 +10,14 @@
 
 <!-- Stitch 11 Checkout Layout wired to Real POST /checkout DB Order Creation -->
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 -->
+    <div class="max-w-lg mx-auto">
+        <div class="ux u444" data-steps="Giỏ hàng|Thanh toán|Hoàn tất" data-current="1" data-links="${ctx}/cart|${ctx}/checkout|${ctx}/order/success">
+            <ol class="u444-st" aria-label="Tiến trình đặt hàng"></ol>
+            <p class="u444-live" role="status"></p>
+        </div>
+    </div>
+
     <div class="flex items-center justify-between flex-wrap gap-2">
         <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface mb-0">Thanh toán đơn hàng</h1>
         <a href="${ctx}/cart" class="text-xs font-semibold text-primary text-decoration-none hover:underline">← Quay lại giỏ hàng</a>
@@ -21,24 +29,26 @@
 
         <!-- Left Form (8 cols) -->
         <div class="lg:col-span-8 space-y-5">
-            <!-- 1. Hình thức nhận hàng -->
+            <!-- 1. Hình thức nhận hàng (Lucian #443 radio cards) -->
             <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-4">
                 <h2 class="text-sm font-headline font-bold text-on-surface mb-0">1. Hình thức nhận hàng</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 cursor-pointer flex items-start gap-3">
-                        <input type="radio" name="fulfillmentType" value="PICKUP" checked class="mt-0.5 accent-[#2563EB]">
-                        <div class="text-xs">
-                            <div class="font-semibold text-on-surface">Nhận tại quầy chi nhánh (15 phút)</div>
-                            <div class="text-on-surface-variant mt-0.5">Kiểm tra nguyên seal trực tiếp, miễn phí giữ máy 24 giờ.</div>
-                        </div>
-                    </label>
-                    <label class="p-4 rounded-xl border border-outline-variant hover:border-primary cursor-pointer flex items-start gap-3">
-                        <input type="radio" name="fulfillmentType" value="DELIVERY" class="mt-0.5 accent-[#2563EB]">
-                        <div class="text-xs">
-                            <div class="font-semibold text-on-surface">Giao tận nơi tiêu chuẩn</div>
-                            <div class="text-on-surface-variant mt-0.5">Giao nội thành trong 2 giờ, miễn phí vận chuyển.</div>
-                        </div>
-                    </label>
+                <!-- Lucian UX/UI Prompt #443 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#443 -->
+                <div class="ux u443">
+                    <div class="u443-ls" role="radiogroup" aria-label="Hình thức nhận hàng">
+                        <i class="u443-ring" aria-hidden="true"></i>
+                        <label class="u443-c is-sel">
+                            <input type="radio" name="fulfillmentType" value="PICKUP" checked>
+                            <span class="u443-mk is-pickup" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6"/></svg></span>
+                            <span class="u443-nm"><b>Nhận tại quầy chi nhánh (15 phút)</b><small>Kiểm tra nguyên seal trực tiếp, miễn phí giữ máy 24 giờ.</small></span>
+                            <span class="u443-rd" aria-hidden="true"></span>
+                        </label>
+                        <label class="u443-c">
+                            <input type="radio" name="fulfillmentType" value="DELIVERY">
+                            <span class="u443-mk is-delivery" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 4h14v11H1zM15 8h4l3 4v3h-7z"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="18.5" cy="17.5" r="2"/></svg></span>
+                            <span class="u443-nm"><b>Giao tận nơi tiêu chuẩn</b><small>Giao nội thành trong 2 giờ, miễn phí vận chuyển.</small></span>
+                            <span class="u443-rd" aria-hidden="true"></span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -73,24 +83,26 @@
                 </div>
             </div>
 
-            <!-- 2. Phương thức thanh toán -->
+            <!-- 2. Phương thức thanh toán (Lucian #443 radio cards) -->
             <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-4">
                 <h2 class="text-sm font-headline font-bold text-on-surface mb-0">2. Phương thức thanh toán</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="p-4 rounded-xl border-2 border-secondary bg-secondary-container/40 cursor-pointer flex items-start gap-3">
-                        <input type="radio" name="paymentMethod" value="VNPAY" checked class="mt-0.5 accent-[#14B8A6]">
-                        <div class="text-xs">
-                            <div class="font-semibold text-on-surface">VNPay QR / Thẻ nội địa</div>
-                            <div class="text-on-surface-variant mt-0.5">Xác nhận tự động, ưu tiên giữ tồn kho ngay lập tức.</div>
-                        </div>
-                    </label>
-                    <label class="p-4 rounded-xl border border-outline-variant hover:border-primary cursor-pointer flex items-start gap-3">
-                        <input type="radio" name="paymentMethod" value="COD" class="mt-0.5 accent-[#2563EB]">
-                        <div class="text-xs">
-                            <div class="font-semibold text-on-surface">Thanh toán tại quầy / COD</div>
-                            <div class="text-on-surface-variant mt-0.5">Kiểm tra thiết bị rồi thanh toán tiền mặt hoặc thẻ.</div>
-                        </div>
-                    </label>
+                <!-- Lucian UX/UI Prompt #443 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#443 -->
+                <div class="ux u443">
+                    <div class="u443-ls" role="radiogroup" aria-label="Phương thức thanh toán">
+                        <i class="u443-ring" aria-hidden="true"></i>
+                        <label class="u443-c is-sel">
+                            <input type="radio" name="paymentMethod" value="VNPAY" checked>
+                            <span class="u443-mk is-vnpay" aria-hidden="true">VNPay</span>
+                            <span class="u443-nm"><b>VNPay QR / Thẻ nội địa</b><small>Xác nhận tự động, ưu tiên giữ tồn kho ngay lập tức.</small></span>
+                            <span class="u443-rd" aria-hidden="true"></span>
+                        </label>
+                        <label class="u443-c">
+                            <input type="radio" name="paymentMethod" value="COD">
+                            <span class="u443-mk is-cod" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+                            <span class="u443-nm"><b>Thanh toán tại quầy / COD</b><small>Kiểm tra thiết bị rồi thanh toán tiền mặt hoặc thẻ.</small></span>
+                            <span class="u443-rd" aria-hidden="true"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -117,11 +129,16 @@
                     <dd class="font-mono font-bold text-primary mb-0"><c:out value="${totalFormatted}"/></dd>
                 </div>
             </dl>
-            <button type="submit" ${empty cartLines ? 'disabled' : ''}
-                    class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 shadow-sm transition-colors">
-                <span class="material-symbols-outlined text-[18px]">lock</span>
-                <span>Xác nhận đặt hàng</span>
-            </button>
+            <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+            <div class="ux u438" data-busy-text="Đang tạo đơn hàng…">
+                <button type="submit" ${empty cartLines ? 'disabled' : ''} class="u438-b" data-s="idle">
+                    <span class="u438-l"><span class="material-symbols-outlined text-[18px]">lock</span><span>Xác nhận đặt hàng</span></span>
+                    <i class="u438-sp" aria-hidden="true"></i>
+                    <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                    <i class="u438-ring" aria-hidden="true"></i>
+                </button>
+                <p class="u438-live" role="status"></p>
+            </div>
         </aside>
     </form>
 </div>
