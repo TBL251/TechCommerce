@@ -1,132 +1,183 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <title>Thanh toán &amp; Nhận hàng - TechCommerce</title>
+    <title>Đặt hàng & Thanh toán - TechCommerce</title>
+    
 </head>
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-
-<section class="w-full py-6 sm:py-8 px-4 sm:px-6 lg:px-8 bg-surface">
-    <div class="max-w-7xl mx-auto space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Thanh toán đơn hàng</h1>
-                <p class="text-xs text-on-surface-variant mb-0">Chọn nhận tại chi nhánh sau 15 phút hoặc giao hàng tận nơi, thanh toán qua VNPay QR hoặc COD.</p>
-            </div>
-            <a href="${ctx}/cart" class="text-xs font-semibold text-primary text-decoration-none hover:underline">← Quay lại giỏ hàng</a>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Left Form -->
-            <div class="lg:col-span-8 space-y-5">
-                <!-- 1. Fulfillment Method -->
-                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-5 space-y-4">
-                    <h2 class="text-sm font-headline font-bold text-on-surface mb-0">1. Hình thức nhận hàng</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 cursor-pointer flex items-start gap-3">
-                            <input type="radio" name="fulfillment" value="PICKUP" checked class="mt-0.5 accent-[#3B82F6]">
-                            <div class="text-xs">
-                                <div class="font-semibold text-on-surface">Nhận tại chi nhánh (15 phút)</div>
-                                <div class="text-on-surface-variant mt-0.5">Kiểm tra seal trực tiếp tại quầy, miễn phí giữ máy 24 giờ.</div>
-                            </div>
-                        </label>
-                        <label class="p-4 rounded-xl border border-surface-container-high hover:border-primary cursor-pointer flex items-start gap-3">
-                            <input type="radio" name="fulfillment" value="DELIVERY" class="mt-0.5 accent-[#3B82F6]">
-                            <div class="text-xs">
-                                <div class="font-semibold text-on-surface">Giao tận nơi tiêu chuẩn</div>
-                                <div class="text-on-surface-variant mt-0.5">Giao nội thành trong 2 giờ, miễn phí đơn từ 5.000.000đ.</div>
-                            </div>
-                        </label>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <label for="pickup-branch" class="block text-xs font-semibold text-on-surface mb-1">Chi nhánh phục vụ</label>
-                            <select id="pickup-branch"
-                                    class="w-full h-10 px-3 rounded-xl border border-surface-container-high bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
-                                <c:forEach var="st" items="${stores}">
-                                    <option value="${st.code}" ${not empty currentStore && currentStore.id == st.id ? 'selected' : ''}>
-                                        <c:out value="${st.code}"/> · <c:out value="${st.name}"/> (<c:out value="${st.city}"/>)
-                                    </option>
-                                </c:forEach>
-                                <c:if test="${empty stores}">
-                                    <option value="HN-01">HN-01 · Chi nhánh Cầu Giấy (Hà Nội)</option>
-                                    <option value="HCM-01">HCM-01 · Chi nhánh Quận 1 (TP.HCM)</option>
-                                    <option value="DN-01">DN-01 · Chi nhánh Hải Châu (Đà Nẵng)</option>
-                                </c:if>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="receiver-phone" class="block text-xs font-semibold text-on-surface mb-1">Số điện thoại nhận thông báo</label>
-                            <input id="receiver-phone" type="tel" value="0912345678"
-                                   class="w-full h-10 px-3 rounded-xl border border-surface-container-high bg-surface font-mono text-xs text-on-surface focus:outline-none focus:border-primary">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Payment Method -->
-                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-5 space-y-4">
-                    <h2 class="text-sm font-headline font-bold text-on-surface mb-0">2. Phương thức thanh toán</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="p-4 rounded-xl border-2 border-secondary bg-secondary-container/50 cursor-pointer flex items-start gap-3">
-                            <input type="radio" name="paymentMethod" value="VNPAY" checked class="mt-0.5 accent-[#14B8A6]">
-                            <div class="text-xs">
-                                <div class="font-semibold text-on-surface">VNPay QR / Thẻ nội địa</div>
-                                <div class="text-on-surface-variant mt-0.5">Xác nhận tự động tức thì, ưu tiên giữ máy ngay.</div>
-                            </div>
-                        </label>
-                        <label class="p-4 rounded-xl border border-surface-container-high hover:border-primary cursor-pointer flex items-start gap-3">
-                            <input type="radio" name="paymentMethod" value="COD" class="mt-0.5 accent-[#3B82F6]">
-                            <div class="text-xs">
-                                <div class="font-semibold text-on-surface">Thanh toán tại quầy / COD</div>
-                                <div class="text-on-surface-variant mt-0.5">Thanh toán tiền mặt hoặc quẹt thẻ khi kiểm tra xong thiết bị.</div>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Order Summary -->
-            <aside class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high p-5 space-y-4">
-                <h2 class="text-base font-headline font-bold text-on-surface mb-0">Đơn hàng của bạn</h2>
-                <div class="divide-y divide-surface-container text-xs">
-                    <c:forEach var="item" items="${checkoutItems}">
-                        <div class="py-2.5 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="font-semibold text-on-surface truncate"><c:out value="${item.name()}"/></div>
-                                <div class="font-mono text-[11px] text-on-surface-variant"><c:out value="${item.sku()}"/> × 1</div>
-                            </div>
-                            <span class="font-mono font-semibold text-on-surface shrink-0"><c:out value="${item.priceText()}"/></span>
-                        </div>
-                    </c:forEach>
-                </div>
-
-                <dl class="space-y-2 text-xs pt-2 border-t border-surface-container mb-0">
-                    <div class="flex justify-between">
-                        <dt class="text-on-surface-variant font-normal">Tạm tính</dt>
-                        <dd class="font-mono font-semibold text-on-surface mb-0">53.880.000đ</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-on-surface-variant font-normal">Mã TECH500</dt>
-                        <dd class="font-mono font-semibold text-secondary mb-0">-500.000đ</dd>
-                    </div>
-                    <div class="flex justify-between pt-2 border-t border-surface-container text-sm">
-                        <dt class="font-headline font-bold text-on-surface">Thanh toán</dt>
-                        <dd class="font-mono font-bold text-primary mb-0">53.380.000đ</dd>
-                    </div>
-                </dl>
-
-                <a href="${ctx}/order/success?orderCode=TC-2026-0842"
-                   class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm text-decoration-none transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">lock</span>
-                    <span>Xác nhận đặt hàng</span>
-                </a>
-                <p class="text-[11px] text-on-surface-variant text-center mb-0">Đổi trả trực tuyến miễn phí trong 7 ngày nếu lỗi NSX.</p>
-            </aside>
-        </div>
-    </div>
+<div class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+<div class="mb-6">
+<h1 class="font-headline-md text-headline-md text-on-surface">Thanh toán</h1>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-5">
+<!-- Card 1: Phương thức nhận hàng -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h2 class="font-title-md text-title-md text-on-surface mb-4">1. Phương thức nhận hàng</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+<!-- Option A (Selected) -->
+<button class="text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex flex-col justify-between gap-2.5" id="delivery-pickup" onclick="selectDelivery('pickup')" type="button">
+<div class="flex items-start justify-between gap-2 w-full">
+<span class="font-label-lg text-label-lg text-on-surface">Nhận tại quầy sau 15 phút</span>
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="inline-flex items-center self-start px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+                Miễn phí · Giữ hàng tại HN-01 Cầu Giấy
+              </span>
+</button>
+<!-- Option B (Unselected) -->
+<button class="text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex flex-col justify-between gap-2.5" id="delivery-ship" onclick="selectDelivery('ship')" type="button">
+<div class="flex items-start justify-between gap-2 w-full">
+<span class="font-label-lg text-label-lg text-on-surface">Giao hàng tận nơi</span>
+<span class="material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Từ sổ địa chỉ đã lưu</span>
+</button>
+</div>
+<!-- Compact Recipient Row -->
+<div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+<span>Nguyễn Minh Anh · 0912 345 678 · Nhận tại 128 Xuân Thủy, Cầu Giấy (HN-01)</span>
+</div>
 </section>
+<!-- Card 2: Phương thức thanh toán -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h2 class="font-title-md text-title-md text-on-surface mb-4">2. Phương thức thanh toán</h2>
+<div class="flex flex-col gap-3">
+<!-- VNPay (Selected) -->
+<button class="w-full text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex items-center justify-between gap-4" id="pay-vnpay" onclick="selectPayment('vnpay')" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">radio_button_checked</span>
+<span class="font-label-lg text-label-lg text-on-surface">Thanh toán trực tuyến VNPay</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-md bg-primary-fixed text-primary font-label-sm text-label-sm">VNPay</span>
+</button>
+<!-- COD (Unselected) -->
+<button class="w-full text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex items-center justify-between gap-4" id="pay-cod" onclick="selectPayment('cod')" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
+<span class="font-label-lg text-label-lg text-on-surface">Thanh toán khi nhận hàng (COD)</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Card 3: Ghi chú đơn hàng -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<label class="block font-title-md text-title-md text-on-surface mb-3" for="order-note">Ghi chú đơn hàng</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary focus:border-primary focus:bg-surface-container-lowest transition-all" id="order-note" placeholder="Ghi chú xuất hóa đơn VAT hoặc giờ ghé quầy..." type="text"/>
+</section>
+</div>
+<!-- Right Column (5 cols) -->
+<aside class="lg:col-span-5">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sticky top-[92px]">
+<h2 class="font-title-lg text-title-lg text-on-surface mb-4">Tóm tắt đơn hàng</h2>
+<!-- Compact List of 2 Items -->
+<div class="divide-y divide-outline-variant/60 mb-5">
+<div class="py-3 flex items-center justify-between gap-4">
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg text-on-surface truncate">1× MacBook Air 13" M3</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">8GB / 256GB · Midnight</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface shrink-0">27.990.000₫</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-4">
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg text-on-surface truncate">1× Logitech MX Master 3S</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Graphite · Không dây</p>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface shrink-0">2.490.000₫</span>
+</div>
+</div>
+<!-- Cost Breakdown -->
+<div class="border-t border-outline-variant pt-4 space-y-2.5 mb-6">
+<div class="flex items-center justify-between font-body-md text-body-md text-on-surface-variant">
+<span>Tạm tính</span>
+<span class="text-on-surface">30.480.000₫</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md text-on-surface-variant">
+<span>Phí giao hàng</span>
+<span class="text-secondary font-medium">Miễn phí</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md text-on-surface-variant">
+<span>Mã TECH500K</span>
+<span class="text-secondary font-medium">-500.000₫</span>
+</div>
+<div class="border-t border-outline-variant pt-3 mt-3 flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Tổng thanh toán</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">29.980.000₫</span>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full py-3.5 px-6 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors flex items-center justify-center gap-2" id="checkout-cta" type="button">
+<span>Xác nhận &amp; Thanh toán VNPay</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</aside>
+</div>
+</div>
+<script>
+    function selectDelivery(type) {
+      const pickup = document.getElementById('delivery-pickup');
+      const ship = document.getElementById('delivery-ship');
+      const pickupIcon = pickup.querySelector('.material-symbols-outlined');
+      const shipIcon = ship.querySelector('.material-symbols-outlined');
+
+      if (type === 'pickup') {
+        pickup.className = 'text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex flex-col justify-between gap-2.5';
+        ship.className = 'text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex flex-col justify-between gap-2.5';
+        pickupIcon.textContent = 'check_circle';
+        pickupIcon.className = 'material-symbols-outlined text-primary text-[20px]';
+        pickupIcon.style.fontVariationSettings = "'FILL' 1";
+        shipIcon.textContent = 'radio_button_unchecked';
+        shipIcon.className = 'material-symbols-outlined text-outline-variant text-[20px]';
+        shipIcon.style.fontVariationSettings = "'FILL' 0";
+      } else {
+        ship.className = 'text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex flex-col justify-between gap-2.5';
+        pickup.className = 'text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex flex-col justify-between gap-2.5';
+        shipIcon.textContent = 'check_circle';
+        shipIcon.className = 'material-symbols-outlined text-primary text-[20px]';
+        shipIcon.style.fontVariationSettings = "'FILL' 1";
+        pickupIcon.textContent = 'radio_button_unchecked';
+        pickupIcon.className = 'material-symbols-outlined text-outline-variant text-[20px]';
+        pickupIcon.style.fontVariationSettings = "'FILL' 0";
+      }
+    }
+
+    function selectPayment(method) {
+      const vnpay = document.getElementById('pay-vnpay');
+      const cod = document.getElementById('pay-cod');
+      const vnpayIcon = vnpay.querySelector('.material-symbols-outlined');
+      const codIcon = cod.querySelector('.material-symbols-outlined');
+      const cta = document.getElementById('checkout-cta').querySelector('span:first-child');
+
+      if (method === 'vnpay') {
+        vnpay.className = 'w-full text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex items-center justify-between gap-4';
+        cod.className = 'w-full text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex items-center justify-between gap-4';
+        vnpayIcon.textContent = 'radio_button_checked';
+        vnpayIcon.className = 'material-symbols-outlined text-primary text-[20px]';
+        vnpayIcon.style.fontVariationSettings = "'FILL' 1";
+        codIcon.textContent = 'radio_button_unchecked';
+        codIcon.className = 'material-symbols-outlined text-outline-variant text-[20px]';
+        codIcon.style.fontVariationSettings = "'FILL' 0";
+        cta.textContent = 'Xác nhận & Thanh toán VNPay';
+      } else {
+        cod.className = 'w-full text-left p-4 rounded-xl border-2 border-primary bg-primary-fixed/40 transition-all flex items-center justify-between gap-4';
+        vnpay.className = 'w-full text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-outline transition-all flex items-center justify-between gap-4';
+        codIcon.textContent = 'radio_button_checked';
+        codIcon.className = 'material-symbols-outlined text-primary text-[20px]';
+        codIcon.style.fontVariationSettings = "'FILL' 1";
+        vnpayIcon.textContent = 'radio_button_unchecked';
+        vnpayIcon.className = 'material-symbols-outlined text-outline-variant text-[20px]';
+        vnpayIcon.style.fontVariationSettings = "'FILL' 0";
+        cta.textContent = 'Xác nhận đặt hàng (COD)';
+      }
+    }
+  </script>
 </body>
 </html>

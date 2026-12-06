@@ -163,6 +163,49 @@
             </div>
         </c:if>
 
+        <!-- Recently Viewed Strip (Stitch 01) -->
+        <div class="space-y-4">
+            <h2 class="text-lg font-headline font-bold text-on-surface tracking-tight mb-0">Bạn vừa xem</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                   href="${pageContext.request.contextPath}/products/detail">
+                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Sony WH-1000XM5" loading="lazy"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfTM4Cj-GTvGCG6BgW9umSixNz9rOleH716qpCP8GjZP0U9yhDMlPFpirf0kiZPTRP9kEcK5NQMhkAyqmfxtuLk7hTCsVqeGjmiMCeRjjQHkGwoYnsNvP35gm_X00ZpeevQVDgSpY2ZTDXvWD4R5_liZ1qrAW02uiDi2vwl2aNv7xqBIJdGnW2XcFE9KHzQ9wQVgDTCcS4bwyLIYotQpUjQvYk4SNJmhAPuLlGAVtZbw4QOlsxPznTSJDjb5BTyTk"/>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Sony WH-1000XM5</p>
+                        <p class="font-mono text-xs text-primary font-semibold mb-0">6.490.000₫</p>
+                    </div>
+                </a>
+                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                   href="${pageContext.request.contextPath}/products/detail">
+                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Keychron K2 Pro" loading="lazy"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxngLEholPwlYkFGeHB9uQtmdpi1n-eMaxHl_-nvGXxE3-dlJJglukhQlEq7GMX4uMVVjdqWODI6c1bpaT2ySf-UBWbOZJc1uAsC_lAWL9gI8zIArtv17GTcNXOUcOegD8z6RcdK_usNjUO6SNbuGpAjMBVNfpKpiMTi8Xgz-xQYgjOjZN2fk6-Ia2AkzCHNIT5VmcKb_StU1aHL3NkRcm7PIdip8fzSGJUXXN-Sf1QPlJwxQgh3utiYnVuYpefQc"/>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Keychron K2 Pro</p>
+                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.390.000₫</p>
+                    </div>
+                </a>
+                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                   href="${pageContext.request.contextPath}/products/detail">
+                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Logitech MX Master 3S" loading="lazy"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuAj0FKfdjwE7Jqh28RD6tXwYbnKCDJu-yPiUWFekJDzb1p0x42RitJls7qMfasaaExOO09FEDVVeaFb3BsiEETFv8HP9-34AUgYrBQadRohCPeSkHgYabbDDidR4KhB7pjHLuKOAtdxyaQaeHE9Cf3MogvlTI3u7_u-1uM9RMLh_lDCi07WPHXYPNEJ2TRdmp5RcA4i12wP8mfSjrRcdwha4q5Ju1PhPnPEapr211zotPOEuw7QvkQumPxqxl2ZscA"/>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Logitech MX Master 3S</p>
+                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.290.000₫</p>
+                    </div>
+                </a>
+                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                   href="${pageContext.request.contextPath}/products/detail">
+                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Samsung T7 Shield 1TB" loading="lazy"
+                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFmD1Y66HyZmkjfn47K7OiwTKHlnJRsR61kJsIZyqZmGOh5KhdvZEQgKvbo2fnLHo5TNGFCF0thQzZz6Oy19fzTpzTVpWumValKo3SUAoLaF78Cr-9kBFQuPcQCceucEt_kaCNoRCB1pUh498j4Y1G_zvtM3jQ-sw0uDCn4UXPNIlQYSWFzz2ozZzrH5OnfUJppnc3iJtZB1BaI9despaN3C3JXNOZRstKIUzPTIs5faPgyyZBxBUu_cx15jgiHfE"/>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Samsung T7 Shield 1TB</p>
+                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.590.000₫</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
         <!-- Showroom Network + Lucian #039 Sliding Pill Region Filter -->
         <div class="space-y-5" id="showroom-network">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
