@@ -28,8 +28,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="${pageContext.request.contextPath}/assets/js/tailwind-config.js?v=5.0"></script>
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.0" rel="stylesheet">
     <sitemesh:write property="head"/>
 </head>
 <body class="bg-surface font-body text-on-surface min-h-screen flex flex-col antialiased">
@@ -61,18 +61,19 @@
                href="${ctx}/stores">
                 Hệ thống chi nhánh
             </a>
-            <a class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-primary-fixed text-decoration-none transition-colors"
+            <a class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-primary-fixed text-decoration-none transition-colors whitespace-nowrap shrink-0"
                href="${ctx}/">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                <span>Về trang chủ</span>
+                <span class="hidden sm:inline">Về trang chủ</span>
+                <span class="sm:hidden">Trang chủ</span>
             </a>
         </div>
     </div>
 </header>
 
 <main id="auth-main-content" class="w-full flex-1 flex items-center justify-center bg-surface px-4 sm:px-6 py-8 sm:py-10 relative overflow-hidden">
-    <div class="absolute -top-24 -left-24 w-80 h-80 bg-primary-fixed/70 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-tertiary-fixed/60 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-primary-fixed/70 dark:bg-primary/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-tertiary-fixed/60 dark:bg-tertiary/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="w-full max-w-md mx-auto relative z-10">
         <div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high p-5 sm:p-8">
@@ -93,7 +94,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=4.0"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.0"></script>
 <script>
     (function () {
         const key = 'tc_scroll_' + location.pathname + location.search;
