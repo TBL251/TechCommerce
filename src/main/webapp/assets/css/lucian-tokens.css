@@ -1,0 +1,78 @@
+/* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+   Mapped to TechCommerce Soft Sky Blue (#3B82F6) + Mint Teal (#14B8A6) theme tokens (light & dark). */
+:root {
+  color-scheme: light;
+  --ux-page: var(--tc-bg, #F8FAFC);
+  --ux-surface: var(--tc-surface, #FFFFFF);
+  --ux-surface-2: var(--tc-surface-subtle, #F1F5F9);
+  --ux-surface-3: var(--tc-surface-hover, #E2E8F0);
+  --ux-ink: var(--tc-ink, #0F172A);
+  --ux-ink-2: var(--tc-ink-secondary, #475569);
+  --ux-ink-3: var(--tc-ink-muted, #64748B);
+  --ux-line: rgba(15, 23, 42, 0.08);
+  --ux-line-2: rgba(15, 23, 42, 0.15);
+  --ux-accent: var(--tc-primary, #3B82F6);
+  --ux-accent-2: var(--tc-primary-hover, #2563EB);
+  --ux-accent-soft: rgba(59, 130, 246, 0.14);
+  --ux-accent-ink: #FFFFFF;
+  --ux-mint: var(--tc-accent, #14B8A6);
+  --ux-warn: var(--tc-warning, #F59E0B);
+  --ux-danger: var(--tc-danger, #EF4444);
+  --ux-glass: rgba(255, 255, 255, 0.72);
+  --ux-glass-line: rgba(255, 255, 255, 0.9);
+  --ux-shadow: rgba(15, 23, 42, 0.1);
+  --ux-shadow-strong: rgba(15, 23, 42, 0.22);
+  --ux-grad: linear-gradient(120deg, #3B82F6, #06B6D4 55%, #14B8A6);
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+}
+
+:root[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+  --ux-page: var(--tc-bg, #0B1220);
+  --ux-surface: var(--tc-surface, #111A2E);
+  --ux-surface-2: var(--tc-surface-subtle, #18233A);
+  --ux-surface-3: var(--tc-surface-hover, #24324E);
+  --ux-ink: var(--tc-ink, #F1F5F9);
+  --ux-ink-2: var(--tc-ink-secondary, #CBD5E1);
+  --ux-ink-3: var(--tc-ink-muted, #94A3B8);
+  --ux-line: rgba(255, 255, 255, 0.09);
+  --ux-line-2: rgba(255, 255, 255, 0.17);
+  --ux-accent: #60A5FA;
+  --ux-accent-2: #38BDF8;
+  --ux-accent-soft: rgba(96, 165, 250, 0.18);
+  --ux-accent-ink: #0B1220;
+  --ux-mint: #2DD4BF;
+  --ux-warn: #FBBF24;
+  --ux-danger: #F87171;
+  --ux-glass: rgba(17, 26, 46, 0.72);
+  --ux-glass-line: rgba(255, 255, 255, 0.15);
+  --ux-shadow: rgba(0, 0, 0, 0.45);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  --ux-grad: linear-gradient(120deg, #60A5FA, #38BDF8 55%, #2DD4BF);
+}
+
+.ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+.ux {
+  font-family: var(--tc-font-sans, "Be Vietnam Pro", system-ui, -apple-system, sans-serif);
+  color: var(--ux-ink);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.01em;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+:where(.ux) :is(button, input, textarea, select) { font: inherit; color: inherit; }
+:where(.ux) button { cursor: pointer; }
+.ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+.ux [hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ux, .ux *, .ux *::before, .ux *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

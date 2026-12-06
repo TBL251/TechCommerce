@@ -5,8 +5,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f9fb">
+    <meta name="theme-color" content="#F8FAFC">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v3h-5.5v10h-3V14H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2314B8A6'/%3E%3C/svg%3E">
     <title><sitemesh:write property="title" default="Tài khoản - TechCommerce"/></title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('tc-theme');
+                if (t === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,53 +32,33 @@
             theme: {
                 extend: {
                     colors: {
-                        "on-primary-fixed": "#001945",
-                        "tertiary-container": "#006545",
-                        "secondary-container": "#dde2f8",
-                        "secondary-fixed-dim": "#c1c6db",
-                        "secondary": "#585e70",
-                        "on-primary-fixed-variant": "#00419c",
-                        "on-tertiary-fixed": "#002114",
-                        "on-primary": "#ffffff",
-                        "on-secondary-fixed": "#151b2b",
-                        "surface-bright": "#f7f9fb",
-                        "surface-variant": "#e0e3e5",
-                        "surface-container-highest": "#e0e3e5",
-                        "tertiary": "#004b32",
-                        "on-primary-container": "#bcceff",
-                        "inverse-primary": "#b0c6ff",
-                        "inverse-surface": "#2d3133",
-                        "surface-container-high": "#e6e8ea",
-                        "error-container": "#ffdad6",
-                        "primary-container": "#0f52ba",
-                        "on-tertiary-fixed-variant": "#005137",
-                        "on-surface": "#191c1e",
-                        "error": "#ba1a1a",
-                        "surface-tint": "#1d59c1",
-                        "surface-container-low": "#f2f4f6",
-                        "inverse-on-surface": "#eff1f3",
-                        "surface-container": "#eceef0",
-                        "secondary-fixed": "#dde2f8",
-                        "surface": "#f7f9fb",
-                        "on-tertiary": "#ffffff",
-                        "on-error-container": "#93000a",
-                        "primary-fixed-dim": "#b0c6ff",
-                        "on-secondary-container": "#5e6476",
-                        "surface-container-lowest": "#ffffff",
-                        "primary": "#003c90",
-                        "outline": "#737784",
-                        "tertiary-fixed": "#85f8c4",
-                        "outline-variant": "#c3c6d5",
-                        "primary-fixed": "#d9e2ff",
-                        "on-tertiary-container": "#70e4b1",
-                        "on-error": "#ffffff",
-                        "on-secondary-fixed-variant": "#414658",
-                        "on-secondary": "#ffffff",
-                        "tertiary-fixed-dim": "#68dba9",
-                        "surface-dim": "#d8dadc",
-                        "background": "#f7f9fb",
-                        "on-surface-variant": "#434653",
-                        "on-background": "#191c1e"
+                        "primary": "#2563EB",
+                        "primary-container": "#3B82F6",
+                        "on-primary": "#FFFFFF",
+                        "primary-fixed": "#EFF6FF",
+                        "primary-fixed-dim": "#DBEAFE",
+                        "on-primary-fixed": "#1D4ED8",
+                        "secondary": "#14B8A6",
+                        "secondary-container": "#F0FDFA",
+                        "on-secondary": "#FFFFFF",
+                        "tertiary": "#0F766E",
+                        "tertiary-container": "#14B8A6",
+                        "tertiary-fixed": "#CCFBF1",
+                        "on-tertiary": "#FFFFFF",
+                        "on-tertiary-fixed": "#0F766E",
+                        "surface": "#F8FAFC",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F1F5F9",
+                        "surface-container": "#E2E8F0",
+                        "surface-container-high": "#E2E8F0",
+                        "background": "#F8FAFC",
+                        "on-surface": "#0F172A",
+                        "on-surface-variant": "#475569",
+                        "outline": "#64748B",
+                        "error": "#EF4444",
+                        "error-container": "#FEF2F2",
+                        "on-error": "#FFFFFF",
+                        "on-error-container": "#B91C1C"
                     },
                     fontFamily: {
                         headline: ["Be Vietnam Pro", "sans-serif"],
@@ -79,42 +71,73 @@
             }
         };
     </script>
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=3.2" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
     <sitemesh:write property="head"/>
 </head>
 <body class="bg-surface font-body text-on-surface min-h-screen flex flex-col antialiased">
 <a href="#auth-main-content" class="skip-link visually-hidden-focusable">Chuyển tới biểu mẫu</a>
 
-<!-- Stitch Minimal Glass Header -->
-<header class="sticky top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-container-high">
-    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
-        <a class="flex items-center gap-2.5 text-on-surface text-decoration-none" href="${pageContext.request.contextPath}/" translate="no">
-            <div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-white shadow-sm">
-                <span class="material-symbols-outlined text-[20px]">memory</span>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+
+<!-- Unified Light Auth Header -->
+<header class="sticky top-0 w-full z-50 tc-shell-bar border-b">
+    <div class="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <a class="flex items-center text-on-surface text-decoration-none" href="${ctx}/" translate="no">
+            <span class="text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+        </a>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 -->
+            <div class="ux u447" title="Chuyển chế độ Sáng / Tối">
+                <div class="u447-stage">
+                    <button type="button" class="u447-b" role="switch" aria-checked="false" aria-label="Chuyển chế độ sáng tối">
+                        <span class="u447-sky"></span>
+                        <span class="u447-ngt"></span>
+                        <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true"><path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/><path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/><path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/><path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/><circle cx="7" cy="31" r="1.3"/><circle cx="50" cy="42" r="1.1"/><circle cx="68" cy="10" r="1.3"/><circle cx="36" cy="51" r="1"/><circle cx="76" cy="38" r="1"/></svg>
+                        <span class="u447-halo"><i></i><i></i><i></i></span>
+                        <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true"><g fill="#CFE7FF"><circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/></g><g fill="#FFFFFF"><circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/></g></svg>
+                        <span class="u447-th"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="22" cy="24" r="6.5"/><circle cx="40" cy="38" r="8"/><circle cx="39" cy="18" r="3.6"/></svg></span>
+                    </button>
+                </div>
             </div>
-            <span class="text-lg font-headline font-bold tracking-tight text-on-surface">TechCommerce</span>
-        </a>
-        <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-decoration-none transition-colors"
-           href="${pageContext.request.contextPath}/">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Về trang chủ</span>
-        </a>
+            <a class="hidden sm:inline-flex items-center px-3 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low text-decoration-none transition-colors"
+               href="${ctx}/stores">
+                Hệ thống chi nhánh
+            </a>
+            <a class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold text-primary hover:bg-primary-fixed text-decoration-none transition-colors"
+               href="${ctx}/">
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span>Về trang chủ</span>
+            </a>
+        </div>
     </div>
 </header>
 
-<main id="auth-main-content" class="w-full flex-1 flex items-center justify-center bg-surface px-4 sm:px-6 py-10 relative overflow-hidden">
-    <div class="absolute -top-24 -left-24 w-80 h-80 bg-primary-fixed/30 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-tertiary-fixed/25 rounded-full blur-3xl pointer-events-none"></div>
+<main id="auth-main-content" class="w-full flex-1 flex items-center justify-center bg-surface px-4 sm:px-6 py-8 sm:py-10 relative overflow-hidden">
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-primary-fixed/70 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-tertiary-fixed/60 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="w-full max-w-md mx-auto relative z-10">
-        <div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-xl border border-surface-container-high p-6 sm:p-8">
-            <div class="pointer-events-none absolute -top-20 -right-20 w-44 h-44 rounded-full bg-primary-fixed/40 blur-3xl"></div>
+        <div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high p-5 sm:p-8">
             <sitemesh:write property="body"/>
         </div>
     </div>
 </main>
 
+<footer class="w-full tc-shell-bar border-t py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-on-surface-variant">
+        <span>© 2026 TechCommerce</span>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="${ctx}/products" class="text-on-surface-variant hover:text-primary text-decoration-none">Sản phẩm</a>
+            <a href="${ctx}/stores" class="text-on-surface-variant hover:text-primary text-decoration-none">Hệ thống chi nhánh</a>
+            <a href="${ctx}/orders" class="text-on-surface-variant hover:text-primary text-decoration-none">Đổi trả 7 ngày</a>
+        </div>
+    </div>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=4.0"></script>
 <script>
     (function () {
         const key = 'tc_scroll_' + location.pathname + location.search;
