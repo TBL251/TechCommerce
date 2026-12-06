@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TechCommerce · Chat hỗ trợ &amp; Hỏi đáp Q&amp;A</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-primary-fixed": "#001a42",
+            "tertiary-fixed": "#acedff",
+            "on-primary-fixed-variant": "#004395",
+            "on-tertiary-fixed": "#001f26",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2d3133",
+            "outline-variant": "#c2c6d6",
+            "primary-container": "#2170e4",
+            "surface-container-low": "#f2f4f6",
+            "primary": "#0058be",
+            "surface-container-highest": "#e0e3e5",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#adc6ff",
+            "on-primary": "#ffffff",
+            "inverse-on-surface": "#eff1f3",
+            "tertiary-container": "#008096",
+            "primary-fixed": "#d8e2ff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#f9fdff",
+            "on-secondary-fixed": "#00201c",
+            "on-secondary-fixed-variant": "#005048",
+            "secondary-fixed": "#71f8e4",
+            "surface": "#f7f9fb",
+            "background": "#f7f9fb",
+            "on-secondary-container": "#006f64",
+            "on-background": "#191c1e",
+            "inverse-primary": "#adc6ff",
+            "surface-container-high": "#e6e8ea",
+            "outline": "#727785",
+            "on-secondary": "#ffffff",
+            "tertiary": "#006577",
+            "surface-tint": "#005ac2",
+            "on-surface-variant": "#424754",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "secondary-container": "#6df5e1",
+            "surface-container": "#eceef0",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#fefcff",
+            "on-surface": "#191c1e",
+            "surface-dim": "#d8dadc",
+            "secondary": "#006b5f",
+            "surface-bright": "#f7f9fb",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#4fdbc8",
+            "surface-variant": "#e0e3e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "title-md": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "body-md": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "label-md": ["Public Sans"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased">
+<div class="min-h-screen flex">
+<!-- EXACT UNIFIED LIGHT ADMIN SIDEBAR (256px wide) -->
+<aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between">
+<div>
+<!-- Brand Header -->
+<div class="px-5 pt-5 pb-4 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">STAFF · HN-01</span>
+</div>
+<!-- Exact 9 Vertical Menu Items -->
+<nav class="px-3 py-2 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">bar_chart</span>
+<span class="font-body-md text-body-md">Báo cáo &amp; Doanh thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span class="font-body-md text-body-md">Nhân sự</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">storefront</span>
+<span class="font-body-md text-body-md">Hệ thống chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">category</span>
+<span class="font-body-md text-body-md">Danh mục &amp; Sản phẩm</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span class="font-body-md text-body-md">Tồn kho SKU</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+<span class="font-body-md text-body-md">Mã giảm giá</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+<span class="font-body-md text-body-md">Đơn hàng chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">assignment_return</span>
+<span class="font-body-md text-body-md">Yêu cầu đổi trả</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary-fixed/60 text-primary font-semibold transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">forum</span>
+<span class="font-body-md text-body-md font-semibold">Chat &amp; Hỏi đáp</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Compact Footer -->
+<div class="px-4 py-3.5 border-t border-outline-variant">
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<span class="truncate">Trần Minh Đức (HN-01)</span>
+<a class="text-on-surface-variant hover:text-primary transition-colors shrink-0 ml-1" href="#">· Đăng xuất</a>
+</div>
+</div>
+</aside>
+<!-- MAIN CONTENT AREA -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- UNIFIED TOP WORKSPACE BAR -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-7 flex items-center justify-between">
+<h1 class="font-title-lg text-title-lg text-on-surface">Chat hỗ trợ &amp; Hỏi đáp Q&amp;A</h1>
+<div class="flex items-center gap-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed/60 text-on-secondary-fixed-variant font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+            WebSocket đang kết nối · HN-01
+          </span>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">
+            Xem cửa hàng ↗
+          </a>
+</div>
+</header>
+<!-- MAIN WORKSPACE (28px padding, 2 clean stacked cards) -->
+<main class="flex-1 p-7 space-y-6 bg-surface">
+<!-- Section 1: Live Branch Chat Card (split 4:8) -->
+<section class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden grid grid-cols-12 min-h-[430px]">
+<!-- Left Thread List (4 cols) -->
+<div class="col-span-4 border-r border-outline-variant flex flex-col">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface">Hội thoại trực tuyến</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 phiên</span>
+</div>
+<div class="divide-y divide-outline-variant/60 flex-1" id="thread-list">
+<!-- Thread 1 (Active) -->
+<button class="thread-item w-full text-left px-5 py-4 bg-primary-fixed/35 transition-colors flex flex-col gap-1" onclick="selectThread(0)" type="button">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary inline-block unread-dot"></span>
+<span class="font-title-md text-title-md text-on-surface">Nguyễn Văn An</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">10:22</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?</p>
+</button>
+<!-- Thread 2 -->
+<button class="thread-item w-full text-left px-5 py-4 hover:bg-surface-container-low transition-colors flex flex-col gap-1" onclick="selectThread(1)" type="button">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Hoàng Minh Tú</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">09:45</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cảm ơn shop, mình qua nhận lúc 15h</p>
+</button>
+<!-- Thread 3 -->
+<button class="thread-item w-full text-left px-5 py-4 hover:bg-surface-container-low transition-colors flex flex-col gap-1" onclick="selectThread(2)" type="button">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Lê Thanh Mai</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hôm qua</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cho mình hỏi xuất hóa đơn VAT đơn #TC-014</p>
+</button>
+</div>
+</div>
+<!-- Right Chat Window (8 cols) -->
+<div class="col-span-8 flex flex-col justify-between bg-surface-container-lowest">
+<!-- Chat Header -->
+<div class="px-6 py-3.5 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface" id="chat-header-title">Nguyễn Văn An · Đang xem: ASUS ROG Zephyrus G16</span>
+</div>
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors" type="button">
+                Đóng phiên
+              </button>
+</div>
+<!-- Chat Messages -->
+<div class="flex-1 p-6 space-y-4 overflow-y-auto" id="chat-messages">
+<!-- Customer Bubble -->
+<div class="flex justify-start">
+<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">
+                  Chào shop, cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?
+                </div>
+</div>
+<!-- Staff Bubble -->
+<div class="flex justify-end">
+<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md">
+                  Dạ chào anh An, chi nhánh HN-01 Cầu Giấy hiện còn sẵn 2 máy bản 32GB màu Xám ạ.
+                </div>
+</div>
+<!-- Customer Bubble -->
+<div class="flex justify-start">
+<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">
+                  Tuyệt quá, giữ giúp mình 1 máy trưa nay mình ghé xem nhé!
+                </div>
+</div>
+</div>
+<!-- Reply Input -->
+<form class="px-6 py-4 border-t border-outline-variant flex items-center gap-3" onsubmit="sendMessage(event)">
+<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none" id="chat-input" placeholder="Nhập tin nhắn trả lời khách hàng..." type="text"/>
+<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors shrink-0" type="submit">
+                Gửi
+              </button>
+</form>
+</div>
+</section>
+<!-- Section 2: Pending Product Q&A Card -->
+<section class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-title-md text-title-md text-on-surface">
+              Câu hỏi Q&amp;A trên trang sản phẩm chờ trả lời (2)
+            </h2>
+</div>
+<div class="divide-y divide-outline-variant/70">
+<!-- Q&A Row 1 -->
+<div class="py-4 first:pt-1 last:pb-1 flex flex-col gap-3">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
+                    MacBook Air M3 13"
+                  </span>
+<span class="font-body-md text-body-md text-on-surface">
+                    "Máy có hỗ trợ xuất ra 2 màn hình rời khi gập nắp không shop?"
+                  </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Phạm Quốc Bảo · 15 phút trước</span>
+</div>
+<div class="flex items-center gap-3">
+<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-0 focus:outline-none" placeholder="Nhập câu trả lời công khai trên trang sản phẩm..." type="text"/>
+<button class="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-90 transition-opacity shrink-0" onclick="publishAnswer(this)" type="button">
+                  Đăng trả lời
+                </button>
+</div>
+</div>
+<!-- Q&A Row 2 -->
+<div class="py-4 first:pt-1 last:pb-1 flex flex-col gap-3">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
+                    Bàn phím Keychron Q1 Pro
+                  </span>
+<span class="font-body-md text-body-md text-on-surface">
+                    "Chi nhánh Cầu Giấy có sẵn bản switch Red để gõ thử không ạ?"
+                  </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Đỗ Hải Yến · 42 phút trước</span>
+</div>
+<div class="flex items-center gap-3">
+<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-0 focus:outline-none" placeholder="Nhập câu trả lời công khai trên trang sản phẩm..." type="text"/>
+<button class="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-90 transition-opacity shrink-0" onclick="publishAnswer(this)" type="button">
+                  Đăng trả lời
+                </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    const threads = [
+      {
+        header: "Nguyễn Văn An · Đang xem: ASUS ROG Zephyrus G16",
+        messages: [
+          { sender: "customer", text: "Chào shop, cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?" },
+          { sender: "staff", text: "Dạ chào anh An, chi nhánh HN-01 Cầu Giấy hiện còn sẵn 2 máy bản 32GB màu Xám ạ." },
+          { sender: "customer", text: "Tuyệt quá, giữ giúp mình 1 máy trưa nay mình ghé xem nhé!" }
+        ]
+      },
+      {
+        header: "Hoàng Minh Tú · Đang xem: Đơn hàng #TC-089",
+        messages: [
+          { sender: "customer", text: "Shop ơi đơn #TC-089 của mình đã sẵn sàng tại quầy chưa?" },
+          { sender: "staff", text: "Dạ đơn hàng của anh đã được đóng gói xong tại quầy HN-01 rồi ạ." },
+          { sender: "customer", text: "Cảm ơn shop, mình qua nhận lúc 15h" }
+        ]
+      },
+      {
+        header: "Lê Thanh Mai · Đang xem: Hóa đơn VAT #TC-014",
+        messages: [
+          { sender: "customer", text: "Cho mình hỏi xuất hóa đơn VAT đơn #TC-014" },
+          { sender: "staff", text: "Dạ chị gửi giúp em mã số thuế và email nhận hóa đơn điện tử nhé ạ." }
+        ]
+      }
+    ];
+
+    function selectThread(index) {
+      const items = document.querySelectorAll(".thread-item");
+      items.forEach((el, i) => {
+        if (i === index) {
+          el.classList.add("bg-primary-fixed/35");
+          el.classList.remove("hover:bg-surface-container-low");
+          const dot = el.querySelector(".unread-dot");
+          if (dot) dot.remove();
+        } else {
+          el.classList.remove("bg-primary-fixed/35");
+          el.classList.add("hover:bg-surface-container-low");
+        }
+      });
+
+      const thread = threads[index];
+      document.getElementById("chat-header-title").textContent = thread.header;
+      const container = document.getElementById("chat-messages");
+      container.innerHTML = thread.messages
+        .map((m) =>
+          m.sender === "customer"
+            ? `<div class="flex justify-start"><div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">${m.text}</div></div>`
+            : `<div class="flex justify-end"><div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md">${m.text}</div></div>`
+        )
+        .join("");
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById("chat-messages");
+      const bubble = document.createElement("div");
+      bubble.className = "flex justify-end";
+      bubble.innerHTML = `<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md"></div>`;
+      bubble.querySelector("div").textContent = text;
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+      input.value = "";
+    }
+
+    function publishAnswer(btn) {
+      const input = btn.previousElementSibling;
+      if (!input.value.trim()) {
+        input.focus();
+        return;
+      }
+      btn.textContent = "Đã đăng ✓";
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+      input.disabled = true;
+    }
+  </script>
+</body></html>

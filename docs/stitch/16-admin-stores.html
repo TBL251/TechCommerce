@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TechCommerce Admin — Quản trị hệ thống chi nhánh</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e6e8ea",
+            "primary-fixed-dim": "#adc6ff",
+            "surface-container-highest": "#e0e3e5",
+            "inverse-surface": "#2d3133",
+            "primary-container": "#2170e4",
+            "on-surface-variant": "#424754",
+            "on-primary-fixed-variant": "#004395",
+            "surface-tint": "#005ac2",
+            "on-secondary-fixed-variant": "#005048",
+            "error": "#ba1a1a",
+            "inverse-on-surface": "#eff1f3",
+            "outline": "#727785",
+            "error-container": "#ffdad6",
+            "surface-container": "#eceef0",
+            "surface": "#f7f9fb",
+            "surface-bright": "#f7f9fb",
+            "on-tertiary-container": "#f9fdff",
+            "on-secondary-container": "#006f64",
+            "primary-fixed": "#d8e2ff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-tertiary": "#ffffff",
+            "secondary": "#006b5f",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "primary": "#0058be",
+            "on-secondary-fixed": "#00201c",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#acedff",
+            "outline-variant": "#c2c6d6",
+            "on-primary-fixed": "#001a42",
+            "on-primary": "#ffffff",
+            "secondary-fixed": "#71f8e4",
+            "tertiary-container": "#008096",
+            "inverse-primary": "#adc6ff",
+            "on-surface": "#191c1e",
+            "surface-container-low": "#f2f4f6",
+            "on-secondary": "#ffffff",
+            "tertiary": "#006577",
+            "surface-container-lowest": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-primary-container": "#fefcff",
+            "on-background": "#191c1e",
+            "surface-variant": "#e0e3e5",
+            "secondary-container": "#6df5e1",
+            "on-tertiary-fixed": "#001f26",
+            "background": "#f7f9fb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "title-md": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "body-lg": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "body-md": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex">
+<!-- UNIFIED LIGHT ADMIN SIDEBAR (256px) -->
+<aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0">
+<div>
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="font-title-lg text-title-lg font-bold text-on-surface tracking-tight">TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold tracking-wide">ADMIN</span>
+</div>
+<!-- 9 Vertical Menu Items -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span class="font-label-lg text-label-lg font-medium">Báo cáo &amp; Doanh thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-lg text-label-lg font-medium">Nhân sự</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed text-primary transition-colors" href="#">
+<span class="material-symbols-outlined icon-filled">storefront</span>
+<span class="font-label-lg text-label-lg font-bold">Hệ thống chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">category</span>
+<span class="font-label-lg text-label-lg font-medium">Danh mục &amp; Sản phẩm</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-lg text-label-lg font-medium">Tồn kho SKU</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">sell</span>
+<span class="font-label-lg text-label-lg font-medium">Mã giảm giá</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-lg text-label-lg font-medium">Đơn hàng chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">assignment_return</span>
+<span class="font-label-lg text-label-lg font-medium">Yêu cầu đổi trả</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="font-label-lg text-label-lg font-medium">Chat &amp; Hỏi đáp</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Compact Footer -->
+<div class="p-4 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Quản trị viên</span>
+<span>·</span>
+<a class="text-primary hover:underline font-medium" href="#">Đăng xuất</a>
+</div>
+</div>
+</aside>
+<!-- MAIN CONTENT AREA -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- UNIFIED TOP WORKSPACE BAR -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-7 flex items-center justify-between sticky top-0 z-10">
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface">Quản trị hệ thống chi nhánh</h1>
+<div class="flex items-center gap-4">
+<span class="px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-md text-label-md font-semibold">Toàn chuỗi</span>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span>Xem cửa hàng</span>
+<span aria-hidden="true">↗</span>
+</a>
+</div>
+</header>
+<!-- MAIN WORKSPACE (28px padding, 7:5 split) -->
+<main class="flex-1 p-7 bg-surface">
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- LEFT CARD (7 cols): Danh sách chi nhánh -->
+<section class="col-span-12 lg:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="px-6 py-5 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-title-md text-title-md font-semibold text-on-surface">Danh sách chi nhánh (3 cơ sở)</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cập nhật theo thời gian thực</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/60 text-on-surface-variant font-label-md text-label-md">
+<th class="py-3.5 px-5 font-semibold">Mã cơ sở</th>
+<th class="py-3.5 px-4 font-semibold">Tên &amp; Địa chỉ</th>
+<th class="py-3.5 px-4 font-semibold">Giờ mở cửa</th>
+<th class="py-3.5 px-4 font-semibold">Trạng thái</th>
+<th class="py-3.5 px-5 font-semibold text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="branch-table-body">
+<!-- Row 1: HN-01 (Selected) -->
+<tr class="branch-row bg-primary-fixed/40 transition-colors cursor-pointer" data-branch="HN-01">
+<td class="py-4 px-5 align-top">
+<span class="font-mono font-bold text-on-surface text-body-md">HN-01</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="font-title-md text-body-md font-semibold text-on-surface">TechCommerce Cầu Giấy</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">128 Xuân Thủy, Cầu Giấy, Hà Nội</div>
+</td>
+<td class="py-4 px-4 align-top font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                    08:30 – 21:30
+                  </td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md font-semibold whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Đang hoạt động
+                    </span>
+</td>
+<td class="py-4 px-5 align-top text-right">
+<button class="font-label-lg text-label-lg text-primary hover:underline font-semibold" onclick="selectBranch('HN-01')" type="button">Sửa</button>
+</td>
+</tr>
+<!-- Row 2: HCM-01 -->
+<tr class="branch-row hover:bg-surface-container-low/50 transition-colors cursor-pointer" data-branch="HCM-01">
+<td class="py-4 px-5 align-top">
+<span class="font-mono font-bold text-on-surface text-body-md">HCM-01</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="font-title-md text-body-md font-semibold text-on-surface">TechCommerce Quận 1</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">45 Nguyễn Thị Minh Khai, Quận 1, TP.HCM</div>
+</td>
+<td class="py-4 px-4 align-top font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                    08:30 – 22:00
+                  </td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md font-semibold whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Đang hoạt động
+                    </span>
+</td>
+<td class="py-4 px-5 align-top text-right">
+<button class="font-label-lg text-label-lg text-primary hover:underline font-semibold" onclick="selectBranch('HCM-01')" type="button">Sửa</button>
+</td>
+</tr>
+<!-- Row 3: DN-01 -->
+<tr class="branch-row hover:bg-surface-container-low/50 transition-colors cursor-pointer" data-branch="DN-01">
+<td class="py-4 px-5 align-top">
+<span class="font-mono font-bold text-on-surface text-body-md">DN-01</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="font-title-md text-body-md font-semibold text-on-surface">TechCommerce Hải Châu</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">210 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</div>
+</td>
+<td class="py-4 px-4 align-top font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                    08:30 – 21:30
+                  </td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md font-semibold whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Đang hoạt động
+                    </span>
+</td>
+<td class="py-4 px-5 align-top text-right">
+<button class="font-label-lg text-label-lg text-primary hover:underline font-semibold" onclick="selectBranch('DN-01')" type="button">Sửa</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- RIGHT CARD (5 cols): Thêm / Cập nhật chi nhánh -->
+<section class="col-span-12 lg:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant p-6">
+<div class="flex items-center justify-between pb-4 mb-5 border-b border-outline-variant">
+<h2 class="font-title-md text-title-md font-semibold text-on-surface">Thêm / Cập nhật chi nhánh</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold" id="form-mode-badge">Đang chỉnh sửa</span>
+</div>
+<form class="space-y-4" id="branch-form" onsubmit="handleSave(event)">
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-code">Mã chi nhánh</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-mono text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-code" type="text" value="HN-01"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-region">Khu vực</label>
+<select class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-region">
+<option selected="" value="Miền Bắc">Miền Bắc</option>
+<option value="Miền Trung">Miền Trung</option>
+<option value="Miền Nam">Miền Nam</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-name">Tên chi nhánh</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-name" type="text" value="TechCommerce Cầu Giấy"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-address">Địa chỉ chi tiết</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-address" type="text" value="128 Xuân Thủy, Cầu Giấy, Hà Nội"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-hotline">Số hotline</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-hotline" type="text" value="024 3888 1101"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="branch-hours">Giờ mở cửa</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary/20" id="branch-hours" type="text" value="08:30 – 21:30"/>
+</div>
+</div>
+<!-- Toggle "Đang hoạt động" -->
+<div class="pt-2 flex items-center justify-between">
+<div>
+<span class="block font-label-lg text-label-lg text-on-surface">Đang hoạt động</span>
+<span class="block font-body-sm text-body-sm text-on-surface-variant">Hiển thị chi nhánh trên toàn hệ thống</span>
+</div>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-secondary transition-colors duration-200 ease-in-out focus:outline-none" id="status-toggle" onclick="toggleStatus()" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest transition duration-200 ease-in-out translate-x-5" id="status-toggle-knob"></span>
+</button>
+</div>
+<!-- Action Row -->
+<div class="pt-4 border-t border-outline-variant flex items-center gap-3">
+<button class="flex-1 py-2.5 px-4 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary-container transition-colors" type="submit">
+                Lưu thông tin
+              </button>
+<button class="py-2.5 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg font-medium hover:bg-surface-container-low transition-colors" onclick="resetForNewBranch()" type="button">
+                + Thêm chi nhánh mới
+              </button>
+</div>
+</form>
+</section>
+</div>
+</main>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-6 right-6 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg font-label-lg text-label-lg hidden items-center gap-2 z-50" id="toast">
+<span class="material-symbols-outlined text-secondary-fixed">check_circle</span>
+<span id="toast-message">Đã lưu thông tin chi nhánh</span>
+</div>
+<script>
+    const branches = {
+      'HN-01': {
+        code: 'HN-01',
+        name: 'TechCommerce Cầu Giấy',
+        region: 'Miền Bắc',
+        address: '128 Xuân Thủy, Cầu Giấy, Hà Nội',
+        hotline: '024 3888 1101',
+        hours: '08:30 – 21:30',
+        active: true
+      },
+      'HCM-01': {
+        code: 'HCM-01',
+        name: 'TechCommerce Quận 1',
+        region: 'Miền Nam',
+        address: '45 Nguyễn Thị Minh Khai, Quận 1, TP.HCM',
+        hotline: '028 3888 2201',
+        hours: '08:30 – 22:00',
+        active: true
+      },
+      'DN-01': {
+        code: 'DN-01',
+        name: 'TechCommerce Hải Châu',
+        region: 'Miền Trung',
+        address: '210 Nguyễn Văn Linh, Hải Châu, Đà Nẵng',
+        hotline: '0236 3888 3301',
+        hours: '08:30 – 21:30',
+        active: true
+      }
+    };
+
+    function selectBranch(code) {
+      const data = branches[code];
+      if (!data) return;
+
+      document.querySelectorAll('.branch-row').forEach(row => {
+        if (row.dataset.branch === code) {
+          row.classList.add('bg-primary-fixed/40');
+          row.classList.remove('hover:bg-surface-container-low/50');
+        } else {
+          row.classList.remove('bg-primary-fixed/40');
+          row.classList.add('hover:bg-surface-container-low/50');
+        }
+      });
+
+      document.getElementById('branch-code').value = data.code;
+      document.getElementById('branch-name').value = data.name;
+      document.getElementById('branch-region').value = data.region;
+      document.getElementById('branch-address').value = data.address;
+      document.getElementById('branch-hotline').value = data.hotline;
+      document.getElementById('branch-hours').value = data.hours;
+      document.getElementById('form-mode-badge').textContent = 'Đang chỉnh sửa';
+      setToggleState(data.active);
+    }
+
+    function resetForNewBranch() {
+      document.querySelectorAll('.branch-row').forEach(row => {
+        row.classList.remove('bg-primary-fixed/40');
+        row.classList.add('hover:bg-surface-container-low/50');
+      });
+      document.getElementById('branch-code').value = '';
+      document.getElementById('branch-name').value = '';
+      document.getElementById('branch-region').value = 'Miền Bắc';
+      document.getElementById('branch-address').value = '';
+      document.getElementById('branch-hotline').value = '';
+      document.getElementById('branch-hours').value = '08:30 – 21:30';
+      document.getElementById('form-mode-badge').textContent = 'Tạo mới';
+      setToggleState(true);
+      document.getElementById('branch-code').focus();
+    }
+
+    function setToggleState(isActive) {
+      const btn = document.getElementById('status-toggle');
+      const knob = document.getElementById('status-toggle-knob');
+      btn.setAttribute('aria-checked', String(isActive));
+      if (isActive) {
+        btn.classList.remove('bg-outline-variant');
+        btn.classList.add('bg-secondary');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.remove('bg-secondary');
+        btn.classList.add('bg-outline-variant');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+    }
+
+    function toggleStatus() {
+      const btn = document.getElementById('status-toggle');
+      const current = btn.getAttribute('aria-checked') === 'true';
+      setToggleState(!current);
+    }
+
+    function handleSave(e) {
+      e.preventDefault();
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    }
+
+    document.querySelectorAll('.branch-row').forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'BUTTON') {
+          selectBranch(row.dataset.branch);
+        }
+      });
+    });
+  </script>
+</body></html>

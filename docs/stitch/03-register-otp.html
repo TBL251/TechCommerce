@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng ký &amp; Xác thực Email OTP · TechCommerce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#008096",
+            "error-container": "#ffdad6",
+            "primary-fixed-dim": "#adc6ff",
+            "secondary-fixed": "#71f8e4",
+            "inverse-primary": "#adc6ff",
+            "on-surface": "#191c1e",
+            "surface-bright": "#f7f9fb",
+            "outline-variant": "#c2c6d6",
+            "primary-fixed": "#d8e2ff",
+            "tertiary-fixed": "#acedff",
+            "surface-tint": "#005ac2",
+            "inverse-surface": "#2d3133",
+            "error": "#ba1a1a",
+            "surface": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-container": "#006f64",
+            "on-primary-container": "#fefcff",
+            "surface-variant": "#e0e3e5",
+            "on-tertiary-container": "#f9fdff",
+            "surface-dim": "#d8dadc",
+            "surface-container-low": "#f2f4f6",
+            "on-secondary-fixed": "#00201c",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#6df5e1",
+            "outline": "#727785",
+            "on-primary": "#ffffff",
+            "background": "#f7f9fb",
+            "on-background": "#191c1e",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-primary-fixed-variant": "#004395",
+            "primary-container": "#2170e4",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#4fdbc8",
+            "primary": "#0058be",
+            "inverse-on-surface": "#eff1f3",
+            "on-secondary-fixed-variant": "#005048",
+            "surface-container-highest": "#e0e3e5",
+            "surface-container": "#eceef0",
+            "on-surface-variant": "#424754",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-primary-fixed": "#001a42",
+            "secondary": "#006b5f",
+            "surface-container-high": "#e6e8ea",
+            "on-tertiary-fixed": "#001f26",
+            "tertiary": "#006577"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "body-md": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "label-md": ["Public Sans"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "title-md": ["Be Vietnam Pro"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .otp-digit {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-on-background antialiased">
+<!-- Unified Auth Header (64px height, crisp white, 1px bottom border) -->
+<header class="w-full h-16 bg-surface-container-lowest border-b border-outline-variant shrink-0">
+<div class="max-w-7xl mx-auto h-full px-margin flex items-center justify-between">
+<a class="flex items-center gap-space-xs font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface" href="#">
+<span>TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary inline-block mt-1"></span>
+</a>
+<nav class="flex items-center gap-space-lg">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">
+          ← Về trang chủ
+        </a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">
+          Hệ thống chi nhánh
+        </a>
+</nav>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex items-center justify-center px-margin py-space-xl">
+<div class="w-full max-w-4xl">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg items-stretch">
+<!-- Left Card: Bước 1 · Tạo tài khoản -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-xl flex flex-col justify-between">
+<div>
+<div class="mb-space-lg">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md mb-space-sm">
+                Bước 1 · Tạo tài khoản
+              </span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">
+                Đăng ký thành viên
+              </h1>
+</div>
+<form class="space-y-space-md" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="full-name">
+                  Họ và tên
+                </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" id="full-name" placeholder="Nguyễn Minh Anh" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="email">
+                  Email
+                </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" id="email" placeholder="minh.anh@gmail.com" type="email"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="phone">
+                  Số điện thoại
+                </label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" id="phone" placeholder="0912 345 678" type="tel"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="password">
+                  Mật khẩu
+                </label>
+<div class="relative">
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 pr-10 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" id="password" placeholder="••••••••" type="password"/>
+<button aria-label="Hiện mật khẩu" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" onclick="togglePassword('password', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="confirm-password">
+                  Xác nhận mật khẩu
+                </label>
+<div class="relative">
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 pr-10 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors" id="confirm-password" placeholder="••••••••" type="password"/>
+<button aria-label="Hiện xác nhận mật khẩu" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" onclick="togglePassword('confirm-password', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<div class="pt-space-sm">
+<button class="w-full rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 transition-colors duration-150" type="submit">
+                  Gửi mã xác thực OTP
+                </button>
+</div>
+</form>
+</div>
+<div class="mt-space-lg pt-space-md border-t border-outline-variant/60 text-center">
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Đã có tài khoản?
+              <a class="font-label-lg text-label-lg text-primary hover:underline ml-1" href="#">
+                Đăng nhập
+              </a>
+</p>
+</div>
+</section>
+<!-- Right Card: Bước 2 · Xác thực OTP Email -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-xl flex flex-col justify-between">
+<div>
+<div class="mb-space-lg">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md mb-space-sm">
+                Bước 2 · Xác thực OTP Email
+              </span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">
+                Xác nhận địa chỉ email
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-sm">
+                Nhập mã 6 chữ số đã gửi tới <span class="font-semibold text-on-surface">minh.anh@gmail.com</span>
+</p>
+</div>
+<!-- 6 Crisp Rounded JetBrains Mono OTP Digit Boxes -->
+<div class="my-space-xl">
+<div class="grid grid-cols-6 gap-space-sm sm:gap-3" id="otp-group">
+<input aria-label="OTP digit 1" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value="4"/>
+<input aria-label="OTP digit 2" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value="8"/>
+<input aria-label="OTP digit 3" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value="2"/>
+<input aria-label="OTP digit 4" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-primary ring-2 ring-primary/25 bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value=""/>
+<input aria-label="OTP digit 5" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value=""/>
+<input aria-label="OTP digit 6" class="otp-digit w-full h-14 text-center text-xl font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none transition-all" inputmode="numeric" maxlength="1" type="text" value=""/>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-center mt-space-lg">
+                Mã hết hạn sau <span class="otp-digit font-semibold text-on-surface">04:32</span> ·
+                <a class="font-label-lg text-label-lg text-primary hover:underline ml-0.5" href="#">
+                  Gửi lại mã
+                </a>
+</p>
+</div>
+</div>
+<div class="pt-space-md">
+<button class="w-full rounded-lg bg-secondary hover:bg-on-secondary-container text-on-secondary font-label-lg text-label-lg py-3 px-4 transition-colors duration-150" type="button">
+              Xác nhận &amp; Hoàn tất đăng ký
+            </button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Unified Footer (1-line white bar, border-t) -->
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant shrink-0">
+<div class="max-w-7xl mx-auto px-margin py-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        © 2026 TechCommerce
+      </p>
+<nav class="flex items-center flex-wrap justify-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors" href="#">Sản phẩm</a>
+<span aria-hidden="true">·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Hệ thống chi nhánh</a>
+<span aria-hidden="true">·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Đổi trả 7 ngày</a>
+<span aria-hidden="true">·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Hỗ trợ</a>
+</nav>
+</div>
+</footer>
+<script>
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    const otpInputs = document.querySelectorAll('#otp-group input');
+    otpInputs.forEach((input, idx) => {
+      input.addEventListener('input', (e) => {
+        const val = e.target.value.replace(/\D/g, '');
+        e.target.value = val.slice(0, 1);
+        if (val && idx < otpInputs.length - 1) {
+          otpInputs[idx + 1].focus();
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+          otpInputs[idx - 1].focus();
+        }
+      });
+    });
+  </script>
+</body></html>

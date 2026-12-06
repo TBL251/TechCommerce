@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TechCommerce Admin — Quản lý tồn kho SKU theo chi nhánh</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#004395",
+            "on-primary-fixed": "#001a42",
+            "on-primary": "#ffffff",
+            "primary": "#0058be",
+            "inverse-on-surface": "#eff1f3",
+            "on-tertiary-fixed": "#001f26",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "primary-container": "#2170e4",
+            "on-secondary-container": "#006f64",
+            "on-surface": "#191c1e",
+            "inverse-surface": "#2d3133",
+            "surface-container-low": "#f2f4f6",
+            "on-error-container": "#93000a",
+            "outline": "#727785",
+            "secondary-fixed-dim": "#4fdbc8",
+            "inverse-primary": "#adc6ff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-tertiary-container": "#f9fdff",
+            "surface-bright": "#f7f9fb",
+            "secondary-container": "#6df5e1",
+            "on-surface-variant": "#424754",
+            "primary-fixed": "#d8e2ff",
+            "background": "#f7f9fb",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e0e3e5",
+            "secondary": "#006b5f",
+            "surface-container-high": "#e6e8ea",
+            "surface-tint": "#005ac2",
+            "surface": "#f7f9fb",
+            "surface-dim": "#d8dadc",
+            "outline-variant": "#c2c6d6",
+            "on-secondary-fixed-variant": "#005048",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#fefcff",
+            "tertiary": "#006577",
+            "tertiary-container": "#008096",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#71f8e4",
+            "surface-container": "#eceef0",
+            "primary-fixed-dim": "#adc6ff",
+            "on-secondary-fixed": "#00201c",
+            "on-background": "#191c1e",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "tertiary-fixed": "#acedff",
+            "surface-variant": "#e0e3e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-md": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "headline-md": ["Be Vietnam Pro"],
+            "label-md": ["Public Sans"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex">
+<!-- UNIFIED LIGHT ADMIN SIDEBAR (256px wide, crisp white, right border) -->
+<aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Top Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant/40">
+<div class="flex items-center gap-2">
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim inline-block"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm tracking-wide">ADMIN</span>
+</div>
+<!-- Exact 9 Vertical Menu Items -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Báo cáo &amp; Doanh thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Nhân sự</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">store</span>
+<span>Hệ thống chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span>Danh mục &amp; Sản phẩm</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/60 text-primary font-label-lg text-label-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span>Tồn kho SKU</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">sell</span>
+<span>Mã giảm giá</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span>Đơn hàng chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_return</span>
+<span>Yêu cầu đổi trả</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span>Chat &amp; Hỏi đáp</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Compact Footer -->
+<div class="px-5 py-4 border-t border-outline-variant/60">
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<span>Quản trị viên · <a class="text-primary hover:underline font-medium" href="#">Đăng xuất</a></span>
+</div>
+</div>
+</aside>
+<!-- RIGHT CONTENT COLUMN -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- UNIFIED TOP WORKSPACE BAR -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/60 px-7 flex items-center justify-between sticky top-0 z-10">
+<h1 class="font-title-lg text-title-lg text-on-surface tracking-tight">Quản lý tồn kho SKU theo chi nhánh</h1>
+<div class="flex items-center gap-4">
+<span class="px-3 py-1 rounded-full bg-primary-fixed/60 text-primary font-label-md text-label-md">Toàn chuỗi</span>
+<a class="text-on-surface-variant hover:text-primary font-body-md text-body-md transition-colors flex items-center gap-1" href="#">
+<span>Xem cửa hàng</span>
+<span class="text-xs">↗</span>
+</a>
+</div>
+</header>
+<!-- MAIN WORKSPACE -->
+<main class="flex-1 p-7 space-y-6 max-w-[1440px] w-full mx-auto">
+<!-- Filter Bar -->
+<section class="flex flex-wrap items-center justify-between gap-4">
+<!-- Branch Selector Pills -->
+<div class="flex items-center gap-2 flex-wrap" id="branch-pills">
+<button class="branch-pill px-3.5 py-2 rounded-lg bg-primary-fixed/60 text-primary font-label-lg text-label-lg transition-colors" data-branch="HN-01" type="button">
+            HN-01 Cầu Giấy
+          </button>
+<button class="branch-pill px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors" data-branch="HCM-01" type="button">
+            HCM-01 Quận 1
+          </button>
+<button class="branch-pill px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors" data-branch="DN-01" type="button">
+            DN-01 Hải Châu
+          </button>
+</div>
+<!-- Search & Low-stock Toggle -->
+<div class="flex items-center gap-4 flex-wrap">
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-72 pl-9 pr-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/80 text-on-surface placeholder:text-on-surface-variant/70 font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="sku-search" placeholder="Tìm mã SKU hoặc tên sản phẩm..." type="text"/>
+</div>
+<label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-surface-container-lowest border border-outline-variant/60 px-3.5 py-2 rounded-lg">
+<input class="sr-only peer" id="low-stock-toggle" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest rounded-full peer peer-checked:bg-primary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-surface-container-lowest after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+<span class="font-body-md text-body-md text-on-surface">Chỉ hiện sắp hết hàng</span>
+</label>
+</div>
+</section>
+<!-- Clean Inventory Table Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/60 bg-surface-container-low/50">
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Mã SKU</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tên sản phẩm</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">Tồn thực tế</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">Đang giữ tại quầy</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">Khả dụng</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Trạng thái</th>
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">Điều chỉnh nhanh</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40" id="inventory-tbody">
+<!-- Row 1 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="18" data-held="2" data-name="MacBook Pro 14 M3 16GB/512GB" data-sku="TC-MBP14-M3">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-MBP14-M3</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">MacBook Pro 14 M3 16GB/512GB</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">20</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">2</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">18</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container font-label-md text-label-md">Ổn định</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="20"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="3" data-held="1" data-name="iPhone 15 Pro Max 256GB Titan Tự Nhiên" data-sku="TC-IP15PM-256">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-IP15PM-256</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">iPhone 15 Pro Max 256GB Titan Tự Nhiên</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">4</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">1</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">3</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error-container/60 text-on-error-container font-label-md text-label-md">Sắp hết ≤3</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="4"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="24" data-held="0" data-name="Bàn phím cơ Keychron K2 Pro RGB" data-sku="TC-KEY-K2PRO">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-KEY-K2PRO</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">Bàn phím cơ Keychron K2 Pro RGB</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">24</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">0</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">24</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container font-label-md text-label-md">Ổn định</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="24"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="0" data-held="0" data-name="Màn hình Dell UltraSharp 27 4K U2723QE" data-sku="TC-MON-U2723QE">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-MON-U2723QE</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">Màn hình Dell UltraSharp 27 4K U2723QE</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">0</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">0</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">0</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md">Hết hàng</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="0"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="2" data-held="1" data-name="Tai nghe Sony WH-1000XM5 Đen" data-sku="TC-AUD-XM5">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-AUD-XM5</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">Tai nghe Sony WH-1000XM5 Đen</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">3</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">1</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">2</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error-container/60 text-on-error-container font-label-md text-label-md">Sắp hết ≤3</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="3"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="inventory-row hover:bg-surface-container-low/40 transition-colors" data-available="15" data-held="0" data-name="Chuột Logitech MX Master 3S Graphite" data-sku="TC-MOU-MX3S">
+<td class="py-4 px-5 font-mono text-body-sm text-on-surface-variant">TC-MOU-MX3S</td>
+<td class="py-4 px-5 font-title-md text-title-md text-on-surface">Chuột Logitech MX Master 3S Graphite</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface text-right actual-cell">15</td>
+<td class="py-4 px-5 font-mono text-body-md text-on-surface-variant text-right">0</td>
+<td class="py-4 px-5 font-mono text-body-md font-bold text-on-surface text-right available-cell">15</td>
+<td class="py-4 px-5 status-cell">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container font-label-md text-label-md">Ổn định</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center gap-2">
+<input class="qty-input w-20 px-2.5 py-1.5 rounded-lg border border-outline-variant/80 bg-surface-container-lowest font-mono text-body-sm text-on-surface text-right focus:outline-none focus:border-primary" min="0" type="number" value="15"/>
+<button class="save-btn px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors" type="button">Lưu</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+<!-- Minimal Vanilla JS for Branch Switching, Filtering & Inline Stock Save -->
+<script>
+    (function () {
+      const branchPills = document.querySelectorAll('.branch-pill');
+      const searchInput = document.getElementById('sku-search');
+      const lowStockToggle = document.getElementById('low-stock-toggle');
+      const rows = document.querySelectorAll('.inventory-row');
+
+      branchPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          branchPills.forEach(p => {
+            p.className = 'branch-pill px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors';
+          });
+          pill.className = 'branch-pill px-3.5 py-2 rounded-lg bg-primary-fixed/60 text-primary font-label-lg text-label-lg transition-colors';
+        });
+      });
+
+      function filterRows() {
+        const query = searchInput.value.trim().toLowerCase();
+        const onlyLow = lowStockToggle.checked;
+
+        rows.forEach(row => {
+          const sku = row.dataset.sku.toLowerCase();
+          const name = row.dataset.name.toLowerCase();
+          const available = parseInt(row.dataset.available, 10);
+
+          const matchesSearch = !query || sku.includes(query) || name.includes(query);
+          const matchesLow = !onlyLow || available <= 3;
+
+          row.style.display = (matchesSearch && matchesLow) ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', filterRows);
+      lowStockToggle.addEventListener('change', filterRows);
+
+      document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.inventory-row');
+          const input = row.querySelector('.qty-input');
+          const actualVal = Math.max(0, parseInt(input.value || '0', 10));
+          const heldVal = parseInt(row.dataset.held, 10);
+          const availableVal = Math.max(0, actualVal - heldVal);
+
+          row.dataset.available = availableVal;
+          row.querySelector('.actual-cell').textContent = actualVal;
+          row.querySelector('.available-cell').textContent = availableVal;
+
+          const statusCell = row.querySelector('.status-cell');
+          if (availableVal === 0) {
+            statusCell.innerHTML = '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md">Hết hàng</span>';
+          } else if (availableVal <= 3) {
+            statusCell.innerHTML = '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error-container/60 text-on-error-container font-label-md text-label-md">Sắp hết ≤3</span>';
+          } else {
+            statusCell.innerHTML = '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container font-label-md text-label-md">Ổn định</span>';
+          }
+
+          const originalText = btn.textContent;
+          btn.textContent = 'Đã lưu';
+          btn.classList.remove('bg-primary-container', 'hover:bg-primary');
+          btn.classList.add('bg-secondary', 'hover:bg-secondary');
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('bg-secondary', 'hover:bg-secondary');
+            btn.classList.add('bg-primary-container', 'hover:bg-primary');
+          }, 1200);
+
+          filterRows();
+        });
+      });
+    })();
+  </script>
+</body></html>

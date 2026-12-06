@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TechCommerce — Thiết bị công nghệ chính hãng</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#adc6ff",
+            "inverse-surface": "#2d3133",
+            "on-secondary": "#ffffff",
+            "secondary": "#006b5f",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "outline": "#727785",
+            "primary-fixed": "#d8e2ff",
+            "on-surface-variant": "#424754",
+            "inverse-on-surface": "#eff1f3",
+            "error-container": "#ffdad6",
+            "secondary-container": "#6df5e1",
+            "tertiary": "#006577",
+            "on-surface": "#191c1e",
+            "surface-bright": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f7f9fb",
+            "primary-container": "#2170e4",
+            "on-tertiary-fixed": "#001f26",
+            "tertiary-container": "#008096",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-fixed-variant": "#004395",
+            "surface-tint": "#005ac2",
+            "tertiary-fixed": "#acedff",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "surface-variant": "#e0e3e5",
+            "surface-container": "#eceef0",
+            "background": "#f7f9fb",
+            "on-primary-fixed": "#001a42",
+            "inverse-primary": "#adc6ff",
+            "surface-dim": "#d8dadc",
+            "secondary-fixed": "#71f8e4",
+            "on-secondary-fixed": "#00201c",
+            "on-tertiary-container": "#f9fdff",
+            "on-background": "#191c1e",
+            "on-primary-container": "#fefcff",
+            "on-secondary-container": "#006f64",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#e6e8ea",
+            "on-secondary-fixed-variant": "#005048",
+            "primary": "#0058be",
+            "outline-variant": "#c2c6d6",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "label-md": ["Public Sans"],
+            "label-lg": ["Public Sans"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "title-md": ["Be Vietnam Pro"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+<div class="flex items-center gap-4 shrink-0">
+<a class="flex items-center gap-1.5 font-headline-sm text-headline-sm text-on-surface tracking-tight" href="#">
+<span>TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+</a>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-md text-label-md">
+          HN-01 · Hà Nội
+        </span>
+</div>
+<nav class="hidden lg:flex items-center gap-6 shrink-0">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">Sản phẩm</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">Chi nhánh</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">Đơn hàng</a>
+</nav>
+<div class="flex-1 max-w-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-3 text-lg pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-xl pl-10 pr-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Tìm sản phẩm, SKU..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-5 shrink-0">
+<a class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="favorite">favorite</span>
+<span class="hidden xl:inline font-label-lg text-label-lg">Yêu thích</span>
+</a>
+<a class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-xl" data-icon="shopping_cart">shopping_cart</span>
+<span class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">2</span>
+</div>
+<span class="hidden xl:inline font-label-lg text-label-lg">Giỏ hàng</span>
+</a>
+<a class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="person">person</span>
+<span class="hidden xl:inline font-label-lg text-label-lg">Tài khoản</span>
+</a>
+</div>
+</div>
+</header>
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8 space-y-10">
+<section class="rounded-xl bg-gradient-to-br from-primary-fixed via-surface-bright to-secondary-fixed border border-outline-variant p-8 lg:p-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-7 space-y-5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            Thiết bị công nghệ chính hãng · Nhận tại quầy sau 15 phút
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+            Đồng bộ tồn kho thực tế 3 miền · Thanh toán COD &amp; VNPay
+          </p>
+<div class="pt-1">
+<a class="inline-flex items-center gap-2 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-6 py-3 rounded-xl transition-colors" href="#featured">
+<span>Xem sản phẩm</span>
+<span aria-hidden="true">→</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-5">
+<div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant">
+<img class="w-full h-64 object-cover rounded-lg" data-alt="Minimalist studio product photography of a sleek silver aluminum ultrabook laptop open at a clean three-quarter angle on a pure white surface. Soft, diffused high-key lighting creates gentle natural shadows, evoking a calm, airy, modern light-mode aesthetic with subtle cool sky blue and mint teal reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6CLZThpqpu8FWXRQfMbRgOG77HD6pF3PzViQ2ciA-tUmIOEFDrZUjtVmjW4II8Ays6kzE4EHNcUlADU5ef988aSkiibAvJwErM377dMFjl25rNAsUSMx8AuRAVQ9wV5d1xWqBnQlFo8FLOed_fvk44ajw41RTB8jcENeFR2By9gvzQaSTBgug2pKSBHcFJvPeL8ZBWnYBFMr1uC0qgOXvFU6Zz0XrxIqt0vkpBlI95Dhw9RGMK2lVhE5L7Quf2Xc"/>
+</div>
+</div>
+</div>
+</section>
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex items-center gap-4 hover:border-primary transition-colors" href="#">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="laptop_mac">laptop_mac</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Laptop</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">MacBook, Ultrabook</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex items-center gap-4 hover:border-secondary transition-colors" href="#">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="smartphone">smartphone</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Điện thoại</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">iPhone, Flagship</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex items-center gap-4 hover:border-tertiary transition-colors" href="#">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="memory">memory</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Linh kiện PC</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">VGA, CPU, RAM</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex items-center gap-4 hover:border-primary transition-colors" href="#">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="desktop_windows">desktop_windows</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Màn hình</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">4K, Đồ họa, Gaming</p>
+</div>
+</a>
+</section>
+<section class="space-y-5" id="featured">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Sản phẩm nổi bật tại HN-01</h2>
+<a class="font-label-lg text-label-lg text-primary hover:underline" href="#">Xem tất cả</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+<div class="space-y-3">
+<div class="bg-surface-container-low rounded-lg p-3">
+<img class="w-full h-44 object-cover rounded-md" data-alt="Clean minimalist studio shot of a silver MacBook Air 13-inch M3 laptop on a pure white background, soft high-key lighting, crisp modern e-commerce product photography with subtle cool sky blue accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU5wfvQzq1y0nBUTiL33drJ-6ib4o8nBFqpiRTD51grZOShlxrHcsn1peOAVjkT3XK6LK28_6qWlts7AEUPqdsifOdYx2R3miy4liVtSa_UM_H9kBxjNXZ6RvVZwtf3eF22ex2WJ8TN3TmQo49ZE-u3cJI_dNJv8737n1v74ghVZAbui7XGvEUqqMJHqYMxdwiQC3D6kNpuNK4jAylZMdRP5jY_xGx73EsU2bXrQECmfnByHJ5fv5_pxxy4jFJdek"/>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface line-clamp-2">MacBook Air 13" M3 16GB/256GB</h3>
+</div>
+<div class="space-y-2.5">
+<p class="font-mono text-title-lg text-primary font-semibold">27.990.000₫</p>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+              Còn hàng tại HN-01
+            </span>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+<div class="space-y-3">
+<div class="bg-surface-container-low rounded-lg p-3">
+<img class="w-full h-44 object-cover rounded-md" data-alt="Clean minimalist studio shot of a natural titanium iPhone 16 Pro smartphone standing upright on a pure white surface, soft diffused lighting, crisp modern e-commerce aesthetic with subtle cool blue highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCA___y3IeOuGFnJlyYojP5AU-QTUL0QOKXiSsVaK_URiyQu9tqsq2lI80WYRzI_gCW3T__4-u72Arc305Ppk84V2NRFIHZMJyBedX8rniE4l2LgVe3YkBIVqR_EVg5ex62thlDCNmSRph967BbXKBiKtav8ZkZKWKDrVfPTF5ne96pbpLRnoAYp6W_RZV9xCCdEfxOTLqdd43T249cwZ1vZtSHDoOaqj_cpNh0fgeTRWVtYKXBk-Vxl0cH1pFevm8"/>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface line-clamp-2">iPhone 16 Pro 256GB Titan</h3>
+</div>
+<div class="space-y-2.5">
+<p class="font-mono text-title-lg text-primary font-semibold">28.490.000₫</p>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+              Còn hàng tại HN-01
+            </span>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+<div class="space-y-3">
+<div class="bg-surface-container-low rounded-lg p-3">
+<img class="w-full h-44 object-cover rounded-md" data-alt="Clean minimalist studio shot of a 27-inch 4K Dell UltraSharp thin-bezel monitor with silver stand on a pure white background, bright high-key lighting, modern light-mode tech retail aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnD_4ZZKVNVk0KdcV-GE6mGNYul7hW8E_TZtU_yGlS1ULLIiR8Jc1I2jzQuWfrbzCPR6bSV1uzGOTGn0aEnxNCEmyojPaFm1pW9SJNXZrz_ijhp3fdNi9qVwqT_QJEHbCHQa3lm6N520ojEzt9G2nDWUHQ_FghzYxh1h3zym-0zVa-GnOxT79cCzz9ZiZeBVrhTqz7kM8yvLXWeQnK3VxXAJLmmEq3aHj1a73GfU8WKGvcbmQ8MSQEhSI-9xSfwhs"/>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface line-clamp-2">Dell UltraSharp U2723QE 27" 4K</h3>
+</div>
+<div class="space-y-2.5">
+<p class="font-mono text-title-lg text-primary font-semibold">13.490.000₫</p>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+              Còn hàng tại HN-01
+            </span>
+</div>
+</article>
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+<div class="space-y-3">
+<div class="bg-surface-container-low rounded-lg p-3">
+<img class="w-full h-44 object-cover rounded-md" data-alt="Clean minimalist studio shot of a dual-fan ASUS RTX 4070 SUPER graphics card in matte black and silver on a pure white background, soft high-key lighting, crisp modern e-commerce product photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeTexsWQG9PkFy_f6CzKbZLJwOmJX3ZUIDteASljnWcmBG7wqtcFP2gJmLFSWgYBfZ29nq9xqZVec4OePVBEshv_le7U5XuH24xlWTp5zACTjyqlyLqHhkYjumqwhdqEg9TuShjl-JoChj1-WQ5KO6YhDpkStG9G7HSI_ArwEw3hvPHNpdZ4JyfEsaa54yFIKXSaKVKO3MVVR48n-gf2BOHnLQ_d93fx08W67yaTQ0GfLlKkrsVYBMLBAYX1U7524"/>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface line-clamp-2">ASUS Dual RTX 4070 SUPER 12GB</h3>
+</div>
+<div class="space-y-2.5">
+<p class="font-mono text-title-lg text-primary font-semibold">17.890.000₫</p>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+              Còn hàng tại HN-01
+            </span>
+</div>
+</article>
+</div>
+</section>
+<section class="space-y-4">
+<h2 class="font-title-lg text-title-lg text-on-surface">Bạn vừa xem</h2>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors" href="#">
+<img class="w-14 h-14 object-cover rounded-lg bg-surface-container-low shrink-0" data-alt="Minimalist studio photo of wireless noise-canceling headphones in silver-white on a clean white background, soft lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfTM4Cj-GTvGCG6BgW9umSixNz9rOleH716qpCP8GjZP0U9yhDMlPFpirf0kiZPTRP9kEcK5NQMhkAyqmfxtuLk7hTCsVqeGjmiMCeRjjQHkGwoYnsNvP35gm_X00ZpeevQVDgSpY2ZTDXvWD4R5_liZ1qrAW02uiDi2vwl2aNv7xqBIJdGnW2XcFE9KHzQ9wQVgDTCcS4bwyLIYotQpUjQvYk4SNJmhAPuLlGAVtZbw4QOlsxPznTSJDjb5BTyTk"/>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface truncate">Sony WH-1000XM5</p>
+<p class="font-mono text-body-sm text-primary font-semibold">6.490.000₫</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors" href="#">
+<img class="w-14 h-14 object-cover rounded-lg bg-surface-container-low shrink-0" data-alt="Minimalist studio photo of a compact wireless mechanical keyboard in white and light grey on a clean white background, soft lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxngLEholPwlYkFGeHB9uQtmdpi1n-eMaxHl_-nvGXxE3-dlJJglukhQlEq7GMX4uMVVjdqWODI6c1bpaT2ySf-UBWbOZJc1uAsC_lAWL9gI8zIArtv17GTcNXOUcOegD8z6RcdK_usNjUO6SNbuGpAjMBVNfpKpiMTi8Xgz-xQYgjOjZN2fk6-Ia2AkzCHNIT5VmcKb_StU1aHL3NkRcm7PIdip8fzSGJUXXN-Sf1QPlJwxQgh3utiYnVuYpefQc"/>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface truncate">Keychron K2 Pro</p>
+<p class="font-mono text-body-sm text-primary font-semibold">2.390.000₫</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors" href="#">
+<img class="w-14 h-14 object-cover rounded-lg bg-surface-container-low shrink-0" data-alt="Minimalist studio photo of an ergonomic wireless mouse in pale grey on a clean white background, soft lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAj0FKfdjwE7Jqh28RD6tXwYbnKCDJu-yPiUWFekJDzb1p0x42RitJls7qMfasaaExOO09FEDVVeaFb3BsiEETFv8HP9-34AUgYrBQadRohCPeSkHgYabbDDidR4KhB7pjHLuKOAtdxyaQaeHE9Cf3MogvlTI3u7_u-1uM9RMLh_lDCi07WPHXYPNEJ2TRdmp5RcA4i12wP8mfSjrRcdwha4q5Ju1PhPnPEapr211zotPOEuw7QvkQumPxqxl2ZscA"/>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface truncate">Logitech MX Master 3S</p>
+<p class="font-mono text-body-sm text-primary font-semibold">2.290.000₫</p>
+</div>
+</a>
+<a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors" href="#">
+<img class="w-14 h-14 object-cover rounded-lg bg-surface-container-low shrink-0" data-alt="Minimalist studio photo of a portable aluminum SSD drive on a clean white background, soft high-key lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFmD1Y66HyZmkjfn47K7OiwTKHlnJRsR61kJsIZyqZmGOh5KhdvZEQgKvbo2fnLHo5TNGFCF0thQzZz6Oy19fzTpzTVpWumValKo3SUAoLaF78Cr-9kBFQuPcQCceucEt_kaCNoRCB1pUh498j4Y1G_zvtM3jQ-sw0uDCn4UXPNIlQYSWFzz2ozZzrH5OnfUJppnc3iJtZB1BaI9despaN3C3JXNOZRstKIUzPTIs5faPgyyZBxBUu_cx15jgiHfE"/>
+<div class="min-w-0">
+<p class="font-body-md text-body-md text-on-surface truncate">Samsung T7 Shield 1TB</p>
+<p class="font-mono text-body-sm text-primary font-semibold">2.590.000₫</p>
+</div>
+</a>
+</div>
+</section>
+</main>
+<footer class="bg-surface-container-lowest border-t border-outline-variant mt-auto">
+<div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-on-surface-variant">
+<span>© 2026 TechCommerce</span>
+<div class="flex items-center gap-2">
+<a class="hover:text-on-surface transition-colors" href="#">Sản phẩm</a>
+<span>·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Hệ thống chi nhánh</a>
+<span>·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Đổi trả 7 ngày</a>
+<span>·</span>
+<a class="hover:text-on-surface transition-colors" href="#">Hỗ trợ</a>
+</div>
+</div>
+</footer>
+</body></html>

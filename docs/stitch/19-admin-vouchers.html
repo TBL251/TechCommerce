@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quản trị mã giảm giá — TechCommerce Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#f7f9fb",
+            "surface-dim": "#d8dadc",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#424754",
+            "surface-tint": "#005ac2",
+            "on-background": "#191c1e",
+            "on-surface": "#191c1e",
+            "on-primary-fixed": "#001a42",
+            "on-error-container": "#93000a",
+            "primary": "#0058be",
+            "inverse-surface": "#2d3133",
+            "outline-variant": "#c2c6d6",
+            "error-container": "#ffdad6",
+            "primary-container": "#2170e4",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-fixed-variant": "#004395",
+            "surface-variant": "#e0e3e5",
+            "on-secondary-fixed": "#00201c",
+            "on-tertiary-fixed": "#001f26",
+            "on-error": "#ffffff",
+            "surface-container": "#eceef0",
+            "tertiary-container": "#008096",
+            "secondary-fixed": "#71f8e4",
+            "background": "#f7f9fb",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#4fdbc8",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "secondary": "#006b5f",
+            "primary-fixed": "#d8e2ff",
+            "on-tertiary-container": "#f9fdff",
+            "inverse-primary": "#adc6ff",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#eff1f3",
+            "tertiary": "#006577",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "surface-container-high": "#e6e8ea",
+            "surface-container-low": "#f2f4f6",
+            "on-primary": "#ffffff",
+            "outline": "#727785",
+            "on-secondary-fixed-variant": "#005048",
+            "error": "#ba1a1a",
+            "surface-bright": "#f7f9fb",
+            "tertiary-fixed": "#acedff",
+            "primary-fixed-dim": "#adc6ff",
+            "secondary-container": "#6df5e1",
+            "on-secondary-container": "#006f64",
+            "on-primary-container": "#fefcff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "label-lg": ["Public Sans"],
+            "title-md": ["Be Vietnam Pro"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "label-md": ["Public Sans"],
+            "body-sm": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim inline-block"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm tracking-wide">ADMIN</span>
+</div>
+<nav class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Báo cáo &amp; Doanh thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Nhân sự</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+<span>Hệ thống chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span>Danh mục &amp; Sản phẩm</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Tồn kho SKU</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/60 text-primary font-label-lg text-label-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+<span>Mã giảm giá</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+<span>Đơn hàng chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_return</span>
+<span>Yêu cầu đổi trả</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low font-body-md text-body-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span>Chat &amp; Hỏi đáp</span>
+</a>
+</nav>
+</div>
+<div class="px-5 py-3.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Quản trị viên · <a class="text-on-surface hover:text-primary font-medium transition-colors" href="#">Đăng xuất</a></span>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-7 flex items-center justify-between sticky top-0 z-10">
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Quản trị mã giảm giá</h1>
+<div class="flex items-center gap-4">
+<span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">Toàn chuỗi</span>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Xem cửa hàng ↗</a>
+</div>
+</header>
+<main class="p-7 space-y-6 max-w-7xl w-full mx-auto">
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5">
+<h2 class="font-title-md text-title-md text-on-surface mb-4">Tạo mã giảm giá mới</h2>
+<form class="space-y-4" id="voucher-form">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="voucher-code">Mã Voucher</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-mono text-body-md text-on-surface focus:border-primary focus:ring-primary" id="voucher-code" placeholder="VD: TECH500K" required="" type="text" value="TECH500K"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="discount-type">Loại giảm</label>
+<select class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary" id="discount-type">
+<option value="percent">Giảm %</option>
+<option value="fixed">Tiền cố định</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="discount-value">Giá trị giảm &amp; Trần giảm</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary" id="discount-value" required="" type="text" value="10% · Tối đa 500.000₫"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="min-order">Đơn tối thiểu</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary" id="min-order" required="" type="text" value="5.000.000₫"/>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="scope">Phạm vi</label>
+<select class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary" id="scope">
+<option value="Toàn hệ thống">Toàn hệ thống</option>
+<option value="HN-01 · Hà Nội">HN-01 · Hà Nội</option>
+<option value="HCM-01 · TP.HCM">HCM-01 · TP.HCM</option>
+<option value="Online Store">Online Store</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="usage-limit">Giới hạn lượt</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-mono text-body-md text-on-surface focus:border-primary focus:ring-primary" id="usage-limit" min="1" required="" type="number" value="100"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="expiry-date">Hạn dùng</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-primary" id="expiry-date" required="" type="text" value="31/12/2026"/>
+</div>
+<div>
+<button class="w-full rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg px-4 py-2.5 transition-colors cursor-pointer" type="submit">
+                Tạo mã giảm giá
+              </button>
+</div>
+</div>
+</form>
+</section>
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="px-5 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Danh sách mã giảm giá</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="voucher-count">4 mã đang quản lý</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Mã Voucher</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Mức giảm &amp; Đơn tối thiểu</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Phạm vi</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Đã dùng / Giới hạn</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Thời hạn</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant">Trạng thái</th>
+<th class="px-5 py-3 font-label-md text-label-md text-on-surface-variant text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="voucher-table-body">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-5 py-4 font-mono text-body-md font-semibold text-primary">TECH500K</td>
+<td class="px-5 py-4">
+<div class="font-body-md text-body-md text-on-surface font-medium">10% · Tối đa 500.000₫</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Đơn tối thiểu 5.000.000₫</div>
+</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface">Toàn hệ thống</td>
+<td class="px-5 py-4 font-mono text-body-md text-on-surface">42 / 100</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface-variant">31/12/2026</td>
+<td class="px-5 py-4">
+<span class="status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">Đang hoạt động</span>
+</td>
+<td class="px-5 py-4 text-right">
+<button class="toggle-status font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Tạm dừng</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-5 py-4 font-mono text-body-md font-semibold text-primary">LAPTOP1TR</td>
+<td class="px-5 py-4">
+<div class="font-body-md text-body-md text-on-surface font-medium">Giảm 1.000.000₫</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Đơn tối thiểu 18.000.000₫</div>
+</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface">Online Store</td>
+<td class="px-5 py-4 font-mono text-body-md text-on-surface">18 / 50</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface-variant">30/06/2026</td>
+<td class="px-5 py-4">
+<span class="status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">Đang hoạt động</span>
+</td>
+<td class="px-5 py-4 text-right">
+<button class="toggle-status font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Tạm dừng</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-5 py-4 font-mono text-body-md font-semibold text-primary">HN01PICKUP</td>
+<td class="px-5 py-4">
+<div class="font-body-md text-body-md text-on-surface font-medium">5% · Tối đa 250.000₫</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Đơn tối thiểu 2.000.000₫</div>
+</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface">HN-01 · Hà Nội</td>
+<td class="px-5 py-4 font-mono text-body-md text-on-surface">76 / 150</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface-variant">15/09/2026</td>
+<td class="px-5 py-4">
+<span class="status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">Đang hoạt động</span>
+</td>
+<td class="px-5 py-4 text-right">
+<button class="toggle-status font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" type="button">Tạm dừng</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-5 py-4 font-mono text-body-md font-semibold text-primary">NEWMEMBER200K</td>
+<td class="px-5 py-4">
+<div class="font-body-md text-body-md text-on-surface font-medium">Giảm 200.000₫</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Đơn tối thiểu 1.500.000₫</div>
+</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface">Toàn hệ thống</td>
+<td class="px-5 py-4 font-mono text-body-md text-on-surface">200 / 200</td>
+<td class="px-5 py-4 font-body-md text-body-md text-on-surface-variant">01/03/2025</td>
+<td class="px-5 py-4">
+<span class="status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md">Hết hạn</span>
+</td>
+<td class="px-5 py-4 text-right">
+<button class="toggle-status font-label-md text-label-md text-primary hover:underline transition-colors" type="button">Kích hoạt</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+<script>
+    const tableBody = document.getElementById('voucher-table-body');
+    const voucherForm = document.getElementById('voucher-form');
+    const voucherCount = document.getElementById('voucher-count');
+
+    function updateCount() {
+      const rows = tableBody.querySelectorAll('tr').length;
+      voucherCount.textContent = `${rows} mã đang quản lý`;
+    }
+
+    tableBody.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('toggle-status')) return;
+      const btn = e.target;
+      const row = btn.closest('tr');
+      const pill = row.querySelector('.status-pill');
+
+      if (btn.textContent.trim() === 'Tạm dừng') {
+        pill.textContent = 'Tạm dừng';
+        pill.className = 'status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md';
+        btn.textContent = 'Kích hoạt';
+        btn.className = 'toggle-status font-label-md text-label-md text-primary hover:underline transition-colors';
+      } else {
+        pill.textContent = 'Đang hoạt động';
+        pill.className = 'status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md';
+        btn.textContent = 'Tạm dừng';
+        btn.className = 'toggle-status font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors';
+      }
+    });
+
+    voucherForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('voucher-code').value.trim().toUpperCase();
+      const discountValue = document.getElementById('discount-value').value.trim();
+      const minOrder = document.getElementById('min-order').value.trim();
+      const scope = document.getElementById('scope').value;
+      const limit = document.getElementById('usage-limit').value;
+      const expiry = document.getElementById('expiry-date').value.trim();
+
+      if (!code) return;
+
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-surface-container-low/50 transition-colors';
+      tr.innerHTML = `
+        <td class="px-5 py-4 font-mono text-body-md font-semibold text-primary">${code}</td>
+        <td class="px-5 py-4">
+          <div class="font-body-md text-body-md text-on-surface font-medium">${discountValue}</div>
+          <div class="font-body-sm text-body-sm text-on-surface-variant">Đơn tối thiểu ${minOrder}</div>
+        </td>
+        <td class="px-5 py-4 font-body-md text-body-md text-on-surface">${scope}</td>
+        <td class="px-5 py-4 font-mono text-body-md text-on-surface">0 / ${limit}</td>
+        <td class="px-5 py-4 font-body-md text-body-md text-on-surface-variant">${expiry}</td>
+        <td class="px-5 py-4">
+          <span class="status-pill inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">Đang hoạt động</span>
+        </td>
+        <td class="px-5 py-4 text-right">
+          <button type="button" class="toggle-status font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors">Tạm dừng</button>
+        </td>
+      `;
+
+      tableBody.prepend(tr);
+      updateCount();
+    });
+  </script>
+</body></html>
