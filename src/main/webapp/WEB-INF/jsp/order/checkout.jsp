@@ -12,7 +12,7 @@
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
     <!-- Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 -->
     <div class="max-w-lg mx-auto">
-        <div class="ux u444" data-steps="Giỏ hàng|Thanh toán|Hoàn tất" data-current="1" data-links="${ctx}/cart|${ctx}/checkout|${ctx}/order/success">
+        <div class="ux u444" data-steps="Giỏ hàng|Thanh toán|Hoàn tất" data-current="1" data-links="${ctx}/cart|${ctx}/checkout|">
             <ol class="u444-st" aria-label="Tiến trình đặt hàng"></ol>
             <p class="u444-live" role="status"></p>
         </div>
@@ -72,12 +72,14 @@
                     </div>
                     <div>
                         <label for="checkout-phone" class="block text-xs font-semibold text-on-surface mb-1">Số điện thoại</label>
-                        <input id="checkout-phone" name="customerPhone" type="tel" required value="0901000004"
+                        <input id="checkout-phone" name="customerPhone" type="tel" required pattern="0[0-9]{9,10}"
+                               value="<c:out value='${checkoutPhone}'/>" placeholder="09xxxxxxxx"
                                class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs text-on-surface">
                     </div>
                     <div>
-                        <label for="checkout-address" class="block text-xs font-semibold text-on-surface mb-1">Địa chỉ giao (nếu giao tận nơi)</label>
-                        <input id="checkout-address" name="shippingAddress" type="text" placeholder="Số nhà, đường, quận/huyện"
+                        <label for="checkout-address" class="block text-xs font-semibold text-on-surface mb-1">Địa chỉ giao (bắt buộc nếu giao tận nơi)</label>
+                        <input id="checkout-address" name="shippingAddress" type="text"
+                               value="<c:out value='${checkoutAddress}'/>" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành"
                                class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
                     </div>
                 </div>

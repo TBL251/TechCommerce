@@ -572,8 +572,8 @@
 @keyframes u436-doc{0%,14%{opacity:0;transform:translateY(-14px) rotate(-8deg)}26%{opacity:1;transform:translateY(-12px) rotate(-4deg)}52%{opacity:1;transform:translateY(9px) rotate(0)}60%,100%{opacity:1;transform:translateY(14px)}}
 @keyframes u436-bd{0%,72%{transform:none}80%{transform:scale(1.07,.9)}90%{transform:scale(.97,1.04)}100%{transform:none}}
 @keyframes u436-tile{0%,74%{transform:none}80%{transform:translateY(2px)}90%{transform:translateY(-1px)}100%{transform:none}}
-.u436-d h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ux-ink)}
-.u436-d p{margin:6px 0 18px;font-size:12.5px;line-height:1.55;color:var(--ux-ink-2)}
+.u436-d h3,.u436-d .u436-title{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ux-ink)}
+.u436-d p:not(.u436-title){margin:6px 0 18px;font-size:12.5px;line-height:1.55;color:var(--ux-ink-2)}
 .u436-bs{display:flex;gap:8px}
 .u436-bs button{flex:1;height:40px;border:0;border-radius:12px;font-size:13px;font-weight:650;transform:scale(var(--k,1));transition:transform .45s cubic-bezier(.34,1.7,.5,1),background-color .15s,opacity .2s}
 .u436-bs button:active:not([aria-disabled="true"]){--k:.94;transition:transform .1s var(--ux-ease)}

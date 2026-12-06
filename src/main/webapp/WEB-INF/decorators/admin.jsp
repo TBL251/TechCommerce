@@ -26,11 +26,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="${pageContext.request.contextPath}/assets/js/tailwind-config.js?v=5.0"></script>
+    <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.1" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -194,8 +193,8 @@
     <div class="ux u436">
         <div class="u436-d" role="alertdialog" aria-modal="true" tabindex="-1">
             <div class="u436-ic" aria-hidden="true"></div>
-            <h3>Xác nhận thao tác?</h3>
-            <p>Thay đổi sẽ được áp dụng ngay lập tức.</p>
+            <p class="u436-title">Xác nhận thao tác?</p>
+            <p class="u436-desc">Thay đổi sẽ được áp dụng ngay lập tức.</p>
             <div class="u436-bs">
                 <button type="button" class="u436-no">Hủy</button>
                 <button type="button" class="u436-ok">Xác nhận</button>
@@ -206,7 +205,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.0"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.1"></script>
 <script>
     function toggleAdminSidebar(open) {
         var s = document.getElementById('admin-sidebar');
@@ -225,10 +224,15 @@
             const form = e.target;
             if (e.defaultPrevented || !form || (form.method || '').toLowerCase() !== 'post' || form.action.includes('/auth/')) return;
             e.preventDefault();
-            const btn = e.submitter || form.querySelector('button[type="submit"]');
+            const submitter = e.submitter;
+            const fd = submitter ? new FormData(form, submitter) : new FormData(form);
+            if (submitter && submitter.name && !fd.has(submitter.name)) {
+                fd.append(submitter.name, submitter.value);
+            }
+            const btn = submitter || form.querySelector('button[type="submit"]');
             if (btn) btn.disabled = true;
             try {
-                const body = form.enctype === 'multipart/form-data' ? new FormData(form) : new URLSearchParams(new FormData(form));
+                const body = form.enctype === 'multipart/form-data' ? fd : new URLSearchParams(fd);
                 const res = await fetch(form.action, { method: 'POST', body: body, credentials: 'same-origin' });
                 if (res.ok && new URL(res.url, location.origin).pathname === location.pathname) {
                     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');

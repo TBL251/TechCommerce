@@ -1,17 +1,21 @@
 package com.techcommerce.commerce;
 
 import com.techcommerce.auth.UserPrincipal;
+import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -19,18 +23,41 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 public class CommerceService {
 
-    private static final String SESSION_CART = "TC_CART_MAP";
-    private static final String SESSION_SAVED = "TC_SAVED_SET";
-    private static final String SESSION_COMPARE = "TC_COMPARE_SET";
-    private static final String SESSION_GUEST_WISHLIST = "TC_WISHLIST_SET";
-    private static final String SESSION_VOUCHER = "TC_VOUCHER_CODE";
+    public static final String SESSION_CART = "TC_CART_MAP";
+    public static final String SESSION_SAVED = "TC_SAVED_SET";
+    public static final String SESSION_COMPARE = "TC_COMPARE_SET";
+    public static final String SESSION_GUEST_WISHLIST = "TC_WISHLIST_SET";
+    public static final String SESSION_VOUCHER = "TC_VOUCHER_CODE";
+    public static final String CAPTURED_GUEST_STATE_ATTR = "TC_CAPTURED_GUEST_STATE";
+
+    private static final Pattern ORDER_CODE_PATTERN = Pattern.compile("^TC-\\d{8}-[A-Z0-9]{3,12}$");
+
+    private static final Map<String, Set<String>> ALLOWED_ORDER_TRANSITIONS = Map.of(
+            "PENDING", Set.of("PREPARING", "READY_PICKUP", "SHIPPING", "CANCELLED"),
+            "PREPARING", Set.of("READY_PICKUP", "SHIPPING", "COMPLETED", "CANCELLED"),
+            "READY_PICKUP", Set.of("COMPLETED", "CANCELLED"),
+            "SHIPPING", Set.of("COMPLETED", "CANCELLED"),
+            "COMPLETED", Set.of(),
+            "RETURN_REQUESTED", Set.of(),
+            "CANCELLED", Set.of()
+    );
+
+    public record GuestSessionSnapshot(
+            Map<Long, Integer> cart,
+            Set<Long> saved,
+            Set<Long> compare,
+            Set<Long> guestWishlist,
+            String voucherCode
+    ) {}
 
     public record CartLine(Product product, int quantity, long lineTotal, int branchStock) {
         public String getLineTotalFormatted() { return Product.formatVnd(lineTotal); }
@@ -47,6 +74,22 @@ public class CommerceService {
         public String getNetRevenueFormatted() { return Product.formatVnd(netRevenue); }
     }
 
+    public record SupportThreadSummary(
+            String threadCode,
+            Long storeId,
+            String storeCode,
+            String customerName,
+            String productRef
+    ) {}
+
+    public record VnpayReturnResult(
+            boolean validSignature,
+            boolean paymentSuccess,
+            boolean alreadyProcessed,
+            String message,
+            ShopOrder order
+    ) {}
+
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
     private final ProductRepository productRepository;
@@ -58,7 +101,9 @@ public class CommerceService {
     private final SupportMessageRepository supportMessageRepository;
     private final WishlistItemRepository wishlistItemRepository;
     private final StoreRepository storeRepository;
+    private final String vnpayHashSecret;
 
+    @Autowired
     public CommerceService(
             CategoryRepository categoryRepository,
             BrandRepository brandRepository,
@@ -70,7 +115,8 @@ public class CommerceService {
             ProductQuestionRepository questionRepository,
             SupportMessageRepository supportMessageRepository,
             WishlistItemRepository wishlistItemRepository,
-            StoreRepository storeRepository
+            StoreRepository storeRepository,
+            @Value("${app.vnpay.hash-secret:}") String vnpayHashSecret
     ) {
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
@@ -83,6 +129,49 @@ public class CommerceService {
         this.supportMessageRepository = supportMessageRepository;
         this.wishlistItemRepository = wishlistItemRepository;
         this.storeRepository = storeRepository;
+        this.vnpayHashSecret = vnpayHashSecret;
+    }
+
+    // --- Role & Branch Scope Enforcement (BUG-02) ---
+
+    public Long resolveScopedStoreId(UserPrincipal actor, Long requestedStoreId) {
+        if (actor == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập.");
+        }
+        if ("ADMIN".equals(actor.role())) {
+            return requestedStoreId;
+        }
+        if ("STAFF".equals(actor.role())) {
+            if (actor.storeId() == null) {
+                throw new AccessDeniedException("Nhân viên chưa được phân công chi nhánh.");
+            }
+            if (requestedStoreId != null && !actor.storeId().equals(requestedStoreId)) {
+                throw new AccessDeniedException("Bạn không có quyền truy cập dữ liệu của chi nhánh khác.");
+            }
+            return actor.storeId();
+        }
+        throw new AccessDeniedException("Tài khoản không có quyền quản trị.");
+    }
+
+    public void assertBranchAccess(UserPrincipal actor, Long targetStoreId) {
+        if (actor == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập.");
+        }
+        if ("ADMIN".equals(actor.role())) {
+            return;
+        }
+        if ("STAFF".equals(actor.role()) && actor.storeId() != null && actor.storeId().equals(targetStoreId)) {
+            return;
+        }
+        throw new AccessDeniedException("Bạn không có quyền thao tác trên chi nhánh này.");
+    }
+
+    public List<Store> listManageableStores(UserPrincipal actor) {
+        Long scoped = resolveScopedStoreId(actor, null);
+        if (scoped == null) {
+            return storeRepository.findByActiveTrueOrderByIdAsc();
+        }
+        return storeRepository.findById(scoped).map(List::of).orElse(List.of());
     }
 
     // --- Catalog & Inventory Queries ---
@@ -158,9 +247,9 @@ public class CommerceService {
 
     public Optional<Product> findProductBySlug(String slug) {
         if (!StringUtils.hasText(slug)) {
-            return listActiveProducts().stream().findFirst();
+            return Optional.empty();
         }
-        return productRepository.findBySlug(slug).or(() -> listActiveProducts().stream().findFirst());
+        return productRepository.findBySlug(slug.trim()).filter(Product::isActive);
     }
 
     public List<BranchInventory> getProductBranchStocks(Long productId) {
@@ -171,21 +260,14 @@ public class CommerceService {
         return questionRepository.findByProductIdOrderByCreatedAtDesc(productId);
     }
 
-    // --- Session Cart, Save-for-later, Compare, Wishlist ---
+    // --- Session Cart, Save-for-later, Compare, Wishlist (BUG-08: Empty by Default) ---
 
     @SuppressWarnings("unchecked")
     private Map<Long, Integer> getOrInitCart(HttpSession session) {
         Map<Long, Integer> cart = (Map<Long, Integer>) session.getAttribute(SESSION_CART);
         if (cart == null) {
-            Map<Long, Integer> freshCart = new LinkedHashMap<>();
-            List<Product> seeded = listActiveProducts();
-            if (seeded.size() >= 2) {
-                freshCart.put(seeded.get(0).getId(), 1);
-                seeded.stream().filter(p -> "logitech-mx-master-3s".equals(p.getSlug())).findFirst()
-                        .ifPresent(m -> freshCart.put(m.getId(), 1));
-            }
-            session.setAttribute(SESSION_CART, freshCart);
-            return freshCart;
+            cart = new LinkedHashMap<>();
+            session.setAttribute(SESSION_CART, cart);
         }
         return cart;
     }
@@ -210,10 +292,13 @@ public class CommerceService {
 
     public List<CartLine> getCartLines(HttpSession session, Long storeId) {
         Map<Long, Integer> cart = getOrInitCart(session);
+        if (cart.isEmpty()) {
+            return List.of();
+        }
         Map<Long, Integer> stockMap = getStockByProduct(storeId);
         List<CartLine> lines = new ArrayList<>();
         for (Map.Entry<Long, Integer> e : cart.entrySet()) {
-            productRepository.findById(e.getKey()).ifPresent(p -> {
+            productRepository.findById(e.getKey()).filter(Product::isActive).ifPresent(p -> {
                 int qty = Math.max(1, e.getValue());
                 lines.add(new CartLine(p, qty, p.getPrice() * qty, stockMap.getOrDefault(p.getId(), 0)));
             });
@@ -223,35 +308,40 @@ public class CommerceService {
 
     public List<Product> getSavedForLater(HttpSession session) {
         Set<Long> saved = getOrInitSet(session, SESSION_SAVED);
-        if (saved.isEmpty()) {
-            productRepository.findBySlug("keychron-k2-pro-qmk").ifPresent(p -> saved.add(p.getId()));
-        }
         List<Product> list = new ArrayList<>();
-        for (Long id : saved) productRepository.findById(id).ifPresent(list::add);
+        for (Long id : saved) productRepository.findById(id).filter(Product::isActive).ifPresent(list::add);
         return list;
     }
 
     public void addToCart(HttpSession session, Long productId, int delta) {
-        if (productId == null || productRepository.findById(productId).isEmpty()) return;
+        if (productId == null || delta <= 0) return;
+        Optional<Product> productOpt = productRepository.findById(productId).filter(Product::isActive);
+        if (productOpt.isEmpty()) return;
         Map<Long, Integer> cart = getOrInitCart(session);
-        int next = Math.max(1, Math.min(20, cart.getOrDefault(productId, 0) + Math.max(1, delta)));
+        int next = Math.max(1, Math.min(20, cart.getOrDefault(productId, 0) + delta));
         cart.put(productId, next);
         getOrInitSet(session, SESSION_SAVED).remove(productId);
     }
 
     public void updateCartQty(HttpSession session, Long productId, int qty) {
+        if (productId == null) return;
         Map<Long, Integer> cart = getOrInitCart(session);
-        if (qty <= 0) cart.remove(productId);
-        else cart.put(productId, Math.min(20, qty));
+        if (qty <= 0) {
+            cart.remove(productId);
+        } else if (productRepository.findById(productId).filter(Product::isActive).isPresent()) {
+            cart.put(productId, Math.min(20, qty));
+        }
     }
 
     public void removeFromCart(HttpSession session, Long productId) {
+        if (productId == null) return;
         getOrInitCart(session).remove(productId);
     }
 
     public void saveCartItemForLater(HttpSession session, Long productId) {
+        if (productId == null) return;
         getOrInitCart(session).remove(productId);
-        if (productRepository.findById(productId).isPresent()) {
+        if (productRepository.findById(productId).filter(Product::isActive).isPresent()) {
             getOrInitSet(session, SESSION_SAVED).add(productId);
         }
     }
@@ -259,6 +349,15 @@ public class CommerceService {
     public String getAppliedVoucherCode(HttpSession session) {
         Object code = session.getAttribute(SESSION_VOUCHER);
         return code instanceof String s ? s : "";
+    }
+
+    public Optional<Voucher> previewAppliedVoucher(HttpSession session, long subtotal) {
+        String code = getAppliedVoucherCode(session);
+        if (!StringUtils.hasText(code)) {
+            return Optional.empty();
+        }
+        return voucherRepository.findByCodeIgnoreCase(code.trim())
+                .filter(v -> v.calculateDiscount(subtotal) > 0);
     }
 
     public Optional<Voucher> applyVoucherToSession(HttpSession session, String code, long subtotal) {
@@ -277,50 +376,46 @@ public class CommerceService {
 
     public List<Product> getCompareProducts(HttpSession session) {
         Set<Long> set = getOrInitSet(session, SESSION_COMPARE);
-        if (set.isEmpty()) {
-            listActiveProducts().stream().limit(3).forEach(p -> set.add(p.getId()));
-        }
         List<Product> list = new ArrayList<>();
-        for (Long id : set) productRepository.findById(id).ifPresent(list::add);
+        for (Long id : set) productRepository.findById(id).filter(Product::isActive).ifPresent(list::add);
         return list;
     }
 
     public void toggleCompare(HttpSession session, Long productId) {
+        if (productId == null) return;
         Set<Long> set = getOrInitSet(session, SESSION_COMPARE);
         if (set.contains(productId)) {
             set.remove(productId);
-        } else if (set.size() < 4 && productRepository.findById(productId).isPresent()) {
+        } else if (set.size() < 4 && productRepository.findById(productId).filter(Product::isActive).isPresent()) {
             set.add(productId);
         }
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<Product> getWishlistProducts(HttpSession session, UserPrincipal user) {
-        if (user != null) {
-            return wishlistItemRepository.findByUserIdOrderByCreatedAtDesc(user.getId())
-                    .stream().map(WishlistItem::getProduct).toList();
+        if (user != null && user.id() != null) {
+            return wishlistItemRepository.findByUserIdOrderByCreatedAtDesc(user.id())
+                    .stream().map(WishlistItem::getProduct).filter(Product::isActive).toList();
         }
         Set<Long> guest = getOrInitSet(session, SESSION_GUEST_WISHLIST);
-        if (guest.isEmpty()) {
-            listActiveProducts().stream().limit(3).forEach(p -> guest.add(p.getId()));
-        }
         List<Product> list = new ArrayList<>();
-        for (Long id : guest) productRepository.findById(id).ifPresent(list::add);
+        for (Long id : guest) productRepository.findById(id).filter(Product::isActive).ifPresent(list::add);
         return list;
     }
 
     @Transactional
     public boolean toggleWishlist(HttpSession session, UserPrincipal user, Long productId) {
-        Optional<Product> pOpt = productRepository.findById(productId);
+        if (productId == null) return false;
+        Optional<Product> pOpt = productRepository.findById(productId).filter(Product::isActive);
         if (pOpt.isEmpty()) return false;
-        if (user != null) {
-            Optional<WishlistItem> existing = wishlistItemRepository.findByUserIdAndProductId(user.getId(), productId);
+        if (user != null && user.id() != null) {
+            Optional<WishlistItem> existing = wishlistItemRepository.findByUserIdAndProductId(user.id(), productId);
             if (existing.isPresent()) {
                 wishlistItemRepository.delete(existing.get());
                 return false;
             }
             WishlistItem w = new WishlistItem();
-            w.setUserId(user.getId());
+            w.setUserId(user.id());
             w.setProduct(pOpt.get());
             wishlistItemRepository.save(w);
             return true;
@@ -334,7 +429,7 @@ public class CommerceService {
         return true;
     }
 
-    // --- Real Checkout & Customer Orders ---
+    // --- Real Checkout, Stock Locking, Atomic Voucher & VNPay Verification ---
 
     @Transactional
     public ShopOrder placeOrder(
@@ -342,53 +437,102 @@ public class CommerceService {
             String customerName, String customerPhone, String customerEmail,
             String shippingAddress, String fulfillmentType, String paymentMethod, String voucherCodeInput
     ) {
-        List<CartLine> lines = getCartLines(session, storeId);
-        if (lines.isEmpty()) {
+        if (user == null || user.id() == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập để đặt hàng.");
+        }
+        List<CartLine> rawLines = getCartLines(session, storeId);
+        if (rawLines.isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng đang trống.");
         }
-        Store store = (storeId != null ? storeRepository.findById(storeId) : Optional.<Store>empty())
-                .or(() -> storeRepository.findByActiveTrueOrderByIdAsc().stream().findFirst())
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chi nhánh phục vụ."));
-
-        long subtotal = lines.stream().mapToLong(CartLine::lineTotal).sum();
-        String activeVoucher = StringUtils.hasText(voucherCodeInput) ? voucherCodeInput.trim() : getAppliedVoucherCode(session);
-        long discount = 0;
-        String appliedCode = null;
-        if (StringUtils.hasText(activeVoucher)) {
-            Optional<Voucher> vOpt = voucherRepository.findByCodeIgnoreCase(activeVoucher);
-            if (vOpt.isPresent()) {
-                Voucher v = vOpt.get();
-                long calc = v.calculateDiscount(subtotal);
-                if (calc > 0) {
-                    discount = calc;
-                    appliedCode = v.getCode();
-                    v.setUsedCount(v.getUsedCount() + 1);
-                    voucherRepository.save(v);
-                }
-            }
+        if (!StringUtils.hasText(customerName)) {
+            throw new IllegalArgumentException("Vui lòng nhập họ tên người nhận hàng.");
+        }
+        if (!ValidationUtils.isValidVietnamPhone(customerPhone)) {
+            throw new IllegalArgumentException("Số điện thoại người nhận không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
+        }
+        String cleanPhone = ValidationUtils.normalizePhone(customerPhone);
+        String resolvedEmail = StringUtils.hasText(customerEmail)
+                ? customerEmail.trim()
+                : (StringUtils.hasText(user.email()) ? user.email().trim() : "");
+        if (StringUtils.hasText(resolvedEmail) && !ValidationUtils.isValidEmail(resolvedEmail)) {
+            throw new IllegalArgumentException("Địa chỉ email nhận thông báo đơn hàng không hợp lệ.");
         }
 
-        String datePart = DateTimeFormatter.ofPattern("yyyyMMdd").format(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
-        String randPart = UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
+        String normFulfillment = "DELIVERY".equalsIgnoreCase(fulfillmentType) ? "DELIVERY" : "PICKUP";
+        if ("DELIVERY".equals(normFulfillment) && !StringUtils.hasText(shippingAddress)) {
+            throw new IllegalArgumentException("Vui lòng nhập địa chỉ giao hàng tận nơi.");
+        }
+
+        Store store = (storeId != null ? storeRepository.findById(storeId).filter(Store::isActive) : Optional.<Store>empty())
+                .or(() -> storeRepository.findByActiveTrueOrderByIdAsc().stream().findFirst())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chi nhánh phục vụ đang hoạt động."));
+
+        // Sort lines by product ID to prevent deadlocks when updating multiple BranchInventory rows
+        List<CartLine> lines = new ArrayList<>(rawLines);
+        lines.sort(Comparator.comparingLong(l -> l.product().getId()));
+
+        long subtotal = 0L;
+        for (CartLine line : lines) {
+            Product prod = productRepository.findById(line.product().getId())
+                    .filter(Product::isActive)
+                    .orElseThrow(() -> new IllegalArgumentException("Sản phẩm " + line.product().getName() + " hiện đã ngừng kinh doanh."));
+            if (line.quantity() <= 0) {
+                throw new IllegalArgumentException("Số lượng đặt hàng không hợp lệ.");
+            }
+            if (inventoryRepository.findByStoreIdAndProductId(store.getId(), prod.getId()).isEmpty()) {
+                throw new IllegalArgumentException("Chi nhánh " + store.getCode() + " chưa phân bổ tồn kho cho sản phẩm " + prod.getName() + ".");
+            }
+            int deducted = inventoryRepository.decrementStockIfAvailable(store.getId(), prod.getId(), line.quantity(), Instant.now());
+            if (deducted == 0) {
+                int remaining = inventoryRepository.findByStoreIdAndProductId(store.getId(), prod.getId())
+                        .map(BranchInventory::getAvailable)
+                        .orElse(0);
+                throw new IllegalArgumentException("Sản phẩm " + prod.getName() + " tại chi nhánh " + store.getCode()
+                        + " chỉ còn " + remaining + " máy khả dụng.");
+            }
+            subtotal += prod.getPrice() * line.quantity();
+        }
+
+        String activeVoucher = StringUtils.hasText(voucherCodeInput) ? voucherCodeInput.trim() : getAppliedVoucherCode(session);
+        long discount = 0L;
+        String appliedCode = null;
+        if (StringUtils.hasText(activeVoucher)) {
+            Voucher v = voucherRepository.findByCodeIgnoreCase(activeVoucher)
+                    .orElseThrow(() -> new IllegalArgumentException("Mã giảm giá không tồn tại."));
+            long calc = v.calculateDiscount(subtotal);
+            if (calc <= 0) {
+                throw new IllegalArgumentException("Mã giảm giá không hợp lệ, đã hết hạn hoặc chưa đủ giá trị đơn tối thiểu.");
+            }
+            int updated = voucherRepository.incrementUsageIfAvailable(v.getId());
+            if (updated == 0) {
+                throw new IllegalArgumentException("Mã giảm giá " + v.getCode() + " vừa hết lượt sử dụng.");
+            }
+            discount = calc;
+            appliedCode = v.getCode();
+        }
+
+        String datePart = DateTimeFormatter.ofPattern("yyyyMMdd").format(LocalDate.now(Voucher.VN_ZONE));
+        String randPart = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
         ShopOrder order = new ShopOrder();
         order.setOrderCode("TC-" + datePart + "-" + randPart);
-        order.setUserId(user != null ? user.getId() : null);
+        order.setUserId(user.id());
         order.setStoreId(store.getId());
         order.setStoreCode(store.getCode());
-        order.setCustomerName(StringUtils.hasText(customerName) ? customerName.trim() : (user != null ? user.getFullName() : "Khách hàng"));
-        order.setCustomerPhone(StringUtils.hasText(customerPhone) ? customerPhone.trim() : "0901000004");
-        order.setCustomerEmail(StringUtils.hasText(customerEmail) ? customerEmail.trim() : (user != null ? user.getEmail() : ""));
-        order.setFulfillmentType("DELIVERY".equalsIgnoreCase(fulfillmentType) ? "DELIVERY" : "PICKUP");
-        order.setShippingAddress("PICKUP".equals(order.getFulfillmentType())
+        order.setCustomerName(customerName.trim());
+        order.setCustomerPhone(cleanPhone);
+        order.setCustomerEmail(resolvedEmail);
+        order.setFulfillmentType(normFulfillment);
+        order.setShippingAddress("PICKUP".equals(normFulfillment)
                 ? "Nhận tại quầy " + store.getCode() + " · " + store.getAddress()
-                : (StringUtils.hasText(shippingAddress) ? shippingAddress.trim() : "Giao nội thành " + store.getCity()));
-        order.setPaymentMethod("COD".equalsIgnoreCase(paymentMethod) ? "COD" : "VNPAY");
-        order.setPaymentStatus("VNPAY".equals(order.getPaymentMethod()) ? "PAID" : "UNPAID");
-        order.setStatus("PICKUP".equals(order.getFulfillmentType()) ? "READY_PICKUP" : "PENDING");
+                : shippingAddress.trim());
+        String normPayment = "COD".equalsIgnoreCase(paymentMethod) ? "COD" : "VNPAY";
+        order.setPaymentMethod(normPayment);
+        order.setPaymentStatus("UNPAID");
+        order.setStatus("PICKUP".equals(normFulfillment) ? "READY_PICKUP" : "PENDING");
         order.setSubtotal(subtotal);
         order.setDiscountAmount(discount);
         order.setVoucherCode(appliedCode);
-        order.setTotalAmount(Math.max(0, subtotal - discount));
+        order.setTotalAmount(Math.max(0L, subtotal - discount));
 
         for (CartLine line : lines) {
             OrderItem item = new OrderItem();
@@ -400,53 +544,171 @@ public class CommerceService {
             item.setUnitPrice(line.product().getPrice());
             item.setQuantity(line.quantity());
             order.getItems().add(item);
-
-            // Deduct branch stock cleanly
-            inventoryRepository.findByStoreIdAndProductId(store.getId(), line.product().getId()).ifPresent(inv -> {
-                inv.setQuantity(Math.max(0, inv.getQuantity() - line.quantity()));
-                inv.setUpdatedAt(Instant.now());
-                inventoryRepository.save(inv);
-            });
         }
 
         ShopOrder saved = orderRepository.save(order);
-        // Clear session cart & voucher after successful checkout
         session.setAttribute(SESSION_CART, new LinkedHashMap<Long, Integer>());
         session.removeAttribute(SESSION_VOUCHER);
         return saved;
     }
 
+    @Transactional(readOnly = true)
     public List<ShopOrder> listCustomerOrders(UserPrincipal user) {
-        if (user == null) return List.of();
-        List<ShopOrder> own = orderRepository.findByUserIdOrderByCreatedAtDescIdDesc(user.getId());
-        if (!own.isEmpty()) return own;
-        return "ADMIN".equals(user.getRole()) || "STAFF".equals(user.getRole())
-                ? orderRepository.findAllByOrderByCreatedAtDescIdDesc()
-                : List.of();
+        if (user == null || user.id() == null) {
+            return List.of();
+        }
+        return orderRepository.findByUserIdOrderByCreatedAtDescIdDesc(user.id());
     }
 
-    public Optional<ShopOrder> findOrderByCode(String code) {
-        if (!StringUtils.hasText(code)) {
-            return orderRepository.findAllByOrderByCreatedAtDescIdDesc().stream().findFirst();
+    @Transactional(readOnly = true)
+    public Optional<ShopOrder> getAuthorizedOrderByCode(String code, UserPrincipal actor) {
+        if (actor == null || actor.id() == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập để xem đơn hàng.");
         }
-        return orderRepository.findByOrderCode(code.trim())
-                .or(() -> orderRepository.findAllByOrderByCreatedAtDescIdDesc().stream().findFirst());
+        if (!StringUtils.hasText(code)) {
+            return Optional.empty();
+        }
+        String trimmed = code.trim();
+        if (!ORDER_CODE_PATTERN.matcher(trimmed).matches()) {
+            return Optional.empty();
+        }
+        Optional<ShopOrder> opt = orderRepository.findByOrderCode(trimmed);
+        if (opt.isEmpty()) {
+            return Optional.empty();
+        }
+        ShopOrder order = opt.get();
+        if ("ADMIN".equals(actor.role())) {
+            return Optional.of(order);
+        }
+        if (order.getUserId() != null && order.getUserId().equals(actor.id())) {
+            return Optional.of(order);
+        }
+        throw new AccessDeniedException("Bạn không có quyền truy cập đơn hàng này.");
     }
 
     @Transactional
-    public ReturnRequest createReturnRequest(Long orderId, UserPrincipal user, String reason) {
-        ShopOrder order = orderRepository.findById(orderId)
+    public VnpayReturnResult processVnpayReturn(Map<String, String> params, UserPrincipal currentUser) {
+        if (params == null || params.isEmpty()) {
+            return new VnpayReturnResult(false, false, false, "Thiếu thông tin phản hồi từ cổng thanh toán VNPay.", null);
+        }
+        if (!StringUtils.hasText(vnpayHashSecret)) {
+            return new VnpayReturnResult(false, false, false, "Cổng thanh toán VNPay chưa được cấu hình khóa xác thực.", null);
+        }
+        if (!VnpaySignatureVerifier.verify(params, vnpayHashSecret)) {
+            return new VnpayReturnResult(false, false, false, "Chữ ký bảo mật VNPay không hợp lệ.", null);
+        }
+        String txnRef = params.get("vnp_TxnRef");
+        if (!StringUtils.hasText(txnRef) || !ORDER_CODE_PATTERN.matcher(txnRef.trim()).matches()) {
+            return new VnpayReturnResult(false, false, false, "Mã tham chiếu đơn hàng VNPay không hợp lệ.", null);
+        }
+        Optional<ShopOrder> opt = orderRepository.findByOrderCodeForUpdate(txnRef.trim());
+        if (opt.isEmpty()) {
+            return new VnpayReturnResult(false, false, false, "Không tìm thấy đơn hàng tương ứng với giao dịch VNPay.", null);
+        }
+        ShopOrder order = opt.get();
+
+        if (currentUser != null && !"ADMIN".equals(currentUser.role())
+                && order.getUserId() != null && !order.getUserId().equals(currentUser.id())) {
+            throw new AccessDeniedException("Bạn không có quyền truy cập giao dịch của tài khoản khác.");
+        }
+
+        if (!"VNPAY".equalsIgnoreCase(order.getPaymentMethod())) {
+            return new VnpayReturnResult(false, false, false, "Đơn hàng COD không áp dụng callback thanh toán VNPay.", null);
+        }
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            return new VnpayReturnResult(false, false, false, "Đơn hàng đã bị hủy, không thể ghi nhận thanh toán.", null);
+        }
+
+        String rawAmount = params.get("vnp_Amount");
+        long expectedVnpAmount = order.getTotalAmount() * 100L;
+        long actualVnpAmount;
+        try {
+            actualVnpAmount = Long.parseLong(rawAmount != null ? rawAmount.trim() : "-1");
+        } catch (NumberFormatException ex) {
+            return new VnpayReturnResult(false, false, false, "Giá trị thanh toán VNPay không hợp lệ.", null);
+        }
+        if (actualVnpAmount != expectedVnpAmount) {
+            return new VnpayReturnResult(false, false, false, "Số tiền thanh toán không khớp với giá trị đơn hàng.", null);
+        }
+
+        ShopOrder visibleOrder = canViewOrderOnReturn(order, currentUser) ? order : null;
+
+        if ("PAID".equalsIgnoreCase(order.getPaymentStatus())) {
+            return new VnpayReturnResult(true, true, true, "Đơn hàng đã được xác nhận thanh toán trước đó.", visibleOrder);
+        }
+
+        String respCode = params.get("vnp_ResponseCode");
+        String txStatus = params.getOrDefault("vnp_TransactionStatus", respCode);
+        if ("00".equals(respCode) && "00".equals(txStatus)) {
+            order.setPaymentStatus("PAID");
+            order.setPaymentTxnRef(params.getOrDefault("vnp_TransactionNo", txnRef.trim()));
+            orderRepository.save(order);
+            return new VnpayReturnResult(true, true, false, "Thanh toán VNPay thành công.", visibleOrder);
+        }
+        return new VnpayReturnResult(true, false, false, "Giao dịch VNPay không thành công hoặc đã bị hủy.", visibleOrder);
+    }
+
+    private boolean canViewOrderOnReturn(ShopOrder order, UserPrincipal currentUser) {
+        if (currentUser == null || currentUser.id() == null) {
+            return false;
+        }
+        if ("ADMIN".equals(currentUser.role())) {
+            return true;
+        }
+        return order.getUserId() != null && order.getUserId().equals(currentUser.id());
+    }
+
+    // --- Return Requests (BUG-03 & BUG-04) ---
+
+    @Transactional
+    public ReturnRequest createReturnRequest(Long orderId, UserPrincipal actor, String reason) {
+        if (actor == null || actor.id() == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập để gửi yêu cầu đổi trả.");
+        }
+        if (orderId == null) {
+            throw new IllegalArgumentException("Mã đơn hàng không hợp lệ.");
+        }
+        if (!StringUtils.hasText(reason)) {
+            throw new IllegalArgumentException("Vui lòng nhập lý do đổi trả.");
+        }
+
+        ShopOrder order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
-        String code = "RT-2026-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT);
+
+        if ("ADMIN".equals(actor.role())) {
+            // ADMIN allowed
+        } else if ("STAFF".equals(actor.role())) {
+            boolean ownsOrder = Objects.equals(order.getUserId(), actor.id());
+            boolean sameBranch = actor.storeId() != null && actor.storeId().equals(order.getStoreId());
+            if (!ownsOrder && !sameBranch) {
+                throw new AccessDeniedException("Nhân viên không được phép tạo yêu cầu đổi trả cho đơn hàng của chi nhánh khác.");
+            }
+        } else {
+            if (order.getUserId() == null || !order.getUserId().equals(actor.id())) {
+                throw new AccessDeniedException("Bạn không có quyền gửi yêu cầu đổi trả cho đơn hàng của người khác.");
+            }
+        }
+
+        if (returnRequestRepository.existsByOrderIdAndStatusIn(order.getId(), List.of("PENDING", "APPROVED", "RESTOCKED"))) {
+            throw new IllegalArgumentException("Đơn hàng này đã có yêu cầu đổi trả đang xử lý.");
+        }
+        if (!"COMPLETED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalArgumentException("Chỉ đơn hàng đã hoàn tất bàn giao mới đủ điều kiện đổi trả.");
+        }
+        if (order.getCreatedAt() == null || order.getCreatedAt().isBefore(Instant.now().minus(7, ChronoUnit.DAYS))) {
+            throw new IllegalArgumentException("Đơn hàng đã vượt quá thời hạn đổi trả 7 ngày.");
+        }
+
+        String code = "RT-2026-" + UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase(Locale.ROOT);
         ReturnRequest req = new ReturnRequest();
         req.setReturnCode(code);
         req.setOrderId(order.getId());
         req.setOrderCode(order.getOrderCode());
         req.setStoreId(order.getStoreId());
         req.setStoreCode(order.getStoreCode());
-        req.setCustomerName(user != null ? user.getFullName() : order.getCustomerName());
+        req.setCustomerName(order.getCustomerName());
         req.setProductName(order.getFirstItemSummary());
-        req.setReason(StringUtils.hasText(reason) ? reason.trim() : "Yêu cầu đổi trả trong 7 ngày");
+        req.setReason(reason.trim());
         req.setRefundAmount(order.getTotalAmount());
         req.setStatus("PENDING");
         req.setTechnicianNote("Chờ tiếp nhận kiểm định tại chi nhánh " + order.getStoreCode());
@@ -458,7 +720,8 @@ public class CommerceService {
     @Transactional
     public void askProductQuestion(String slug, String customerName, String question) {
         if (!StringUtils.hasText(question)) throw new IllegalArgumentException("Vui lòng nhập nội dung câu hỏi.");
-        Product p = productRepository.findBySlug(slug)
+        Product p = productRepository.findBySlug(slug != null ? slug.trim() : "")
+                .filter(Product::isActive)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm."));
         ProductQuestion pq = new ProductQuestion();
         pq.setProduct(p);
@@ -468,23 +731,34 @@ public class CommerceService {
         questionRepository.save(pq);
     }
 
-    // --- Admin & Staff Operations ---
+    // --- Admin & Staff Operations (Scoped by Branch + Safe CSV + State Machine) ---
 
-    public DashboardStats computeDashboardStats() {
-        List<ShopOrder> allOrders = orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+    @Transactional(readOnly = true)
+    public DashboardStats computeDashboardStats(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        List<ShopOrder> allOrders = scopedStoreId != null
+                ? orderRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+        List<ReturnRequest> allReturns = scopedStoreId != null
+                ? returnRequestRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : returnRequestRepository.findAllByOrderByCreatedAtDescIdDesc();
+        List<BranchInventory> allInventories = scopedStoreId != null
+                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
+                : inventoryRepository.findAll();
+
         long revenue = allOrders.stream()
-                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()))
+                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()) && "PAID".equalsIgnoreCase(o.getPaymentStatus()))
                 .mapToLong(ShopOrder::getTotalAmount).sum();
         int completed = (int) allOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count();
         int pending = (int) allOrders.stream()
                 .filter(o -> List.of("PENDING", "PREPARING", "READY_PICKUP", "SHIPPING").contains(o.getStatus())).count();
-        int pendingReturns = (int) returnRequestRepository.findAllByOrderByCreatedAtDescIdDesc().stream()
+        int pendingReturns = (int) allReturns.stream()
                 .filter(r -> "PENDING".equalsIgnoreCase(r.getStatus())).count();
-        int lowStock = (int) inventoryRepository.findAll().stream().filter(i -> i.getAvailable() <= 5).count();
+        int lowStock = (int) allInventories.stream().filter(i -> i.getAvailable() <= 5).count();
 
         Map<String, long[]> agg = new LinkedHashMap<>();
         for (ShopOrder o : allOrders) {
-            if ("CANCELLED".equalsIgnoreCase(o.getStatus())) continue;
+            if ("CANCELLED".equalsIgnoreCase(o.getStatus()) || !"PAID".equalsIgnoreCase(o.getPaymentStatus())) continue;
             for (OrderItem it : o.getItems()) {
                 agg.computeIfAbsent(it.getProductName(), k -> new long[]{0L, 0L});
                 agg.get(it.getProductName())[0] += it.getUnitPrice() * it.getQuantity();
@@ -499,19 +773,48 @@ public class CommerceService {
         return new DashboardStats(revenue, completed, pending, pendingReturns, lowStock, top);
     }
 
-    public String buildRevenueCsv() {
-        StringBuilder sb = new StringBuilder("OrderCode,Store,Customer,Fulfillment,Payment,Status,TotalVND,CreatedAt\n");
-        for (ShopOrder o : orderRepository.findAllByOrderByCreatedAtDescIdDesc()) {
-            sb.append(o.getOrderCode()).append(',')
-              .append(o.getStoreCode()).append(',')
-              .append('"').append(o.getCustomerName().replace("\"", "'")).append('"').append(',')
-              .append(o.getFulfillmentType()).append(',')
-              .append(o.getPaymentMethod()).append(',')
-              .append(o.getStatus()).append(',')
+    @Transactional(readOnly = true)
+    public String buildRevenueCsv(UserPrincipal actor, Long requestedStoreId) {
+        Long scopedStoreId = resolveScopedStoreId(actor, requestedStoreId);
+        List<ShopOrder> orders = scopedStoreId != null
+                ? orderRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+
+        StringBuilder sb = new StringBuilder("\uFEFFOrderCode,Store,Customer,Fulfillment,Payment,PaymentStatus,Status,TotalVND,CreatedAt\n");
+        for (ShopOrder o : orders) {
+            sb.append(escapeCsvField(o.getOrderCode())).append(',')
+              .append(escapeCsvField(o.getStoreCode())).append(',')
+              .append(escapeCsvField(o.getCustomerName())).append(',')
+              .append(escapeCsvField(o.getFulfillmentType())).append(',')
+              .append(escapeCsvField(o.getPaymentMethod())).append(',')
+              .append(escapeCsvField(o.getPaymentStatus())).append(',')
+              .append(escapeCsvField(o.getStatus())).append(',')
               .append(o.getTotalAmount()).append(',')
-              .append(o.getCreatedAtFormatted()).append('\n');
+              .append(escapeCsvField(o.getCreatedAtFormatted())).append('\n');
         }
         return sb.toString();
+    }
+
+    public static String escapeCsvField(String raw) {
+        if (raw == null) {
+            return "\"\"";
+        }
+        String sanitized = raw;
+        String stripped = raw.stripLeading();
+        if (!stripped.isEmpty()) {
+            char first = stripped.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@') {
+                sanitized = "'" + sanitized;
+            }
+        }
+        if (!sanitized.isEmpty()) {
+            char c0 = sanitized.charAt(0);
+            if (c0 == '\t' || c0 == '\r' || c0 == '\n') {
+                sanitized = "'" + sanitized;
+            }
+        }
+        sanitized = sanitized.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ');
+        return "\"" + sanitized.replace("\"", "\"\"") + "\"";
     }
 
     @Transactional
@@ -530,7 +833,6 @@ public class CommerceService {
         s.setActive(true);
         Store saved = storeRepository.save(s);
 
-        // Initialize 0-stock inventory rows for all existing products in this store
         for (Product p : productRepository.findAll()) {
             if (inventoryRepository.findByStoreIdAndProductId(saved.getId(), p.getId()).isEmpty()) {
                 BranchInventory inv = new BranchInventory();
@@ -620,42 +922,87 @@ public class CommerceService {
         return brandRepository.save(b);
     }
 
-    public List<BranchInventory> listBranchInventories(Long storeId) {
-        return storeId != null
-                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(storeId)
+    @Transactional(readOnly = true)
+    public List<BranchInventory> listBranchInventories(UserPrincipal actor, Long requestedStoreId) {
+        Long scopedStoreId = resolveScopedStoreId(actor, requestedStoreId);
+        return scopedStoreId != null
+                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
                 : inventoryRepository.findAll();
     }
 
     @Transactional
-    public BranchInventory adjustInventory(Long inventoryId, int delta, Integer exactQty) {
-        BranchInventory inv = inventoryRepository.findById(inventoryId)
+    public BranchInventory adjustInventory(UserPrincipal actor, Long inventoryId, int delta, Integer exactQty) {
+        BranchInventory existing = inventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản ghi tồn kho."));
-        int next = exactQty != null ? Math.max(0, exactQty) : Math.max(0, inv.getQuantity() + delta);
-        inv.setQuantity(next);
+        assertBranchAccess(actor, existing.getStore().getId());
+
+        BranchInventory inv = inventoryRepository.findByStoreIdAndProductIdForUpdate(
+                        existing.getStore().getId(), existing.getProduct().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản ghi tồn kho."));
+
+        int next = exactQty != null ? exactQty : inv.getQuantity() + delta;
+        if (next < inv.getReservedQuantity()) {
+            throw new IllegalArgumentException("Tồn kho không thể nhỏ hơn số lượng đang giữ đơn (" + inv.getReservedQuantity() + ").");
+        }
+        inv.setQuantity(Math.max(0, next));
         inv.setUpdatedAt(Instant.now());
         return inventoryRepository.save(inv);
     }
 
     public List<Voucher> listVouchers() { return voucherRepository.findAllByOrderByIdDesc(); }
 
+    public List<Voucher> listCustomerAvailableVouchers() {
+        LocalDate today = LocalDate.now(Voucher.VN_ZONE);
+        return voucherRepository.findAllByOrderByIdDesc().stream()
+                .filter(v -> v.isActive() && !v.isExhausted() && !v.isExpiredOn(today))
+                .toList();
+    }
+
     @Transactional
-    public Voucher createVoucher(String code, String description, String discountType, long discountValue, long minOrder, int usageLimit, String validUntil) {
-        if (!StringUtils.hasText(code) || discountValue <= 0) {
-            throw new IllegalArgumentException("Vui lòng nhập mã giảm giá và mức giảm hợp lệ.");
+    public Voucher createVoucher(
+            String code, String description, String discountType,
+            long discountValue, long minOrder, int usageLimit, String validUntil
+    ) {
+        if (!StringUtils.hasText(code)) {
+            throw new IllegalArgumentException("Vui lòng nhập mã giảm giá.");
         }
+        if (discountValue <= 0) {
+            throw new IllegalArgumentException("Giá trị giảm phải lớn hơn 0.");
+        }
+        if (minOrder < 0) {
+            throw new IllegalArgumentException("Giá trị đơn tối thiểu không được âm.");
+        }
+        if (usageLimit <= 0) {
+            throw new IllegalArgumentException("Giới hạn lượt sử dụng phải từ 1 trở lên.");
+        }
+
+        String normType = "PERCENT".equalsIgnoreCase(discountType) ? "PERCENT" : "FIXED";
+        if ("PERCENT".equals(normType) && discountValue > 100) {
+            throw new IllegalArgumentException("Mức giảm theo phần trăm phải nằm trong khoảng từ 1% đến 100%.");
+        }
+
+        LocalDate today = LocalDate.now(Voucher.VN_ZONE);
+        LocalDate expiryDate = StringUtils.hasText(validUntil)
+                ? Voucher.parseExpiryDate(validUntil)
+                : today.plusMonths(6);
+        if (expiryDate.isBefore(today)) {
+            throw new IllegalArgumentException("Ngày hết hạn voucher không được nằm trong quá khứ.");
+        }
+
         String clean = code.trim().toUpperCase(Locale.ROOT);
         if (voucherRepository.findByCodeIgnoreCase(clean).isPresent()) {
             throw new IllegalArgumentException("Mã " + clean + " đã tồn tại.");
         }
+
         Voucher v = new Voucher();
         v.setCode(clean);
         v.setDescription(StringUtils.hasText(description) ? description.trim() : "Ưu đãi đơn hàng TechCommerce");
-        v.setDiscountType("PERCENT".equalsIgnoreCase(discountType) ? "PERCENT" : "FIXED");
+        v.setDiscountType(normType);
         v.setDiscountValue(discountValue);
-        v.setMaxDiscount("PERCENT".equals(v.getDiscountType()) ? 1_000_000L : discountValue);
-        v.setMinOrderAmount(Math.max(0, minOrder));
-        v.setUsageLimit(Math.max(1, usageLimit));
-        v.setValidUntil(StringUtils.hasText(validUntil) ? validUntil.trim() : "31/12/2026");
+        v.setMaxDiscount("PERCENT".equals(normType) ? (discountValue == 100 ? 0L : 1_000_000L) : discountValue);
+        v.setMinOrderAmount(minOrder);
+        v.setUsageLimit(usageLimit);
+        v.setValidUntil(Voucher.formatExpiryDate(expiryDate));
         v.setActive(true);
         return voucherRepository.save(v);
     }
@@ -667,37 +1014,163 @@ public class CommerceService {
         return voucherRepository.save(v);
     }
 
-    public List<ShopOrder> listAllOrders() { return orderRepository.findAllByOrderByCreatedAtDescIdDesc(); }
+    @Transactional(readOnly = true)
+    public List<ShopOrder> listManageableOrders(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        return scopedStoreId != null
+                ? orderRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public ShopOrder selectManageableOrder(UserPrincipal actor, List<ShopOrder> scopedOrders, Long selectedId) {
+        if (selectedId == null) {
+            return scopedOrders.isEmpty() ? null : scopedOrders.get(0);
+        }
+        ShopOrder found = orderRepository.findById(selectedId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
+        assertBranchAccess(actor, found.getStoreId());
+        return found;
+    }
 
     @Transactional
-    public ShopOrder updateOrderStatus(Long orderId, String nextStatus, String serialNote) {
-        ShopOrder o = orderRepository.findById(orderId).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
-        if (StringUtils.hasText(nextStatus)) o.setStatus(nextStatus.trim().toUpperCase(Locale.ROOT));
-        if ("COMPLETED".equals(o.getStatus())) o.setPaymentStatus("PAID");
-        if (serialNote != null) o.setSerialNote(serialNote.trim());
+    public ShopOrder updateOrderStatus(UserPrincipal actor, Long orderId, String nextStatus, String serialNote) {
+        if (!StringUtils.hasText(nextStatus)) {
+            throw new IllegalArgumentException("Vui lòng chọn trạng thái đơn hàng.");
+        }
+        ShopOrder o = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
+        assertBranchAccess(actor, o.getStoreId());
+
+        String target = nextStatus.trim().toUpperCase(Locale.ROOT);
+        if (!ALLOWED_ORDER_TRANSITIONS.containsKey(target)) {
+            throw new IllegalArgumentException("Trạng thái đơn hàng không hợp lệ: " + target);
+        }
+
+        String current = o.getStatus() != null ? o.getStatus().toUpperCase(Locale.ROOT) : "PENDING";
+        if (target.equals(current)) {
+            if ("CANCELLED".equals(current) || "COMPLETED".equals(current) || "RETURN_REQUESTED".equals(current)) {
+                throw new IllegalArgumentException("Đơn hàng đã ở trạng thái kết thúc (" + o.getStatusLabel() + ").");
+            }
+            if (serialNote != null) {
+                o.setSerialNote(serialNote.trim());
+            }
+            return orderRepository.save(o);
+        }
+
+        Set<String> allowedTargets = ALLOWED_ORDER_TRANSITIONS.getOrDefault(current, Set.of());
+        if (!allowedTargets.contains(target)) {
+            throw new IllegalArgumentException("Không thể chuyển trạng thái đơn hàng từ " + current + " sang " + target + ".");
+        }
+
+        if ("CANCELLED".equals(target) && !o.isStockRestored()) {
+            o.setStockRestored(true);
+            if (o.getStoreId() != null && o.getItems() != null) {
+                List<OrderItem> sortedItems = new ArrayList<>(o.getItems());
+                sortedItems.sort(Comparator.comparing(OrderItem::getProductId, Comparator.nullsLast(Long::compareTo)));
+                Instant now = Instant.now();
+                for (OrderItem item : sortedItems) {
+                    if (item.getProductId() != null) {
+                        inventoryRepository.findByStoreIdAndProductIdForUpdate(o.getStoreId(), item.getProductId())
+                                .ifPresent(inv -> {
+                                    inv.setQuantity(inv.getQuantity() + item.getQuantity());
+                                    inv.setUpdatedAt(now);
+                                    inventoryRepository.save(inv);
+                                });
+                    }
+                }
+            }
+            if (StringUtils.hasText(o.getVoucherCode())) {
+                voucherRepository.decrementUsageIfPositive(o.getVoucherCode());
+            }
+        }
+
+        o.setStatus(target);
+        if (serialNote != null) {
+            o.setSerialNote(serialNote.trim());
+        }
         return orderRepository.save(o);
     }
 
-    public List<ReturnRequest> listReturnRequests() { return returnRequestRepository.findAllByOrderByCreatedAtDescIdDesc(); }
+    @Transactional(readOnly = true)
+    public List<ReturnRequest> listManageableReturns(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        return scopedStoreId != null
+                ? returnRequestRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : returnRequestRepository.findAllByOrderByCreatedAtDescIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public ReturnRequest selectManageableReturn(UserPrincipal actor, List<ReturnRequest> scopedReturns, Long selectedId) {
+        if (selectedId == null) {
+            return scopedReturns.isEmpty() ? null : scopedReturns.get(0);
+        }
+        ReturnRequest found = returnRequestRepository.findById(selectedId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đổi trả."));
+        assertBranchAccess(actor, found.getStoreId());
+        return found;
+    }
 
     @Transactional
-    public ReturnRequest decideReturn(Long returnId, String decision, String technicianNote, boolean restock) {
-        ReturnRequest r = returnRequestRepository.findById(returnId)
+    public ReturnRequest decideReturn(UserPrincipal actor, Long returnId, String decision, String technicianNote, boolean restock) {
+        if (!StringUtils.hasText(decision)) {
+            throw new IllegalArgumentException("Vui lòng chọn quyết định thẩm định (Duyệt hoặc Từ chối).");
+        }
+        String normDecision = decision.trim().toUpperCase(Locale.ROOT);
+        if (!"APPROVED".equals(normDecision) && !"REJECTED".equals(normDecision)) {
+            throw new IllegalArgumentException("Quyết định thẩm định không hợp lệ: " + decision);
+        }
+
+        ReturnRequest r = returnRequestRepository.findByIdForUpdate(returnId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu đổi trả."));
-        String targetStatus = restock ? "RESTOCKED" : decision.trim().toUpperCase(Locale.ROOT);
-        r.setStatus(targetStatus);
-        if (StringUtils.hasText(technicianNote)) r.setTechnicianNote(technicianNote.trim());
+        assertBranchAccess(actor, r.getStoreId());
+
+        String currentStatus = r.getStatus() != null ? r.getStatus().toUpperCase(Locale.ROOT) : "PENDING";
+
+        if ("REJECTED".equals(normDecision)) {
+            if (restock) {
+                throw new IllegalArgumentException("Không thể cộng lại tồn kho cho yêu cầu đổi trả bị từ chối.");
+            }
+            if (!"PENDING".equals(currentStatus)) {
+                throw new IllegalArgumentException("Phiếu đổi trả đã được xử lý trước đó (" + r.getStatusLabel() + ").");
+            }
+            r.setStatus("REJECTED");
+            if (StringUtils.hasText(technicianNote)) {
+                r.setTechnicianNote(technicianNote.trim());
+            }
+            return returnRequestRepository.save(r);
+        }
+
+        // normDecision == APPROVED
+        if ("REJECTED".equals(currentStatus)) {
+            throw new IllegalArgumentException("Không thể duyệt lại phiếu đổi trả đã từ chối.");
+        }
+        if ("RESTOCKED".equals(currentStatus) || (restock && r.isRestockItem())) {
+            throw new IllegalArgumentException("Phiếu đổi trả này đã được nhập lại kho trước đó.");
+        }
+        if ("APPROVED".equals(currentStatus) && !restock) {
+            throw new IllegalArgumentException("Phiếu đổi trả này đã được duyệt trước đó.");
+        }
+
+        r.setStatus(restock ? "RESTOCKED" : "APPROVED");
+        if (StringUtils.hasText(technicianNote)) {
+            r.setTechnicianNote(technicianNote.trim());
+        }
         if (restock && !r.isRestockItem()) {
             r.setRestockItem(true);
             if (r.getOrderId() != null && r.getStoreId() != null) {
                 orderRepository.findById(r.getOrderId()).ifPresent(ord -> {
-                    for (OrderItem item : ord.getItems()) {
+                    List<OrderItem> sortedItems = new ArrayList<>(ord.getItems());
+                    sortedItems.sort(Comparator.comparing(OrderItem::getProductId, Comparator.nullsLast(Long::compareTo)));
+                    Instant now = Instant.now();
+                    for (OrderItem item : sortedItems) {
                         if (item.getProductId() != null) {
-                            inventoryRepository.findByStoreIdAndProductId(r.getStoreId(), item.getProductId()).ifPresent(inv -> {
-                                inv.setQuantity(inv.getQuantity() + item.getQuantity());
-                                inv.setUpdatedAt(Instant.now());
-                                inventoryRepository.save(inv);
-                            });
+                            inventoryRepository.findByStoreIdAndProductIdForUpdate(r.getStoreId(), item.getProductId())
+                                    .ifPresent(inv -> {
+                                        inv.setQuantity(inv.getQuantity() + item.getQuantity());
+                                        inv.setUpdatedAt(now);
+                                        inventoryRepository.save(inv);
+                                    });
                         }
                     }
                 });
@@ -706,11 +1179,21 @@ public class CommerceService {
         return returnRequestRepository.save(r);
     }
 
-    public List<ProductQuestion> listAllQuestions() { return questionRepository.findAllByOrderByAnsweredAscCreatedAtDesc(); }
+    // --- Support Chat & Product Q&A (BUG-02 & BUG-18) ---
+
+    @Transactional(readOnly = true)
+    public List<ProductQuestion> listAllQuestions() {
+        return questionRepository.findAllByOrderByAnsweredAscCreatedAtDesc();
+    }
 
     @Transactional
-    public void answerQuestion(Long questionId, String answer) {
-        if (!StringUtils.hasText(answer)) throw new IllegalArgumentException("Vui lòng nhập nội dung trả lời.");
+    public void answerQuestion(UserPrincipal actor, Long questionId, String answer) {
+        if (actor == null || (!"ADMIN".equals(actor.role()) && !"STAFF".equals(actor.role()))) {
+            throw new AccessDeniedException("Không có quyền phản hồi hỏi đáp kỹ thuật.");
+        }
+        if (!StringUtils.hasText(answer)) {
+            throw new IllegalArgumentException("Vui lòng nhập nội dung trả lời.");
+        }
         ProductQuestion pq = questionRepository.findById(questionId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy câu hỏi."));
         pq.setAnswer(answer.trim());
@@ -718,19 +1201,64 @@ public class CommerceService {
         questionRepository.save(pq);
     }
 
-    public List<SupportMessage> listAllSupportMessages() { return supportMessageRepository.findAllByOrderByCreatedAtDescIdDesc(); }
+    @Transactional(readOnly = true)
+    public List<SupportMessage> listManageableSupportMessages(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        return scopedStoreId != null
+                ? supportMessageRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : supportMessageRepository.findAllByOrderByCreatedAtDescIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SupportThreadSummary> listManageableSupportThreads(UserPrincipal actor) {
+        List<SupportMessage> messages = listManageableSupportMessages(actor);
+        Map<String, SupportThreadSummary> byCode = new LinkedHashMap<>();
+        for (SupportMessage m : messages) {
+            SupportThreadSummary existing = byCode.get(m.getThreadCode());
+            // Prefer CUSTOMER message metadata for accurate customerName
+            if (existing == null || "CUSTOMER".equalsIgnoreCase(m.getSenderRole())) {
+                byCode.put(m.getThreadCode(), new SupportThreadSummary(
+                        m.getThreadCode(),
+                        m.getStoreId(),
+                        m.getStoreCode(),
+                        m.getCustomerName(),
+                        m.getProductRef()
+                ));
+            }
+        }
+        return List.copyOf(byCode.values());
+    }
 
     @Transactional
-    public void replySupportThread(String threadCode, String storeCode, String customerName, String productRef, String message) {
-        if (!StringUtils.hasText(message)) throw new IllegalArgumentException("Nội dung tin nhắn không được trống.");
-        SupportMessage m = new SupportMessage();
-        m.setThreadCode(StringUtils.hasText(threadCode) ? threadCode.trim() : "CH-101");
-        m.setStoreCode(StringUtils.hasText(storeCode) ? storeCode.trim() : "HN-01");
-        m.setCustomerName(StringUtils.hasText(customerName) ? customerName.trim() : "Khách hàng");
-        m.setProductRef(StringUtils.hasText(productRef) ? productRef.trim() : "Tư vấn chung");
-        m.setSenderRole("STAFF");
-        m.setMessage(message.trim());
-        m.setRead(true);
-        supportMessageRepository.save(m);
+    public void replySupportThread(UserPrincipal actor, String threadCode, String message) {
+        if (!StringUtils.hasText(threadCode)) {
+            throw new IllegalArgumentException("Vui lòng chọn hội thoại cần phản hồi.");
+        }
+        if (!StringUtils.hasText(message)) {
+            throw new IllegalArgumentException("Nội dung tin nhắn không được trống.");
+        }
+
+        List<SupportMessage> threadMsgs = supportMessageRepository.findByThreadCodeOrderByCreatedAtAscIdAsc(threadCode.trim());
+        if (threadMsgs.isEmpty()) {
+            throw new IllegalArgumentException("Không tìm thấy hội thoại " + threadCode.trim() + " trong hệ thống.");
+        }
+
+        SupportMessage anchor = threadMsgs.stream()
+                .filter(m -> "CUSTOMER".equalsIgnoreCase(m.getSenderRole()))
+                .findFirst()
+                .orElse(threadMsgs.get(0));
+
+        assertBranchAccess(actor, anchor.getStoreId());
+
+        SupportMessage reply = new SupportMessage();
+        reply.setThreadCode(anchor.getThreadCode());
+        reply.setStoreId(anchor.getStoreId());
+        reply.setStoreCode(anchor.getStoreCode());
+        reply.setCustomerName(anchor.getCustomerName());
+        reply.setProductRef(anchor.getProductRef());
+        reply.setSenderRole("STAFF");
+        reply.setMessage(message.trim());
+        reply.setRead(true);
+        supportMessageRepository.save(reply);
     }
 }

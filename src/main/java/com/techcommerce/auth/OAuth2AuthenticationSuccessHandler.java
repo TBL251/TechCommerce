@@ -1,5 +1,7 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.commerce.CommerceGuestCartMerger;
+import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.common.cart.GuestCartMerger;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,16 +22,16 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
-    private final Optional<GuestCartMerger> guestCartMerger;
+    private final java.util.List<GuestCartMerger> guestCartMergers;
 
     public OAuth2AuthenticationSuccessHandler(
             UserRepository userRepository,
             JwtService jwtService,
-            @Autowired(required = false) GuestCartMerger guestCartMerger
+            @Autowired(required = false) java.util.List<GuestCartMerger> guestCartMergers
     ) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
-        this.guestCartMerger = Optional.ofNullable(guestCartMerger);
+        this.guestCartMergers = guestCartMergers != null ? guestCartMergers : java.util.List.of();
     }
 
     @Override
@@ -89,8 +91,12 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
         jwtService.addAuthCookies(response, accessToken, refreshToken);
 
         var session = request.getSession(false);
+        var guestSnapshot = CommerceGuestCartMerger.captureBeforeInvalidate(session);
         if (session != null) {
             session.invalidate();
+        }
+        if (guestSnapshot != null) {
+            request.setAttribute(CommerceService.CAPTURED_GUEST_STATE_ATTR, guestSnapshot);
         }
 
         Long selectedStoreId = JwtService.readCookie(request, "SELECTED_STORE_ID")
@@ -99,7 +105,9 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
                 })
                 .orElse(null);
         Long finalUserId = user.getId();
-        guestCartMerger.ifPresent(merger -> merger.mergeGuestCart(finalUserId, selectedStoreId, request, response));
+        for (GuestCartMerger merger : guestCartMergers) {
+            merger.mergeGuestCart(finalUserId, selectedStoreId, request, response);
+        }
 
         String targetUrl;
         if ("ADMIN".equals(user.getRole())) {

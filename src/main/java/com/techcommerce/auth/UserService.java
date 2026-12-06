@@ -1,6 +1,8 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.StoreRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,14 +41,21 @@ public class UserService {
         if (!StringUtils.hasText(fullName)) {
             throw new IllegalArgumentException("Họ và tên không được để trống.");
         }
+        String normalizedPhone = null;
+        if (StringUtils.hasText(phone)) {
+            if (!ValidationUtils.isValidVietnamPhone(phone)) {
+                throw new IllegalArgumentException("Số điện thoại không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
+            }
+            normalizedPhone = ValidationUtils.normalizePhone(phone);
+        }
         User user = getById(userId);
         user.setFullName(fullName.trim());
-        user.setPhone(StringUtils.hasText(phone) ? phone.trim() : null);
+        user.setPhone(normalizedPhone);
         return userRepository.save(user);
     }
 
     @Transactional
-    public void changePassword(Long userId, String currentPassword, String newPassword) {
+    public User changePassword(Long userId, String currentPassword, String newPassword) {
         if (newPassword == null || newPassword.length() < 8) {
             throw new IllegalArgumentException("Mật khẩu mới phải từ 8 ký tự trở lên.");
         }
@@ -57,8 +66,10 @@ public class UserService {
             }
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
+        user.incrementTokenVersion();
+        User saved = userRepository.save(user);
         jwtService.revokeAllUserTokens(userId);
+        return saved;
     }
 
     @Transactional
@@ -69,10 +80,13 @@ public class UserService {
         if (!StringUtils.hasText(fullName) || !StringUtils.hasText(email)) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ họ tên và email nhân viên.");
         }
+        String cleanEmail = email.trim().toLowerCase();
+        if (!ValidationUtils.isValidEmail(cleanEmail)) {
+            throw new IllegalArgumentException("Email nhân viên không đúng định dạng hợp lệ.");
+        }
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("Mật khẩu nhân viên phải từ 8 ký tự trở lên.");
         }
-        String cleanEmail = email.trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("Email này đã tồn tại trong hệ thống.");
         }
@@ -90,13 +104,58 @@ public class UserService {
     }
 
     @Transactional
-    public User toggleUserEnabled(Long userId) {
-        User user = getById(userId);
-        boolean nextState = !user.isEnabled();
-        user.setEnabled(nextState);
-        User saved = userRepository.save(user);
+    public User toggleUserEnabled(Long targetUserId) {
+        return toggleUserEnabledInternal(null, targetUserId);
+    }
+
+    @Transactional
+    public User toggleUserEnabled(Long actorUserId, Long targetUserId) {
+        if (actorUserId == null) {
+            throw new AccessDeniedException("Không xác định được tài khoản quản trị thực hiện thao tác.");
+        }
+        if (actorUserId.equals(targetUserId)) {
+            throw new IllegalArgumentException("Không thể tự khóa tài khoản quản trị đang đăng nhập.");
+        }
+        return toggleUserEnabledInternal(actorUserId, targetUserId);
+    }
+
+    private User toggleUserEnabledInternal(Long actorUserId, Long targetUserId) {
+        if (targetUserId == null) {
+            throw new IllegalArgumentException("Mã người dùng không hợp lệ.");
+        }
+        User target = getById(targetUserId);
+
+        if (target.isEnabled() && "ADMIN".equals(target.getRole())) {
+            // Lock all active ADMIN rows so concurrent ADMIN disable requests serialize safely
+            List<User> activeAdmins = userRepository.findActiveAdminsForUpdate();
+            if (actorUserId != null) {
+                boolean actorStillActiveAdmin = activeAdmins.stream()
+                        .anyMatch(a -> a.getId().equals(actorUserId) && a.isEnabled());
+                if (!actorStillActiveAdmin) {
+                    throw new AccessDeniedException("Tài khoản quản trị thực hiện thao tác không còn hoạt động.");
+                }
+            }
+            long otherActiveAdmins = activeAdmins.stream()
+                    .filter(a -> !a.getId().equals(targetUserId) && a.isEnabled())
+                    .count();
+            if (otherActiveAdmins == 0) {
+                throw new IllegalArgumentException("Không thể khóa quản trị viên hoạt động cuối cùng của hệ thống.");
+            }
+        } else if (actorUserId != null) {
+            User actor = getById(actorUserId);
+            if (!actor.isEnabled() || !"ADMIN".equals(actor.getRole())) {
+                throw new AccessDeniedException("Chỉ quản trị viên đang hoạt động mới được thay đổi trạng thái tài khoản.");
+            }
+        }
+
+        boolean nextState = !target.isEnabled();
+        target.setEnabled(nextState);
         if (!nextState) {
-            jwtService.revokeAllUserTokens(userId);
+            target.incrementTokenVersion();
+        }
+        User saved = userRepository.save(target);
+        if (!nextState) {
+            jwtService.revokeAllUserTokens(targetUserId);
         }
         return saved;
     }

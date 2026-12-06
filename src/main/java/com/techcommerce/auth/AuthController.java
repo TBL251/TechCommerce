@@ -1,10 +1,14 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.commerce.CommerceGuestCartMerger;
+import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.common.cart.GuestCartMerger;
+import com.techcommerce.common.validation.ValidationUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -27,26 +31,27 @@ public class AuthController {
     private static final long LOCK_DURATION_SECONDS = 900; // 15 minutes
 
     private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RegistrationService registrationService;
-    private final Optional<GuestCartMerger> guestCartMerger;
+    private final java.util.List<GuestCartMerger> guestCartMergers;
 
     public AuthController(
             UserRepository userRepository,
+            RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RegistrationService registrationService,
-            @Autowired(required = false) GuestCartMerger guestCartMerger
+            @Autowired(required = false) java.util.List<GuestCartMerger> guestCartMergers
     ) {
         this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.registrationService = registrationService;
-        this.guestCartMerger = Optional.ofNullable(guestCartMerger);
+        this.guestCartMergers = guestCartMergers != null ? guestCartMergers : java.util.List.of();
     }
-
-    // ── Đăng nhập ──────────────────────────────────────────────────────────────
 
     @GetMapping("/login")
     public String loginPage(@RequestParam(required = false) String error,
@@ -127,14 +132,11 @@ public class AuthController {
         return "redirect:/";
     }
 
-    // ── Đăng ký (2 bước: gửi OTP → xác nhận OTP) ──────────────────────────────
-
     @GetMapping("/register")
     public String registerPage() {
         return "auth/register";
     }
 
-    /** Bước 1: nhận thông tin, gửi OTP 6 chữ số đến email, chuyển sang form nhập OTP. */
     @PostMapping("/register/send-otp")
     public String sendOtp(
             @RequestParam String fullName,
@@ -155,6 +157,20 @@ public class AuthController {
             model.addAttribute("error", "Vui lòng nhập đầy đủ họ tên và email.");
             return "auth/register";
         }
+        if (!ValidationUtils.isValidEmail(cleanEmail)) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            model.addAttribute("error", "Địa chỉ email không đúng định dạng hợp lệ.");
+            return "auth/register";
+        }
+        String normalizedPhone = null;
+        if (StringUtils.hasText(phone)) {
+            if (!ValidationUtils.isValidVietnamPhone(phone)) {
+                response.setStatus(HttpStatus.BAD_REQUEST.value());
+                model.addAttribute("error", "Số điện thoại không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
+                return "auth/register";
+            }
+            normalizedPhone = ValidationUtils.normalizePhone(phone);
+        }
         if (password == null || password.length() < 8 || !password.equals(confirmPassword)) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             model.addAttribute("error", "Mật khẩu phải từ 8 ký tự trở lên và khớp xác nhận.");
@@ -162,9 +178,7 @@ public class AuthController {
         }
 
         RegistrationService.SendOtpResult result = registrationService.sendOtp(
-                cleanEmail, fullName.trim(),
-                StringUtils.hasText(phone) ? phone.trim() : null,
-                password
+                cleanEmail, fullName.trim(), normalizedPhone, password
         );
 
         if (result == RegistrationService.SendOtpResult.EMAIL_TAKEN) {
@@ -173,13 +187,11 @@ public class AuthController {
             return "auth/register";
         }
 
-        // Chuyển sang trang nhập OTP, truyền email qua model để hiển thị hint
         model.addAttribute("otpSent", true);
         model.addAttribute("maskedEmail", maskEmail(cleanEmail));
         return "auth/register-otp";
     }
 
-    /** Bước 2: xác nhận OTP, tạo tài khoản và đăng nhập ngay. */
     @PostMapping("/register/verify-otp")
     @Transactional
     public String verifyOtp(
@@ -218,7 +230,7 @@ public class AuthController {
                 model.addAttribute("error", "Nhập sai quá 5 lần. Vui lòng đăng ký lại để nhận mã mới.");
                 return "auth/register-otp";
             }
-            default -> { // INVALID
+            default -> {
                 response.setStatus(HttpStatus.UNAUTHORIZED.value());
                 model.addAttribute("error", "Mã OTP không đúng. Vui lòng kiểm tra lại email.");
                 return "auth/register-otp";
@@ -226,13 +238,20 @@ public class AuthController {
         }
     }
 
-    // ── Đăng xuất ──────────────────────────────────────────────────────────────
-
     @PostMapping("/logout")
     @Transactional
     public String logout(HttpServletRequest request, HttpServletResponse response) {
+        Long userId = resolveLogoutUserId(request);
+        if (userId != null) {
+            userRepository.findById(userId).ifPresent(u -> {
+                u.incrementTokenVersion();
+                userRepository.save(u);
+            });
+            jwtService.revokeAllUserTokens(userId);
+        }
         JwtService.readCookie(request, JwtService.REFRESH_COOKIE_NAME)
                 .ifPresent(jwtService::revokeRefreshToken);
+
         jwtService.clearAuthCookies(response);
         var session = request.getSession(false);
         if (session != null) {
@@ -242,12 +261,32 @@ public class AuthController {
         return "redirect:/auth/login?logout=true";
     }
 
-    // ── Helpers ─────────────────────────────────────────────────────────────────
+    private Long resolveLogoutUserId(HttpServletRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof UserPrincipal principal && principal.id() != null) {
+            return principal.id();
+        }
+        Optional<Long> fromAccess = JwtService.readCookie(request, JwtService.ACCESS_COOKIE_NAME)
+                .flatMap(jwtService::parseAccessToken)
+                .map(UserPrincipal::id);
+        if (fromAccess.isPresent()) {
+            return fromAccess.get();
+        }
+        return JwtService.readCookie(request, JwtService.REFRESH_COOKIE_NAME)
+                .map(JwtService::sha256Hex)
+                .flatMap(refreshTokenRepository::findByTokenHash)
+                .map(RefreshToken::getUserId)
+                .orElse(null);
+    }
 
     private void issueTokensAndMergeCart(User user, HttpServletRequest request, HttpServletResponse response) {
-        var session = request.getSession(false);
-        if (session != null) {
-            session.invalidate();
+        var oldSession = request.getSession(false);
+        var guestSnapshot = CommerceGuestCartMerger.captureBeforeInvalidate(oldSession);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
+        if (guestSnapshot != null) {
+            request.setAttribute(CommerceService.CAPTURED_GUEST_STATE_ATTR, guestSnapshot);
         }
         SecurityContextHolder.clearContext();
         String accessToken = jwtService.generateAccessToken(user);
@@ -260,10 +299,11 @@ public class AuthController {
                 })
                 .orElse(null);
         Long userId = user.getId();
-        guestCartMerger.ifPresent(merger -> merger.mergeGuestCart(userId, selectedStoreId, request, response));
+        for (GuestCartMerger merger : guestCartMergers) {
+            merger.mergeGuestCart(userId, selectedStoreId, request, response);
+        }
     }
 
-    /** Che giấu email: `nguyen.van.a@gmail.com` → `ng***@gmail.com` */
     private static String maskEmail(String email) {
         int atIdx = email.indexOf('@');
         if (atIdx <= 2) return email;

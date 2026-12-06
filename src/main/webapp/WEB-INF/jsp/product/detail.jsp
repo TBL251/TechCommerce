@@ -53,6 +53,7 @@
                             <div class="grid grid-cols-4 gap-2">
                                 <c:forEach var="img" items="${product.galleryList}" varStatus="st">
                                     <button type="button" onclick="document.getElementById('detail-main-img').src='<c:out value="${img}"/>'"
+                                            aria-label="Xem ảnh sản phẩm thứ ${st.count}"
                                             class="rounded-lg overflow-hidden border border-outline-variant hover:border-primary aspect-square p-0 bg-white">
                                         <img src="<c:out value='${img}'/>" alt="" class="w-full h-full object-cover" loading="lazy"/>
                                     </button>
@@ -130,7 +131,7 @@
                         <form action="${ctx}/compare/toggle" method="post" class="m-0">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
-                            <button type="submit" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary border-0 bg-transparent p-0">
+                            <button type="submit" class="min-h-[32px] px-2.5 rounded-lg inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-low border-0 bg-transparent transition-colors">
                                 <span class="material-symbols-outlined text-[17px]">compare_arrows</span><span>So sánh cấu hình</span>
                             </button>
                         </form>
@@ -180,7 +181,8 @@
 
                     <form action="${ctx}/products/${product.slug}/questions" method="post" class="flex flex-col sm:flex-row gap-2">
                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                        <input name="question" type="text" required placeholder="Đặt câu hỏi về bảo hành, VAT, tương thích..."
+                        <label for="product-question-input" class="sr-only">Đặt câu hỏi về sản phẩm</label>
+                        <input id="product-question-input" name="question" type="text" required aria-label="Đặt câu hỏi về sản phẩm" placeholder="Đặt câu hỏi về bảo hành, VAT, tương thích..."
                                class="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
                         <button type="submit" class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
                             Gửi câu hỏi

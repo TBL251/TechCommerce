@@ -1,5 +1,6 @@
 package com.techcommerce.auth;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,15 +16,18 @@ public class UserController {
     private final UserService userService;
     private final AddressService addressService;
     private final PasswordResetService passwordResetService;
+    private final JwtService jwtService;
 
     public UserController(
             UserService userService,
             AddressService addressService,
-            PasswordResetService passwordResetService
+            PasswordResetService passwordResetService,
+            JwtService jwtService
     ) {
         this.userService = userService;
         this.addressService = addressService;
         this.passwordResetService = passwordResetService;
+        this.jwtService = jwtService;
     }
 
     @GetMapping("/auth/forgot-password")
@@ -97,6 +101,7 @@ public class UserController {
             @RequestParam(required = false) String currentPassword,
             @RequestParam String newPassword,
             @RequestParam String confirmPassword,
+            HttpServletResponse response,
             RedirectAttributes redirectAttributes
     ) {
         if (newPassword == null || !newPassword.equals(confirmPassword)) {
@@ -104,7 +109,10 @@ public class UserController {
             return "redirect:/profile";
         }
         try {
-            userService.changePassword(principal.id(), currentPassword, newPassword);
+            User updated = userService.changePassword(principal.id(), currentPassword, newPassword);
+            String newAccess = jwtService.generateAccessToken(updated);
+            String newRefresh = jwtService.issueRefreshToken(updated.getId());
+            jwtService.addAuthCookies(response, newAccess, newRefresh);
             redirectAttributes.addFlashAttribute("message", "Đã cập nhật mật khẩu thành công.");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());

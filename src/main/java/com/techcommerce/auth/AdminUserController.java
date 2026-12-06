@@ -1,16 +1,18 @@
 package com.techcommerce.auth;
 
 import com.techcommerce.commerce.CommerceService;
+import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.StoreRepository;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -28,18 +30,21 @@ public class AdminUserController {
     }
 
     @GetMapping({"/admin", "/admin/dashboard"})
-    public String dashboard(Model model) {
-        model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
-        model.addAttribute("stats", commerceService.computeDashboardStats());
+    public String dashboard(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
+        model.addAttribute("stores", commerceService.listManageableStores(currentUser));
+        model.addAttribute("stats", commerceService.computeDashboardStats(currentUser));
         return "admin/dashboard";
     }
 
     @GetMapping("/admin/dashboard/export.csv")
-    public ResponseEntity<String> exportCsv() {
+    public ResponseEntity<String> exportCsv(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @RequestParam(required = false) Long storeId
+    ) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=techcommerce-revenue.csv")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
-                .body(commerceService.buildRevenueCsv());
+                .body(commerceService.buildRevenueCsv(currentUser, storeId));
     }
 
     @GetMapping("/admin/users")
@@ -59,7 +64,11 @@ public class AdminUserController {
             RedirectAttributes redirectAttributes
     ) {
         try {
-            userService.createStaff(fullName, email, phone, password, storeId);
+            if (StringUtils.hasText(phone) && !ValidationUtils.isValidVietnamPhone(phone)) {
+                throw new IllegalArgumentException("Số điện thoại nhân viên không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
+            }
+            String normPhone = StringUtils.hasText(phone) ? ValidationUtils.normalizePhone(phone) : null;
+            userService.createStaff(fullName, email, normPhone, password, storeId);
             redirectAttributes.addFlashAttribute("message", "Đã tạo tài khoản nhân viên chi nhánh (STAFF).");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -68,9 +77,13 @@ public class AdminUserController {
     }
 
     @PostMapping("/admin/users/{id}/toggle-status")
-    public String toggleStatus(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String toggleStatus(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes
+    ) {
         try {
-            User updated = userService.toggleUserEnabled(id);
+            User updated = userService.toggleUserEnabled(currentUser != null ? currentUser.id() : null, id);
             redirectAttributes.addFlashAttribute("message",
                     "Đã " + (updated.isEnabled() ? "mở khóa" : "khóa") + " tài khoản " + updated.getEmail());
         } catch (IllegalArgumentException ex) {

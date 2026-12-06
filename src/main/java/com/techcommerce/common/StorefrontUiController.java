@@ -1,6 +1,10 @@
 package com.techcommerce.common;
 
+import com.techcommerce.auth.AddressService;
+import com.techcommerce.auth.User;
+import com.techcommerce.auth.UserAddress;
 import com.techcommerce.auth.UserPrincipal;
+import com.techcommerce.auth.UserRepository;
 import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.commerce.Product;
 import com.techcommerce.commerce.ShopOrder;
@@ -8,6 +12,7 @@ import com.techcommerce.commerce.Voucher;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,10 +34,19 @@ public class StorefrontUiController {
 
     private final CommerceService commerceService;
     private final StoreRepository storeRepository;
+    private final UserRepository userRepository;
+    private final AddressService addressService;
 
-    public StorefrontUiController(CommerceService commerceService, StoreRepository storeRepository) {
+    public StorefrontUiController(
+            CommerceService commerceService,
+            StoreRepository storeRepository,
+            UserRepository userRepository,
+            AddressService addressService
+    ) {
         this.commerceService = commerceService;
         this.storeRepository = storeRepository;
+        this.userRepository = userRepository;
+        this.addressService = addressService;
     }
 
     @GetMapping("/api/products/suggest")
@@ -80,16 +94,20 @@ public class StorefrontUiController {
     public String productDetail(
             @PathVariable(required = false) String slug,
             @ModelAttribute("currentStore") Store currentStore,
+            HttpServletResponse response,
             Model model
     ) {
         Product product = commerceService.findProductBySlug(slug).orElse(null);
-        model.addAttribute("product", product);
-        if (product != null) {
-            model.addAttribute("branchStocks", commerceService.getProductBranchStocks(product.getId()));
-            model.addAttribute("questions", commerceService.getProductQuestions(product.getId()));
-            model.addAttribute("relatedProducts", commerceService.listActiveProducts().stream()
-                    .filter(p -> !p.getId().equals(product.getId())).limit(4).toList());
+        if (product == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("errorMessage", "Không tìm thấy sản phẩm bạn yêu cầu.");
+            return "error/404";
         }
+        model.addAttribute("product", product);
+        model.addAttribute("branchStocks", commerceService.getProductBranchStocks(product.getId()));
+        model.addAttribute("questions", commerceService.getProductQuestions(product.getId()));
+        model.addAttribute("relatedProducts", commerceService.listActiveProducts().stream()
+                .filter(p -> !p.getId().equals(product.getId())).limit(4).toList());
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
         return "product/detail";
     }
@@ -154,21 +172,18 @@ public class StorefrontUiController {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
-        String voucherCode = commerceService.getAppliedVoucherCode(session);
-        long discount = 0;
-        if (StringUtils.hasText(voucherCode)) {
-            Optional<Voucher> v = commerceService.applyVoucherToSession(session, voucherCode, subtotal);
-            if (v.isPresent()) discount = v.get().calculateDiscount(subtotal);
-            else voucherCode = "";
-        }
+        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, subtotal);
+        long discount = v.map(voucher -> voucher.calculateDiscount(subtotal)).orElse(0L);
+        String voucherCode = v.map(Voucher::getCode).orElse("");
+
         model.addAttribute("cartLines", lines);
         model.addAttribute("savedItems", commerceService.getSavedForLater(session));
         model.addAttribute("subtotalFormatted", Product.formatVnd(subtotal));
         model.addAttribute("discountAmount", discount);
         model.addAttribute("discountFormatted", Product.formatVnd(discount));
-        model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0, subtotal - discount)));
+        model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0L, subtotal - discount)));
         model.addAttribute("appliedVoucher", voucherCode);
-        model.addAttribute("availableVouchers", commerceService.listVouchers().stream().filter(v -> v.isActive() && !v.isExhausted()).toList());
+        model.addAttribute("availableVouchers", commerceService.listCustomerAvailableVouchers());
         return "cart/index";
     }
 
@@ -215,27 +230,49 @@ public class StorefrontUiController {
         if (applied.isPresent()) {
             ra.addFlashAttribute("message", "Đã áp dụng mã " + applied.get().getCode() + " (" + applied.get().getDiscountLabel() + ").");
         } else {
-            ra.addFlashAttribute("error", "Mã giảm giá không hợp lệ, đã hết lượt hoặc chưa đủ giá trị tối thiểu.");
+            ra.addFlashAttribute("error", "Mã giảm giá không hợp lệ, đã hết hạn, hết lượt hoặc chưa đủ giá trị tối thiểu.");
         }
         return "redirect:/cart";
     }
 
     @GetMapping("/checkout")
-    public String checkout(HttpSession session, @ModelAttribute("currentStore") Store currentStore, Model model) {
+    public String checkout(
+            HttpSession session,
+            @ModelAttribute("currentStore") Store currentStore,
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            Model model
+    ) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
-        String voucherCode = commerceService.getAppliedVoucherCode(session);
-        long discount = StringUtils.hasText(voucherCode)
-                ? commerceService.applyVoucherToSession(session, voucherCode, subtotal).map(v -> v.calculateDiscount(subtotal)).orElse(0L)
-                : 0L;
+        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, subtotal);
+        long discount = v.map(voucher -> voucher.calculateDiscount(subtotal)).orElse(0L);
+        String voucherCode = v.map(Voucher::getCode).orElse("");
+
+        String checkoutPhone = "";
+        String checkoutAddress = "";
+        if (currentUser != null && currentUser.id() != null) {
+            User dbUser = userRepository.findById(currentUser.id()).orElse(null);
+            List<UserAddress> addrs = addressService.listUserAddresses(currentUser.id());
+            if (dbUser != null && StringUtils.hasText(dbUser.getPhone())) {
+                checkoutPhone = dbUser.getPhone();
+            } else if (!addrs.isEmpty() && StringUtils.hasText(addrs.get(0).getPhone())) {
+                checkoutPhone = addrs.get(0).getPhone();
+            }
+            if (!addrs.isEmpty()) {
+                checkoutAddress = addrs.get(0).getAddressLine() + ", " + addrs.get(0).getCity();
+            }
+        }
+
         model.addAttribute("cartLines", lines);
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
         model.addAttribute("subtotalFormatted", Product.formatVnd(subtotal));
         model.addAttribute("discountAmount", discount);
         model.addAttribute("discountFormatted", Product.formatVnd(discount));
-        model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0, subtotal - discount)));
+        model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0L, subtotal - discount)));
         model.addAttribute("appliedVoucher", voucherCode);
+        model.addAttribute("checkoutPhone", checkoutPhone);
+        model.addAttribute("checkoutAddress", checkoutAddress);
         return "order/checkout";
     }
 
@@ -260,15 +297,56 @@ public class StorefrontUiController {
             return "redirect:/order/success?orderCode=" + order.getOrderCode();
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
-            return "redirect:/cart";
+            return commerceService.getCartCount(session) > 0 ? "redirect:/checkout" : "redirect:/cart";
         }
     }
 
-    @GetMapping({"/order/success", "/payments/vnpay/return"})
-    public String orderSuccess(@RequestParam(required = false) String orderCode, Model model) {
-        ShopOrder order = commerceService.findOrderByCode(orderCode).orElse(null);
+    @GetMapping("/order/success")
+    public String orderSuccess(
+            @RequestParam(required = false) String orderCode,
+            @ModelAttribute("currentUser") UserPrincipal user,
+            HttpServletResponse response,
+            Model model
+    ) {
+        Optional<ShopOrder> opt = commerceService.getAuthorizedOrderByCode(orderCode, user);
+        if (opt.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("errorMessage", "Không tìm thấy đơn hàng hoặc mã đơn hàng không hợp lệ.");
+            return "error/404";
+        }
+        ShopOrder order = opt.get();
         model.addAttribute("order", order);
-        model.addAttribute("orderCode", order != null ? order.getOrderCode() : (orderCode != null ? orderCode : "TC-20261206-018"));
+        model.addAttribute("orderCode", order.getOrderCode());
+        return "order/success";
+    }
+
+    @GetMapping("/payments/vnpay/return")
+    public String vnpayReturn(
+            @RequestParam Map<String, String> allParams,
+            @ModelAttribute("currentUser") UserPrincipal user,
+            HttpServletResponse response,
+            Model model
+    ) {
+        CommerceService.VnpayReturnResult result = commerceService.processVnpayReturn(allParams, user);
+        if (!result.validSignature()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            model.addAttribute("errorMessage", result.message());
+            return "error/400";
+        }
+        if (!result.paymentSuccess()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            model.addAttribute("paymentFailed", true);
+            model.addAttribute("errorMessage", result.message());
+            model.addAttribute("order", result.order());
+            model.addAttribute("orderCode", result.order() != null ? result.order().getOrderCode() : "");
+            return "order/success";
+        }
+        if (result.order() == null) {
+            return "redirect:/order/success?orderCode=" + allParams.get("vnp_TxnRef");
+        }
+        model.addAttribute("order", result.order());
+        model.addAttribute("orderCode", result.order().getOrderCode());
+        model.addAttribute("message", result.message());
         return "order/success";
     }
 
