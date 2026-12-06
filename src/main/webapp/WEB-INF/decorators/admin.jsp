@@ -29,8 +29,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="${pageContext.request.contextPath}/assets/js/tailwind-config.js?v=5.0"></script>
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.0" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -189,8 +189,24 @@
     </main>
 </div>
 
+<!-- Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 -->
+<div id="ux-confirm-backdrop" class="u436-backdrop" hidden>
+    <div class="ux u436">
+        <div class="u436-d" role="alertdialog" aria-modal="true" tabindex="-1">
+            <div class="u436-ic" aria-hidden="true"></div>
+            <h3>Xác nhận thao tác?</h3>
+            <p>Thay đổi sẽ được áp dụng ngay lập tức.</p>
+            <div class="u436-bs">
+                <button type="button" class="u436-no">Hủy</button>
+                <button type="button" class="u436-ok">Xác nhận</button>
+            </div>
+        </div>
+        <p class="u436-live" role="status"></p>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=4.0"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.0"></script>
 <script>
     function toggleAdminSidebar(open) {
         var s = document.getElementById('admin-sidebar');
