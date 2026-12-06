@@ -171,6 +171,20 @@
     </header>
 
     <main id="admin-main-content" class="flex-1 bg-surface p-4 sm:p-6 md:p-8 max-w-[1400px] w-full mx-auto">
+        <c:if test="${not empty message || not empty error}">
+            <div class="mb-5">
+                <div class="ux u072">
+                    <ul class="u072-list">
+                        <c:if test="${not empty message}">
+                            <li class="u072-it"><div><div class="u072-a" role="status" style="--c:var(--ux-mint)"><span class="u072-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><div class="u072-tx"><p><c:out value="${message}"/></p></div><button class="u072-x" type="button" aria-label="Đóng"><svg viewBox="0 0 13 13"><path d="M3 3l7 7M10 3l-7 7"/></svg></button></div></div></li>
+                        </c:if>
+                        <c:if test="${not empty error}">
+                            <li class="u072-it"><div><div class="u072-a" role="alert" style="--c:#EF4444"><span class="u072-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 5v4M8 11.5h.01"/></svg></span><div class="u072-tx"><p><c:out value="${error}"/></p></div><button class="u072-x" type="button" aria-label="Đóng"><svg viewBox="0 0 13 13"><path d="M3 3l7 7M10 3l-7 7"/></svg></button></div></div></li>
+                        </c:if>
+                    </ul>
+                </div>
+            </div>
+        </c:if>
         <sitemesh:write property="body"/>
     </main>
 </div>

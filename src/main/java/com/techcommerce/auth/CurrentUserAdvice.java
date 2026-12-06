@@ -1,24 +1,28 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.commerce.Category;
+import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
-import java.util.Optional;
 
 @ControllerAdvice
 public class CurrentUserAdvice {
 
     private final StoreRepository storeRepository;
+    private final CommerceService commerceService;
 
-    public CurrentUserAdvice(StoreRepository storeRepository) {
+    public CurrentUserAdvice(StoreRepository storeRepository, CommerceService commerceService) {
         this.storeRepository = storeRepository;
+        this.commerceService = commerceService;
     }
 
     @ModelAttribute("currentUser")
@@ -38,6 +42,17 @@ public class CurrentUserAdvice {
     @ModelAttribute("activeStores")
     public List<Store> activeStores() {
         return storeRepository.findByActiveTrueOrderByIdAsc();
+    }
+
+    @ModelAttribute("navCategories")
+    public List<Category> navCategories() {
+        return commerceService.listCategories();
+    }
+
+    @ModelAttribute("cartCount")
+    public int cartCount(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        return commerceService.getCartCount(session);
     }
 
     @ModelAttribute("currentStore")
