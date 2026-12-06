@@ -64,28 +64,38 @@
                     </div>
                 </c:if>
 
-                <form action="${pageContext.request.contextPath}/auth/forgot-password" method="post" class="space-y-4">
-                    <c:if test="${not empty _csrf}">
-                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-                    </c:if>
-                    <div>
-                        <label class="block text-xs font-semibold text-on-surface mb-1.5" for="email">Email tài
-                            khoản</label>
-                        <div class="relative flex items-center">
-                            <span
-                                class="material-symbols-outlined absolute left-3.5 text-outline text-[19px] pointer-events-none">mail</span>
-                            <input
-                                class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"
-                                id="email" name="email" type="email" required autocomplete="email" inputmode="email"
-                                spellcheck="false" placeholder="tenban@example.com" />
+                <!-- Lucian UX/UI Prompt #405 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#405 -->
+                <div class="ux u405" data-initial-sent="${not empty message ? 'true' : 'false'}" data-sent-email="<c:out value='${email}'/>">
+                    <div class="u405-box">
+                        <form class="u405-a" action="${pageContext.request.contextPath}/auth/forgot-password" method="post" novalidate>
+                            <c:if test="${not empty _csrf}">
+                                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+                            </c:if>
+                            <div class="u405-f">
+                                <input id="email" name="email" class="u405-in" type="email" required autocomplete="email" inputmode="email"
+                                       spellcheck="false" value="<c:out value='${email}'/>" />
+                                <label for="email">Email tài khoản</label>
+                            </div>
+                            <button type="submit" class="u405-send">Gửi liên kết đặt lại mật khẩu</button>
+                        </form>
+                        <div class="u405-b">
+                            <svg class="u405-env" viewBox="0 0 72 60" aria-hidden="true">
+                                <rect class="bk" x="6" y="16" width="60" height="40" rx="6"/>
+                                <g class="letter"><rect class="lt" x="14" y="6" width="44" height="34" rx="4"/><path class="ln" d="M21 15h22M21 21h30M21 27h18"/></g>
+                                <path class="fr" d="M6 22v28a6 6 0 0 0 6 6h48a6 6 0 0 0 6-6V22L38.6 40.6a4.5 4.5 0 0 1-5.2 0z"/>
+                                <path class="fl" d="M8 17.5c-1.2-.9-.6-1.5.9-1.5h54.2c1.5 0 2.1.6.9 1.5L38.4 37a4 4 0 0 1-4.8 0z"/>
+                            </svg>
+                            <b>Kiểm tra hộp thư của bạn</b>
+                            <span class="u405-to"><span class="u405-em"></span><button type="button" class="u405-chg" aria-label="Đổi địa chỉ email">Đổi email</button></span>
+                            <button type="button" class="u405-re" disabled>
+                                <span class="u405-ring" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="tr" cx="13" cy="13" r="10"/><circle class="pr" cx="13" cy="13" r="10"/></svg><em></em><i></i></span>
+                                <span class="u405-rl">Gửi lại mã</span>
+                            </button>
                         </div>
+                        <span class="u405-plane" aria-hidden="true"><svg viewBox="0 0 30 30"><path class="p1" d="M3 14.2 27 4l-7.6 21.6-5.4-6.2z"/><path class="p2" d="M14 19.4 27 4 11.2 17.6l1.6 6.4z"/></svg></span>
                     </div>
-                    <button type="submit"
-                        class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 border-0">
-                        <span>Gửi liên kết đặt lại mật khẩu</span>
-                        <span class="material-symbols-outlined text-[18px]">send</span>
-                    </button>
-                </form>
+                    <p class="u405-live" role="status"></p>
+                </div>
 
                 <p class="mt-5 text-center text-xs mb-0">
                     <a href="${pageContext.request.contextPath}/auth/login"

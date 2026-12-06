@@ -90,11 +90,16 @@
                         </div>
                     </div>
 
-                    <button type="submit"
-                        class="w-full h-11 bg-secondary hover:bg-tertiary text-white rounded-xl font-headline font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all border-0">
-                        <span class="material-symbols-outlined text-[19px]">verified_user</span>
-                        <span>Xác nhận và tạo tài khoản</span>
-                    </button>
+                    <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                    <div class="ux u438 is-mint" data-busy-text="Đang xác thực mã OTP…">
+                        <button type="submit" class="u438-b" data-s="idle">
+                            <span class="u438-l"><span class="material-symbols-outlined text-[19px]">verified_user</span><span>Xác nhận và tạo tài khoản</span></span>
+                            <i class="u438-sp" aria-hidden="true"></i>
+                            <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                            <i class="u438-ring" aria-hidden="true"></i>
+                        </button>
+                        <p class="u438-live" role="status"></p>
+                    </div>
                 </form>
 
                 <p class="mt-5 text-center text-xs text-on-surface-variant mb-0">

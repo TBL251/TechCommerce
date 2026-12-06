@@ -97,11 +97,16 @@
                                value="<c:out value='${user.phone}'/>" placeholder="0901234567"
                                class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-mono text-sm focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] outline-none transition-all border-0"/>
                     </div>
-                    <button type="submit"
-                            class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm border-0">
-                        <span class="material-symbols-outlined text-base">check_circle</span>
-                        <span>Lưu thông tin hồ sơ</span>
-                    </button>
+                    <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                    <div class="ux u438" data-busy-text="Đang lưu hồ sơ…">
+                        <button type="submit" class="u438-b" data-s="idle">
+                            <span class="u438-l"><span class="material-symbols-outlined text-base">check_circle</span><span>Lưu thông tin hồ sơ</span></span>
+                            <i class="u438-sp" aria-hidden="true"></i>
+                            <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                            <i class="u438-ring" aria-hidden="true"></i>
+                        </button>
+                        <p class="u438-live" role="status"></p>
+                    </div>
                 </form>
             </div>
 
@@ -162,11 +167,16 @@
                                placeholder="Nhập lại mật khẩu mới"
                                class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface text-sm focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] outline-none transition-all border-0"/>
                     </div>
-                    <button type="submit"
-                            class="w-full h-11 rounded-xl bg-secondary hover:bg-tertiary text-white transition-all font-semibold text-xs flex items-center justify-center gap-2 border-0">
-                        <span class="material-symbols-outlined text-base">lock_reset</span>
-                        <span>Cập nhật mật khẩu</span>
-                    </button>
+                    <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                    <div class="ux u438 is-mint" data-busy-text="Đang cập nhật mật khẩu…">
+                        <button type="submit" class="u438-b" data-s="idle">
+                            <span class="u438-l"><span class="material-symbols-outlined text-base">lock_reset</span><span>Cập nhật mật khẩu</span></span>
+                            <i class="u438-sp" aria-hidden="true"></i>
+                            <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                            <i class="u438-ring" aria-hidden="true"></i>
+                        </button>
+                        <p class="u438-live" role="status"></p>
+                    </div>
                 </form>
             </div>
         </div>
@@ -189,8 +199,29 @@
 
                 <c:choose>
                     <c:when test="${empty addresses}">
-                        <div class="p-6 rounded-xl bg-surface-container-low text-center text-xs text-on-surface-variant">
-                            Chưa có địa chỉ nhận hàng nào được lưu.
+                        <!-- Lucian UX/UI Prompt #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#440 -->
+                        <div class="ux u440 rounded-xl bg-surface-container-low">
+                            <div class="u440-ill" aria-hidden="true">
+                                <svg class="u440-il" viewBox="0 0 160 120">
+                                    <ellipse class="sh" cx="80" cy="116" rx="50" ry="5"/>
+                                    <path class="sp" d="M138 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
+                                    <path class="sp" d="M20 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/>
+                                    <path class="sp" d="M128 70l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+                                    <g class="fol">
+                                        <path class="bk" d="M28 34a8 8 0 0 1 8-8h22a6 6 0 0 1 4.6 2.2l4.6 5.8H124a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z"/>
+                                        <g class="doc"><rect class="p" x="50" y="24" width="60" height="58" rx="6"/><rect class="hd" x="57" y="31" width="20" height="5" rx="2.5"/><rect class="ln" x="57" y="42" width="44" height="3.5" rx="1.75"/><rect class="ln" x="57" y="50" width="36" height="3.5" rx="1.75"/></g>
+                                        <path class="fr" d="M22 56a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8.6l-4.4 44a8 8 0 0 1-8 7.4H34.4a8 8 0 0 1-8-7.4z"/>
+                                        <path class="fh" d="M30 48h100a8 8 0 0 1 8 8.6l-.3 3H22.1l-.1-3.6A8 8 0 0 1 30 48z"/>
+                                    </g>
+                                </svg>
+                                <span class="u440-burst"><i style="--a:-60deg;--c:var(--ux-warn)"></i><i style="--a:-25deg;--c:var(--ux-mint)"></i><i style="--a:10deg;--c:var(--ux-accent-2)"></i><i style="--a:45deg;--c:var(--ux-warn)"></i><i style="--a:-95deg;--c:var(--ux-accent)"></i><i style="--a:80deg;--c:var(--ux-mint)"></i></span>
+                            </div>
+                            <p class="u440-h">Chưa có địa chỉ nhận hàng</p>
+                            <p class="u440-sub">Thêm địa chỉ giao hàng mặc định để thanh toán nhanh hơn.</p>
+                            <button type="button" class="u440-go" data-focus-target="#recipientName">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                <span>Thêm địa chỉ đầu tiên</span>
+                            </button>
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -228,7 +259,9 @@
                                             </form>
                                         </c:if>
                                         <form action="${pageContext.request.contextPath}/profile/addresses/${addr.id}/delete" method="post"
-                                              onsubmit="return confirm('Xóa địa chỉ nhận hàng này?');">
+                                              data-ux-confirm-title="Xóa địa chỉ nhận hàng?"
+                                              data-ux-confirm-body="Địa chỉ nhận hàng đã chọn sẽ bị xóa khỏi sổ địa chỉ của bạn. Thao tác này không thể hoàn tác."
+                                              data-ux-confirm-ok="Xóa địa chỉ">
                                             <c:if test="${not empty _csrf}">
                                                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                             </c:if>
@@ -287,16 +320,24 @@
                                    class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface text-sm focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] outline-none transition-all border-0"/>
                         </div>
                     </div>
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input id="defaultAddress" name="defaultAddress" value="true" type="checkbox"
-                               class="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"/>
-                        <span class="text-xs text-on-surface font-medium">Đặt làm địa chỉ nhận hàng mặc định</span>
-                    </label>
-                    <button type="submit"
-                            class="px-6 h-11 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-sm border-0">
-                        <span class="material-symbols-outlined text-base">add_circle</span>
-                        <span>Lưu vào sổ địa chỉ</span>
-                    </button>
+                    <!-- Lucian UX/UI Prompt #433 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#433 -->
+                    <div class="ux u433">
+                        <label class="u433-row">
+                            <input id="defaultAddress" name="defaultAddress" value="true" type="checkbox" class="u433-in"/>
+                            <span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>
+                            <span>Đặt làm địa chỉ nhận hàng mặc định</span>
+                        </label>
+                    </div>
+                    <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                    <div class="ux u438 is-inline" data-busy-text="Đang lưu địa chỉ…">
+                        <button type="submit" class="u438-b" data-s="idle">
+                            <span class="u438-l"><span class="material-symbols-outlined text-base">add_circle</span><span>Lưu vào sổ địa chỉ</span></span>
+                            <i class="u438-sp" aria-hidden="true"></i>
+                            <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                            <i class="u438-ring" aria-hidden="true"></i>
+                        </button>
+                        <p class="u438-live" role="status"></p>
+                    </div>
                 </form>
             </div>
         </div>
