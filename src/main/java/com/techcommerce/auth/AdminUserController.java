@@ -1,6 +1,10 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.store.StoreRepository;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,16 +19,27 @@ public class AdminUserController {
 
     private final UserService userService;
     private final StoreRepository storeRepository;
+    private final CommerceService commerceService;
 
-    public AdminUserController(UserService userService, StoreRepository storeRepository) {
+    public AdminUserController(UserService userService, StoreRepository storeRepository, CommerceService commerceService) {
         this.userService = userService;
         this.storeRepository = storeRepository;
+        this.commerceService = commerceService;
     }
 
     @GetMapping({"/admin", "/admin/dashboard"})
     public String dashboard(Model model) {
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
+        model.addAttribute("stats", commerceService.computeDashboardStats());
         return "admin/dashboard";
+    }
+
+    @GetMapping("/admin/dashboard/export.csv")
+    public ResponseEntity<String> exportCsv() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=techcommerce-revenue.csv")
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(commerceService.buildRevenueCsv());
     }
 
     @GetMapping("/admin/users")

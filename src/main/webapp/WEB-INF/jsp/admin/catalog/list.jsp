@@ -4,302 +4,134 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <title>Quản trị Danh mục & Sản phẩm - TechCommerce</title>
-    <style>
-    .font-mono-code {
-      font-family: 'JetBrains Mono', monospace;
-    }
-  </style>
+    <title>Quản trị Danh mục &amp; Sản phẩm SKU - TechCommerce</title>
 </head>
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<div class="w-full space-y-6">
-<!-- Top Tab & Action Bar -->
-<div class="flex flex-wrap items-center justify-between gap-4">
-<!-- Segmented Tabs -->
-<div class="inline-flex items-center p-1 rounded-lg bg-surface-container-lowest border border-outline-variant gap-1" id="catalogTabs">
-<button class="tab-btn px-4 py-2 rounded-lg bg-primary-fixed/70 text-primary font-label-lg text-label-lg transition-colors" data-tab="sku" type="button">
-            Sản phẩm &amp; SKU (48)
-          </button>
-<button class="tab-btn px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors" data-tab="category" type="button">
-            Danh mục (6)
-          </button>
-<button class="tab-btn px-4 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors" data-tab="brand" type="button">
-            Thương hiệu (12)
-          </button>
-</div>
-<!-- Search + Primary CTA -->
-<div class="flex items-center gap-3">
-<div class="relative">
-<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
-<input class="pl-9 pr-4 py-2 w-64 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="searchInput" placeholder="Tìm tên sản phẩm, mã SKU..." type="text"/>
-</div>
-<button class="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors flex items-center gap-1.5" type="button">
-<span>+ Thêm sản phẩm mới</span>
-</button>
-</div>
-</div>
-<!-- 2-Column Layout (8:4 ratio, 24px gap) -->
-<div class="grid grid-cols-12 gap-6 items-start">
-<!-- Left Card (8 cols): Danh sách sản phẩm & Biến thể SKU -->
-<section class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
-<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
-<h2 class="font-title-md text-title-md text-on-surface">Danh sách sản phẩm &amp; Biến thể SKU</h2>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Hiển thị 5 sản phẩm</span>
-</div>
-<div class="overflow-x-auto">
-<table style="min-width:100%" class="w-full text-left border-collapse">
-<thead>
-<tr class="border-b border-outline-variant bg-surface-container-low/60">
-<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant">Sản phẩm &amp; Mã SKU</th>
-<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Danh mục / Hãng</th>
-<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Giá bán</th>
-<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Biến thể</th>
-<th class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Trạng thái</th>
-<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant text-right">Thao tác</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-outline-variant" id="skuTableBody">
-<!-- Row 1 (Selected) -->
-<tr class="sku-row bg-primary-fixed/40 cursor-pointer transition-colors" data-active="true" data-brand="Apple" data-category="Laptop" data-price="42.990.000₫" data-sku="MBP14-M4-16-512" data-title="MacBook Pro 14 M4">
-<td class="py-4 px-6">
-<div class="font-body-md text-body-md font-semibold text-on-surface">MacBook Pro 14 M4</div>
-<div class="font-mono-code text-body-sm text-on-surface-variant mt-0.5">MBP14-M4-16-512</div>
-</td>
-<td class="py-4 px-4">
-<div class="font-body-md text-body-md text-on-surface">Laptop</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">Apple</div>
-</td>
-<td class="py-4 px-4 font-mono-code text-body-md font-semibold text-primary">42.990.000₫</td>
-<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant">3 phiên bản</td>
-<td class="py-4 px-4">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary font-label-md text-label-md">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Đang bán
-                    </span>
-</td>
-<td class="py-4 px-6 text-right">
-<button class="font-label-lg text-label-lg text-primary hover:underline" type="button">Sửa</button>
-</td>
-</tr>
-<!-- Row 2 -->
-<tr class="sku-row hover:bg-surface-container-low/60 cursor-pointer transition-colors" data-active="true" data-brand="Apple" data-category="Điện thoại" data-price="28.490.000₫" data-sku="IP16P-256-TI" data-title="iPhone 16 Pro 256GB">
-<td class="py-4 px-6">
-<div class="font-body-md text-body-md font-semibold text-on-surface">iPhone 16 Pro 256GB</div>
-<div class="font-mono-code text-body-sm text-on-surface-variant mt-0.5">IP16P-256-TI</div>
-</td>
-<td class="py-4 px-4">
-<div class="font-body-md text-body-md text-on-surface">Điện thoại</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">Apple</div>
-</td>
-<td class="py-4 px-4 font-mono-code text-body-md font-semibold text-primary">28.490.000₫</td>
-<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant">4 phiên bản</td>
-<td class="py-4 px-4">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary font-label-md text-label-md">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Đang bán
-                    </span>
-</td>
-<td class="py-4 px-6 text-right">
-<button class="font-label-lg text-label-lg text-primary hover:underline" type="button">Sửa</button>
-</td>
-</tr>
-<!-- Row 3 -->
-<tr class="sku-row hover:bg-surface-container-low/60 cursor-pointer transition-colors" data-active="true" data-brand="Dell" data-category="Màn hình" data-price="14.290.000₫" data-sku="DELL-U2723QE-4K" data-title="Dell UltraSharp U2723QE">
-<td class="py-4 px-6">
-<div class="font-body-md text-body-md font-semibold text-on-surface">Dell UltraSharp U2723QE</div>
-<div class="font-mono-code text-body-sm text-on-surface-variant mt-0.5">DELL-U2723QE-4K</div>
-</td>
-<td class="py-4 px-4">
-<div class="font-body-md text-body-md text-on-surface">Màn hình</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">Dell</div>
-</td>
-<td class="py-4 px-4 font-mono-code text-body-md font-semibold text-primary">14.290.000₫</td>
-<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant">1 phiên bản</td>
-<td class="py-4 px-4">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary font-label-md text-label-md">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Đang bán
-                    </span>
-</td>
-<td class="py-4 px-6 text-right">
-<button class="font-label-lg text-label-lg text-primary hover:underline" type="button">Sửa</button>
-</td>
-</tr>
-<!-- Row 4 -->
-<tr class="sku-row hover:bg-surface-container-low/60 cursor-pointer transition-colors" data-active="true" data-brand="ASUS" data-category="Linh kiện" data-price="17.890.000₫" data-sku="ASUS-RTX4070S-12G" data-title="ASUS Dual RTX 4070 SUPER">
-<td class="py-4 px-6">
-<div class="font-body-md text-body-md font-semibold text-on-surface">ASUS Dual RTX 4070 SUPER</div>
-<div class="font-mono-code text-body-sm text-on-surface-variant mt-0.5">ASUS-RTX4070S-12G</div>
-</td>
-<td class="py-4 px-4">
-<div class="font-body-md text-body-md text-on-surface">Linh kiện</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">ASUS</div>
-</td>
-<td class="py-4 px-4 font-mono-code text-body-md font-semibold text-primary">17.890.000₫</td>
-<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant">2 phiên bản</td>
-<td class="py-4 px-4">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary font-label-md text-label-md">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Đang bán
-                    </span>
-</td>
-<td class="py-4 px-6 text-right">
-<button class="font-label-lg text-label-lg text-primary hover:underline" type="button">Sửa</button>
-</td>
-</tr>
-<!-- Row 5 -->
-<tr class="sku-row hover:bg-surface-container-low/60 cursor-pointer transition-colors" data-active="true" data-brand="Logitech" data-category="Phụ kiện" data-price="2.490.000₫" data-sku="LOGI-MXM3S-GRY" data-title="Logitech MX Master 3S">
-<td class="py-4 px-6">
-<div class="font-body-md text-body-md font-semibold text-on-surface">Logitech MX Master 3S</div>
-<div class="font-mono-code text-body-sm text-on-surface-variant mt-0.5">LOGI-MXM3S-GRY</div>
-</td>
-<td class="py-4 px-4">
-<div class="font-body-md text-body-md text-on-surface">Phụ kiện</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">Logitech</div>
-</td>
-<td class="py-4 px-4 font-mono-code text-body-md font-semibold text-primary">2.490.000₫</td>
-<td class="py-4 px-4 font-body-md text-body-md text-on-surface-variant">2 phiên bản</td>
-<td class="py-4 px-4">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary font-label-md text-label-md">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Đang bán
-                    </span>
-</td>
-<td class="py-4 px-6 text-right">
-<button class="font-label-lg text-label-lg text-primary hover:underline" type="button">Sửa</button>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<!-- Right Card (4 cols): Chỉnh sửa nhanh biến thể SKU -->
-<aside class="col-span-12 lg:col-span-4 bg-surface-container-lowest rounded-xl border border-outline-variant p-5 space-y-5">
-<div class="pb-4 border-b border-outline-variant">
-<h2 class="font-title-md text-title-md text-on-surface">Chỉnh sửa nhanh biến thể SKU</h2>
-</div>
-<form class="space-y-4" id="quickEditForm">
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">Tên sản phẩm</label>
-<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="editTitle" type="text" value="MacBook Pro 14 M4"/>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">Mã SKU</label>
-<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low border border-outline-variant font-mono-code text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="editSku" type="text" value="MBP14-M4-16-512"/>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">Giá bán</label>
-<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant font-mono-code text-body-md font-semibold text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="editPrice" type="text" value="42.990.000₫"/>
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">Danh mục</label>
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="editCategory">
-<option selected="" value="Laptop">Laptop</option>
-<option value="Điện thoại">Điện thoại</option>
-<option value="Màn hình">Màn hình</option>
-<option value="Linh kiện">Linh kiện</option>
-<option value="Phụ kiện">Phụ kiện</option>
-</select>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">Thương hiệu</label>
-<select class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="editBrand">
-<option selected="" value="Apple">Apple</option>
-<option value="Dell">Dell</option>
-<option value="ASUS">ASUS</option>
-<option value="Logitech">Logitech</option>
-</select>
-</div>
-</div>
-<!-- Mint Toggle -->
-<div class="pt-2 flex items-center justify-between">
-<span class="font-body-md text-body-md font-medium text-on-surface">Hiển thị bán hàng</span>
-<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-secondary transition-colors duration-200 focus:outline-none" id="toggleActiveBtn" role="switch" type="button">
-<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 translate-y-0.5 rounded-full bg-on-secondary transition-transform duration-200" id="toggleKnob"></span>
-</button>
-</div>
-<div class="pt-3">
-<button class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors" id="saveSkuBtn" type="submit">
-                Cập nhật SKU
-              </button>
-</div>
-<p class="hidden font-body-sm text-body-sm text-secondary text-center" id="saveToast">Đã cập nhật thông tin SKU.</p>
-</form>
-</aside>
-</div>
-</div>
-<script>
-    const rows = document.querySelectorAll('.sku-row');
-    const editTitle = document.getElementById('editTitle');
-    const editSku = document.getElementById('editSku');
-    const editPrice = document.getElementById('editPrice');
-    const editCategory = document.getElementById('editCategory');
-    const editBrand = document.getElementById('editBrand');
-    const toggleBtn = document.getElementById('toggleActiveBtn');
-    const toggleKnob = document.getElementById('toggleKnob');
-    const saveToast = document.getElementById('saveToast');
-    const searchInput = document.getElementById('searchInput');
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Danh mục, Thương hiệu &amp; Sản phẩm SKU</h1>
+            <p class="text-xs text-on-surface-variant mb-0">Thêm sản phẩm mới tự động khởi tạo tồn kho trên tất cả chi nhánh.</p>
+        </div>
+        <div class="ux u039" data-filter-target=".cat-admin-pane" data-filter-attr="pane">
+            <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">
+                <span class="u039-pill" aria-hidden="true"></span>
+                <button class="u039-tab" type="button" role="tab" aria-selected="true" data-filter-value="SKU">Sản phẩm (${fn:length(products)})</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="CATEGORY">Danh mục (${fn:length(categories)})</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="BRAND">Thương hiệu (${fn:length(brands)})</button>
+            </div>
+        </div>
+    </div>
 
-    rows.forEach((row) => {
-      row.addEventListener('click', () => {
-        rows.forEach((r) => {
-          r.classList.remove('bg-primary-fixed/40');
-          r.classList.add('hover:bg-surface-container-low/60');
-        });
-        row.classList.add('bg-primary-fixed/40');
-        row.classList.remove('hover:bg-surface-container-low/60');
+    <!-- Pane 1: Products + Create Product -->
+    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="SKU">
+        <div class="xl:col-span-8 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[660px] text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 bg-surface-container-low/60 text-on-surface-variant">
+                        <th class="py-3 px-4 font-semibold">SKU</th>
+                        <th class="py-3 px-4 font-semibold">Sản phẩm</th>
+                        <th class="py-3 px-4 font-semibold">Danh mục / Hãng</th>
+                        <th class="py-3 px-4 font-semibold text-right">Giá bán</th>
+                        <th class="py-3 px-4 font-semibold text-right">Tồn / Trạng thái</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="p" items="${products}">
+                        <tr class="hover:bg-surface-container-low/40">
+                            <td class="py-3 px-4 font-mono font-bold text-primary"><c:out value="${p.sku}"/></td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="<c:out value='${p.imageUrl}'/>" alt="" class="w-9 h-9 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
+                                    <span class="font-semibold text-on-surface"><c:out value="${p.name}"/></span>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-on-surface-variant"><c:out value="${p.category.name}"/> · <c:out value="${p.brand.name}"/></td>
+                            <td class="py-3 px-4 text-right font-mono font-semibold text-on-surface"><c:out value="${p.priceFormatted}"/></td>
+                            <td class="py-3 px-4 text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full tc-mint-pill font-mono font-bold">${not empty stockByProduct[p.id] ? stockByProduct[p.id] : 0}</span>
+                                    <form action="${ctx}/admin/catalog/products/${p.id}/toggle" method="post" class="inline m-0">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        <button type="submit" class="px-2 py-0.5 rounded-lg border border-outline-variant text-[11px] bg-surface text-on-surface-variant hover:text-primary">
+                                            ${p.active ? 'Đang bán' : 'Đang ẩn'}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-        editTitle.value = row.dataset.title;
-        editSku.value = row.dataset.sku;
-        editPrice.value = row.dataset.price;
-        editCategory.value = row.dataset.category;
-        editBrand.value = row.dataset.brand;
-        saveToast.classList.add('hidden');
-      });
-    });
+        <aside class="xl:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm">
+            <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Thêm sản phẩm SKU mới</h2>
+            <form action="${ctx}/admin/catalog/products" method="post" class="space-y-3 text-xs m-0">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <div><label class="block font-semibold mb-1">Mã SKU</label><input name="sku" required placeholder="VD: IPAD-M4-256" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
+                <div><label class="block font-semibold mb-1">Tên sản phẩm</label><input name="name" required placeholder="iPad Pro M4 11 inch 256GB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-semibold mb-1">Danh mục</label>
+                        <select name="categoryId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                            <c:forEach var="cat" items="${categories}"><option value="${cat.id}"><c:out value="${cat.name}"/></option></c:forEach>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Thương hiệu</label>
+                        <select name="brandId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                            <c:forEach var="b" items="${brands}"><option value="${b.id}"><c:out value="${b.name}"/></option></c:forEach>
+                        </select>
+                    </div>
+                </div>
+                <div><label class="block font-semibold mb-1">Giá bán (VNĐ)</label><input name="price" type="number" required min="100000" step="10000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div><label class="block font-semibold mb-1">Thông số nổi bật</label><input name="specCpu" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu sản phẩm vào DB</button>
+            </form>
+        </aside>
+    </div>
 
-    toggleBtn.addEventListener('click', () => {
-      const isChecked = toggleBtn.getAttribute('aria-checked') === 'true';
-      toggleBtn.setAttribute('aria-checked', String(!isChecked));
-      if (!isChecked) {
-        toggleBtn.classList.remove('bg-outline-variant');
-        toggleBtn.classList.add('bg-secondary');
-        toggleKnob.classList.remove('translate-x-0.5');
-        toggleKnob.classList.add('translate-x-5');
-      } else {
-        toggleBtn.classList.remove('bg-secondary');
-        toggleBtn.classList.add('bg-outline-variant');
-        toggleKnob.classList.remove('translate-x-5');
-        toggleKnob.classList.add('translate-x-0.5');
-      }
-    });
+    <!-- Pane 2: Categories -->
+    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="CATEGORY" hidden>
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <c:forEach var="cat" items="${categories}">
+                <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-primary-fixed text-primary inline-flex items-center justify-center"><span class="material-symbols-outlined"><c:out value="${cat.icon}"/></span></span>
+                    <div><div class="text-sm font-headline font-bold text-on-surface"><c:out value="${cat.name}"/></div><div class="text-xs text-on-surface-variant"><c:out value="${cat.subtitle}"/></div></div>
+                </div>
+            </c:forEach>
+        </div>
+        <form action="${ctx}/admin/catalog/categories" method="post" class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-3 text-xs m-0">
+            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+            <h2 class="text-sm font-headline font-bold text-on-surface mb-1">Thêm danh mục mới</h2>
+            <input name="name" required placeholder="Tên danh mục (VD: Máy tính bảng)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <input name="subtitle" placeholder="Mô tả ngắn (VD: iPad, Galaxy Tab)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <button type="submit" class="w-full h-9 rounded-xl bg-primary text-white font-semibold border-0">Thêm danh mục</button>
+        </form>
+    </div>
 
-    document.getElementById('quickEditForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveToast.classList.remove('hidden');
-      setTimeout(() => saveToast.classList.add('hidden'), 2200);
-    });
-
-    searchInput.addEventListener('input', (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      rows.forEach((row) => {
-        const text = (row.dataset.title + ' ' + row.dataset.sku).toLowerCase();
-        row.style.display = text.includes(q) ? '' : 'none';
-      });
-    });
-
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.classList.remove('bg-primary-fixed/70', 'text-primary');
-          b.classList.add('text-on-surface-variant');
-        });
-        btn.classList.add('bg-primary-fixed/70', 'text-primary');
-        btn.classList.remove('text-on-surface-variant');
-      });
-    });
-  </script>
+    <!-- Pane 3: Brands -->
+    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="BRAND" hidden>
+        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <c:forEach var="b" items="${brands}">
+                <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 space-y-1">
+                    <div class="text-sm font-headline font-bold text-primary"><c:out value="${b.name}"/></div>
+                    <div class="text-[11px] text-on-surface-variant"><c:out value="${b.description}"/></div>
+                </div>
+            </c:forEach>
+        </div>
+        <form action="${ctx}/admin/catalog/brands" method="post" class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-3 text-xs m-0">
+            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+            <h2 class="text-sm font-headline font-bold text-on-surface mb-1">Thêm thương hiệu mới</h2>
+            <input name="name" required placeholder="Tên hãng (VD: MSI, LG)" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <input name="description" placeholder="Mô tả ngắn" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface">
+            <button type="submit" class="w-full h-9 rounded-xl bg-primary text-white font-semibold border-0">Thêm thương hiệu</button>
+        </form>
+    </div>
+</div>
 </body>
 </html>

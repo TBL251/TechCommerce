@@ -4,226 +4,100 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <title>Chat Hỗ trợ & Hỏi đáp - TechCommerce</title>
-    <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
-    }
-  </style>
+    <title>Chat Hỗ trợ &amp; Hỏi đáp Q&amp;A - TechCommerce</title>
 </head>
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<div class="w-full space-y-6">
-<!-- Section 1: Live Branch Chat Card (split 4:8) -->
-<section class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden grid grid-cols-12 min-h-[430px]">
-<!-- Left Thread List (4 cols) -->
-<div class="col-span-4 border-r border-outline-variant flex flex-col">
-<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between">
-<span class="font-label-lg text-label-lg text-on-surface">Hội thoại trực tuyến</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">3 phiên</span>
-</div>
-<div class="divide-y divide-outline-variant/60 flex-1" id="thread-list">
-<!-- Thread 1 (Active) -->
-<button class="thread-item w-full text-left px-5 py-4 bg-primary-fixed/35 transition-colors flex flex-col gap-1" onclick="selectThread(0)" type="button">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-primary inline-block unread-dot"></span>
-<span class="font-title-md text-title-md text-on-surface">Nguyễn Văn An</span>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface-variant">10:22</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?</p>
-</button>
-<!-- Thread 2 -->
-<button class="thread-item w-full text-left px-5 py-4 hover:bg-surface-container-low transition-colors flex flex-col gap-1" onclick="selectThread(1)" type="button">
-<div class="flex items-center justify-between">
-<span class="font-title-md text-title-md text-on-surface">Hoàng Minh Tú</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">09:45</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cảm ơn shop, mình qua nhận lúc 15h</p>
-</button>
-<!-- Thread 3 -->
-<button class="thread-item w-full text-left px-5 py-4 hover:bg-surface-container-low transition-colors flex flex-col gap-1" onclick="selectThread(2)" type="button">
-<div class="flex items-center justify-between">
-<span class="font-title-md text-title-md text-on-surface">Lê Thanh Mai</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Hôm qua</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Cho mình hỏi xuất hóa đơn VAT đơn #TC-014</p>
-</button>
-</div>
-</div>
-<!-- Right Chat Window (8 cols) -->
-<div class="col-span-8 flex flex-col justify-between bg-surface-container-lowest">
-<!-- Chat Header -->
-<div class="px-6 py-3.5 border-b border-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="font-title-md text-title-md text-on-surface" id="chat-header-title">Nguyễn Văn An · Đang xem: ASUS ROG Zephyrus G16</span>
-</div>
-<button class="font-label-md text-label-md text-on-surface-variant hover:text-error transition-colors" type="button">
-                Đóng phiên
-              </button>
-</div>
-<!-- Chat Messages -->
-<div class="flex-1 p-6 space-y-4 overflow-y-auto" id="chat-messages">
-<!-- Customer Bubble -->
-<div class="flex justify-start">
-<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">
-                  Chào shop, cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?
+<div class="space-y-6">
+    <div>
+        <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Chat hỗ trợ chi nhánh &amp; Duyệt hỏi đáp Q&amp;A</h1>
+        <p class="text-xs text-on-surface-variant mb-0">Trả lời trực tiếp khách hàng tại chi nhánh và phản hồi câu hỏi công khai lên trang chi tiết sản phẩm.</p>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Live Branch Chat Messages + Real Reply Form (7 cols) -->
+        <div class="xl:col-span-7 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+            <div class="px-5 py-3.5 border-b border-outline-variant/60 flex items-center justify-between">
+                <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Luồng hội thoại chi nhánh (${fn:length(messages)})</h2>
+                <span class="px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">Lưu trực tiếp DB</span>
+            </div>
+
+            <div class="divide-y divide-outline-variant/40 text-xs max-h-[420px] overflow-y-auto">
+                <c:forEach var="msg" items="${messages}">
+                    <div class="p-4 flex items-start justify-between gap-3 ${msg.senderRole == 'CUSTOMER' ? 'bg-primary-fixed/25' : ''}">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tc-branch-chip"><c:out value="${msg.threadCode}"/> · <c:out value="${msg.storeCode}"/></span>
+                                <span class="font-semibold text-on-surface">
+                                    ${msg.senderRole == 'STAFF' ? 'Nhân viên hỗ trợ' : msg.customerName}
+                                </span>
+                                <span class="text-[11px] text-primary font-medium"><c:out value="${msg.productRef}"/></span>
+                            </div>
+                            <p class="text-on-surface-variant mb-0"><c:out value="${msg.message}"/></p>
+                        </div>
+                        <span class="text-[11px] text-on-surface-variant shrink-0"><c:out value="${msg.createdAtFormatted}"/></span>
+                    </div>
+                </c:forEach>
+            </div>
+
+            <form action="${ctx}/admin/chat/reply" method="post" class="p-4 border-t border-outline-variant/60 bg-surface-container-low/50 space-y-2.5 m-0 text-xs">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <div class="grid grid-cols-2 gap-2">
+                    <select name="threadCode" class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-mono">
+                        <option value="CH-101">CH-101 · Phạm Gia Huy (HN-01)</option>
+                        <option value="CH-102">CH-102 · Vũ Thảo Linh (HCM-01)</option>
+                        <option value="CH-103">CH-103 · Đỗ Đức Anh (DN-01)</option>
+                    </select>
+                    <select name="storeCode" class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-mono">
+                        <option value="HN-01">Chi nhánh HN-01</option>
+                        <option value="HCM-01">Chi nhánh HCM-01</option>
+                        <option value="DN-01">Chi nhánh DN-01</option>
+                    </select>
                 </div>
-</div>
-<!-- Staff Bubble -->
-<div class="flex justify-end">
-<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md">
-                  Dạ chào anh An, chi nhánh HN-01 Cầu Giấy hiện còn sẵn 2 máy bản 32GB màu Xám ạ.
+                <div class="flex gap-2">
+                    <input name="message" type="text" required placeholder="Nhập nội dung phản hồi cho khách hàng..."
+                           class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:border-primary">
+                    <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 shrink-0">Gửi phản hồi</button>
                 </div>
-</div>
-<!-- Customer Bubble -->
-<div class="flex justify-start">
-<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">
-                  Tuyệt quá, giữ giúp mình 1 máy trưa nay mình ghé xem nhé!
-                </div>
-</div>
-</div>
-<!-- Reply Input -->
-<form class="px-6 py-4 border-t border-outline-variant flex items-center gap-3" onsubmit="sendMessage(event)">
-<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none" id="chat-input" placeholder="Nhập tin nhắn trả lời khách hàng..." type="text"/>
-<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors shrink-0" type="submit">
-                Gửi
-              </button>
-</form>
-</div>
-</section>
-<!-- Section 2: Pending Product Q&A Card -->
-<section class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-5">
-<div class="flex items-center justify-between mb-4">
-<h2 class="font-title-md text-title-md text-on-surface">
-              Câu hỏi Q&amp;A trên trang sản phẩm chờ trả lời (2)
-            </h2>
-</div>
-<div class="divide-y divide-outline-variant/70">
-<!-- Q&A Row 1 -->
-<div class="py-4 first:pt-1 last:pb-1 flex flex-col gap-3">
-<div class="flex items-center justify-between gap-4">
-<div class="flex items-center gap-2.5 flex-wrap">
-<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
-                    MacBook Air M3 13"
-                  </span>
-<span class="font-body-md text-body-md text-on-surface">
-                    "Máy có hỗ trợ xuất ra 2 màn hình rời khi gập nắp không shop?"
-                  </span>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Phạm Quốc Bảo · 15 phút trước</span>
-</div>
-<div class="flex items-center gap-3">
-<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-0 focus:outline-none" placeholder="Nhập câu trả lời công khai trên trang sản phẩm..." type="text"/>
-<button class="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-90 transition-opacity shrink-0" onclick="publishAnswer(this)" type="button">
-                  Đăng trả lời
-                </button>
-</div>
-</div>
-<!-- Q&A Row 2 -->
-<div class="py-4 first:pt-1 last:pb-1 flex flex-col gap-3">
-<div class="flex items-center justify-between gap-4">
-<div class="flex items-center gap-2.5 flex-wrap">
-<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">
-                    Bàn phím Keychron Q1 Pro
-                  </span>
-<span class="font-body-md text-body-md text-on-surface">
-                    "Chi nhánh Cầu Giấy có sẵn bản switch Red để gõ thử không ạ?"
-                  </span>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface-variant shrink-0">Đỗ Hải Yến · 42 phút trước</span>
-</div>
-<div class="flex items-center gap-3">
-<input class="flex-1 rounded-xl border border-outline-variant bg-surface px-4 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:ring-0 focus:outline-none" placeholder="Nhập câu trả lời công khai trên trang sản phẩm..." type="text"/>
-<button class="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-90 transition-opacity shrink-0" onclick="publishAnswer(this)" type="button">
-                  Đăng trả lời
-                </button>
-</div>
-</div>
-</div>
-</section>
-</div>
-<script>
-    const threads = [
-      {
-        header: "Nguyễn Văn An · Đang xem: ASUS ROG Zephyrus G16",
-        messages: [
-          { sender: "customer", text: "Chào shop, cửa hàng Cầu Giấy còn sẵn bản 32GB không ạ?" },
-          { sender: "staff", text: "Dạ chào anh An, chi nhánh HN-01 Cầu Giấy hiện còn sẵn 2 máy bản 32GB màu Xám ạ." },
-          { sender: "customer", text: "Tuyệt quá, giữ giúp mình 1 máy trưa nay mình ghé xem nhé!" }
-        ]
-      },
-      {
-        header: "Hoàng Minh Tú · Đang xem: Đơn hàng #TC-089",
-        messages: [
-          { sender: "customer", text: "Shop ơi đơn #TC-089 của mình đã sẵn sàng tại quầy chưa?" },
-          { sender: "staff", text: "Dạ đơn hàng của anh đã được đóng gói xong tại quầy HN-01 rồi ạ." },
-          { sender: "customer", text: "Cảm ơn shop, mình qua nhận lúc 15h" }
-        ]
-      },
-      {
-        header: "Lê Thanh Mai · Đang xem: Hóa đơn VAT #TC-014",
-        messages: [
-          { sender: "customer", text: "Cho mình hỏi xuất hóa đơn VAT đơn #TC-014" },
-          { sender: "staff", text: "Dạ chị gửi giúp em mã số thuế và email nhận hóa đơn điện tử nhé ạ." }
-        ]
-      }
-    ];
+            </form>
+        </div>
 
-    function selectThread(index) {
-      const items = document.querySelectorAll(".thread-item");
-      items.forEach((el, i) => {
-        if (i === index) {
-          el.classList.add("bg-primary-fixed/35");
-          el.classList.remove("hover:bg-surface-container-low");
-          const dot = el.querySelector(".unread-dot");
-          if (dot) dot.remove();
-        } else {
-          el.classList.remove("bg-primary-fixed/35");
-          el.classList.add("hover:bg-surface-container-low");
-        }
-      });
+        <!-- Product Q&A Moderation + Real Answer Form (5 cols) -->
+        <aside class="xl:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-4 shadow-sm text-xs">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Hỏi đáp sản phẩm (${fn:length(questions)})</h2>
+                <span class="font-mono text-[11px] text-on-surface-variant">Đồng bộ /products/{slug}</span>
+            </div>
 
-      const thread = threads[index];
-      document.getElementById("chat-header-title").textContent = thread.header;
-      const container = document.getElementById("chat-messages");
-      container.innerHTML = thread.messages
-        .map((m) =>
-          m.sender === "customer"
-            ? `<div class="flex justify-start"><div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md">\${m.text}</div></div>`
-            : `<div class="flex justify-end"><div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md">\${m.text}</div></div>`
-        )
-        .join("");
-    }
-
-    function sendMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const container = document.getElementById("chat-messages");
-      const bubble = document.createElement("div");
-      bubble.className = "flex justify-end";
-      bubble.innerHTML = `<div class="max-w-md px-4 py-2.5 rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md"></div>`;
-      bubble.querySelector("div").textContent = text;
-      container.appendChild(bubble);
-      container.scrollTop = container.scrollHeight;
-      input.value = "";
-    }
-
-    function publishAnswer(btn) {
-      const input = btn.previousElementSibling;
-      if (!input.value.trim()) {
-        input.focus();
-        return;
-      }
-      btn.textContent = "Đã đăng ✓";
-      btn.disabled = true;
-      btn.classList.add("opacity-70");
-      input.disabled = true;
-    }
-  </script>
+            <div class="space-y-3">
+                <c:forEach var="qa" items="${questions}">
+                    <div class="p-3.5 rounded-xl border border-outline-variant/60 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-on-surface"><c:out value="${qa.customerName}"/></span>
+                            <span class="px-2 py-0.5 rounded-full ${qa.answered ? 'tc-mint-pill' : 'bg-primary-fixed text-primary'} text-[10px] font-semibold">
+                                ${qa.answered ? 'Đã trả lời' : 'Chờ duyệt'}
+                            </span>
+                        </div>
+                        <div class="text-[11px] font-medium text-primary"><c:out value="${qa.product.name}"/></div>
+                        <p class="text-on-surface-variant mb-0"><c:out value="${qa.question}"/></p>
+                        <c:choose>
+                            <c:when test="${qa.answered}">
+                                <div class="p-2.5 rounded-lg bg-surface-container-low text-on-surface"><strong>Trả lời:</strong> <c:out value="${qa.answer}"/></div>
+                            </c:when>
+                            <c:otherwise>
+                                <form action="${ctx}/admin/questions/${qa.id}/answer" method="post" class="flex gap-2 pt-1 m-0">
+                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                    <input name="answer" type="text" required placeholder="Nhập câu trả lời kỹ thuật..."
+                                           class="flex-1 h-8 px-2.5 rounded-lg border border-outline-variant bg-surface text-on-surface">
+                                    <button type="submit" class="h-8 px-3 rounded-lg bg-primary text-white text-[11px] font-semibold border-0 shrink-0">Đăng</button>
+                                </form>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                </c:forEach>
+            </div>
+        </aside>
+    </div>
+</div>
 </body>
 </html>
