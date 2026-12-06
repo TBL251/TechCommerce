@@ -89,11 +89,16 @@
                         </select>
                     </div>
                     <div class="lg:col-span-2">
-                        <button type="submit"
-                                class="w-full h-10 px-4 rounded-xl bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 transition-all border-0">
-                            <span class="material-symbols-outlined text-[18px]">person_add</span>
-                            <span>Tạo STAFF</span>
-                        </button>
+                        <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                        <div class="ux u438" data-busy-text="Đang tạo tài khoản…">
+                            <button type="submit" class="u438-b" data-s="idle" style="height:40px">
+                                <span class="u438-l"><span class="material-symbols-outlined text-[17px]">person_add</span><span>Tạo STAFF</span></span>
+                                <i class="u438-sp" aria-hidden="true"></i>
+                                <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                                <i class="u438-ring" aria-hidden="true"></i>
+                            </button>
+                            <p class="u438-live" role="status"></p>
+                        </div>
                     </div>
                 </form>
             </section>
@@ -205,7 +210,7 @@
                             <c:choose>
                                 <c:when test="${empty currentUser || currentUser.role == 'ADMIN'}">
                                     <form action="${pageContext.request.contextPath}/admin/users/${u.id}/toggle-status" method="post" class="inline"
-                                          onsubmit="return ${u.enabled ? 'confirm(\'Khóa tài khoản này?\')' : 'true'};">
+                                          <c:if test="${u.enabled}">data-ux-confirm-title="Khóa tài khoản này?" data-ux-confirm-body="Người dùng sẽ không thể đăng nhập cho đến khi quản trị viên mở khóa lại." data-ux-confirm-ok="Khóa tài khoản"</c:if>>
                                         <c:if test="${not empty _csrf}">
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                         </c:if>

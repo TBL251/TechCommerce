@@ -27,11 +27,19 @@
         </div>
 
         <div class="flex items-center gap-2.5 flex-wrap">
-            <a href="${ctx}/admin/dashboard/export.csv"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-lowest border border-primary/40 text-primary hover:bg-primary-fixed/40 text-xs font-semibold text-decoration-none transition-colors">
-                <span class="material-symbols-outlined text-[18px]">download</span>
-                <span>Xuất CSV thật</span>
-            </a>
+            <!-- Lucian UX/UI Prompt #004 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#004 -->
+            <div class="ux u004" data-state="idle" data-download-url="${ctx}/admin/dashboard/export.csv">
+                <button class="u004-btn" type="button" aria-label="Xuất báo cáo doanh thu CSV">
+                    <span class="u004-track" aria-hidden="true"><span class="u004-bar"></span></span>
+                    <span class="u004-idle" aria-hidden="true">
+                        <span class="u004-arw"><svg viewBox="0 0 24 24"><g class="u004-a"><path d="M12 4.5v11M7 11l5 5 5-5"/></g><path d="M5 19.5h14"/></svg></span>
+                        <b>Xuất CSV</b><small>.csv</small>
+                    </span>
+                    <span class="u004-run" aria-hidden="true"><b class="u004-pct">0%</b><small class="u004-eta">Đang tạo CSV</small></span>
+                    <span class="u004-ok" aria-hidden="true"><i><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></i><span>Đã tải CSV</span></span>
+                </button>
+                <span class="u004-live" aria-live="polite"></span>
+            </div>
             <c:if test="${currentUser.role == 'ADMIN'}">
                 <a href="${ctx}/admin/users"
                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold text-decoration-none shadow-sm transition-colors">
@@ -98,23 +106,25 @@
     <!-- 2-Column Analytics Row (7:5 ratio from Stitch 14 + Real Top 5 Table) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-6 flex flex-col justify-between shadow-sm">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <div>
-                    <h2 class="font-title-md text-title-md text-on-surface mb-0">Biểu đồ nhịp doanh thu tuần</h2>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 mb-0">Đơn vị: triệu đồng</p>
+            <!-- Lucian UX/UI Prompt #095 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#095 -->
+            <div class="ux u095" data-revenue="${not empty stats ? stats.netRevenue() : 284500000}">
+                <div class="u095-h">
+                    <div>
+                        <div class="u095-top"><small class="u095-lab">Tuần này</small><span class="u095-dl"></span></div>
+                        <div class="u095-v"><b>0 Tr₫</b></div>
+                    </div>
+                    <div class="u095-seg" role="group" aria-label="Chọn chu kỳ biểu đồ">
+                        <button type="button" aria-pressed="true">Tuần</button>
+                        <button type="button" aria-pressed="false">Tháng</button>
+                        <button type="button" aria-pressed="false">Năm</button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-4 text-[11px] text-on-surface-variant">
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-primary-fixed-dim inline-block"></span>Ngày thường</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#14B8A6] inline-block"></span>Cao điểm</span>
+                <div class="u095-ch">
+                    <div class="u095-grid" aria-hidden="true"></div>
+                    <div class="u095-bars" role="group" aria-label="Cột doanh thu theo thời gian"></div>
+                    <div class="u095-avg" aria-hidden="true"><span>TB</span></div>
+                    <div class="u095-tip" aria-hidden="true"><span></span><small></small></div>
                 </div>
-            </div>
-            <div class="h-56 flex items-end justify-between gap-3 sm:gap-4 pt-6 pb-2 px-2 border-b border-outline-variant/50">
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-primary-fixed-dim rounded-t-lg" style="height: 55%;"></div><span class="font-mono text-[11px] text-on-surface-variant">01/12</span></div>
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-primary-fixed-dim rounded-t-lg" style="height: 64%;"></div><span class="font-mono text-[11px] text-on-surface-variant">02/12</span></div>
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-primary-fixed-dim rounded-t-lg" style="height: 59%;"></div><span class="font-mono text-[11px] text-on-surface-variant">03/12</span></div>
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-primary-fixed-dim rounded-t-lg" style="height: 75%;"></div><span class="font-mono text-[11px] text-on-surface-variant">04/12</span></div>
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-[#14B8A6] rounded-t-lg" style="height: 95%;"></div><span class="font-mono text-[11px] text-[#0F766E] font-bold">05/12</span></div>
-                <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end"><div class="w-full max-w-[44px] bg-primary-fixed-dim rounded-t-lg" style="height: 72%;"></div><span class="font-mono text-[11px] text-on-surface-variant">06/12</span></div>
             </div>
         </div>
 
