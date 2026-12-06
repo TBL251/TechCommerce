@@ -5,206 +5,152 @@
 <html lang="vi">
 <head>
     <title>Giỏ hàng - TechCommerce</title>
-    <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
-    }
-  </style>
 </head>
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<div class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-<!-- Left Column (8 cols) -->
-<div class="lg:col-span-8 flex flex-col gap-6">
-<!-- Card 1: Shopping Cart -->
-<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
-<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
-<h1 class="font-title-lg text-title-lg text-on-surface">
-              Giỏ hàng của bạn <span class="text-on-surface-variant font-body-md text-body-md font-normal">(<span id="cart-item-count">2</span> sản phẩm · Chi nhánh HN-01)</span>
-</h1>
-</div>
-<div class="divide-y divide-outline-variant" id="cart-items-container">
-<!-- Item 1 -->
-<div class="cart-item p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-price="27990000" data-qty="1">
-<div class="flex items-start gap-4">
-<div class="w-20 h-20 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
-<img class="w-full h-full object-cover" data-alt="A sleek, minimalist silver MacBook Air 13-inch laptop photographed from a clean three-quarter angle on a pure white studio surface. Soft, diffused high-key lighting highlights the anodized aluminum chassis and crisp dark screen. The aesthetic is ultra-modern, airy, and clinical with subtle cool slate shadows and zero clutter, matching a light-mode e-commerce UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnBAgGtjNRYO3Z4Lx3zUsK_nzMMuW2UjYRLwUHNXXEZj4xfSyf8ivIYjvqKD-HrITLwZmDY05it-_WNqpnJV5LW61Qci76eoxw2o8LBc97ZvZZj8tLR3HHSimVzrigtQpcJgGSgdqBnhdpH3bKiQNs1uqtEdjJ-fyy6hgEivUpVqDfKq8BmGWJM7TGG716q-rJqExtyjhmgfAorC2wqTZCwHVxDFFaTYXv4N6tKpssPPKMC5PBG5dIUKBXMXjNINI"/>
-</div>
-<div class="flex flex-col gap-1">
-<h2 class="font-title-md text-title-md text-on-surface">MacBook Air 13" M3 16GB/256GB</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">SKU: MBA13-M3-16</p>
-<div class="mt-1">
-<span class="inline-flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Còn hàng tại HN-01
-                    </span>
-</div>
-</div>
-</div>
-<div class="flex sm:flex-col items-center sm:items-end justify-between gap-3">
-<span class="item-total font-title-md text-title-md text-primary tabular-nums">27.990.000₫</span>
-<div class="flex items-center gap-4">
-<!-- Quantity Stepper -->
-<div class="inline-flex items-center border border-outline-variant rounded-lg bg-surface-container-lowest">
-<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-l-lg transition-colors" onclick="updateQty(this, -1)" type="button">
-<span class="material-symbols-outlined text-[16px]">remove</span>
-</button>
-<span class="qty-value w-8 text-center font-label-lg text-label-lg text-on-surface tabular-nums">1</span>
-<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-r-lg transition-colors" onclick="updateQty(this, 1)" type="button">
-<span class="material-symbols-outlined text-[16px]">add</span>
-</button>
-</div>
-</div>
-<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
-<button class="hover:text-primary transition-colors" type="button">Lưu mua sau</button>
-<span>·</span>
-<button class="hover:text-error transition-colors" onclick="removeItem(this)" type="button">Xóa</button>
-</div>
-</div>
-</div>
-<!-- Item 2 -->
-<div class="cart-item p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-price="2490000" data-qty="1">
-<div class="flex items-start gap-4">
-<div class="w-20 h-20 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
-<img class="w-full h-full object-cover" data-alt="An ergonomic wireless Logitech MX Master 3S mouse in graphite gray, photographed in crisp studio lighting on a clean pure white background. The matte texture, precision thumb wheel, and sculpted contours are sharply rendered. The composition is minimalist, airy, and high-key, designed to blend seamlessly into a modern light-mode tech storefront." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkmGMLlCX6rejOYn0u728j5tfQYW4s4AT58-yK_-u_hrD0SK2FIdg5Gkvfge7r3e0awlod__DZ4Fkfw0zvO_lP5N1hjFguWLHMUsnW2E_1bqsllTHVfq9IDiXE10EE6PWsV0OdOUcuwWYDJcmidZYYmlkG5PWgh45YLW7HwvpXaA1gxBH0zeu-N5UvNQ_E9uoj3V9easpiEhY0ME6wBLkJDX0absKIxD3td-J9nRgnG9ddLWNGc1uAOWaVGPESF0k"/>
-</div>
-<div class="flex flex-col gap-1">
-<h2 class="font-title-md text-title-md text-on-surface">Chuột Logitech MX Master 3S</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">SKU: LOGI-MX3S</p>
-<div class="mt-1">
-<span class="inline-flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                      Còn hàng tại HN-01
-                    </span>
-</div>
-</div>
-</div>
-<div class="flex sm:flex-col items-center sm:items-end justify-between gap-3">
-<span class="item-total font-title-md text-title-md text-primary tabular-nums">2.490.000₫</span>
-<div class="flex items-center gap-4">
-<!-- Quantity Stepper -->
-<div class="inline-flex items-center border border-outline-variant rounded-lg bg-surface-container-lowest">
-<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-l-lg transition-colors" onclick="updateQty(this, -1)" type="button">
-<span class="material-symbols-outlined text-[16px]">remove</span>
-</button>
-<span class="qty-value w-8 text-center font-label-lg text-label-lg text-on-surface tabular-nums">1</span>
-<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-r-lg transition-colors" onclick="updateQty(this, 1)" type="button">
-<span class="material-symbols-outlined text-[16px]">add</span>
-</button>
-</div>
-</div>
-<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
-<button class="hover:text-primary transition-colors" type="button">Lưu mua sau</button>
-<span>·</span>
-<button class="hover:text-error transition-colors" onclick="removeItem(this)" type="button">Xóa</button>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Card 2: Save for Later -->
-<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
-<div class="px-6 py-4 border-b border-outline-variant">
-<h2 class="font-title-md text-title-md text-on-surface">Đã lưu mua sau <span class="text-on-surface-variant font-body-md text-body-md font-normal">(1)</span></h2>
-</div>
-<div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex items-center gap-4">
-<div class="w-14 h-14 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
-<img class="w-full h-full object-cover" data-alt="A compact Keychron K2 Pro QMK wireless mechanical keyboard with dark gray and subtle accent keycaps, photographed from above on a clean white studio surface. Soft, even lighting emphasizes the crisp minimalist aluminum frame and tactile keycap legends, creating an airy, high-clarity tech product photograph." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAABx2oIjZVRLwnp1elDaAG4owQRejWGmsxZH5XMZ9Uq_GsK0okKdM8mnRMAzZqlvW1B0Z74iOpkAz1PBzGvG7Kb-vmHJmfAOGGHaM7EXZY9naDo2g8dPH7ADxAETQsQZjm_Zzpy7Kol2iTCPHKjLkAWx7WHLV2LSI0DBO2nxIaLuVf7ou_-2O4IO51Q4eePFiskQuHWnjGhPSKXQHxWcPTndEjVJM7B3pqWXAlk2IJn9oyagL9J0MLvj0urKwJxBQ"/>
-</div>
-<div>
-<h3 class="font-title-md text-title-md text-on-surface">Keychron K2 Pro QMK</h3>
-<p class="font-body-md text-body-md text-primary font-semibold tabular-nums">2.390.000₫</p>
-</div>
-</div>
-<button class="inline-flex items-center justify-center gap-1.5 bg-secondary-fixed text-on-secondary-fixed-variant hover:bg-secondary-container font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors duration-150 shrink-0" type="button">
-<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-              Chuyển lại giỏ hàng
-            </button>
-</div>
-</section>
-</div>
-<!-- Right Column (4 cols): Order Summary -->
-<aside class="lg:col-span-4 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-5 sticky top-[92px]">
-<h2 class="font-title-lg text-title-lg text-on-surface">Tóm tắt đơn hàng</h2>
-<!-- Voucher Input -->
-<div class="flex flex-col gap-2.5">
-<div class="flex items-center gap-2">
-<input class="flex-1 bg-surface-container-lowest border border-outline-variant focus:border-primary rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none transition-colors" placeholder="Nhập mã giảm giá..." type="text"/>
-<button class="border border-primary text-primary hover:bg-primary-fixed font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors shrink-0" type="button">
-              Áp dụng
-            </button>
-</div>
-<!-- Applied Voucher Tag -->
-<div class="flex items-center">
-<span class="inline-flex items-center gap-1.5 bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md px-2.5 py-1 rounded-full">
-<span class="material-symbols-outlined text-[14px]">sell</span>
-              TECH500K -500.000₫
-            </span>
-</div>
-</div>
-<div class="border-t border-outline-variant pt-4 flex flex-col gap-3">
-<div class="flex items-center justify-between font-body-md text-body-md">
-<span class="text-on-surface-variant">Tạm tính</span>
-<span class="text-on-surface font-medium tabular-nums" id="summary-subtotal">30.480.000₫</span>
-</div>
-<div class="flex items-center justify-between font-body-md text-body-md">
-<span class="text-on-surface-variant">Giảm giá</span>
-<span class="text-secondary font-medium tabular-nums">-500.000₫</span>
-</div>
-<div class="border-t border-outline-variant pt-3 flex items-center justify-between">
-<span class="font-title-md text-title-md text-on-surface">Tổng cộng</span>
-<span class="font-headline-sm text-headline-sm text-primary font-bold tabular-nums" id="summary-total">29.980.000₫</span>
-</div>
-</div>
-<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 rounded-xl transition-colors duration-150 flex items-center justify-center gap-2" type="button">
-          Tiến hành đặt hàng →
-        </button>
-</aside>
-</div>
-</div>
-<script>
-    const DISCOUNT = 500000;
 
-    function formatVND(amount) {
-      return amount.toLocaleString('vi-VN') + '₫';
-    }
+<!-- Stitch 10 Shopping Cart Layout wired to Real Session Cart + Live DB Vouchers -->
+<div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Cart Items + Saved For Later (8 cols) -->
+        <div class="lg:col-span-8 space-y-5">
+            <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden">
+                <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-2 flex-wrap">
+                    <h1 class="text-base sm:text-lg font-headline font-bold text-on-surface mb-0">
+                        Giỏ hàng của bạn (<c:out value="${fn:length(cartLines)}"/> sản phẩm
+                        <c:if test="${not empty currentStore}"> · Chi nhánh <c:out value="${currentStore.code}"/></c:if>)
+                    </h1>
+                    <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline">+ Thêm sản phẩm</a>
+                </div>
 
-    function recalculateCart() {
-      const items = document.querySelectorAll('.cart-item');
-      let subtotal = 0;
-      let totalQty = 0;
+                <c:choose>
+                    <c:when test="${empty cartLines}">
+                        <div class="p-10 text-center space-y-3">
+                            <span class="material-symbols-outlined text-4xl text-outline">shopping_cart</span>
+                            <p class="text-sm font-semibold text-on-surface mb-0">Giỏ hàng của bạn đang trống.</p>
+                            <a href="${ctx}/products" class="inline-flex px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold text-decoration-none">Khám phá sản phẩm</a>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="divide-y divide-outline-variant/40">
+                            <c:forEach var="line" items="${cartLines}">
+                                <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="flex items-center gap-4 min-w-0">
+                                        <img src="<c:out value='${line.product().imageUrl}'/>" alt="<c:out value='${line.product().name}'/>"
+                                             class="w-20 h-20 object-cover rounded-xl bg-white border border-outline-variant/60 shrink-0"/>
+                                        <div class="min-w-0 space-y-1">
+                                            <a href="${ctx}/products/${line.product().slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
+                                                <c:out value="${line.product().name}"/>
+                                            </a>
+                                            <div class="font-mono text-[11px] text-on-surface-variant">SKU: <c:out value="${line.product().sku}"/></div>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                                Còn ${line.branchStock()} máy
+                                            </span>
+                                        </div>
+                                    </div>
 
-      items.forEach(item => {
-        const price = parseInt(item.dataset.price, 10);
-        const qty = parseInt(item.dataset.qty, 10);
-        subtotal += price * qty;
-        totalQty += qty;
-        item.querySelector('.item-total').textContent = formatVND(price * qty);
-      });
+                                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
+                                        <div class="font-mono text-base font-bold text-primary"><c:out value="${line.lineTotalFormatted}"/></div>
+                                        <div class="inline-flex items-center rounded-xl border border-outline-variant bg-surface">
+                                            <form action="${ctx}/cart/update" method="post" class="m-0">
+                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                                <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <input type="hidden" name="quantity" value="${line.quantity() - 1}"/>
+                                                <button type="submit" class="w-8 h-8 border-0 bg-transparent text-on-surface hover:text-primary font-bold">−</button>
+                                            </form>
+                                            <span class="w-8 text-center font-mono text-xs font-bold text-on-surface">${line.quantity()}</span>
+                                            <form action="${ctx}/cart/update" method="post" class="m-0">
+                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                                <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <input type="hidden" name="quantity" value="${line.quantity() + 1}"/>
+                                                <button type="submit" class="w-8 h-8 border-0 bg-transparent text-on-surface hover:text-primary font-bold">+</button>
+                                            </form>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-[11px] text-on-surface-variant">
+                                            <form action="${ctx}/cart/save-later" method="post" class="m-0">
+                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                                <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <button type="submit" class="border-0 bg-transparent p-0 text-on-surface-variant hover:text-primary">Lưu mua sau</button>
+                                            </form>
+                                            <span>·</span>
+                                            <form action="${ctx}/cart/remove" method="post" class="m-0">
+                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                                <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <button type="submit" class="border-0 bg-transparent p-0 text-on-surface-variant hover:text-error">Xóa</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </div>
 
-      const total = Math.max(0, subtotal - (subtotal > 0 ? DISCOUNT : 0));
-      document.getElementById('summary-subtotal').textContent = formatVND(subtotal);
-      document.getElementById('summary-total').textContent = formatVND(total);
-      document.getElementById('header-cart-badge').textContent = totalQty;
-      document.getElementById('cart-item-count').textContent = totalQty;
-    }
+            <!-- Saved For Later -->
+            <c:if test="${not empty savedItems}">
+                <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-3">
+                    <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Đã lưu mua sau (<c:out value="${fn:length(savedItems)}"/>)</h2>
+                    <div class="space-y-3">
+                        <c:forEach var="sv" items="${savedItems}">
+                            <div class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 first:border-0 first:pt-0">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="<c:out value='${sv.imageUrl}'/>" alt="<c:out value='${sv.name}'/>" class="w-12 h-12 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-on-surface truncate"><c:out value="${sv.name}"/></div>
+                                        <div class="font-mono text-xs font-bold text-primary"><c:out value="${sv.priceFormatted}"/></div>
+                                    </div>
+                                </div>
+                                <form action="${ctx}/cart/add" method="post" class="m-0 shrink-0">
+                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                    <input type="hidden" name="productId" value="${sv.id}"/>
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl tc-mint-pill text-xs font-semibold border-0">Chuyển lại giỏ hàng</button>
+                                </form>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </div>
+            </c:if>
+        </div>
 
-    function updateQty(btn, delta) {
-      const item = btn.closest('.cart-item');
-      let qty = parseInt(item.dataset.qty, 10) + delta;
-      if (qty < 1) qty = 1;
-      item.dataset.qty = qty;
-      item.querySelector('.qty-value').textContent = qty;
-      recalculateCart();
-    }
+        <!-- Right Order Summary & Real DB Voucher Form (4 cols) -->
+        <aside class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-4">
+            <h2 class="text-base font-headline font-bold text-on-surface mb-0">Tóm tắt đơn hàng</h2>
 
-    function removeItem(btn) {
-      const item = btn.closest('.cart-item');
-      item.remove();
-      recalculateCart();
-    }
-  </script>
+            <form action="${ctx}/cart/voucher" method="post" class="space-y-2 m-0">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <div class="flex gap-2">
+                    <input name="code" type="text" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..."
+                           class="flex-1 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
+                    <button type="submit" class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent">Áp dụng</button>
+                </div>
+                <c:if test="${not empty availableVouchers}">
+                    <div class="flex flex-wrap gap-1.5">
+                        <c:forEach var="av" items="${availableVouchers}">
+                            <span class="px-2 py-0.5 rounded-full tc-mint-pill font-mono text-[10px] font-semibold">
+                                <c:out value="${av.code}"/> (<c:out value="${av.discountLabel}"/>)
+                            </span>
+                        </c:forEach>
+                    </div>
+                </c:if>
+            </form>
+
+            <dl class="space-y-2.5 text-xs pt-3 border-t border-outline-variant/50 mb-0">
+                <div class="flex justify-between"><dt class="text-on-surface-variant font-normal">Tạm tính</dt><dd class="font-mono font-semibold text-on-surface mb-0"><c:out value="${subtotalFormatted}"/></dd></div>
+                <div class="flex justify-between"><dt class="text-on-surface-variant font-normal">Giảm giá</dt><dd class="font-mono font-semibold text-secondary mb-0">-${discountFormatted}</dd></div>
+                <div class="flex justify-between pt-3 border-t border-outline-variant/50 text-base">
+                    <dt class="font-headline font-bold text-on-surface">Tổng cộng</dt>
+                    <dd class="font-mono font-bold text-primary mb-0"><c:out value="${totalFormatted}"/></dd>
+                </div>
+            </dl>
+
+            <a href="${ctx}/checkout"
+               class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 text-decoration-none shadow-sm transition-colors">
+                <span>Tiến hành đặt hàng →</span>
+            </a>
+        </aside>
+    </div>
+</div>
 </body>
 </html>

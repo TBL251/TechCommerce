@@ -8,13 +8,15 @@
     <title><c:out value="${appName}"/> - Thiết bị công nghệ chính hãng</title>
 </head>
 <body>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<!-- Soft Sky-to-Mint Hero Banner -->
-<section class="w-full py-6 sm:py-10 px-4 sm:px-6 lg:px-8 bg-surface">
-    <div class="max-w-7xl mx-auto space-y-8">
-        <div class="tc-soft-hero rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7 flex flex-col items-start">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold mb-4">
+<!-- Stitch 01 Homepage Layout (100% Live DB Categories, Featured Products, Branch Stock & Showrooms) -->
+<section class="w-full py-6 sm:py-8 px-4 sm:px-6 bg-surface">
+    <div class="max-w-7xl mx-auto space-y-10">
+        <!-- Hero Banner -->
+        <div class="rounded-2xl tc-soft-hero p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold">
                     <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     <span>
                         <c:choose>
@@ -25,137 +27,97 @@
                         </c:choose>
                     </span>
                 </div>
-
-                <h1 class="text-2xl sm:text-4xl font-headline font-bold text-on-surface tracking-tight leading-tight mb-3">
-                    Thiết bị công nghệ chính hãng · Nhận tại quầy sau 15&nbsp;phút
+                <h1 class="text-2xl sm:text-4xl font-headline font-bold text-on-surface tracking-tight leading-tight mb-0">
+                    Thiết bị công nghệ chính hãng · Nhận tại quầy sau 15 phút
                 </h1>
-                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-xl mb-6">
-                    Laptop, điện thoại, màn hình và linh kiện máy tính. Kiểm tra tồn kho từng cơ sở, đặt giữ máy nhanh và đổi trả trực tuyến trong 7&nbsp;ngày.
+                <p class="text-sm sm:text-base text-on-surface-variant max-w-xl mb-0">
+                    Kiểm tra tồn kho từng cơ sở theo thời gian thực, đặt giữ máy nguyên seal và đổi trả trực tuyến trong 7 ngày.
                 </p>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="${pageContext.request.contextPath}/products"
-                       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-white font-semibold text-xs sm:text-sm shadow-sm text-decoration-none transition-colors">
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="${ctx}/products"
+                       class="inline-flex items-center gap-2 bg-primary hover:bg-primary-container text-white text-sm font-semibold px-6 py-3 rounded-xl text-decoration-none transition-colors shadow-sm">
                         <span>Xem sản phẩm</span>
-                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        <span aria-hidden="true">→</span>
                     </a>
-                    <a href="${pageContext.request.contextPath}/stores"
-                       class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-semibold text-xs sm:text-sm border border-surface-container-high text-decoration-none transition-colors">
-                        <span class="material-symbols-outlined text-primary text-[18px]">storefront</span>
+                    <a href="${ctx}/stores"
+                       class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant text-sm font-semibold px-5 py-3 rounded-xl text-decoration-none transition-colors">
+                        <span class="material-symbols-outlined text-[18px] text-primary">storefront</span>
                         <span>Hệ thống chi nhánh</span>
                     </a>
                 </div>
             </div>
-
-            <div class="lg:col-span-5 space-y-3">
-                <div class="rounded-2xl bg-surface-container-lowest p-3 sm:p-4 shadow-sm border border-surface-container-high space-y-3">
+            <div class="lg:col-span-5">
+                <div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-outline-variant shadow-sm space-y-3">
                     <c:if test="${not empty heroImageUrl}">
-                        <div class="rounded-xl overflow-hidden bg-surface-container-low aspect-[16/10] flex items-center justify-center">
-                            <img src="<c:out value='${heroImageUrl}'/>" alt="Thiết bị công nghệ TechCommerce"
-                                 class="w-full h-full object-cover" loading="eager">
-                        </div>
+                        <img class="w-full h-56 sm:h-60 object-cover rounded-xl" alt="Thiết bị công nghệ TechCommerce" src="<c:out value='${heroImageUrl}'/>"/>
                     </c:if>
-                    <div class="grid grid-cols-3 gap-2.5 text-center">
-                        <div class="p-3.5 rounded-xl bg-primary-fixed">
-                            <div class="font-mono text-lg font-bold text-primary">15'</div>
-                            <div class="text-[11px] font-medium text-on-surface-variant mt-0.5">Nhận tại quầy</div>
-                        </div>
-                        <div class="p-3.5 rounded-xl tc-mint-pill">
-                            <div class="font-mono text-lg font-bold">03</div>
-                            <div class="text-[11px] font-medium mt-0.5">Chi nhánh</div>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-[#ECFEFF] text-[#0891B2]">
-                            <div class="font-mono text-lg font-bold">7 Ngày</div>
-                            <div class="text-[11px] font-medium mt-0.5">Đổi trả</div>
-                        </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 rounded-xl bg-primary-fixed"><div class="font-mono text-base font-bold text-primary">15'</div><div class="text-[11px] text-on-surface-variant">Nhận tại quầy</div></div>
+                        <div class="p-2.5 rounded-xl tc-mint-pill"><div class="font-mono text-base font-bold"><c:out value="${fn:length(activeStores)}"/> CN</div><div class="text-[11px]">3 miền</div></div>
+                        <div class="p-2.5 rounded-xl bg-tertiary-fixed text-tertiary"><div class="font-mono text-base font-bold">7 Ngày</div><div class="text-[11px]">Đổi trả</div></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 4 Soft Pastel Category Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="category-grid">
-            <a href="${pageContext.request.contextPath}/products?q=laptop"
-               class="group rounded-2xl bg-surface-container-lowest border border-surface-container-high p-3 sm:p-4 hover:border-primary transition-all flex items-center gap-2.5 sm:gap-3 text-decoration-none">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-fixed text-primary inline-flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]">laptop_mac</span>
-                </span>
-                <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-headline font-bold text-on-surface truncate">Laptop</div>
-                    <div class="text-[11px] text-on-surface-variant truncate">MacBook, Ultrabook</div>
-                </div>
-            </a>
-            <a href="${pageContext.request.contextPath}/products?q=dien+thoai"
-               class="group rounded-2xl bg-surface-container-lowest border border-surface-container-high p-3 sm:p-4 hover:border-secondary transition-all flex items-center gap-2.5 sm:gap-3 text-decoration-none">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl tc-mint-pill inline-flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]">smartphone</span>
-                </span>
-                <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-headline font-bold text-on-surface truncate">Điện thoại</div>
-                    <div class="text-[11px] text-on-surface-variant truncate">iPhone, Flagship</div>
-                </div>
-            </a>
-            <a href="${pageContext.request.contextPath}/products?q=linh+kien"
-               class="group rounded-2xl bg-surface-container-lowest border border-surface-container-high p-3 sm:p-4 hover:border-[#06B6D4] transition-all flex items-center gap-2.5 sm:gap-3 text-decoration-none">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#ECFEFF] text-[#0891B2] inline-flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]">memory</span>
-                </span>
-                <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-headline font-bold text-on-surface truncate">Linh kiện PC</div>
-                    <div class="text-[11px] text-on-surface-variant truncate">VGA, CPU, RAM</div>
-                </div>
-            </a>
-            <a href="${pageContext.request.contextPath}/products?q=man+hinh"
-               class="group rounded-2xl bg-surface-container-lowest border border-surface-container-high p-3 sm:p-4 hover:border-[#6366F1] transition-all flex items-center gap-2.5 sm:gap-3 text-decoration-none">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] inline-flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]">desktop_windows</span>
-                </span>
-                <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-headline font-bold text-on-surface truncate">Màn hình</div>
-                    <div class="text-[11px] text-on-surface-variant truncate">4K, Đồ họa, Gaming</div>
-                </div>
-            </a>
-        </div>
+        <!-- Live DB Categories Row -->
+        <c:if test="${not empty navCategories}">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <c:forEach var="cat" items="${navCategories}">
+                    <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                       href="${ctx}/products?category=${cat.slug}">
+                        <div class="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[22px]"><c:out value="${cat.icon}"/></span>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-headline font-bold text-on-surface truncate mb-0"><c:out value="${cat.name}"/></h2>
+                            <p class="text-[11px] text-on-surface-variant truncate mb-0"><c:out value="${cat.subtitle}"/></p>
+                        </div>
+                    </a>
+                </c:forEach>
+            </div>
+        </c:if>
 
-        <!-- Featured Products Grid (Stitch 01) -->
+        <!-- Live DB Featured Products -->
         <c:if test="${not empty featuredProducts}">
             <div class="space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-headline font-bold text-on-surface tracking-tight mb-0.5">Sản phẩm nổi bật</h2>
-                        <p class="text-xs text-on-surface-variant mb-0">Thiết bị sẵn kho tại 3 chi nhánh · Nhận ngay sau 15 phút</p>
-                    </div>
-                    <a href="${pageContext.request.contextPath}/products"
-                       class="text-xs font-semibold text-primary text-decoration-none hover:underline inline-flex items-center gap-1 shrink-0">
-                        <span>Xem tất cả</span>
-                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </a>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-headline font-bold text-on-surface mb-0">
+                        Sản phẩm nổi bật
+                        <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
+                    </h2>
+                    <a class="text-xs sm:text-sm font-semibold text-primary hover:underline text-decoration-none" href="${ctx}/products">Xem tất cả →</a>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <c:forEach var="fp" items="${featuredProducts}">
-                        <article class="rounded-2xl bg-surface-container-lowest border border-surface-container-high hover:border-primary transition-all p-4 flex flex-col justify-between gap-3">
-                            <div class="space-y-2.5">
-                                <a href="${pageContext.request.contextPath}/products/${fp.slug()}"
-                                   class="block rounded-xl bg-surface-container-low p-3 text-decoration-none">
-                                    <div class="flex items-center justify-between gap-2 mb-2">
-                                        <span class="px-2 py-0.5 rounded-full tc-mint-pill text-[10px] font-semibold whitespace-nowrap"><c:out value="${fp.badgeText()}"/></span>
-                                        <span class="font-mono text-[10px] text-on-surface-variant"><c:out value="${fp.brand()}"/></span>
-                                    </div>
-                                    <div class="h-32 rounded-lg overflow-hidden bg-white flex items-center justify-center">
-                                        <img src="<c:out value='${fp.imageUrl()}'/>" alt="<c:out value='${fp.name()}'/>"
-                                             class="w-full h-full object-cover" loading="lazy">
-                                    </div>
+                        <c:set var="stCount" value="${not empty stockByProduct[fp.id] ? stockByProduct[fp.id] : 0}"/>
+                        <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+                            <div class="space-y-3">
+                                <a href="${ctx}/products/${fp.slug}" class="block bg-surface-container-low rounded-lg p-2.5 text-decoration-none">
+                                    <img class="w-full h-44 object-cover rounded-md bg-white" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
                                 </a>
-                                <a href="${pageContext.request.contextPath}/products/${fp.slug()}"
-                                   class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none leading-snug">
-                                    <c:out value="${fp.name()}"/>
+                                <a href="${ctx}/products/${fp.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none line-clamp-2">
+                                    <c:out value="${fp.name}"/>
                                 </a>
-                                <div class="text-[11px] text-on-surface-variant truncate"><c:out value="${fp.spec1()}"/></div>
                             </div>
-                            <div class="flex items-center justify-between pt-2 border-t border-surface-container">
-                                <span class="font-mono text-sm font-bold text-primary"><c:out value="${fp.priceText()}"/></span>
-                                <span class="font-mono text-[11px] text-secondary font-semibold">${fp.totalStock()} sẵn</span>
+                            <div class="space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <span class="font-mono text-base font-bold text-primary"><c:out value="${fp.priceFormatted}"/></span>
+                                    <span class="font-mono text-[11px] text-on-surface-variant line-through"><c:out value="${fp.originalPriceFormatted}"/></span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full tc-mint-pill text-[11px] font-semibold">
+                                        Còn <c:out value="${stCount}"/> máy <c:if test="${not empty currentStore}">· <c:out value="${currentStore.code}"/></c:if>
+                                    </span>
+                                    <form action="${ctx}/cart/add" method="post" class="m-0">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        <input type="hidden" name="productId" value="${fp.id}"/>
+                                        <button type="submit" aria-label="Thêm vào giỏ" title="Thêm vào giỏ"
+                                                class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
+                                            <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </article>
                     </c:forEach>
@@ -163,57 +125,32 @@
             </div>
         </c:if>
 
-        <!-- Recently Viewed Strip (Stitch 01) -->
-        <div class="space-y-4">
-            <h2 class="text-lg font-headline font-bold text-on-surface tracking-tight mb-0">Bạn vừa xem</h2>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
-                   href="${pageContext.request.contextPath}/products/detail">
-                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Sony WH-1000XM5" loading="lazy"
-                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfTM4Cj-GTvGCG6BgW9umSixNz9rOleH716qpCP8GjZP0U9yhDMlPFpirf0kiZPTRP9kEcK5NQMhkAyqmfxtuLk7hTCsVqeGjmiMCeRjjQHkGwoYnsNvP35gm_X00ZpeevQVDgSpY2ZTDXvWD4R5_liZ1qrAW02uiDi2vwl2aNv7xqBIJdGnW2XcFE9KHzQ9wQVgDTCcS4bwyLIYotQpUjQvYk4SNJmhAPuLlGAVtZbw4QOlsxPznTSJDjb5BTyTk"/>
-                    <div class="min-w-0">
-                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Sony WH-1000XM5</p>
-                        <p class="font-mono text-xs text-primary font-semibold mb-0">6.490.000₫</p>
-                    </div>
-                </a>
-                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
-                   href="${pageContext.request.contextPath}/products/detail">
-                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Keychron K2 Pro" loading="lazy"
-                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxngLEholPwlYkFGeHB9uQtmdpi1n-eMaxHl_-nvGXxE3-dlJJglukhQlEq7GMX4uMVVjdqWODI6c1bpaT2ySf-UBWbOZJc1uAsC_lAWL9gI8zIArtv17GTcNXOUcOegD8z6RcdK_usNjUO6SNbuGpAjMBVNfpKpiMTi8Xgz-xQYgjOjZN2fk6-Ia2AkzCHNIT5VmcKb_StU1aHL3NkRcm7PIdip8fzSGJUXXN-Sf1QPlJwxQgh3utiYnVuYpefQc"/>
-                    <div class="min-w-0">
-                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Keychron K2 Pro</p>
-                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.390.000₫</p>
-                    </div>
-                </a>
-                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
-                   href="${pageContext.request.contextPath}/products/detail">
-                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Logitech MX Master 3S" loading="lazy"
-                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuAj0FKfdjwE7Jqh28RD6tXwYbnKCDJu-yPiUWFekJDzb1p0x42RitJls7qMfasaaExOO09FEDVVeaFb3BsiEETFv8HP9-34AUgYrBQadRohCPeSkHgYabbDDidR4KhB7pjHLuKOAtdxyaQaeHE9Cf3MogvlTI3u7_u-1uM9RMLh_lDCi07WPHXYPNEJ2TRdmp5RcA4i12wP8mfSjrRcdwha4q5Ju1PhPnPEapr211zotPOEuw7QvkQumPxqxl2ZscA"/>
-                    <div class="min-w-0">
-                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Logitech MX Master 3S</p>
-                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.290.000₫</p>
-                    </div>
-                </a>
-                <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
-                   href="${pageContext.request.contextPath}/products/detail">
-                    <img class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg bg-surface-container-low shrink-0" alt="Samsung T7 Shield 1TB" loading="lazy"
-                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFmD1Y66HyZmkjfn47K7OiwTKHlnJRsR61kJsIZyqZmGOh5KhdvZEQgKvbo2fnLHo5TNGFCF0thQzZz6Oy19fzTpzTVpWumValKo3SUAoLaF78Cr-9kBFQuPcQCceucEt_kaCNoRCB1pUh498j4Y1G_zvtM3jQ-sw0uDCn4UXPNIlQYSWFzz2ozZzrH5OnfUJppnc3iJtZB1BaI9despaN3C3JXNOZRstKIUzPTIs5faPgyyZBxBUu_cx15jgiHfE"/>
-                    <div class="min-w-0">
-                        <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5">Samsung T7 Shield 1TB</p>
-                        <p class="font-mono text-xs text-primary font-semibold mb-0">2.590.000₫</p>
-                    </div>
-                </a>
+        <!-- Live DB Recently Viewed / More Tech Gear (Stitch 01 bottom strip) -->
+        <c:if test="${not empty recentProducts}">
+            <div class="space-y-4">
+                <h2 class="text-lg font-headline font-bold text-on-surface mb-0">Gợi ý dành cho bạn</h2>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <c:forEach var="rp" items="${recentProducts}">
+                        <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                           href="${ctx}/products/${rp.slug}">
+                            <img class="w-14 h-14 object-cover rounded-lg bg-white shrink-0" alt="<c:out value='${rp.name}'/>" src="<c:out value='${rp.imageUrl}'/>" loading="lazy"/>
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5"><c:out value="${rp.name}"/></p>
+                                <p class="font-mono text-xs text-primary font-semibold mb-0"><c:out value="${rp.priceFormatted}"/></p>
+                            </div>
+                        </a>
+                    </c:forEach>
+                </div>
             </div>
-        </div>
+        </c:if>
 
-        <!-- Showroom Network + Lucian #039 Sliding Pill Region Filter -->
+        <!-- Live DB Showrooms + Lucian #039 Sliding Region Filter -->
         <div class="space-y-5" id="showroom-network">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-headline font-bold text-on-surface tracking-tight mb-0.5">Hệ thống chi nhánh</h2>
-                    <p class="text-xs text-on-surface-variant mb-0">Chọn điểm mua sắm để xem tồn kho thực tế và nhận hàng tại quầy</p>
+                    <h2 class="text-xl font-headline font-bold text-on-surface mb-0.5">Hệ thống chi nhánh</h2>
+                    <p class="text-xs text-on-surface-variant mb-0">Chọn điểm mua sắm để đồng bộ tồn kho thực tế và giữ máy sau 15 phút</p>
                 </div>
-
                 <!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
                 <div class="ux u039" data-filter-target=".home-branch-card" data-filter-attr="region">
                     <div class="u039-tabs" role="tablist" aria-label="Lọc chi nhánh theo miền">
@@ -225,44 +162,29 @@
                     </div>
                 </div>
             </div>
-
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <c:forEach var="st" items="${activeStores}">
                     <c:set var="isSelected" value="${not empty currentStore and currentStore.id == st.id}"/>
                     <c:set var="regionKey" value="NORTH"/>
-                    <c:if test="${fn:startsWith(st.code, 'DN') || fn:containsIgnoreCase(st.city, 'Đà Nẵng')}">
-                        <c:set var="regionKey" value="CENTRAL"/>
-                    </c:if>
-                    <c:if test="${fn:startsWith(st.code, 'HCM') || fn:containsIgnoreCase(st.city, 'Hồ Chí Minh') || fn:containsIgnoreCase(st.city, 'HCM')}">
-                        <c:set var="regionKey" value="SOUTH"/>
-                    </c:if>
-
-                    <div class="home-branch-card rounded-2xl bg-surface-container-lowest p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${isSelected ? 'ring-2 ring-secondary' : 'border border-surface-container-high'}"
+                    <c:if test="${fn:startsWith(st.code, 'DN') || fn:containsIgnoreCase(st.city, 'Đà Nẵng')}"><c:set var="regionKey" value="CENTRAL"/></c:if>
+                    <c:if test="${fn:startsWith(st.code, 'HCM') || fn:containsIgnoreCase(st.city, 'Hồ Chí Minh') || fn:containsIgnoreCase(st.city, 'HCM')}"><c:set var="regionKey" value="SOUTH"/></c:if>
+                    <div class="home-branch-card rounded-xl bg-surface-container-lowest p-5 flex flex-col justify-between transition-all ${isSelected ? 'border-2 border-primary' : 'border border-outline-variant'}"
                          data-region="${regionKey}">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                                 <span class="font-mono text-xs font-bold tc-branch-chip px-2.5 py-1 rounded-lg"><c:out value="${st.code}"/></span>
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full tc-mint-pill text-[11px] font-semibold">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
-                                    <c:out value="${st.openingHours}"/>
+                                    <span class="h-1.5 w-1.5 rounded-full bg-secondary"></span><c:out value="${st.openingHours}"/>
                                 </span>
                             </div>
-
                             <h3 class="text-base font-headline font-bold text-on-surface mb-2"><c:out value="${st.name}"/></h3>
-                            <div class="flex items-start gap-2 mb-2">
-                                <span class="material-symbols-outlined text-primary text-base shrink-0 mt-0.5">location_on</span>
-                                <span class="text-xs text-on-surface-variant"><c:out value="${st.address}"/></span>
-                            </div>
-                            <div class="flex items-center gap-2 mb-4 text-xs">
-                                <span class="material-symbols-outlined text-outline text-base shrink-0">call</span>
-                                <span class="font-mono font-semibold text-on-surface"><c:out value="${st.phone}"/></span>
-                            </div>
+                            <p class="text-xs text-on-surface-variant flex items-start gap-2 mb-1.5"><span class="material-symbols-outlined text-primary text-base shrink-0">location_on</span><span><c:out value="${st.address}"/></span></p>
+                            <p class="text-xs font-mono font-semibold text-on-surface flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-outline text-base shrink-0">call</span><span><c:out value="${st.phone}"/></span></p>
                         </div>
-
-                        <a href="${pageContext.request.contextPath}/stores/select?storeId=${st.id}"
-                           class="w-full py-2.5 px-4 rounded-xl ${isSelected ? 'bg-secondary text-white' : 'bg-primary-container hover:bg-primary text-white'} text-xs font-semibold flex items-center justify-center gap-2 shadow-sm text-decoration-none transition-colors">
+                        <a href="${ctx}/stores/select?storeId=${st.id}"
+                           class="w-full py-2.5 px-4 rounded-xl ${isSelected ? 'bg-[#14B8A6] text-white' : 'bg-primary hover:bg-primary-container text-white'} text-xs font-semibold flex items-center justify-center gap-2 text-decoration-none transition-colors">
                             <span class="material-symbols-outlined text-base">${isSelected ? 'check_circle' : 'storefront'}</span>
-                            <span>${isSelected ? 'Chi nhánh đang chọn' : 'Chọn chi nhánh này'}</span>
+                            <span>${isSelected ? 'Đang chọn mặc định' : 'Chọn chi nhánh này'}</span>
                         </a>
                     </div>
                 </c:forEach>
@@ -270,6 +192,5 @@
         </div>
     </div>
 </section>
-
 </body>
 </html>
