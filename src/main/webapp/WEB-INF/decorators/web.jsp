@@ -1,12 +1,25 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1120">
+    <meta name="theme-color" content="#F8FAFC">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v3h-5.5v10h-3V14H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2314B8A6'/%3E%3C/svg%3E">
     <title><sitemesh:write property="title" default="TechCommerce - Thiết bị công nghệ chính hãng"/></title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('tc-theme');
+                if (t === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,53 +33,46 @@
             theme: {
                 extend: {
                     colors: {
-                        "on-primary-fixed-variant": "#00419c",
-                        "on-primary-fixed": "#001945",
-                        "primary-fixed-dim": "#b0c6ff",
-                        "secondary-fixed-dim": "#c1c6db",
-                        "on-secondary-container": "#5e6476",
-                        "secondary-fixed": "#dde2f8",
-                        "tertiary-fixed-dim": "#68dba9",
-                        "on-primary-container": "#bcceff",
-                        "primary-fixed": "#d9e2ff",
-                        "inverse-primary": "#b0c6ff",
-                        "secondary-container": "#dde2f8",
-                        "tertiary-container": "#006545",
-                        "tertiary-fixed": "#85f8c4",
-                        "secondary": "#585e70",
-                        "on-secondary-fixed-variant": "#414658",
-                        "surface-dim": "#d8dadc",
-                        "surface-variant": "#e0e3e5",
-                        "on-secondary-fixed": "#151b2b",
-                        "tertiary": "#004b32",
-                        "surface-bright": "#f7f9fb",
-                        "surface-container-lowest": "#ffffff",
-                        "on-tertiary-container": "#70e4b1",
-                        "error": "#ba1a1a",
-                        "background": "#f7f9fb",
-                        "surface-tint": "#1d59c1",
-                        "on-error-container": "#93000a",
-                        "outline-variant": "#c3c6d5",
-                        "surface-container-highest": "#e0e3e5",
-                        "on-primary": "#ffffff",
-                        "inverse-surface": "#2d3133",
-                        "on-surface-variant": "#434653",
-                        "on-tertiary-fixed": "#002114",
-                        "primary-container": "#0f52ba",
-                        "on-tertiary": "#ffffff",
-                        "inverse-on-surface": "#eff1f3",
-                        "on-error": "#ffffff",
-                        "error-container": "#ffdad6",
-                        "surface-container-high": "#e6e8ea",
-                        "surface-container": "#eceef0",
-                        "surface": "#f7f9fb",
-                        "on-tertiary-fixed-variant": "#005137",
-                        "on-background": "#191c1e",
-                        "outline": "#737784",
-                        "primary": "#003c90",
-                        "on-surface": "#191c1e",
-                        "on-secondary": "#ffffff",
-                        "surface-container-low": "#f2f4f6"
+                        "primary": "#2563EB",
+                        "primary-container": "#3B82F6",
+                        "on-primary": "#FFFFFF",
+                        "primary-fixed": "#EFF6FF",
+                        "primary-fixed-dim": "#DBEAFE",
+                        "on-primary-fixed": "#1D4ED8",
+                        "on-primary-fixed-variant": "#2563EB",
+                        "on-primary-container": "#FFFFFF",
+                        "secondary": "#14B8A6",
+                        "secondary-container": "#F0FDFA",
+                        "secondary-fixed": "#CCFBF1",
+                        "secondary-fixed-dim": "#99F6E4",
+                        "on-secondary": "#FFFFFF",
+                        "on-secondary-container": "#0F766E",
+                        "on-secondary-fixed": "#0F766E",
+                        "on-secondary-fixed-variant": "#115E59",
+                        "tertiary": "#0F766E",
+                        "tertiary-container": "#14B8A6",
+                        "tertiary-fixed": "#CCFBF1",
+                        "tertiary-fixed-dim": "#5EEAD4",
+                        "on-tertiary": "#FFFFFF",
+                        "on-tertiary-fixed": "#0F766E",
+                        "on-tertiary-container": "#FFFFFF",
+                        "surface": "#F8FAFC",
+                        "surface-bright": "#F8FAFC",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F1F5F9",
+                        "surface-container": "#E2E8F0",
+                        "surface-container-high": "#E2E8F0",
+                        "surface-container-highest": "#CBD5E1",
+                        "background": "#F8FAFC",
+                        "on-surface": "#0F172A",
+                        "on-surface-variant": "#475569",
+                        "on-background": "#0F172A",
+                        "outline": "#64748B",
+                        "outline-variant": "#CBD5E1",
+                        "error": "#EF4444",
+                        "error-container": "#FEF2F2",
+                        "on-error": "#FFFFFF",
+                        "on-error-container": "#B91C1C"
                     },
                     fontFamily: {
                         headline: ["Be Vietnam Pro", "sans-serif"],
@@ -79,7 +85,9 @@
             }
         };
     </script>
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=3.2" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -89,170 +97,153 @@
 <body class="bg-surface font-body text-on-surface min-h-screen flex flex-col antialiased">
 <a href="#main-content" class="skip-link visually-hidden-focusable">Chuyển tới nội dung chính</a>
 
-<!-- Top Navigation Bar (CellphoneS-style clean layout on TechCommerce Sapphire/Obsidian theme) -->
-<header class="sticky top-0 left-0 right-0 w-full z-50 bg-[#0b1120] text-white border-b border-[#1e293b] shadow-md">
-    <div class="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-        <!-- 1. Brand Logo -->
-        <a class="flex items-center gap-2 text-white text-decoration-none hover:opacity-95 transition-opacity shrink-0"
-           href="${pageContext.request.contextPath}/" translate="no">
-            <div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-white shadow-sm">
-                <span class="material-symbols-outlined text-[20px]">memory</span>
-            </div>
-            <span class="text-lg font-headline font-bold tracking-tight text-white hidden sm:inline">TechCommerce</span>
-        </a>
+<c:set var="reqUri" value="${not empty requestScope['jakarta.servlet.forward.request_uri'] ? requestScope['jakarta.servlet.forward.request_uri'] : pageContext.request.requestURI}"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-        <!-- 2. Nút "Danh mục" Dropdown -->
-        <div class="dropdown shrink-0">
-            <button class="h-10 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-sm font-medium flex items-center gap-2 transition-colors"
-                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="material-symbols-outlined text-[20px]">grid_view</span>
-                <span>Danh mục</span>
-                <span class="material-symbols-outlined text-[18px]">expand_more</span>
-            </button>
-            <ul class="dropdown-menu shadow-xl border border-slate-200 rounded-xl py-2 mt-2" style="min-width: 240px;">
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/products?q=laptop">
-                        <span class="material-symbols-outlined text-[18px] text-primary-container">laptop_mac</span>
-                        <span>Laptop &amp; Workstation</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/products?q=dien+thoai">
-                        <span class="material-symbols-outlined text-[18px] text-primary-container">smartphone</span>
-                        <span>Điện thoại &amp; Tablet</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/products?q=linh+kien">
-                        <span class="material-symbols-outlined text-[18px] text-primary-container">developer_board</span>
-                        <span>Linh kiện &amp; PC</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/products?q=man+hinh">
-                        <span class="material-symbols-outlined text-[18px] text-primary-container">desktop_windows</span>
-                        <span>Màn hình &amp; Phụ kiện</span>
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider my-1"></li>
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/compare">
-                        <span class="material-symbols-outlined text-[18px] text-slate-500">compare_arrows</span>
-                        <span>So sánh cấu hình</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item flex items-center gap-2.5 py-2 text-xs font-medium text-slate-700"
-                       href="${pageContext.request.contextPath}/wishlist">
-                        <span class="material-symbols-outlined text-[18px] text-slate-500">favorite</span>
-                        <span>Sản phẩm yêu thích</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+<!-- Unified Light Storefront Header (Soft Sky & Mint) -->
+<header class="sticky top-0 left-0 right-0 w-full z-50 tc-shell-bar border-b">
+    <div class="h-16 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4">
+        <!-- 1. Brand + Branch Selector Pill -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
+            <a class="flex items-center text-on-surface text-decoration-none hover:opacity-90 transition-opacity shrink-0"
+               href="${ctx}/" translate="no">
+                <span class="text-base sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+            </a>
 
-        <!-- 3. Nút Chọn Chi nhánh / Tỉnh thành -->
-        <div class="dropdown shrink-0">
-            <button class="h-10 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-sm font-medium flex items-center gap-2 transition-colors"
-                    type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Chọn chi nhánh mua sắm">
-                <span class="material-symbols-outlined text-[20px]">location_on</span>
-                <span class="truncate max-w-[140px]">
-                    <c:choose>
-                        <c:when test="${not empty currentStore}">
-                            <c:out value="${currentStore.city}"/>
-                        </c:when>
-                        <c:otherwise>Toàn quốc</c:otherwise>
-                    </c:choose>
-                </span>
-                <span class="material-symbols-outlined text-[18px]">expand_more</span>
-            </button>
-            <ul class="dropdown-menu shadow-xl border border-slate-200 rounded-xl py-2 mt-2" style="min-width: 240px;">
-                <li>
-                    <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${empty currentStore ? 'active' : 'text-slate-700'}"
-                       href="${pageContext.request.contextPath}/stores/select?code=ALL">
-                        <span>Toàn hệ thống</span>
-                        <span class="font-mono text-[11px] opacity-75">ALL</span>
-                    </a>
-                </li>
-                <c:forEach var="storeItem" items="${activeStores}">
+            <div class="dropdown shrink-0">
+                <button class="h-8 sm:h-9 px-2 sm:px-3 rounded-full tc-branch-chip text-[11px] sm:text-xs font-medium inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Chọn chi nhánh mua sắm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+                    <span class="truncate max-w-[60px] sm:max-w-[130px]">
+                        <c:choose>
+                            <c:when test="${not empty currentStore}">
+                                <c:out value="${currentStore.code}"/> · <c:out value="${currentStore.city}"/>
+                            </c:when>
+                            <c:otherwise>Toàn quốc</c:otherwise>
+                        </c:choose>
+                    </span>
+                    <span class="material-symbols-outlined text-[15px]">expand_more</span>
+                </button>
+                <ul class="dropdown-menu shadow-xl border rounded-xl py-2 mt-2" style="min-width: 240px;">
                     <li>
-                        <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${not empty currentStore and currentStore.id == storeItem.id ? 'active' : 'text-slate-700'}"
-                           href="${pageContext.request.contextPath}/stores/select?storeId=${storeItem.id}">
-                            <span><c:out value="${storeItem.city}"/> (<c:out value="${storeItem.name}"/>)</span>
-                            <span class="font-mono text-[11px] opacity-75"><c:out value="${storeItem.code}"/></span>
+                        <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${empty currentStore ? 'active' : ''}"
+                           href="${ctx}/stores/select?code=ALL">
+                            <span>Toàn hệ thống</span>
+                            <span class="font-mono text-[11px] opacity-75">ALL</span>
                         </a>
                     </li>
-                </c:forEach>
-                <c:if test="${empty activeStores}">
-                    <li><a class="dropdown-item text-xs py-2" href="${pageContext.request.contextPath}/stores/select?code=HN-01">Hà Nội (HN-01)</a></li>
-                    <li><a class="dropdown-item text-xs py-2" href="${pageContext.request.contextPath}/stores/select?code=HCM-01">TP.HCM (HCM-01)</a></li>
-                    <li><a class="dropdown-item text-xs py-2" href="${pageContext.request.contextPath}/stores/select?code=DN-01">Đà Nẵng (DN-01)</a></li>
-                </c:if>
-                <li><hr class="dropdown-divider my-1"></li>
-                <li>
-                    <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-semibold text-primary-container"
-                       href="${pageContext.request.contextPath}/stores">
-                        <span>Xem danh sách cửa hàng</span>
-                        <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
-                    </a>
-                </li>
-            </ul>
+                    <c:forEach var="storeItem" items="${activeStores}">
+                        <li>
+                            <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${not empty currentStore and currentStore.id == storeItem.id ? 'active' : ''}"
+                               href="${ctx}/stores/select?storeId=${storeItem.id}">
+                                <span><c:out value="${storeItem.city}"/> (<c:out value="${storeItem.name}"/>)</span>
+                                <span class="font-mono text-[11px] opacity-75"><c:out value="${storeItem.code}"/></span>
+                            </a>
+                        </li>
+                    </c:forEach>
+                    <c:if test="${empty activeStores}">
+                        <li><a class="dropdown-item text-xs py-2" href="${ctx}/stores/select?code=HN-01">Hà Nội (HN-01)</a></li>
+                        <li><a class="dropdown-item text-xs py-2" href="${ctx}/stores/select?code=HCM-01">TP.HCM (HCM-01)</a></li>
+                        <li><a class="dropdown-item text-xs py-2" href="${ctx}/stores/select?code=DN-01">Đà Nẵng (DN-01)</a></li>
+                    </c:if>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-semibold text-primary"
+                           href="${ctx}/stores">
+                            <span>Hệ thống chi nhánh</span>
+                            <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
 
-        <!-- 4. Ô tìm kiếm nền trắng rộng ở giữa ("Bạn muốn mua gì hôm nay?") -->
-        <form class="flex-1 flex-grow-1 min-w-[200px] relative my-0"
-              action="${pageContext.request.contextPath}/products" method="get" role="search">
-            <div class="relative flex items-center w-full">
-                <label for="search-input" class="visually-hidden">Bạn muốn mua gì hôm nay?</label>
-                <button type="submit" aria-label="Tìm kiếm"
-                        class="absolute left-3 text-slate-600 hover:text-primary-container flex items-center justify-center p-0 border-0 bg-transparent">
-                    <span class="material-symbols-outlined text-[22px]">search</span>
-                </button>
-                <input id="search-input" name="q" type="search" autocomplete="off"
-                       value="<c:out value='${param.q}'/>"
-                       class="w-full h-10 pl-10 pr-4 rounded-xl bg-white text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner border-0"
-                       placeholder="Bạn muốn mua gì hôm nay?">
+        <!-- 2. Unified Storefront Nav Links (Desktop) -->
+        <nav class="hidden xl:flex items-center gap-4 shrink-0" aria-label="Điều hướng cửa hàng">
+            <a href="${ctx}/products"
+               class="text-xs font-medium text-decoration-none transition-colors whitespace-nowrap ${fn:startsWith(reqUri, ctx += '/products') ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'}">
+                Sản phẩm
+            </a>
+            <a href="${ctx}/stores"
+               class="text-xs font-medium text-decoration-none transition-colors whitespace-nowrap ${fn:startsWith(reqUri, ctx += '/stores') ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'}">
+                Chi nhánh
+            </a>
+            <a href="${ctx}/orders"
+               class="text-xs font-medium text-decoration-none transition-colors whitespace-nowrap ${fn:startsWith(reqUri, ctx += '/orders') ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'}">
+                Đơn hàng
+            </a>
+        </nav>
+
+        <!-- 3. Lucian #429 Search Autocomplete (Desktop / Tablet) -->
+        <!-- Lucian UX/UI Prompt #429 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#429 -->
+        <form class="hidden md:block flex-1 min-w-[160px] max-w-[260px] 2xl:max-w-xs my-0" action="${ctx}/products" method="get" role="search">
+            <div class="ux u429" data-context-path="${ctx}">
+                <div class="u429-w">
+                    <label class="u429-f">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                        <input id="search-input" name="q" class="u429-in" type="text" role="combobox"
+                               aria-expanded="false" aria-autocomplete="list" aria-label="Tìm sản phẩm, SKU"
+                               placeholder="Tìm sản phẩm, SKU..." value="<c:out value='${param.q}'/>"
+                               autocomplete="off" spellcheck="false">
+                        <kbd class="u429-kb" aria-hidden="true">Ctrl K</kbd>
+                    </label>
+                    <div class="u429-dd">
+                        <i class="u429-pill" aria-hidden="true"></i>
+                        <div class="u429-lb" role="listbox"></div>
+                    </div>
+                </div>
+                <p class="u429-live" role="status"></p>
             </div>
-            <div id="search-suggestions" class="list-group position-absolute w-100 top-100 mt-1 shadow d-none" style="z-index: 1050;" aria-live="polite"></div>
         </form>
 
-        <!-- 5. Giỏ hàng & Nút Đăng nhập / Tài khoản -->
-        <div class="flex items-center gap-3 shrink-0">
-            <a class="h-10 px-2.5 rounded-xl hover:bg-white/10 flex items-center gap-2 text-sm font-medium text-white text-decoration-none transition-colors"
-               href="${pageContext.request.contextPath}/cart" aria-label="Giỏ hàng">
-                <span class="hidden md:inline">Giỏ hàng</span>
-                <div class="relative flex items-center">
-                    <span class="material-symbols-outlined text-[23px]">shopping_cart</span>
-                    <c:if test="${not empty cartCount and cartCount > 0}">
-                        <span id="cart-badge" class="absolute -top-1.5 -right-2 bg-primary-container text-white font-mono text-[10px] font-bold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center">
-                            <c:out value="${cartCount}"/>
-                        </span>
-                    </c:if>
-                </div>
+        <!-- 4. Utility Actions + Lucian #447 Theme Switch -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <a class="hidden lg:inline-flex items-center gap-1.5 px-2 py-2 rounded-lg text-xs font-medium text-decoration-none transition-colors ${fn:startsWith(reqUri, ctx += '/wishlist') ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:bg-surface-container-low'}"
+               href="${ctx}/wishlist" aria-label="Yêu thích" title="Yêu thích">
+                <span class="material-symbols-outlined text-[19px]">favorite</span>
+                <span class="hidden 2xl:inline">Yêu thích</span>
             </a>
+
+            <a class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-2 rounded-lg text-xs font-medium text-decoration-none transition-colors ${fn:startsWith(reqUri, ctx += '/cart') ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:bg-surface-container-low'}"
+               href="${ctx}/cart" aria-label="Giỏ hàng">
+                <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                <span class="hidden lg:inline">Giỏ hàng</span>
+                <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary-container text-white font-mono text-[11px] font-bold">
+                    <c:out value="${not empty cartCount ? cartCount : 0}"/>
+                </span>
+            </a>
+
+            <!-- Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 -->
+            <div class="ux u447 hidden sm:inline-block" title="Chuyển chế độ Sáng / Tối">
+                <div class="u447-stage">
+                    <button type="button" class="u447-b" role="switch" aria-checked="false" aria-label="Chuyển chế độ sáng tối">
+                        <span class="u447-sky"></span>
+                        <span class="u447-ngt"></span>
+                        <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true"><path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/><path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/><path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/><path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/><circle cx="7" cy="31" r="1.3"/><circle cx="50" cy="42" r="1.1"/><circle cx="68" cy="10" r="1.3"/><circle cx="36" cy="51" r="1"/><circle cx="76" cy="38" r="1"/></svg>
+                        <span class="u447-halo"><i></i><i></i><i></i></span>
+                        <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true"><g fill="#CFE7FF"><circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/></g><g fill="#FFFFFF"><circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/></g></svg>
+                        <span class="u447-th"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="22" cy="24" r="6.5"/><circle cx="40" cy="38" r="8"/><circle cx="39" cy="18" r="3.6"/></svg></span>
+                    </button>
+                </div>
+            </div>
 
             <c:choose>
                 <c:when test="${not empty currentUser}">
                     <div class="dropdown">
-                        <button class="h-10 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-sm font-medium flex items-center gap-2 transition-colors"
+                        <button class="h-9 px-2.5 sm:px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-medium inline-flex items-center gap-1.5 border-0 transition-colors"
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="truncate max-w-[120px]"><c:out value="${currentUser.fullName}"/></span>
-                            <span class="material-symbols-outlined text-[21px]">account_circle</span>
+                            <span class="material-symbols-outlined text-[19px] text-primary">account_circle</span>
+                            <span class="hidden sm:inline truncate max-w-[100px]"><c:out value="${currentUser.fullName}"/></span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-xl border border-slate-200 rounded-xl mt-2 py-2" style="min-width: 230px;">
-                            <li class="px-3 py-2 border-b border-slate-100">
-                                <div class="font-semibold text-xs text-slate-900"><c:out value="${currentUser.fullName}"/></div>
-                                <div class="text-slate-500 font-mono text-[11px] truncate"><c:out value="${currentUser.email}"/></div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-xl border rounded-xl mt-2 py-2" style="min-width: 230px;">
+                            <li class="px-3 py-2 border-b border-surface-container">
+                                <div class="font-semibold text-xs text-on-surface"><c:out value="${currentUser.fullName}"/></div>
+                                <div class="text-on-surface-variant font-mono text-[11px] truncate"><c:out value="${currentUser.email}"/></div>
                             </li>
                             <c:if test="${currentUser.role == 'ADMIN' || currentUser.role == 'STAFF'}">
                                 <li>
-                                    <a class="dropdown-item flex items-center gap-2 py-2 text-xs font-semibold text-primary-container"
-                                       href="${pageContext.request.contextPath}${currentUser.role == 'ADMIN' ? '/admin/users' : '/admin/dashboard'}">
+                                    <a class="dropdown-item flex items-center gap-2 py-2 text-xs font-semibold text-primary"
+                                       href="${ctx}${currentUser.role == 'ADMIN' ? '/admin/users' : '/admin/dashboard'}">
                                         <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
                                         <span>Trung tâm quản trị</span>
                                     </a>
@@ -260,26 +251,24 @@
                                 <li><hr class="dropdown-divider my-1"></li>
                             </c:if>
                             <li>
-                                <a class="dropdown-item flex items-center gap-2 py-2 text-xs text-slate-700"
-                                   href="${pageContext.request.contextPath}/profile">
-                                    <span class="material-symbols-outlined text-[18px] text-slate-400">badge</span>
+                                <a class="dropdown-item flex items-center gap-2 py-2 text-xs" href="${ctx}/profile">
+                                    <span class="material-symbols-outlined text-[18px]">badge</span>
                                     <span>Hồ sơ &amp; Sổ địa chỉ</span>
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item flex items-center gap-2 py-2 text-xs text-slate-700"
-                                   href="${pageContext.request.contextPath}/orders">
-                                    <span class="material-symbols-outlined text-[18px] text-slate-400">package_2</span>
+                                <a class="dropdown-item flex items-center gap-2 py-2 text-xs" href="${ctx}/orders">
+                                    <span class="material-symbols-outlined text-[18px]">package_2</span>
                                     <span>Đơn hàng của tôi</span>
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <form action="${pageContext.request.contextPath}/auth/logout" method="post" class="px-2 py-1">
+                                <form action="${ctx}/auth/logout" method="post" class="px-2 py-1">
                                     <c:if test="${not empty _csrf}">
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </c:if>
-                                    <button type="submit" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-error hover:bg-error-container/40 flex items-center gap-2 border-0 bg-transparent">
+                                    <button type="submit" class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-error hover:bg-error-container flex items-center gap-2 border-0 bg-transparent">
                                         <span class="material-symbols-outlined text-[18px]">logout</span>
                                         <span>Đăng xuất</span>
                                     </button>
@@ -289,13 +278,65 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <a href="${pageContext.request.contextPath}/auth/login"
-                       class="h-10 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-sm font-medium flex items-center gap-2 text-decoration-none transition-colors">
-                        <span>Đăng nhập</span>
-                        <span class="material-symbols-outlined text-[21px]">account_circle</span>
+                    <a href="${ctx}/auth/login"
+                       aria-label="Đăng nhập tài khoản"
+                       class="h-8 sm:h-9 px-2 sm:px-3 rounded-lg bg-primary-container hover:bg-primary text-white text-xs font-semibold inline-flex items-center gap-1.5 text-decoration-none transition-colors shrink-0">
+                        <span class="material-symbols-outlined text-[17px]">person</span>
+                        <span class="hidden sm:inline">Tài khoản</span>
                     </a>
                 </c:otherwise>
             </c:choose>
+
+            <!-- Mobile Menu Button -->
+            <button type="button"
+                    onclick="document.getElementById('mobile-nav-drawer').classList.toggle('hidden')"
+                    aria-label="Mở menu điều hướng"
+                    class="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low text-on-surface border-0">
+                <span class="material-symbols-outlined text-[20px]">menu</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Responsive Drawer (375px-friendly, zero horizontal overflow) -->
+    <div id="mobile-nav-drawer" class="hidden xl:hidden border-t border-surface-container-high tc-shell-bar px-4 py-3 space-y-3">
+        <form class="md:hidden my-0" action="${ctx}/products" method="get" role="search">
+            <div class="ux u429" data-context-path="${ctx}">
+                <div class="u429-w">
+                    <label class="u429-f">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                        <input name="q" class="u429-in" type="text" role="combobox"
+                               aria-expanded="false" aria-autocomplete="list" aria-label="Tìm sản phẩm"
+                               placeholder="Tìm sản phẩm, SKU..." value="<c:out value='${param.q}'/>"
+                               autocomplete="off" spellcheck="false">
+                    </label>
+                    <div class="u429-dd">
+                        <i class="u429-pill" aria-hidden="true"></i>
+                        <div class="u429-lb" role="listbox"></div>
+                    </div>
+                </div>
+                <p class="u429-live" role="status"></p>
+            </div>
+        </form>
+        <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+            <a href="${ctx}/products" class="px-3 py-2 rounded-lg bg-surface-container-low text-on-surface text-decoration-none">Sản phẩm</a>
+            <a href="${ctx}/stores" class="px-3 py-2 rounded-lg bg-surface-container-low text-on-surface text-decoration-none">Chi nhánh</a>
+            <a href="${ctx}/orders" class="px-3 py-2 rounded-lg bg-surface-container-low text-on-surface text-decoration-none">Đơn hàng</a>
+            <a href="${ctx}/wishlist" class="px-3 py-2 rounded-lg bg-surface-container-low text-on-surface text-decoration-none">Yêu thích</a>
+        </div>
+        <div class="sm:hidden flex items-center justify-between pt-2 border-t border-surface-container text-xs font-medium text-on-surface-variant">
+            <span>Giao diện Sáng / Tối</span>
+            <div class="ux u447" title="Chuyển chế độ Sáng / Tối">
+                <div class="u447-stage">
+                    <button type="button" class="u447-b" role="switch" aria-checked="false" aria-label="Chuyển chế độ sáng tối (di động)">
+                        <span class="u447-sky"></span>
+                        <span class="u447-ngt"></span>
+                        <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true"><path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/><path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/><path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/><path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/><circle cx="7" cy="31" r="1.3"/><circle cx="50" cy="42" r="1.1"/><circle cx="68" cy="10" r="1.3"/><circle cx="36" cy="51" r="1"/><circle cx="76" cy="38" r="1"/></svg>
+                        <span class="u447-halo"><i></i><i></i><i></i></span>
+                        <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true"><g fill="#CFE7FF"><circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/></g><g fill="#FFFFFF"><circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/></g></svg>
+                        <span class="u447-th"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="22" cy="24" r="6.5"/><circle cx="40" cy="38" r="8"/><circle cx="39" cy="18" r="3.6"/></svg></span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </header>
@@ -304,27 +345,24 @@
     <sitemesh:write property="body"/>
 </main>
 
-<!-- Stitch Clean Dark Obsidian Footer -->
-<footer class="w-full bg-[#0b1120] text-slate-300 border-t border-[#1e293b] py-6 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-        <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-md bg-primary-container flex items-center justify-center text-white">
-                <span class="material-symbols-outlined text-[16px]">memory</span>
-            </div>
-            <span class="font-headline font-bold text-white" translate="no">TechCommerce</span>
-            <span class="text-slate-400">· Hà Nội · TP.HCM · Đà Nẵng · 08:00 – 21:30</span>
+<!-- Unified 1-Line Light Storefront Footer -->
+<footer class="w-full tc-shell-bar border-t py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+        <div class="flex items-center gap-2">
+            <span class="font-headline font-bold text-on-surface" translate="no">TechCommerce<span class="tc-brand-dot">.</span></span>
+            <span>© 2026 TechCommerce</span>
         </div>
-        <div class="flex flex-wrap items-center gap-5">
-            <a href="${pageContext.request.contextPath}/" class="text-slate-300 hover:text-white text-decoration-none">Trang chủ</a>
-            <a href="${pageContext.request.contextPath}/products" class="text-slate-300 hover:text-white text-decoration-none">Sản phẩm</a>
-            <a href="${pageContext.request.contextPath}/stores" class="text-slate-300 hover:text-white text-decoration-none">Chi nhánh</a>
-            <a href="${pageContext.request.contextPath}/orders" class="text-slate-300 hover:text-white text-decoration-none">Đơn hàng</a>
-            <a href="${pageContext.request.contextPath}/profile" class="text-slate-300 hover:text-white text-decoration-none">Tài khoản</a>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="${ctx}/products" class="text-on-surface-variant hover:text-primary text-decoration-none">Sản phẩm</a>
+            <a href="${ctx}/stores" class="text-on-surface-variant hover:text-primary text-decoration-none">Hệ thống chi nhánh</a>
+            <a href="${ctx}/orders" class="text-on-surface-variant hover:text-primary text-decoration-none">Đổi trả 7 ngày</a>
+            <a href="${ctx}/profile" class="text-on-surface-variant hover:text-primary text-decoration-none">Hỗ trợ</a>
         </div>
     </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=4.0"></script>
 <script>
     (function () {
         function swapLayout(html) {
@@ -333,6 +371,7 @@
             if (newMain && curMain) curMain.innerHTML = newMain.innerHTML;
             const newHeader = doc.querySelector('header'), curHeader = document.querySelector('header');
             if (newHeader && curHeader) curHeader.innerHTML = newHeader.innerHTML;
+            if (window.TechCommerceLucian) window.TechCommerceLucian.init(document);
         }
         document.addEventListener('submit', async function (e) {
             const form = e.target;

@@ -29,6 +29,23 @@ class JspRenderingTest {
     }
 
     @Test
+    void lucianAssetsAndDecoratorsPreserveMitHeadersAndThemeTokens() throws Exception {
+        String tokens = Files.readString(Path.of("src/main/webapp/assets/css/lucian-tokens.css"));
+        String css = Files.readString(Path.of("src/main/webapp/assets/css/lucian-components.css"));
+        String js = Files.readString(Path.of("src/main/webapp/assets/js/lucian-components.js"));
+        String web = Files.readString(Path.of("src/main/webapp/WEB-INF/decorators/web.jsp"));
+        String admin = Files.readString(Path.of("src/main/webapp/WEB-INF/decorators/admin.jsp"));
+        String auth = Files.readString(Path.of("src/main/webapp/WEB-INF/decorators/auth.jsp"));
+
+        assertThat(tokens).contains("MIT License").contains("--ux-accent").contains("[data-theme=\"dark\"]");
+        assertThat(css).contains("#447").contains("#429").contains("#039").contains("#406").contains("#036").contains("#072");
+        assertThat(js).contains("TechCommerceLucian").contains("prefers-reduced-motion");
+        assertThat(web).contains("lucian-components.css").contains("lucian-components.js").contains("u447").contains("u429");
+        assertThat(admin).contains("lucian-components.css").contains("lucian-components.js").contains("u447");
+        assertThat(auth).contains("lucian-components.css").contains("lucian-components.js").contains("u447");
+    }
+
+    @Test
     void flywayV1CreatesAllCoreTablesAndEnforcesStaffStoreConstraint() {
         Integer tableCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM information_schema.tables " +

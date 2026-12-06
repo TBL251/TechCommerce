@@ -6,8 +6,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1120">
+    <meta name="theme-color" content="#F8FAFC">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v3h-5.5v10h-3V14H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2314B8A6'/%3E%3C/svg%3E">
     <title><sitemesh:write property="title" default="Quản trị hệ thống - TechCommerce"/></title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('tc-theme');
+                if (t === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,53 +33,37 @@
             theme: {
                 extend: {
                     colors: {
-                        "on-primary-fixed-variant": "#00419c",
-                        "secondary-fixed": "#dde2f8",
-                        "outline": "#737784",
-                        "surface-tint": "#1d59c1",
-                        "error": "#ba1a1a",
-                        "secondary": "#585e70",
-                        "surface-container": "#eceef0",
-                        "inverse-on-surface": "#eff1f3",
-                        "tertiary-container": "#006545",
-                        "on-primary-container": "#bcceff",
-                        "on-surface-variant": "#434653",
-                        "on-secondary-fixed-variant": "#414658",
-                        "tertiary-fixed": "#85f8c4",
-                        "primary-fixed-dim": "#b0c6ff",
-                        "on-secondary-container": "#5e6476",
-                        "on-primary": "#ffffff",
-                        "on-tertiary": "#ffffff",
-                        "surface": "#f7f9fb",
-                        "surface-bright": "#f7f9fb",
-                        "inverse-surface": "#0b1120",
-                        "surface-container-lowest": "#ffffff",
-                        "on-error-container": "#93000a",
-                        "on-primary-fixed": "#001945",
-                        "tertiary": "#004b32",
-                        "on-tertiary-fixed-variant": "#005137",
-                        "primary": "#003c90",
-                        "tertiary-fixed-dim": "#68dba9",
-                        "surface-variant": "#e0e3e5",
-                        "on-tertiary-fixed": "#002114",
-                        "on-tertiary-container": "#70e4b1",
-                        "error-container": "#ffdad6",
-                        "on-error": "#ffffff",
-                        "surface-container-high": "#e6e8ea",
-                        "background": "#f7f9fb",
-                        "inverse-primary": "#b0c6ff",
-                        "surface-container-highest": "#e0e3e5",
-                        "outline-variant": "#c3c6d5",
-                        "on-secondary-fixed": "#151b2b",
-                        "on-background": "#191c1e",
-                        "secondary-container": "#dde2f8",
-                        "secondary-fixed-dim": "#c1c6db",
-                        "on-surface": "#191c1e",
-                        "surface-dim": "#d8dadc",
-                        "primary-container": "#0f52ba",
-                        "on-secondary": "#ffffff",
-                        "primary-fixed": "#d9e2ff",
-                        "surface-container-low": "#f2f4f6"
+                        "primary": "#2563EB",
+                        "primary-container": "#3B82F6",
+                        "on-primary": "#FFFFFF",
+                        "primary-fixed": "#EFF6FF",
+                        "primary-fixed-dim": "#DBEAFE",
+                        "on-primary-fixed": "#1D4ED8",
+                        "secondary": "#14B8A6",
+                        "secondary-container": "#F0FDFA",
+                        "secondary-fixed": "#CCFBF1",
+                        "on-secondary": "#FFFFFF",
+                        "on-secondary-container": "#0F766E",
+                        "tertiary": "#0F766E",
+                        "tertiary-container": "#14B8A6",
+                        "tertiary-fixed": "#CCFBF1",
+                        "tertiary-fixed-dim": "#5EEAD4",
+                        "on-tertiary": "#FFFFFF",
+                        "on-tertiary-fixed": "#0F766E",
+                        "surface": "#F8FAFC",
+                        "surface-bright": "#F8FAFC",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F1F5F9",
+                        "surface-container": "#E2E8F0",
+                        "surface-container-high": "#E2E8F0",
+                        "background": "#F8FAFC",
+                        "on-surface": "#0F172A",
+                        "on-surface-variant": "#475569",
+                        "outline": "#64748B",
+                        "error": "#EF4444",
+                        "error-container": "#FEF2F2",
+                        "on-error": "#FFFFFF",
+                        "on-error-container": "#B91C1C"
                     },
                     fontFamily: {
                         headline: ["Be Vietnam Pro", "sans-serif"],
@@ -80,7 +76,9 @@
             }
         };
     </script>
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=3.2" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -90,145 +88,156 @@
 <body class="bg-surface font-body text-on-surface antialiased">
 <a href="#admin-main-content" class="skip-link visually-hidden-focusable">Chuyển tới nội dung chính</a>
 
-<!-- Stitch 272px Dark Obsidian Sidebar -->
-<aside id="admin-sidebar" class="fixed left-0 top-0 h-full w-[272px] bg-[#0b1120] text-inverse-on-surface z-50 hidden lg:flex flex-col justify-between shadow-lg">
+<c:set var="reqUri" value="${not empty requestScope['jakarta.servlet.forward.request_uri'] ? requestScope['jakarta.servlet.forward.request_uri'] : pageContext.request.requestURI}"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="navActive" value="bg-primary-fixed text-primary font-semibold"/>
+<c:set var="navIdle" value="text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"/>
+
+<!-- Mobile Backdrop -->
+<div id="admin-backdrop" onclick="toggleAdminSidebar(false)" class="fixed inset-0 bg-slate-900/35 z-40 hidden lg:hidden"></div>
+
+<!-- Unified 256px Light Admin & Staff Sidebar (9 consistent modules) -->
+<aside id="admin-sidebar" class="fixed left-0 top-0 h-full w-[256px] tc-shell-bar border-r z-50 hidden lg:flex flex-col justify-between">
     <div class="flex flex-col flex-1 overflow-y-auto">
-        <div class="p-5 pb-4">
-            <a href="${pageContext.request.contextPath}${currentUser.role == 'ADMIN' ? '/admin/users' : '/admin/dashboard'}" class="flex items-center gap-3 text-decoration-none" translate="no">
-                <div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-headline font-bold text-base shadow-sm">
-                    <span class="material-symbols-outlined text-[20px]">memory</span>
-                </div>
-                <div>
-                    <div class="font-headline font-bold tracking-tight text-white text-base leading-tight">TechCommerce</div>
-                    <span class="inline-block px-1.5 py-0.5 mt-0.5 text-[10px] font-label font-medium bg-white/10 text-tertiary-fixed rounded uppercase tracking-wider">Quản trị hệ thống</span>
-                </div>
+        <div class="h-16 px-5 flex items-center justify-between border-b border-surface-container-high shrink-0">
+            <a href="${ctx}${currentUser.role == 'ADMIN' ? '/admin/dashboard' : '/admin/orders'}"
+               class="flex items-center gap-2 text-on-surface text-decoration-none" translate="no">
+                <span class="font-headline font-bold tracking-tight text-base">TechCommerce<span class="tc-brand-dot">.</span></span>
+                <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full ${currentUser.role == 'ADMIN' ? 'tc-branch-chip' : 'tc-mint-pill'}">
+                    <c:out value="${not empty currentUser ? currentUser.role : 'ADMIN'}"/>
+                </span>
             </a>
+            <button type="button" onclick="toggleAdminSidebar(false)" aria-label="Đóng menu"
+                    class="lg:hidden w-8 h-8 rounded-lg bg-surface-container-low text-on-surface inline-flex items-center justify-center border-0">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
         </div>
 
-        <c:if test="${not empty currentUser}">
-            <div class="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/5 border border-white/10">
-                <div class="flex items-center gap-3">
-                    <div class="relative shrink-0">
-                        <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-semibold text-xs">
-                            <span class="material-symbols-outlined text-[18px]">person</span>
-                        </div>
-                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b1120]"></span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-semibold text-white truncate"><c:out value="${currentUser.fullName}"/></div>
-                        <div class="text-[11px] text-slate-400 font-mono truncate"><c:out value="${currentUser.email}"/></div>
-                        <div class="text-[11px] text-tertiary-fixed-dim font-mono"><c:out value="${currentUser.role}"/></div>
-                    </div>
-                </div>
-            </div>
-        </c:if>
-
-        <c:set var="reqUri" value="${not empty requestScope['jakarta.servlet.forward.request_uri'] ? requestScope['jakarta.servlet.forward.request_uri'] : pageContext.request.requestURI}"/>
-        <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-        <c:set var="navActive" value="bg-primary-container text-white font-semibold shadow-sm"/>
-        <c:set var="navIdle" value="text-slate-300 hover:bg-white/10 hover:text-white"/>
-
-        <nav class="flex-1 px-3 space-y-5">
-            <div class="space-y-1">
-                <div class="px-3 py-1 text-[11px] font-label font-semibold text-slate-400 uppercase tracking-wider">Vận hành chi nhánh</div>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/dashboard') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/dashboard">
-                    <span class="material-symbols-outlined text-[19px]">bar_chart</span>Báo cáo &amp; Doanh thu
+        <nav class="flex-1 px-3 py-4 space-y-1" aria-label="Danh mục quản trị">
+            <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/dashboard') ? navActive : navIdle} text-decoration-none transition-colors"
+               href="${ctx}/admin/dashboard">
+                <span class="material-symbols-outlined text-[19px]">bar_chart</span>Báo cáo &amp; Doanh thu
+            </a>
+            <c:if test="${empty currentUser || currentUser.role == 'ADMIN'}">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/users') ? navActive : navIdle} text-decoration-none transition-colors"
+                   href="${ctx}/admin/users">
+                    <span class="material-symbols-outlined text-[19px]">group</span>Nhân sự
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/orders') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/orders">
-                    <span class="material-symbols-outlined text-[19px]">receipt_long</span>Đơn hàng chi nhánh
+                <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/stores') ? navActive : navIdle} text-decoration-none transition-colors"
+                   href="${ctx}/admin/stores">
+                    <span class="material-symbols-outlined text-[19px]">storefront</span>Hệ thống chi nhánh
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/returns') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/returns">
-                    <span class="material-symbols-outlined text-[19px]">assignment_return</span>Yêu cầu đổi trả
+                <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/catalog') ? navActive : navIdle} text-decoration-none transition-colors"
+                   href="${ctx}/admin/catalog">
+                    <span class="material-symbols-outlined text-[19px]">category</span>Danh mục &amp; Sản phẩm
                 </a>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/inventory') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/inventory">
-                    <span class="material-symbols-outlined text-[19px]">inventory_2</span>Tồn kho SKU
-                </a>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/chat') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/chat">
-                    <span class="material-symbols-outlined text-[19px]">chat_bubble</span>Chat hỗ trợ
-                </a>
-                <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/questions') ? navActive : navIdle} text-decoration-none transition-colors"
-                   href="${ctx}/admin/questions">
-                    <span class="material-symbols-outlined text-[19px]">quiz</span>Hỏi đáp Q&amp;A
-                </a>
-            </div>
-
-            <c:if test="${currentUser.role == 'ADMIN'}">
-                <div class="space-y-1">
-                    <div class="px-3 py-1 text-[11px] font-label font-semibold text-slate-400 uppercase tracking-wider">Quản trị toàn chuỗi (ADMIN)</div>
-                    <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/users') ? navActive : navIdle} text-decoration-none transition-colors"
-                       href="${ctx}/admin/users">
-                        <span class="material-symbols-outlined text-[19px]">group</span>Nhân sự &amp; Cấp tài khoản STAFF
-                    </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/stores') ? navActive : navIdle} text-decoration-none transition-colors"
-                       href="${ctx}/admin/stores">
-                        <span class="material-symbols-outlined text-[19px]">hub</span>Hệ thống chi nhánh
-                    </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/catalog') ? navActive : navIdle} text-decoration-none transition-colors"
-                       href="${ctx}/admin/catalog">
-                        <span class="material-symbols-outlined text-[19px]">category</span>Danh mục &amp; Sản phẩm
-                    </a>
-                    <a class="flex items-center gap-3 px-3 py-2 text-xs rounded-lg ${fn:startsWith(reqUri, ctx += '/admin/vouchers') ? navActive : navIdle} text-decoration-none transition-colors"
-                       href="${ctx}/admin/vouchers">
-                        <span class="material-symbols-outlined text-[19px]">confirmation_number</span>Mã giảm giá
-                    </a>
-                </div>
             </c:if>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/inventory') ? navActive : navIdle} text-decoration-none transition-colors"
+               href="${ctx}/admin/inventory">
+                <span class="material-symbols-outlined text-[19px]">inventory_2</span>Tồn kho SKU
+            </a>
+            <c:if test="${empty currentUser || currentUser.role == 'ADMIN'}">
+                <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/vouchers') ? navActive : navIdle} text-decoration-none transition-colors"
+                   href="${ctx}/admin/vouchers">
+                    <span class="material-symbols-outlined text-[19px]">confirmation_number</span>Mã giảm giá
+                </a>
+            </c:if>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/orders') ? navActive : navIdle} text-decoration-none transition-colors"
+               href="${ctx}/admin/orders">
+                <span class="material-symbols-outlined text-[19px]">receipt_long</span>Đơn hàng chi nhánh
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/returns') ? navActive : navIdle} text-decoration-none transition-colors"
+               href="${ctx}/admin/returns">
+                <span class="material-symbols-outlined text-[19px]">assignment_return</span>Yêu cầu đổi trả
+            </a>
+            <a class="flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl ${fn:startsWith(reqUri, ctx += '/admin/chat') || fn:startsWith(reqUri, ctx += '/admin/questions') ? navActive : navIdle} text-decoration-none transition-colors"
+               href="${ctx}/admin/chat">
+                <span class="material-symbols-outlined text-[19px]">chat_bubble</span>Chat &amp; Hỏi đáp
+            </a>
         </nav>
     </div>
 
-    <div class="p-3 mx-3 mb-4 rounded-xl bg-white/5 space-y-1">
-        <a class="flex items-center justify-between px-3 py-2 text-xs rounded-lg text-slate-300 hover:bg-white/10 hover:text-white text-decoration-none transition-colors"
-           href="${pageContext.request.contextPath}/">
-            <span>Mở trang bán hàng</span>
-            <span class="material-symbols-outlined text-[17px]">open_in_new</span>
-        </a>
-        <form action="${pageContext.request.contextPath}/auth/logout" method="post">
+    <!-- Unified Compact Sidebar User Footer -->
+    <div class="p-3 border-t border-surface-container-high flex items-center justify-between gap-2">
+        <div class="min-w-0">
+            <div class="text-xs font-semibold text-on-surface truncate">
+                <c:out value="${not empty currentUser ? currentUser.fullName : 'Quản trị viên'}"/>
+            </div>
+            <div class="text-[11px] font-mono text-on-surface-variant truncate">
+                <c:out value="${not empty currentUser ? currentUser.email : 'admin@techcommerce.store'}"/>
+            </div>
+        </div>
+        <form action="${ctx}/auth/logout" method="post" class="shrink-0">
             <c:if test="${not empty _csrf}">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             </c:if>
-            <button type="submit" class="w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg text-error-container hover:bg-error-container hover:text-on-error-container transition-colors border-0 bg-transparent">
-                <span>Đăng xuất</span>
-                <span class="material-symbols-outlined text-[17px]">logout</span>
+            <button type="submit" aria-label="Đăng xuất" title="Đăng xuất"
+                    class="w-8 h-8 rounded-lg hover:bg-error-container text-on-surface-variant hover:text-error inline-flex items-center justify-center border-0 bg-transparent transition-colors">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
             </button>
         </form>
     </div>
 </aside>
 
-<div class="lg:pl-[272px] min-h-screen flex flex-col">
-    <header class="sticky top-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl z-40 border-b border-surface-container-high px-6 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <button type="button"
-                    onclick="const s=document.getElementById('admin-sidebar');s.classList.toggle('hidden');s.classList.toggle('flex');"
-                    aria-label="Mở menu quản trị"
-                    class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container text-on-surface border-0">
+<div class="lg:pl-[256px] min-h-screen flex flex-col">
+    <!-- Unified Light Top Workspace Bar -->
+    <header class="sticky top-0 h-16 tc-shell-bar border-b z-30 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Mở menu quản trị"
+                    class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low text-on-surface border-0 shrink-0">
                 <span class="material-symbols-outlined text-[20px]">menu</span>
             </button>
-            <a href="${pageContext.request.contextPath}/" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container text-on-surface text-decoration-none" aria-label="Về trang chủ">
-                <span class="material-symbols-outlined text-[20px]">home</span>
-            </a>
-            <span class="text-sm font-headline font-semibold text-on-surface">Trung tâm quản trị</span>
+            <span class="text-sm font-headline font-semibold text-on-surface truncate">Trung tâm quản trị</span>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="${pageContext.request.contextPath}/profile"
-               class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-medium text-on-surface text-decoration-none transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-primary-container">person</span>
-                <span>Tài khoản</span>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${currentUser.role == 'ADMIN' ? 'tc-branch-chip' : 'tc-mint-pill'}">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                <span><c:out value="${currentUser.role == 'ADMIN' ? 'Toàn chuỗi' : 'Chi nhánh'}"/></span>
+            </span>
+
+            <!-- Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 -->
+            <div class="ux u447" title="Chuyển chế độ Sáng / Tối">
+                <div class="u447-stage">
+                    <button type="button" class="u447-b" role="switch" aria-checked="false" aria-label="Chuyển chế độ sáng tối">
+                        <span class="u447-sky"></span>
+                        <span class="u447-ngt"></span>
+                        <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true"><path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/><path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/><path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/><path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/><circle cx="7" cy="31" r="1.3"/><circle cx="50" cy="42" r="1.1"/><circle cx="68" cy="10" r="1.3"/><circle cx="36" cy="51" r="1"/><circle cx="76" cy="38" r="1"/></svg>
+                        <span class="u447-halo"><i></i><i></i><i></i></span>
+                        <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true"><g fill="#CFE7FF"><circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/></g><g fill="#FFFFFF"><circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/></g></svg>
+                        <span class="u447-th"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="22" cy="24" r="6.5"/><circle cx="40" cy="38" r="8"/><circle cx="39" cy="18" r="3.6"/></svg></span>
+                    </button>
+                </div>
+            </div>
+
+            <a href="${ctx}/"
+               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-medium text-on-surface text-decoration-none transition-colors">
+                <span class="hidden sm:inline">Xem cửa hàng</span>
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
             </a>
         </div>
     </header>
 
-    <main id="admin-main-content" class="flex-1 bg-surface p-6 md:p-8 max-w-[1400px] w-full mx-auto">
+    <main id="admin-main-content" class="flex-1 bg-surface p-4 sm:p-6 md:p-8 max-w-[1400px] w-full mx-auto">
         <sitemesh:write property="body"/>
     </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=4.0"></script>
 <script>
+    function toggleAdminSidebar(open) {
+        var s = document.getElementById('admin-sidebar');
+        var b = document.getElementById('admin-backdrop');
+        if (!s) return;
+        if (open) {
+            s.classList.remove('hidden'); s.classList.add('flex');
+            if (b) b.classList.remove('hidden');
+        } else {
+            s.classList.add('hidden'); s.classList.remove('flex');
+            if (b) b.classList.add('hidden');
+        }
+    }
     (function () {
         document.addEventListener('submit', async function (e) {
             const form = e.target;
@@ -242,7 +251,10 @@
                 if (res.ok && new URL(res.url, location.origin).pathname === location.pathname) {
                     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
                     const newMain = doc.querySelector('main'), curMain = document.querySelector('main');
-                    if (newMain && curMain) curMain.innerHTML = newMain.innerHTML;
+                    if (newMain && curMain) {
+                        curMain.innerHTML = newMain.innerHTML;
+                        if (window.TechCommerceLucian) window.TechCommerceLucian.init(curMain);
+                    }
                 } else {
                     location.assign(res.url);
                 }
