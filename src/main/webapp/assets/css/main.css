@@ -58,6 +58,12 @@
 
     /* Motion Curves */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    /* Align Bootstrap 5.3 utility RGB variables with Soft Sky & Mint */
+    --bs-primary: #2563EB;
+    --bs-primary-rgb: 37, 99, 235;
+    --bs-secondary: #14B8A6;
+    --bs-secondary-rgb: 20, 184, 166;
 }
 
 :root[data-theme="dark"],
@@ -107,23 +113,52 @@ body {
     transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
 }
 
-/* Dark mode harmony for Tailwind surface tokens across all JSP pages */
+/* Dark mode harmony for Stitch & Tailwind surface tokens across all JSP pages */
+.font-mono-code { font-family: var(--tc-font-mono); font-variant-numeric: tabular-nums; }
 :root[data-theme="dark"] .bg-surface,
-html.dark .bg-surface { background-color: var(--tc-bg) !important; }
+:root[data-theme="dark"] .bg-surface-bright,
+:root[data-theme="dark"] .bg-background,
+html.dark .bg-surface,
+html.dark .bg-surface-bright,
+html.dark .bg-background { background-color: var(--tc-bg) !important; }
 :root[data-theme="dark"] .bg-surface-container-lowest,
 html.dark .bg-surface-container-lowest { background-color: var(--tc-surface) !important; }
 :root[data-theme="dark"] .bg-surface-container-low,
 html.dark .bg-surface-container-low { background-color: var(--tc-surface-subtle) !important; }
 :root[data-theme="dark"] .bg-surface-container,
-html.dark .bg-surface-container { background-color: var(--tc-surface-hover) !important; }
+:root[data-theme="dark"] .bg-surface-container-high,
+html.dark .bg-surface-container,
+html.dark .bg-surface-container-high { background-color: var(--tc-surface-hover) !important; }
+:root[data-theme="dark"] .bg-primary-fixed,
+html.dark .bg-primary-fixed { background-color: var(--tc-primary-soft) !important; }
+:root[data-theme="dark"] .bg-secondary-fixed,
+:root[data-theme="dark"] .bg-secondary-container,
+html.dark .bg-secondary-fixed,
+html.dark .bg-secondary-container { background-color: var(--tc-accent-pill) !important; }
+:root[data-theme="dark"] .bg-tertiary-fixed,
+html.dark .bg-tertiary-fixed { background-color: rgba(6, 182, 212, 0.16) !important; }
 :root[data-theme="dark"] .border-surface-container-high,
 :root[data-theme="dark"] .border-surface-container,
+:root[data-theme="dark"] .border-outline-variant,
 html.dark .border-surface-container-high,
-html.dark .border-surface-container { border-color: var(--tc-border) !important; }
+html.dark .border-surface-container,
+html.dark .border-outline-variant { border-color: var(--tc-border) !important; }
 :root[data-theme="dark"] .text-on-surface,
-html.dark .text-on-surface { color: var(--tc-ink) !important; }
+:root[data-theme="dark"] .text-on-background,
+html.dark .text-on-surface,
+html.dark .text-on-background { color: var(--tc-ink) !important; }
 :root[data-theme="dark"] .text-on-surface-variant,
 html.dark .text-on-surface-variant { color: var(--tc-ink-secondary) !important; }
+:root[data-theme="dark"] .text-on-secondary-container,
+:root[data-theme="dark"] .text-on-secondary-fixed,
+:root[data-theme="dark"] .text-on-secondary-fixed-variant,
+html.dark .text-on-secondary-container,
+html.dark .text-on-secondary-fixed,
+html.dark .text-on-secondary-fixed-variant { color: #5EEAD4 !important; }
+:root[data-theme="dark"] .text-on-primary-fixed,
+:root[data-theme="dark"] .text-on-primary-fixed-variant,
+html.dark .text-on-primary-fixed,
+html.dark .text-on-primary-fixed-variant { color: #93C5FD !important; }
 :root[data-theme="dark"] .dropdown-menu,
 html.dark .dropdown-menu {
     background-color: var(--tc-surface) !important;

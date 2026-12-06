@@ -27,65 +27,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "primary": "#2563EB",
-                        "primary-container": "#3B82F6",
-                        "on-primary": "#FFFFFF",
-                        "primary-fixed": "#EFF6FF",
-                        "primary-fixed-dim": "#DBEAFE",
-                        "on-primary-fixed": "#1D4ED8",
-                        "on-primary-fixed-variant": "#2563EB",
-                        "on-primary-container": "#FFFFFF",
-                        "secondary": "#14B8A6",
-                        "secondary-container": "#F0FDFA",
-                        "secondary-fixed": "#CCFBF1",
-                        "secondary-fixed-dim": "#99F6E4",
-                        "on-secondary": "#FFFFFF",
-                        "on-secondary-container": "#0F766E",
-                        "on-secondary-fixed": "#0F766E",
-                        "on-secondary-fixed-variant": "#115E59",
-                        "tertiary": "#0F766E",
-                        "tertiary-container": "#14B8A6",
-                        "tertiary-fixed": "#CCFBF1",
-                        "tertiary-fixed-dim": "#5EEAD4",
-                        "on-tertiary": "#FFFFFF",
-                        "on-tertiary-fixed": "#0F766E",
-                        "on-tertiary-container": "#FFFFFF",
-                        "surface": "#F8FAFC",
-                        "surface-bright": "#F8FAFC",
-                        "surface-container-lowest": "#FFFFFF",
-                        "surface-container-low": "#F1F5F9",
-                        "surface-container": "#E2E8F0",
-                        "surface-container-high": "#E2E8F0",
-                        "surface-container-highest": "#CBD5E1",
-                        "background": "#F8FAFC",
-                        "on-surface": "#0F172A",
-                        "on-surface-variant": "#475569",
-                        "on-background": "#0F172A",
-                        "outline": "#64748B",
-                        "outline-variant": "#CBD5E1",
-                        "error": "#EF4444",
-                        "error-container": "#FEF2F2",
-                        "on-error": "#FFFFFF",
-                        "on-error-container": "#B91C1C"
-                    },
-                    fontFamily: {
-                        headline: ["Be Vietnam Pro", "sans-serif"],
-                        display: ["Be Vietnam Pro", "sans-serif"],
-                        body: ["Be Vietnam Pro", "sans-serif"],
-                        label: ["Public Sans", "sans-serif"],
-                        mono: ["JetBrains Mono", "monospace"]
-                    }
-                }
-            }
-        };
-    </script>
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=4.0" rel="stylesheet">
+    <script src="${pageContext.request.contextPath}/assets/js/tailwind-config.js?v=5.0"></script>
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=4.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=4.0" rel="stylesheet">
     <c:if test="${not empty _csrf}">
