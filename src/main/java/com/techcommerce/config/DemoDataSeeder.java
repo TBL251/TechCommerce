@@ -2,6 +2,7 @@ package com.techcommerce.config;
 
 import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserRepository;
+import com.techcommerce.commerce.CommerceDataSeeder;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import org.slf4j.Logger;
@@ -21,17 +22,20 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CommerceDataSeeder commerceDataSeeder;
     private final boolean seedOnStartup;
 
     public DemoDataSeeder(
             StoreRepository storeRepository,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
+            CommerceDataSeeder commerceDataSeeder,
             @Value("${app.seed-demo-data:false}") boolean seedOnStartup
     ) {
         this.storeRepository = storeRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.commerceDataSeeder = commerceDataSeeder;
         this.seedOnStartup = seedOnStartup;
     }
 
@@ -89,7 +93,8 @@ public class DemoDataSeeder implements ApplicationRunner {
         ensureUser("staff.hn@techcommerce.store", "Nhân Viên Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
         ensureUser("staff.hcm@techcommerce.store", "Nhân Viên Chi Nhánh TP.HCM", "0901000003", defaultHash, "STAFF", hcm.getId());
         ensureUser("customer@techcommerce.store", "Khách Hàng Mẫu", "0901000004", defaultHash, "CUSTOMER", null);
-        log.info("Ensured demo stores (HN-01, HCM-01, DN-01) and default accounts are seeded.");
+        commerceDataSeeder.seedIfEmpty();
+        log.info("Ensured demo stores (HN-01, HCM-01, DN-01), accounts, and full commerce demo data are seeded.");
     }
 
     private Store ensureStore(String code, String name, String address, String city, String phone) {
