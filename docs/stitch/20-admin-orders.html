@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TechCommerce · Đơn hàng chi nhánh HN-01</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#acedff",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#d8e2ff",
+            "primary-container": "#2170e4",
+            "surface-container-low": "#f2f4f6",
+            "on-error": "#ffffff",
+            "on-surface": "#191c1e",
+            "on-background": "#191c1e",
+            "surface": "#f7f9fb",
+            "surface-tint": "#005ac2",
+            "on-surface-variant": "#424754",
+            "primary-fixed-dim": "#adc6ff",
+            "outline-variant": "#c2c6d6",
+            "inverse-on-surface": "#eff1f3",
+            "surface-container-high": "#e6e8ea",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-container": "#fefcff",
+            "secondary-fixed": "#71f8e4",
+            "on-primary-fixed": "#001a42",
+            "on-tertiary-container": "#f9fdff",
+            "secondary-fixed-dim": "#4fdbc8",
+            "inverse-primary": "#adc6ff",
+            "surface-container": "#eceef0",
+            "tertiary": "#006577",
+            "secondary": "#006b5f",
+            "background": "#f7f9fb",
+            "tertiary-container": "#008096",
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#6df5e1",
+            "surface-bright": "#f7f9fb",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed": "#001f26",
+            "outline": "#727785",
+            "primary": "#0058be",
+            "surface-variant": "#e0e3e5",
+            "on-secondary-fixed-variant": "#005048",
+            "surface-dim": "#d8dadc",
+            "on-secondary-container": "#006f64",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-primary-fixed-variant": "#004395",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#00201c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Public Sans"],
+            "title-md": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "label-sm": ["Public Sans"],
+            "headline-md": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "title-lg": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Unified Light Admin Sidebar (256px) -->
+<aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0">
+<div>
+<!-- Brand & Role Pill -->
+<div class="px-5 h-16 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2">
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm">STAFF · HN-01</span>
+</div>
+<!-- 9 Vertical Menu Items -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Báo cáo &amp; Doanh thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Nhân sự</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+<span>Hệ thống chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span>Danh mục &amp; Sản phẩm</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span>Tồn kho SKU</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+<span>Mã giảm giá</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary-fixed/50 text-primary font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+<span>Đơn hàng chi nhánh</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_return</span>
+<span>Yêu cầu đổi trả</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">chat_bubble_outline</span>
+<span>Chat &amp; Hỏi đáp</span>
+</a>
+</nav>
+</div>
+<!-- Compact Footer -->
+<div class="px-5 py-4 border-t border-outline-variant">
+<a class="flex items-center justify-between text-on-surface-variant hover:text-on-surface transition-colors font-body-sm text-body-sm" href="#">
+<span>Trần Minh Đức (HN-01) · Đăng xuất</span>
+<span class="material-symbols-outlined text-[16px]">logout</span>
+</a>
+</div>
+</aside>
+<!-- Right Workspace Area -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Unified Top Workspace Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-7 flex items-center justify-between sticky top-0 z-10">
+<h1 class="font-title-lg text-title-lg text-on-surface">Đơn hàng chi nhánh · HN-01 Cầu Giấy</h1>
+<div class="flex items-center gap-4">
+<span class="px-3 py-1 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed-variant font-label-md text-label-md">HN-01 Cầu Giấy</span>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Xem cửa hàng ↗</a>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="p-7 flex-1 flex flex-col gap-6">
+<!-- Filter Row -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-2" id="status-tabs">
+<button class="status-tab px-3.5 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button">Tất cả (28)</button>
+<button class="status-tab px-3.5 py-2 rounded-full bg-primary-fixed/60 text-primary font-label-md text-label-md" type="button">Chờ xác nhận (3)</button>
+<button class="status-tab px-3.5 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button">Đang chuẩn bị (5)</button>
+<button class="status-tab px-3.5 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button">Sẵn sàng tại quầy (2)</button>
+<button class="status-tab px-3.5 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button">Hoàn tất</button>
+<button class="status-tab px-3.5 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors font-label-md text-label-md" type="button">Đã hủy</button>
+</div>
+<div class="relative w-64">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" id="order-search" placeholder="Tìm mã đơn hoặc SĐT..." type="text"/>
+</div>
+</div>
+<!-- 2-Column Split (7:5 ratio, 24px gap) -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left Card (7 cols): Order Queue Table -->
+<section class="col-span-7 bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/50">
+<th class="py-3.5 px-5 font-label-md text-label-md text-on-surface-variant">Mã đơn</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant">Khách hàng</th>
+<th class="py-3.5 px-4 font-label-md text-label-md text-on-surface-variant">Hình thức</th>
+<th class="py-3.5 px-5 text-right font-label-md text-label-md text-on-surface-variant">Tổng tiền</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="order-rows">
+<!-- Row 1 (Selected) -->
+<tr class="order-row cursor-pointer bg-primary-fixed/40 transition-colors" data-badge="Nhận tại quầy HN-01" data-customer="Lê Hoàng Nam · 0912 345 678" data-hold="Trước 18:00 hôm nay" data-id="#TC-20261206-018" data-payment="VNPay · Đã thanh toán 34.990.000₫" data-sku="1× MacBook Pro 14 M4 (MBP14-M4-512) — 34.990.000₫" data-time="10:14 · 06/12/2026">
+<td class="py-4 px-5">
+<div class="font-label-lg text-label-lg text-on-surface">#TC-20261206-018</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">10:14 · 1 sản phẩm</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-body-md text-body-md text-on-surface">Lê Hoàng Nam</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">0912 345 678</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm">Nhận tại quầy 15p</span>
+</td>
+<td class="py-4 px-5 text-right font-label-lg text-label-lg text-primary">34.990.000₫</td>
+</tr>
+<!-- Row 2 -->
+<tr class="order-row cursor-pointer hover:bg-surface-container-low/60 transition-colors" data-badge="Nhận tại quầy HN-01" data-customer="Nguyễn Thị Mai · 0987 654 321" data-hold="Trước 20:00 hôm nay" data-id="#TC-20261206-017" data-payment="Chuyển khoản · Đã thanh toán 18.490.000₫" data-sku="1× iPad Air M2 11 inch Wi-Fi 256GB (IPAD-M2-256) — 18.490.000₫" data-time="09:52 · 06/12/2026">
+<td class="py-4 px-5">
+<div class="font-label-lg text-label-lg text-on-surface">#TC-20261206-017</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">09:52 · 1 sản phẩm</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-body-md text-body-md text-on-surface">Nguyễn Thị Mai</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">0987 654 321</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm">Nhận tại quầy 15p</span>
+</td>
+<td class="py-4 px-5 text-right font-label-lg text-label-lg text-primary">18.490.000₫</td>
+</tr>
+<!-- Row 3 -->
+<tr class="order-row cursor-pointer hover:bg-surface-container-low/60 transition-colors" data-badge="Giao nhanh HN-01" data-customer="Phạm Quang Huy · 0904 112 233" data-hold="Giao nội thành trước 14:00" data-id="#TC-20261206-016" data-payment="COD · Thanh toán khi nhận 6.290.000₫" data-sku="1× AirPods Pro 2 USB-C (APP2-USBC) — 6.290.000₫" data-time="09:30 · 06/12/2026">
+<td class="py-4 px-5">
+<div class="font-label-lg text-label-lg text-on-surface">#TC-20261206-016</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">09:30 · 1 sản phẩm</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-body-md text-body-md text-on-surface">Phạm Quang Huy</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">0904 112 233</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Giao nhanh 2h</span>
+</td>
+<td class="py-4 px-5 text-right font-label-lg text-label-lg text-primary">6.290.000₫</td>
+</tr>
+<!-- Row 4 -->
+<tr class="order-row cursor-pointer hover:bg-surface-container-low/60 transition-colors" data-badge="Nhận tại quầy HN-01" data-customer="Trần Anh Tuấn · 0936 778 899" data-hold="Trước 18:00 hôm nay" data-id="#TC-20261206-015" data-payment="VNPay · Đã thanh toán 29.990.000₫" data-sku="1× iPhone 16 Pro 256GB Titan Tự Nhiên (IP16P-256-TN) — 29.990.000₫" data-time="09:05 · 06/12/2026">
+<td class="py-4 px-5">
+<div class="font-label-lg text-label-lg text-on-surface">#TC-20261206-015</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">09:05 · 1 sản phẩm</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-body-md text-body-md text-on-surface">Trần Anh Tuấn</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">0936 778 899</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm">Nhận tại quầy 15p</span>
+</td>
+<td class="py-4 px-5 text-right font-label-lg text-label-lg text-primary">29.990.000₫</td>
+</tr>
+<!-- Row 5 -->
+<tr class="order-row cursor-pointer hover:bg-surface-container-low/60 transition-colors" data-badge="Nhận tại quầy HN-01" data-customer="Đỗ Minh Phương · 0978 223 344" data-hold="Trước 18:00 hôm nay" data-id="#TC-20261206-014" data-payment="Thẻ tín dụng · Đã thanh toán 4.590.000₫" data-sku="1× Bàn phím cơ Keychron Q1 Pro (KC-Q1P-BLK) — 4.590.000₫" data-time="08:41 · 06/12/2026">
+<td class="py-4 px-5">
+<div class="font-label-lg text-label-lg text-on-surface">#TC-20261206-014</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">08:41 · 1 sản phẩm</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-body-md text-body-md text-on-surface">Đỗ Minh Phương</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">0978 223 344</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm">Nhận tại quầy 15p</span>
+</td>
+<td class="py-4 px-5 text-right font-label-lg text-label-lg text-primary">4.590.000₫</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Right Card (5 cols): Focused Order Action Panel -->
+<aside class="col-span-5 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 flex flex-col gap-5">
+<!-- Header -->
+<div class="flex flex-col gap-2 pb-4 border-b border-outline-variant">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="detail-id">#TC-20261206-018</h2>
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm" id="detail-badge">Nhận tại quầy HN-01</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="detail-time">10:14 · 06/12/2026</p>
+</div>
+<!-- Customer & Payment Metadata -->
+<div class="space-y-3">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Khách hàng</span>
+<span class="font-body-md text-body-md text-on-surface" id="detail-customer">Lê Hoàng Nam · 0912 345 678</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Thanh toán</span>
+<span class="font-body-md text-body-md text-on-surface" id="detail-payment">VNPay · Đã thanh toán 34.990.000₫</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hạn giữ hàng</span>
+<span class="font-body-md text-body-md text-on-surface" id="detail-hold">Trước 18:00 hôm nay</span>
+</div>
+</div>
+<!-- SKU Item -->
+<div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/60">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-1.5">Sản phẩm</div>
+<div class="font-body-md text-body-md text-on-surface" id="detail-sku">1× MacBook Pro 14 M4 (MBP14-M4-512) — 34.990.000₫</div>
+</div>
+<!-- Actions -->
+<div class="pt-2 flex items-center gap-3">
+<button class="flex-1 py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors" id="confirm-btn" type="button">
+              Xác nhận &amp; Chuẩn bị hàng
+            </button>
+<button class="py-2.5 px-4 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-lg text-label-lg transition-colors" type="button">
+              Hủy đơn
+            </button>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<script>
+    const tabs = document.querySelectorAll('.status-tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('bg-primary-fixed/60', 'text-primary');
+          t.classList.add('text-on-surface-variant', 'hover:bg-surface-container-low');
+        });
+        tab.classList.add('bg-primary-fixed/60', 'text-primary');
+        tab.classList.remove('text-on-surface-variant', 'hover:bg-surface-container-low');
+      });
+    });
+
+    const rows = document.querySelectorAll('.order-row');
+    const detailId = document.getElementById('detail-id');
+    const detailTime = document.getElementById('detail-time');
+    const detailCustomer = document.getElementById('detail-customer');
+    const detailPayment = document.getElementById('detail-payment');
+    const detailHold = document.getElementById('detail-hold');
+    const detailSku = document.getElementById('detail-sku');
+    const detailBadge = document.getElementById('detail-badge');
+
+    rows.forEach(row => {
+      row.addEventListener('click', () => {
+        rows.forEach(r => {
+          r.classList.remove('bg-primary-fixed/40');
+          r.classList.add('hover:bg-surface-container-low/60');
+        });
+        row.classList.add('bg-primary-fixed/40');
+        row.classList.remove('hover:bg-surface-container-low/60');
+
+        detailId.textContent = row.dataset.id;
+        detailTime.textContent = row.dataset.time;
+        detailCustomer.textContent = row.dataset.customer;
+        detailPayment.textContent = row.dataset.payment;
+        detailHold.textContent = row.dataset.hold;
+        detailSku.textContent = row.dataset.sku;
+        detailBadge.textContent = row.dataset.badge;
+      });
+    });
+
+    const searchInput = document.getElementById('order-search');
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+  </script>
+</body></html>

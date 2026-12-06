@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đơn hàng của tôi — TechCommerce</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#727785",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-surface-variant": "#424754",
+            "on-tertiary-fixed": "#001f26",
+            "on-surface": "#191c1e",
+            "on-background": "#191c1e",
+            "inverse-primary": "#adc6ff",
+            "surface": "#f7f9fb",
+            "primary-container": "#2170e4",
+            "on-primary-fixed": "#001a42",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "outline-variant": "#c2c6d6",
+            "background": "#f7f9fb",
+            "secondary-container": "#6df5e1",
+            "on-tertiary-container": "#f9fdff",
+            "primary": "#0058be",
+            "surface-container": "#eceef0",
+            "on-error": "#ffffff",
+            "surface-tint": "#005ac2",
+            "primary-fixed": "#d8e2ff",
+            "tertiary": "#006577",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "primary-fixed-dim": "#adc6ff",
+            "on-secondary-fixed": "#00201c",
+            "inverse-on-surface": "#eff1f3",
+            "secondary-fixed": "#71f8e4",
+            "on-tertiary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-variant": "#e0e3e5",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-secondary-fixed-variant": "#005048",
+            "surface-container-high": "#e6e8ea",
+            "on-secondary-container": "#006f64",
+            "surface-container-low": "#f2f4f6",
+            "error": "#ba1a1a",
+            "on-primary-container": "#fefcff",
+            "on-primary-fixed-variant": "#004395",
+            "tertiary-container": "#008096",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#006b5f",
+            "surface-container-highest": "#e0e3e5",
+            "surface-bright": "#f7f9fb",
+            "surface-dim": "#d8dadc",
+            "error-container": "#ffdad6",
+            "tertiary-fixed": "#acedff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "body-sm": ["Be Vietnam Pro"],
+            "label-lg": ["Public Sans"],
+            "title-lg": ["Be Vietnam Pro"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "label-md": ["Public Sans"],
+            "label-sm": ["Public Sans"],
+            "body-lg": ["Be Vietnam Pro"],
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "title-md": ["Be Vietnam Pro"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased">
+<!-- Unified Storefront Header -->
+<header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+<div class="max-w-7xl mx-auto px-6 h-[68px] flex items-center justify-between gap-6">
+<!-- Left: Brand & Branch Pill -->
+<div class="flex items-center gap-3 shrink-0">
+<a class="flex items-center gap-1.5 font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold" href="#">
+<span>TechCommerce</span>
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+</a>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-fixed/70 text-primary font-label-md text-label-md">
+          HN-01 · Hà Nội
+        </span>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-7">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Sản phẩm
+        </a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" href="#">
+          Chi nhánh
+        </a>
+<a class="font-label-lg text-label-lg text-primary font-bold relative py-1" href="#">
+          Đơn hàng
+          <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"></span>
+</a>
+</nav>
+<!-- Search & Right Actions -->
+<div class="flex items-center gap-5 flex-1 justify-end max-w-xl">
+<div class="relative flex-1 max-w-xs hidden sm:block">
+<span class="material-symbols-outlined text-outline text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full bg-surface-container-low border border-transparent focus:border-primary focus:bg-surface-container-lowest rounded-xl pl-9 pr-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:ring-0 transition-colors" placeholder="Tìm sản phẩm, SKU..." type="text"/>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<a class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+<span class="font-label-md text-label-md hidden lg:inline">Yêu thích</span>
+</a>
+<a class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors relative" href="#">
+<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+<span class="font-label-md text-label-md hidden lg:inline">Giỏ hàng</span>
+<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">
+              2
+            </span>
+</a>
+<a class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span class="font-label-md text-label-md hidden lg:inline">Tài khoản</span>
+</a>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8">
+<!-- Top Row: Title + Filter Pills -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+<div class="flex items-center gap-3">
+<h1 class="font-headline-md text-headline-md text-on-surface">Đơn hàng của tôi</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          Trực tiếp
+        </span>
+</div>
+<div class="flex flex-wrap items-center gap-2" id="filter-pills">
+<button class="filter-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary-fixed/80 text-primary transition-colors" data-filter="all" type="button">
+          Tất cả (4)
+        </button>
+<button class="filter-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary/50 hover:text-primary transition-colors" data-filter="processing" type="button">
+          Đang xử lý
+        </button>
+<button class="filter-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary/50 hover:text-primary transition-colors" data-filter="ready" type="button">
+          Sẵn sàng nhận tại quầy
+        </button>
+<button class="filter-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary/50 hover:text-primary transition-colors" data-filter="completed" type="button">
+          Hoàn tất
+        </button>
+<button class="filter-btn px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary/50 hover:text-primary transition-colors" data-filter="return" type="button">
+          Đổi trả
+        </button>
+</div>
+</div>
+<!-- 2-Column Split Layout (7:5 ratio, 24px gap) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column (7 cols): Order Cards -->
+<div class="lg:col-span-7 flex flex-col gap-4">
+<!-- Order Card 1 (Active Selected) -->
+<article class="order-card bg-surface-container-lowest rounded-xl border-2 border-primary-fixed-dim p-6 transition-all cursor-pointer" data-status="ready">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+<div class="flex items-center gap-2.5">
+<span class="font-title-md text-title-md text-on-surface">#TC-20261206-018</span>
+<span class="text-outline-variant">·</span>
+<span class="inline-flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">storefront</span>
+                Nhận tại quầy HN-01
+              </span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container font-label-md text-label-md">
+              Sẵn sàng nhận hàng
+            </span>
+</div>
+<!-- 4-Step Horizontal Progress Bar -->
+<div class="mb-6">
+<div class="relative flex items-center justify-between">
+<!-- Connecting Line -->
+<div class="absolute left-0 right-0 top-3.5 h-0.5 bg-secondary-container -z-0 mx-6"></div>
+<!-- Step 1 -->
+<div class="relative z-10 flex flex-col items-center gap-1.5 text-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Đã đặt</span>
+</div>
+<!-- Step 2 -->
+<div class="relative z-10 flex flex-col items-center gap-1.5 text-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Xác nhận</span>
+</div>
+<!-- Step 3 -->
+<div class="relative z-10 flex flex-col items-center gap-1.5 text-center">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Đang chuẩn bị</span>
+</div>
+<!-- Step 4 -->
+<div class="relative z-10 flex flex-col items-center gap-1.5 text-center">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center ring-4 ring-primary-fixed">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Sẵn sàng nhận tại quầy</span>
+</div>
+</div>
+</div>
+<!-- Order Summary Footer -->
+<div class="pt-4 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
+<span class="font-body-md text-body-md text-on-surface">MacBook Air 13" M3 + 1 sản phẩm</span>
+<span class="font-title-md text-title-md text-on-surface">29.980.000₫</span>
+</div>
+</article>
+<!-- Order Card 2 -->
+<article class="order-card bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:border-primary-fixed-dim transition-all cursor-pointer" data-status="completed">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="flex items-center gap-2.5">
+<span class="font-title-md text-title-md text-on-surface">#TC-20261202-009</span>
+<span class="text-outline-variant">·</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hoàn tất (02/12/2026)</span>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+              Đã giao
+            </span>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<p class="font-body-md text-body-md text-on-surface mb-1">Chuột Logitech G Pro X Superlight 2</p>
+<p class="font-title-md text-title-md text-on-surface">3.490.000₫</p>
+</div>
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md transition-colors" onclick="focusReturnForm()" type="button">
+              Yêu cầu đổi trả (Còn 3 ngày)
+            </button>
+</div>
+</article>
+</div>
+<!-- Right Column (5 cols): 7-Day Return Request Card -->
+<aside class="lg:col-span-5">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6" id="return-card">
+<div class="mb-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm mb-3">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+              Trong hạn 7 ngày đổi trả
+            </span>
+<h2 class="font-title-lg text-title-lg text-on-surface">
+              Yêu cầu đổi trả trong 7 ngày (#TC-20261202-009)
+            </h2>
+</div>
+<!-- Selected Item -->
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60 mb-5 flex items-center justify-between gap-3">
+<span class="font-body-md text-body-md text-on-surface font-medium">1× Chuột Logitech G Pro X Superlight 2</span>
+<span class="font-label-md text-label-md text-on-surface-variant shrink-0">3.490.000₫</span>
+</div>
+<form class="flex flex-col gap-4" id="return-form">
+<!-- Reason Select -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="return-reason">
+                Lý do đổi trả
+              </label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-0" id="return-reason">
+<option value="defect">Sản phẩm lỗi kỹ thuật</option>
+<option value="wrong">Giao sai mẫu / cấu hình</option>
+<option value="damaged">Hư hỏng trong quá trình vận chuyển</option>
+</select>
+</div>
+<!-- Concise Textarea -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" for="return-note">
+                Mô tả chi tiết
+              </label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 resize-none" id="return-note" placeholder="Mô tả ngắn tình trạng sản phẩm..." rows="3"></textarea>
+</div>
+<!-- Dashed Upload Dropzone -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5">
+                Hình ảnh minh chứng
+              </label>
+<label class="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-outline-variant bg-surface-container-low/60 hover:bg-surface-container-low hover:border-primary/60 px-4 py-5 cursor-pointer transition-colors text-center" for="evidence-upload">
+<span class="material-symbols-outlined text-[24px] text-primary">upload_file</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="upload-label">
+                  Tải ảnh minh chứng (tối đa 3 ảnh)
+                </span>
+<input accept="image/*" class="hidden" id="evidence-upload" multiple="" type="file"/>
+</label>
+</div>
+<!-- Submit Button -->
+<button class="w-full mt-1 py-2.5 px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors" type="submit">
+              Gửi yêu cầu đổi trả
+            </button>
+</form>
+<!-- Subtle confirmation message -->
+<div class="hidden mt-4 p-3 rounded-lg bg-secondary-container/40 text-on-secondary-container font-body-sm text-body-sm flex items-center gap-2" id="return-success">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Đã gửi yêu cầu đổi trả thành công. Nhân viên sẽ phản hồi trong 15 phút.</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Unified Storefront Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant mt-auto">
+<div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+<span class="font-body-sm text-body-sm text-on-surface-variant">© 2026 TechCommerce</span>
+<div class="flex flex-wrap items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Sản phẩm</a>
+<span>·</span>
+<a class="hover:text-primary transition-colors" href="#">Hệ thống chi nhánh</a>
+<span>·</span>
+<a class="hover:text-primary transition-colors" href="#">Đổi trả 7 ngày</a>
+<span>·</span>
+<a class="hover:text-primary transition-colors" href="#">Hỗ trợ</a>
+</div>
+</div>
+</footer>
+<script>
+    // Filter pills interaction
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const orderCards = document.querySelectorAll('.order-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-primary-fixed/80', 'text-primary');
+          b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+        });
+        btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+        btn.classList.add('bg-primary-fixed/80', 'text-primary');
+
+        const filter = btn.dataset.filter;
+        orderCards.forEach(card => {
+          if (filter === 'all' || card.dataset.status === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // File upload label update
+    const fileInput = document.getElementById('evidence-upload');
+    const uploadLabel = document.getElementById('upload-label');
+    fileInput.addEventListener('change', () => {
+      const count = Math.min(fileInput.files.length, 3);
+      if (count > 0) {
+        uploadLabel.textContent = `Đã chọn ${count} ảnh minh chứng`;
+      } else {
+        uploadLabel.textContent = 'Tải ảnh minh chứng (tối đa 3 ảnh)';
+      }
+    });
+
+    // Form submit feedback
+    const returnForm = document.getElementById('return-form');
+    const returnSuccess = document.getElementById('return-success');
+    returnForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      returnSuccess.classList.remove('hidden');
+    });
+
+    function focusReturnForm() {
+      document.getElementById('return-note').focus();
+    }
+  </script>
+</body></html>
