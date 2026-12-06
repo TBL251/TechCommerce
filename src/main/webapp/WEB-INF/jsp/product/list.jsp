@@ -126,19 +126,18 @@
                                 <article class="catalog-card rounded-2xl bg-surface-container-lowest border border-surface-container-high hover:border-primary transition-all p-4 flex flex-col justify-between gap-4"
                                          data-category="${fn:toUpperCase(p.category())}">
                                     <div class="space-y-3">
-                                        <!-- Product Visual Placeholder -->
+                                        <!-- Stitch Studio Product Photo -->
                                         <a href="${ctx}/products/${p.slug()}"
-                                           class="block rounded-xl bg-surface-container-low p-5 text-decoration-none relative group">
-                                            <div class="flex items-center justify-between gap-2 mb-3">
+                                           class="block rounded-xl bg-surface-container-low p-3 text-decoration-none relative group">
+                                            <div class="flex items-center justify-between gap-2 mb-2.5">
                                                 <span class="px-2 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold whitespace-nowrap shrink-0">
                                                     <c:out value="${p.badgeText()}"/>
                                                 </span>
                                                 <span class="font-mono text-[10px] text-on-surface-variant truncate"><c:out value="${p.sku()}"/></span>
                                             </div>
-                                            <div class="h-24 flex items-center justify-center">
-                                                <span class="material-symbols-outlined text-[52px] text-primary group-hover:scale-105 transition-transform">
-                                                    <c:out value="${p.icon()}"/>
-                                                </span>
+                                            <div class="h-36 rounded-lg overflow-hidden bg-white flex items-center justify-center">
+                                                <img src="<c:out value='${p.imageUrl()}'/>" alt="<c:out value='${p.name()}'/>"
+                                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
                                             </div>
                                         </a>
 

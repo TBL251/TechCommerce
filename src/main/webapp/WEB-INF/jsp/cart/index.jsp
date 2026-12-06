@@ -30,8 +30,9 @@
                     <c:forEach var="item" items="${cartItems}" varStatus="st">
                         <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-cart-row data-unit-price="${item.priceValue()}">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="w-16 h-16 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0">
-                                    <span class="material-symbols-outlined text-[32px] text-primary"><c:out value="${item.icon()}"/></span>
+                                <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-surface-container shrink-0">
+                                    <img src="<c:out value='${item.imageUrl()}'/>" alt="<c:out value='${item.name()}'/>"
+                                         class="w-full h-full object-cover" loading="lazy">
                                 </div>
                                 <div class="min-w-0">
                                     <a href="${ctx}/products/${item.slug()}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
