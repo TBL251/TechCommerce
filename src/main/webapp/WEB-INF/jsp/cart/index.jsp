@@ -1,180 +1,210 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <title>Giỏ hàng - TechCommerce</title>
+    <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
 </head>
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-
-<section class="w-full py-6 sm:py-8 px-4 sm:px-6 lg:px-8 bg-surface">
-    <div class="max-w-7xl mx-auto space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Giỏ hàng của bạn</h1>
-                <p class="text-xs text-on-surface-variant mb-0">
-                    Kiểm tra số lượng, áp dụng mã giảm giá và chọn nhận tại quầy sau 15 phút ở bước thanh toán.
-                </p>
-            </div>
-            <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline inline-flex items-center gap-1">
-                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                <span>Tiếp tục xem sản phẩm</span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Cart Items -->
-            <div class="lg:col-span-8 space-y-4">
-                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high divide-y divide-surface-container">
-                    <c:forEach var="item" items="${cartItems}" varStatus="st">
-                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-cart-row data-unit-price="${item.priceValue()}">
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-surface-container shrink-0">
-                                    <img src="<c:out value='${item.imageUrl()}'/>" alt="<c:out value='${item.name()}'/>"
-                                         class="w-full h-full object-cover" loading="lazy">
-                                </div>
-                                <div class="min-w-0">
-                                    <a href="${ctx}/products/${item.slug()}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
-                                        <c:out value="${item.name()}"/>
-                                    </a>
-                                    <div class="font-mono text-[11px] text-on-surface-variant mt-0.5"><c:out value="${item.sku()}"/> · <c:out value="${item.badgeText()}"/></div>
-                                    <div class="font-mono text-sm font-bold text-primary mt-1"><c:out value="${item.priceText()}"/></div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                                <div class="inline-flex items-center rounded-xl border border-surface-container-high bg-surface">
-                                    <button type="button" data-qty-delta="-1" aria-label="Giảm số lượng"
-                                            class="w-8 h-8 inline-flex items-center justify-center text-on-surface hover:text-primary bg-transparent border-0">−</button>
-                                    <span data-qty-val class="w-8 text-center font-mono text-xs font-bold text-on-surface">1</span>
-                                    <button type="button" data-qty-delta="1" aria-label="Tăng số lượng"
-                                            class="w-8 h-8 inline-flex items-center justify-center text-on-surface hover:text-primary bg-transparent border-0">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </c:forEach>
-                </div>
-
-                <!-- Saved for Later -->
-                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-5 space-y-3">
-                    <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Để dành mua sau</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <c:forEach var="sv" items="${savedItems}">
-                            <div class="rounded-xl border border-surface-container p-3 flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-on-surface truncate"><c:out value="${sv.name()}"/></div>
-                                    <div class="font-mono text-xs font-bold text-primary mt-0.5"><c:out value="${sv.priceText()}"/></div>
-                                </div>
-                                <a href="${ctx}/products/${sv.slug()}" class="px-2.5 py-1.5 rounded-lg bg-primary-fixed text-primary text-[11px] font-semibold text-decoration-none shrink-0">
-                                    Xem máy
-                                </a>
-                            </div>
-                        </c:forEach>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Summary Sidebar -->
-            <aside class="lg:col-span-4 rounded-2xl bg-surface-container-lowest border border-surface-container-high p-5 space-y-4">
-                <h2 class="text-base font-headline font-bold text-on-surface mb-0">Tóm tắt đơn hàng</h2>
-
-                <!-- Voucher Preview -->
-                <div class="space-y-1.5">
-                    <label for="voucher-code" class="text-xs font-medium text-on-surface-variant">Mã giảm giá (thử: <span class="font-mono text-primary">TECH500</span>)</label>
-                    <div class="flex gap-2">
-                        <input id="voucher-code" type="text" placeholder="Nhập mã ưu đãi"
-                               class="flex-1 h-9 px-3 rounded-xl border border-surface-container-high bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
-                        <button type="button" id="apply-voucher-btn"
-                                class="h-9 px-3.5 rounded-xl bg-surface-container-low hover:bg-primary-fixed text-primary text-xs font-semibold border-0 transition-colors">
-                            Áp dụng
-                        </button>
-                    </div>
-                    <p id="voucher-status" class="text-[11px] text-secondary mb-0 hidden"></p>
-                </div>
-
-                <dl class="space-y-2 text-xs pt-2 border-t border-surface-container mb-0">
-                    <div class="flex justify-between">
-                        <dt class="text-on-surface-variant font-normal">Tạm tính</dt>
-                        <dd id="cart-subtotal" class="font-mono font-semibold text-on-surface mb-0">53.880.000đ</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-on-surface-variant font-normal">Giảm giá voucher</dt>
-                        <dd id="cart-discount" class="font-mono font-semibold text-secondary mb-0">0đ</dd>
-                    </div>
-                    <div class="flex justify-between">
-                        <dt class="text-on-surface-variant font-normal">Phí vận chuyển</dt>
-                        <dd class="font-mono font-semibold text-secondary mb-0">Miễn phí</dd>
-                    </div>
-                    <div class="flex justify-between pt-2.5 border-t border-surface-container text-sm">
-                        <dt class="font-headline font-bold text-on-surface">Tổng thanh toán</dt>
-                        <dd id="cart-total" class="font-mono font-bold text-primary mb-0">53.880.000đ</dd>
-                    </div>
-                </dl>
-
-                <a href="${ctx}/checkout"
-                   class="w-full h-11 rounded-xl bg-primary-container hover:bg-primary text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm text-decoration-none transition-colors">
-                    <span>Tiến hành thanh toán</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </a>
-                <p class="text-[11px] text-on-surface-variant text-center mb-0">Đã bao gồm VAT · Hỗ trợ xuất hóa đơn công ty</p>
-            </aside>
-        </div>
-    </div>
+<div class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Card 1: Shopping Cart -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<h1 class="font-title-lg text-title-lg text-on-surface">
+              Giỏ hàng của bạn <span class="text-on-surface-variant font-body-md text-body-md font-normal">(<span id="cart-item-count">2</span> sản phẩm · Chi nhánh HN-01)</span>
+</h1>
+</div>
+<div class="divide-y divide-outline-variant" id="cart-items-container">
+<!-- Item 1 -->
+<div class="cart-item p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-price="27990000" data-qty="1">
+<div class="flex items-start gap-4">
+<div class="w-20 h-20 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A sleek, minimalist silver MacBook Air 13-inch laptop photographed from a clean three-quarter angle on a pure white studio surface. Soft, diffused high-key lighting highlights the anodized aluminum chassis and crisp dark screen. The aesthetic is ultra-modern, airy, and clinical with subtle cool slate shadows and zero clutter, matching a light-mode e-commerce UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnBAgGtjNRYO3Z4Lx3zUsK_nzMMuW2UjYRLwUHNXXEZj4xfSyf8ivIYjvqKD-HrITLwZmDY05it-_WNqpnJV5LW61Qci76eoxw2o8LBc97ZvZZj8tLR3HHSimVzrigtQpcJgGSgdqBnhdpH3bKiQNs1uqtEdjJ-fyy6hgEivUpVqDfKq8BmGWJM7TGG716q-rJqExtyjhmgfAorC2wqTZCwHVxDFFaTYXv4N6tKpssPPKMC5PBG5dIUKBXMXjNINI"/>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface">MacBook Air 13" M3 16GB/256GB</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">SKU: MBA13-M3-16</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Còn hàng tại HN-01
+                    </span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between gap-3">
+<span class="item-total font-title-md text-title-md text-primary tabular-nums">27.990.000₫</span>
+<div class="flex items-center gap-4">
+<!-- Quantity Stepper -->
+<div class="inline-flex items-center border border-outline-variant rounded-lg bg-surface-container-lowest">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-l-lg transition-colors" onclick="updateQty(this, -1)" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="qty-value w-8 text-center font-label-lg text-label-lg text-on-surface tabular-nums">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-r-lg transition-colors" onclick="updateQty(this, 1)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<button class="hover:text-primary transition-colors" type="button">Lưu mua sau</button>
+<span>·</span>
+<button class="hover:text-error transition-colors" onclick="removeItem(this)" type="button">Xóa</button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="cart-item p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-price="2490000" data-qty="1">
+<div class="flex items-start gap-4">
+<div class="w-20 h-20 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="An ergonomic wireless Logitech MX Master 3S mouse in graphite gray, photographed in crisp studio lighting on a clean pure white background. The matte texture, precision thumb wheel, and sculpted contours are sharply rendered. The composition is minimalist, airy, and high-key, designed to blend seamlessly into a modern light-mode tech storefront." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkmGMLlCX6rejOYn0u728j5tfQYW4s4AT58-yK_-u_hrD0SK2FIdg5Gkvfge7r3e0awlod__DZ4Fkfw0zvO_lP5N1hjFguWLHMUsnW2E_1bqsllTHVfq9IDiXE10EE6PWsV0OdOUcuwWYDJcmidZYYmlkG5PWgh45YLW7HwvpXaA1gxBH0zeu-N5UvNQ_E9uoj3V9easpiEhY0ME6wBLkJDX0absKIxD3td-J9nRgnG9ddLWNGc1uAOWaVGPESF0k"/>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface">Chuột Logitech MX Master 3S</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">SKU: LOGI-MX3S</p>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Còn hàng tại HN-01
+                    </span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between gap-3">
+<span class="item-total font-title-md text-title-md text-primary tabular-nums">2.490.000₫</span>
+<div class="flex items-center gap-4">
+<!-- Quantity Stepper -->
+<div class="inline-flex items-center border border-outline-variant rounded-lg bg-surface-container-lowest">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-l-lg transition-colors" onclick="updateQty(this, -1)" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="qty-value w-8 text-center font-label-lg text-label-lg text-on-surface tabular-nums">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-r-lg transition-colors" onclick="updateQty(this, 1)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<button class="hover:text-primary transition-colors" type="button">Lưu mua sau</button>
+<span>·</span>
+<button class="hover:text-error transition-colors" onclick="removeItem(this)" type="button">Xóa</button>
+</div>
+</div>
+</div>
+</div>
 </section>
-
+<!-- Card 2: Save for Later -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="px-6 py-4 border-b border-outline-variant">
+<h2 class="font-title-md text-title-md text-on-surface">Đã lưu mua sau <span class="text-on-surface-variant font-body-md text-body-md font-normal">(1)</span></h2>
+</div>
+<div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A compact Keychron K2 Pro QMK wireless mechanical keyboard with dark gray and subtle accent keycaps, photographed from above on a clean white studio surface. Soft, even lighting emphasizes the crisp minimalist aluminum frame and tactile keycap legends, creating an airy, high-clarity tech product photograph." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAABx2oIjZVRLwnp1elDaAG4owQRejWGmsxZH5XMZ9Uq_GsK0okKdM8mnRMAzZqlvW1B0Z74iOpkAz1PBzGvG7Kb-vmHJmfAOGGHaM7EXZY9naDo2g8dPH7ADxAETQsQZjm_Zzpy7Kol2iTCPHKjLkAWx7WHLV2LSI0DBO2nxIaLuVf7ou_-2O4IO51Q4eePFiskQuHWnjGhPSKXQHxWcPTndEjVJM7B3pqWXAlk2IJn9oyagL9J0MLvj0urKwJxBQ"/>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Keychron K2 Pro QMK</h3>
+<p class="font-body-md text-body-md text-primary font-semibold tabular-nums">2.390.000₫</p>
+</div>
+</div>
+<button class="inline-flex items-center justify-center gap-1.5 bg-secondary-fixed text-on-secondary-fixed-variant hover:bg-secondary-container font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+              Chuyển lại giỏ hàng
+            </button>
+</div>
+</section>
+</div>
+<!-- Right Column (4 cols): Order Summary -->
+<aside class="lg:col-span-4 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-5 sticky top-[92px]">
+<h2 class="font-title-lg text-title-lg text-on-surface">Tóm tắt đơn hàng</h2>
+<!-- Voucher Input -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center gap-2">
+<input class="flex-1 bg-surface-container-lowest border border-outline-variant focus:border-primary rounded-lg px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none transition-colors" placeholder="Nhập mã giảm giá..." type="text"/>
+<button class="border border-primary text-primary hover:bg-primary-fixed font-label-lg text-label-lg px-4 py-2 rounded-lg transition-colors shrink-0" type="button">
+              Áp dụng
+            </button>
+</div>
+<!-- Applied Voucher Tag -->
+<div class="flex items-center">
+<span class="inline-flex items-center gap-1.5 bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[14px]">sell</span>
+              TECH500K -500.000₫
+            </span>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-4 flex flex-col gap-3">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">Tạm tính</span>
+<span class="text-on-surface font-medium tabular-nums" id="summary-subtotal">30.480.000₫</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">Giảm giá</span>
+<span class="text-secondary font-medium tabular-nums">-500.000₫</span>
+</div>
+<div class="border-t border-outline-variant pt-3 flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Tổng cộng</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold tabular-nums" id="summary-total">29.980.000₫</span>
+</div>
+</div>
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-4 rounded-xl transition-colors duration-150 flex items-center justify-center gap-2" type="button">
+          Tiến hành đặt hàng →
+        </button>
+</aside>
+</div>
+</div>
 <script>
-    (function () {
-        var discount = 0;
-        function fmt(v) { return v.toLocaleString('vi-VN') + 'đ'; }
-        function recalc() {
-            var sub = 0;
-            document.querySelectorAll('[data-cart-row]').forEach(function (row) {
-                var price = Number(row.dataset.unitPrice || 0);
-                var qty = Number((row.querySelector('[data-qty-val]') || {}).textContent || 1);
-                sub += price * qty;
-            });
-            var total = Math.max(0, sub - discount);
-            var s = document.getElementById('cart-subtotal');
-            var d = document.getElementById('cart-discount');
-            var t = document.getElementById('cart-total');
-            if (s) s.textContent = fmt(sub);
-            if (d) d.textContent = discount > 0 ? '-' + fmt(discount) : '0đ';
-            if (t) t.textContent = fmt(total);
-        }
-        document.querySelectorAll('[data-qty-delta]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var row = btn.closest('[data-cart-row]');
-                var valEl = row && row.querySelector('[data-qty-val]');
-                if (!valEl) return;
-                var next = Math.max(1, Math.min(9, Number(valEl.textContent || 1) + Number(btn.dataset.qtyDelta)));
-                valEl.textContent = String(next);
-                recalc();
-            });
-        });
-        var vBtn = document.getElementById('apply-voucher-btn');
-        if (vBtn) {
-            vBtn.addEventListener('click', function () {
-                var code = (document.getElementById('voucher-code').value || '').trim().toUpperCase();
-                var st = document.getElementById('voucher-status');
-                if (code === 'TECH500') {
-                    discount = 500000;
-                    st.textContent = 'Đã áp dụng mã TECH500 (-500.000đ).';
-                    st.className = 'text-[11px] text-secondary mb-0';
-                } else if (code === 'PICKUP15') {
-                    discount = 200000;
-                    st.textContent = 'Đã áp dụng mã PICKUP15 (-200.000đ).';
-                    st.className = 'text-[11px] text-secondary mb-0';
-                } else {
-                    discount = 0;
-                    st.textContent = 'Mã chưa hợp lệ. Thử TECH500 hoặc PICKUP15.';
-                    st.className = 'text-[11px] text-error mb-0';
-                }
-                recalc();
-            });
-        }
-        recalc();
-    })();
-</script>
+    const DISCOUNT = 500000;
+
+    function formatVND(amount) {
+      return amount.toLocaleString('vi-VN') + '₫';
+    }
+
+    function recalculateCart() {
+      const items = document.querySelectorAll('.cart-item');
+      let subtotal = 0;
+      let totalQty = 0;
+
+      items.forEach(item => {
+        const price = parseInt(item.dataset.price, 10);
+        const qty = parseInt(item.dataset.qty, 10);
+        subtotal += price * qty;
+        totalQty += qty;
+        item.querySelector('.item-total').textContent = formatVND(price * qty);
+      });
+
+      const total = Math.max(0, subtotal - (subtotal > 0 ? DISCOUNT : 0));
+      document.getElementById('summary-subtotal').textContent = formatVND(subtotal);
+      document.getElementById('summary-total').textContent = formatVND(total);
+      document.getElementById('header-cart-badge').textContent = totalQty;
+      document.getElementById('cart-item-count').textContent = totalQty;
+    }
+
+    function updateQty(btn, delta) {
+      const item = btn.closest('.cart-item');
+      let qty = parseInt(item.dataset.qty, 10) + delta;
+      if (qty < 1) qty = 1;
+      item.dataset.qty = qty;
+      item.querySelector('.qty-value').textContent = qty;
+      recalculateCart();
+    }
+
+    function removeItem(btn) {
+      const item = btn.closest('.cart-item');
+      item.remove();
+      recalculateCart();
+    }
+  </script>
 </body>
 </html>
