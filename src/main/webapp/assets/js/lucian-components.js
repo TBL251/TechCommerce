@@ -94,14 +94,8 @@
         if (act >= 0) input.setAttribute('aria-activedescendant', uid + act);
         else input.removeAttribute('aria-activedescendant');
       }
-      function render() {
-        var t = input.value.trim().toLowerCase();
-        if (!t) { list = []; setOpen(false); return; }
-        list = DATA.filter(function (d) {
-          return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
-        }).sort(function (a, b) {
-          return (a[1].toLowerCase().indexOf(t) === 0 ? 0 : 1) - (b[1].toLowerCase().indexOf(t) === 0 ? 0 : 1);
-        }).slice(0, 4);
+      var reqSeq = 0;
+      function drawList(t) {
         lb.innerHTML = list.length ? list.map(function (d, i) {
           var ic = '<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P[d[0]] + '</svg></span>';
           return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false" style="--i:' + i + '">' +
@@ -118,6 +112,26 @@
         act = list.length ? 0 : -1;
         paint(true);
         if (live) live.textContent = list.length ? list.length + ' gợi ý' : 'Không có gợi ý nhanh';
+      }
+      function render() {
+        var raw = input.value.trim();
+        var t = raw.toLowerCase();
+        if (!t) { list = []; setOpen(false); return; }
+        list = DATA.filter(function (d) {
+          return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
+        }).slice(0, 4);
+        drawList(t);
+        var mySeq = ++reqSeq;
+        fetch(ctx + '/api/products/suggest?q=' + encodeURIComponent(raw), { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rows) {
+            if (mySeq !== reqSeq || !Array.isArray(rows) || !rows.length) return;
+            list = rows.slice(0, 5).map(function (item) {
+              return ['product', item.name, item.meta, item.url];
+            });
+            drawList(t);
+          })
+          .catch(function () {});
       }
       function choose(i) {
         var d = list[i];
