@@ -14,6 +14,7 @@ public class HealthController {
     @GetMapping({"/", "/health-jsp"})
     public String healthJsp(Model model) {
         model.addAttribute("appName", "TechCommerce");
+        model.addAttribute("heroImageUrl", StorefrontUiController.HERO_IMAGE_URL);
         model.addAttribute("featuredProducts", StorefrontUiController.CATALOG.subList(0, 4));
         model.addAttribute("recentProducts", StorefrontUiController.CATALOG.subList(4, 8));
         return "health";

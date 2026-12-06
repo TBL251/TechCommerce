@@ -21,16 +21,31 @@
 
         <!-- Product Main 12-Col Split -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Visual Gallery -->
+            <!-- Visual Gallery (Stitch Studio Photos) -->
             <div class="lg:col-span-5 space-y-3">
-                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-8 sm:p-10 flex flex-col items-center justify-center min-h-[280px] sm:min-h-[340px]">
-                    <span class="px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold mb-6">
-                        <c:out value="${product.badgeText()}"/> · Bảo hành chính hãng 12 tháng
-                    </span>
-                    <span class="material-symbols-outlined text-[96px] text-primary mb-4">
-                        <c:out value="${product.icon()}"/>
-                    </span>
-                    <span class="font-mono text-xs text-on-surface-variant">SKU: <c:out value="${product.sku()}"/></span>
+                <div class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold">
+                            <c:out value="${product.badgeText()}"/> · Bảo hành 12 tháng
+                        </span>
+                        <span class="font-mono text-xs text-on-surface-variant">SKU: <c:out value="${product.sku()}"/></span>
+                    </div>
+                    <div class="rounded-xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
+                        <img id="detail-hero-img" src="<c:out value='${product.imageUrl()}'/>" alt="<c:out value='${product.name()}'/>"
+                             class="w-full h-full object-cover">
+                    </div>
+                    <c:if test="${not empty galleryImages}">
+                        <div class="grid grid-cols-4 gap-2">
+                            <c:forEach var="gImg" items="${galleryImages}" varStatus="gst">
+                                <button type="button"
+                                        onclick="document.getElementById('detail-hero-img').src='<c:out value="${gImg}"/>';"
+                                        aria-label="Xem góc chụp ${gst.index + 1}"
+                                        class="rounded-lg overflow-hidden border border-surface-container-high hover:border-primary aspect-square bg-white p-0 transition-colors">
+                                    <img src="<c:out value='${gImg}'/>" alt="" class="w-full h-full object-cover" loading="lazy">
+                                </button>
+                            </c:forEach>
+                        </div>
+                    </c:if>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 text-center text-[11px]">
                     <div class="rounded-xl bg-surface-container-lowest border border-surface-container-high p-3">

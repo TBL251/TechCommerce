@@ -106,8 +106,9 @@
                 <c:forEach var="w" items="${wishlistItems}">
                     <article class="rounded-2xl bg-surface-container-lowest border border-surface-container-high p-4 flex flex-col justify-between gap-3">
                         <div class="space-y-2.5">
-                            <div class="rounded-xl bg-surface-container-low h-28 flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[44px] text-primary"><c:out value="${w.icon()}"/></span>
+                            <div class="rounded-xl overflow-hidden bg-white h-32 flex items-center justify-center">
+                                <img src="<c:out value='${w.imageUrl()}'/>" alt="<c:out value='${w.name()}'/>"
+                                     class="w-full h-full object-cover" loading="lazy">
                             </div>
                             <a href="${ctx}/products/${w.slug()}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none leading-snug">
                                 <c:out value="${w.name()}"/>

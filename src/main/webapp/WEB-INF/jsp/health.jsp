@@ -47,8 +47,14 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-5">
-                <div class="rounded-2xl bg-surface-container-lowest p-4 shadow-sm border border-surface-container-high">
+            <div class="lg:col-span-5 space-y-3">
+                <div class="rounded-2xl bg-surface-container-lowest p-3 sm:p-4 shadow-sm border border-surface-container-high space-y-3">
+                    <c:if test="${not empty heroImageUrl}">
+                        <div class="rounded-xl overflow-hidden bg-surface-container-low aspect-[16/10] flex items-center justify-center">
+                            <img src="<c:out value='${heroImageUrl}'/>" alt="Thiết bị công nghệ TechCommerce"
+                                 class="w-full h-full object-cover" loading="eager">
+                        </div>
+                    </c:if>
                     <div class="grid grid-cols-3 gap-2.5 text-center">
                         <div class="p-3.5 rounded-xl bg-primary-fixed">
                             <div class="font-mono text-lg font-bold text-primary">15'</div>
@@ -131,13 +137,14 @@
                         <article class="rounded-2xl bg-surface-container-lowest border border-surface-container-high hover:border-primary transition-all p-4 flex flex-col justify-between gap-3">
                             <div class="space-y-2.5">
                                 <a href="${pageContext.request.contextPath}/products/${fp.slug()}"
-                                   class="block rounded-xl bg-surface-container-low p-4 text-decoration-none">
-                                    <div class="flex items-center justify-between mb-2">
-                                        <span class="px-2 py-0.5 rounded-full tc-mint-pill text-[10px] font-semibold"><c:out value="${fp.badgeText()}"/></span>
+                                   class="block rounded-xl bg-surface-container-low p-3 text-decoration-none">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="px-2 py-0.5 rounded-full tc-mint-pill text-[10px] font-semibold whitespace-nowrap"><c:out value="${fp.badgeText()}"/></span>
                                         <span class="font-mono text-[10px] text-on-surface-variant"><c:out value="${fp.brand()}"/></span>
                                     </div>
-                                    <div class="h-20 flex items-center justify-center">
-                                        <span class="material-symbols-outlined text-[44px] text-primary"><c:out value="${fp.icon()}"/></span>
+                                    <div class="h-32 rounded-lg overflow-hidden bg-white flex items-center justify-center">
+                                        <img src="<c:out value='${fp.imageUrl()}'/>" alt="<c:out value='${fp.name()}'/>"
+                                             class="w-full h-full object-cover" loading="lazy">
                                     </div>
                                 </a>
                                 <a href="${pageContext.request.contextPath}/products/${fp.slug()}"
