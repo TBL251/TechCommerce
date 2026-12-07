@@ -18,6 +18,7 @@
             <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">
                 <span class="u039-pill" aria-hidden="true"></span>
                 <button class="u039-tab" type="button" role="tab" aria-selected="true" data-filter-value="SKU">Sản phẩm (${fn:length(products)})</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="VARIANT">Biến thể SKU (${fn:length(variants)})</button>
                 <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="CATEGORY">Danh mục (${fn:length(categories)})</button>
                 <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="BRAND">Thương hiệu (${fn:length(brands)})</button>
             </div>
@@ -70,7 +71,7 @@
 
         <aside class="xl:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm">
             <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Thêm sản phẩm SKU mới</h2>
-            <form action="${ctx}/admin/catalog/products" method="post" class="space-y-3 text-xs m-0">
+            <form action="${ctx}/admin/catalog/products" method="post" enctype="multipart/form-data" class="space-y-3 text-xs m-0">
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div><label for="cat-prod-sku" class="block font-semibold mb-1">Mã SKU</label><input id="cat-prod-sku" name="sku" type="text" required placeholder="VD: IPAD-M4-256" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
                 <div><label for="cat-prod-name" class="block font-semibold mb-1">Tên sản phẩm</label><input id="cat-prod-name" name="name" type="text" required placeholder="iPad Pro M4 11 inch 256GB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
@@ -90,7 +91,90 @@
                 </div>
                 <div><label for="cat-prod-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="cat-prod-price" name="price" type="number" required min="100000" step="10000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 <div><label for="cat-prod-spec" class="block font-semibold mb-1">Thông số nổi bật</label><input id="cat-prod-spec" name="specCpu" type="text" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div>
+                    <label for="cat-prod-image-file" class="block font-semibold mb-1">Tải ảnh sản phẩm (JPG/PNG/WEBP ≤ 5MB)</label>
+                    <input id="cat-prod-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
+                </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu sản phẩm vào DB</button>
+            </form>
+        </aside>
+    </div>
+
+    <!-- Pane 1B: Product Variants (Multi-SKU + JSON specs) -->
+    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="VARIANT" hidden>
+        <div class="xl:col-span-8 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[680px] text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 bg-surface-container-low/60 text-on-surface-variant">
+                        <th class="py-3 px-4 font-semibold">SKU biến thể</th>
+                        <th class="py-3 px-4 font-semibold">Sản phẩm</th>
+                        <th class="py-3 px-4 font-semibold">Màu / Cấu hình</th>
+                        <th class="py-3 px-4 font-semibold text-right">Giá bán</th>
+                        <th class="py-3 px-4 font-semibold text-right">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="v" items="${variants}">
+                        <tr class="hover:bg-surface-container-low/40">
+                            <td class="py-3 px-4 font-mono font-bold text-primary"><c:out value="${v.sku}"/></td>
+                            <td class="py-3 px-4 font-semibold text-on-surface"><c:out value="${v.product.name}"/></td>
+                            <td class="py-3 px-4">
+                                <div class="text-on-surface font-medium"><c:out value="${v.color}"/> · <c:out value="${v.storage}"/></div>
+                                <div class="text-[11px] text-on-surface-variant font-mono truncate max-w-[220px]"><c:out value="${v.specsJson}"/></div>
+                            </td>
+                            <td class="py-3 px-4 text-right font-mono font-semibold text-on-surface"><c:out value="${v.priceFormatted}"/></td>
+                            <td class="py-3 px-4 text-right">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <form action="${ctx}/admin/catalog/variants/${v.id}/toggle" method="post" class="inline m-0">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        <button type="submit" class="px-2 py-0.5 rounded-lg border border-outline-variant text-[11px] bg-surface text-on-surface-variant hover:text-primary">
+                                            ${v.active ? 'Đang bán' : 'Đang ẩn'}
+                                        </button>
+                                    </form>
+                                    <form action="${ctx}/admin/catalog/variants/${v.id}/delete" method="post" class="inline m-0">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        <button type="submit" class="px-2 py-0.5 rounded-lg border border-outline-variant text-[11px] bg-surface text-error hover:bg-error-container">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty variants}">
+                        <tr><td colspan="5" class="py-6 px-4 text-center text-on-surface-variant">Chưa có biến thể nào.</td></tr>
+                    </c:if>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="xl:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm">
+            <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Thêm biến thể SKU mới</h2>
+            <form action="${ctx}/admin/catalog/variants" method="post" enctype="multipart/form-data" class="space-y-3 text-xs m-0">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <div>
+                    <label for="var-product" class="block font-semibold mb-1">Sản phẩm gốc</label>
+                    <select id="var-product" name="productId" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <c:forEach var="p" items="${products}"><option value="${p.id}"><c:out value="${p.name}"/> (<c:out value="${p.sku}"/>)</option></c:forEach>
+                    </select>
+                </div>
+                <div><label for="var-sku" class="block font-semibold mb-1">Mã SKU biến thể</label><input id="var-sku" name="sku" type="text" required placeholder="VD: MBP14-M4-SB-1TB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono uppercase text-on-surface"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div><label for="var-color" class="block font-semibold mb-1">Màu sắc</label><input id="var-color" name="color" type="text" required placeholder="Space Black" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                    <div><label for="var-storage" class="block font-semibold mb-1">Cấu hình / Dung lượng</label><input id="var-storage" name="storage" type="text" required placeholder="24GB / 1TB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                </div>
+                <div><label for="var-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="var-price" name="price" type="number" required min="100000" step="10000" value="38990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div>
+                    <label for="var-specs" class="block font-semibold mb-1">Thông số kỹ thuật (JSON)</label>
+                    <input id="var-specs" name="specsJson" type="text" placeholder='{"ram":"24GB","ssd":"1TB"}' class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
+                </div>
+                <div>
+                    <label for="var-image-file" class="block font-semibold mb-1">Ảnh biến thể (tùy chọn)</label>
+                    <input id="var-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
+                </div>
+                <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu biến thể SKU</button>
             </form>
         </aside>
     </div>

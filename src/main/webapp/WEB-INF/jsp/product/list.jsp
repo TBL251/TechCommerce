@@ -219,6 +219,21 @@
                     </div>
                 </c:otherwise>
             </c:choose>
+
+            <c:if test="${not empty recentlyViewedProducts}">
+                <section class="pt-4 border-t border-outline-variant/50 space-y-3">
+                    <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+                        <c:forEach var="rv" items="${recentlyViewedProducts}">
+                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-2.5 text-decoration-none space-y-1.5 transition-colors">
+                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-20 object-cover rounded-lg bg-white"/>
+                                <div class="text-[11px] font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
+                                <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
+                            </a>
+                        </c:forEach>
+                    </div>
+                </section>
+            </c:if>
         </div>
     </div>
 </div>
