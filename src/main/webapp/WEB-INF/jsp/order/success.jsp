@@ -47,8 +47,8 @@
                 <p class="text-xs text-on-surface-variant mb-0">
                     <c:choose>
                         <c:when test="${not empty errorMessage}"><c:out value="${errorMessage}"/></c:when>
-                        <c:when test="${paymentPending}">Đơn hàng đã được giữ tồn kho nhưng chưa thanh toán. Vui lòng hoàn tất thanh toán qua cổng VNPay để xác nhận thu tiền.</c:when>
-                        <c:otherwise>Chi nhánh đã trừ tồn kho giữ máy và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.</c:otherwise>
+                        <c:when test="${paymentPending}">Đơn hàng đã được giữ tồn kho nhưng chưa thanh toán. Vui lòng hoàn tất thanh toán qua cổng VNPay trong vòng 15 phút (quá hạn hệ thống tự động hủy đơn và hoàn tồn kho).</c:when>
+                        <c:otherwise>Chi nhánh đã trừ tồn kho giữ máy (tối đa 24 giờ đối với đơn nhận tại quầy chưa thanh toán) và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.</c:otherwise>
                     </c:choose>
                 </p>
             </div>

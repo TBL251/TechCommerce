@@ -10,6 +10,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
@@ -34,11 +35,26 @@ public final class VnpaySignatureVerifier {
             long amountVnd,
             String clientIp
     ) {
+        return buildPaymentUrl(payUrl, tmnCode, hashSecret, returnUrl, orderCode, amountVnd, clientIp, 15);
+    }
+
+    public static String buildPaymentUrl(
+            String payUrl,
+            String tmnCode,
+            String hashSecret,
+            String returnUrl,
+            String orderCode,
+            long amountVnd,
+            String clientIp,
+            long expireMinutes
+    ) {
         if (!StringUtils.hasText(payUrl) || !StringUtils.hasText(tmnCode)
                 || !StringUtils.hasText(hashSecret) || !StringUtils.hasText(returnUrl)
                 || !StringUtils.hasText(orderCode) || amountVnd <= 0) {
             throw new IllegalArgumentException("Thiếu cấu hình cổng thanh toán VNPay hoặc thông tin đơn hàng không hợp lệ.");
         }
+        Instant now = Instant.now();
+        long safeExpireMinutes = Math.max(1L, expireMinutes);
         TreeMap<String, String> params = new TreeMap<>();
         params.put("vnp_Version", "2.1.0");
         params.put("vnp_Command", "pay");
@@ -51,7 +67,8 @@ public final class VnpaySignatureVerifier {
         params.put("vnp_Locale", "vn");
         params.put("vnp_ReturnUrl", returnUrl.trim());
         params.put("vnp_IpAddr", StringUtils.hasText(clientIp) ? clientIp.trim() : "127.0.0.1");
-        params.put("vnp_CreateDate", VNP_TIME_FMT.format(Instant.now()));
+        params.put("vnp_CreateDate", VNP_TIME_FMT.format(now));
+        params.put("vnp_ExpireDate", VNP_TIME_FMT.format(now.plus(safeExpireMinutes, ChronoUnit.MINUTES)));
 
         String secureHash = signFields(params, hashSecret);
         StringBuilder query = new StringBuilder();

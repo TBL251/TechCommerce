@@ -70,6 +70,7 @@ class V3BugfixRegressionTest {
     @Autowired private CategoryRepository categoryRepository;
     @Autowired private BrandRepository brandRepository;
     @Autowired private BranchInventoryRepository inventoryRepository;
+    @Autowired private VoucherRepository voucherRepository;
     @Autowired private ShopOrderRepository orderRepository;
     @Autowired private ReturnRequestRepository returnRequestRepository;
     @Autowired private StoreRepository storeRepository;
@@ -573,6 +574,89 @@ class V3BugfixRegressionTest {
                         .param("productId", String.valueOf(mouse.getId())))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/products?category=laptop&sort=price_asc"));
+    }
+
+    @Test
+    void unpaidExpiredOrdersAutoCancelAndRestoreStockAndVoucherOnceWithoutTouchingPaidOrShippingCod() throws Exception {
+        Product mbp = productRepository.findBySlug("macbook-pro-14-m4").orElseThrow();
+        BranchInventory inv = inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), mbp.getId()).orElseThrow();
+        inv.setQuantity(10);
+        inv.setReservedQuantity(0);
+        inventoryRepository.saveAndFlush(inv);
+
+        Voucher tech500k = voucherRepository.findByCodeIgnoreCase("TECH500K").orElseThrow();
+        int usedBefore = tech500k.getUsedCount();
+
+        // 1. Place VNPAY order with TECH500K, verify vnp_ExpireDate in generated payment URL, then backdate 20 min
+        MockHttpSession s1 = new MockHttpSession();
+        commerceService.addToCart(s1, mbp.getId(), 1);
+        ShopOrder expiredVnpay = commerceService.placeOrder(
+                s1, UserPrincipal.from(customerUser), hnStore.getId(),
+                "Khách VNPay Quá Hạn", "0901234567", customerUser.getEmail(),
+                "", "PICKUP", "VNPAY", "TECH500K");
+        String payUrl = commerceService.buildVnpayUrlForOrder(expiredVnpay, "127.0.0.1").orElseThrow();
+        Map<String, String> vnpParams = parseQueryParams(URI.create(payUrl).getRawQuery());
+        assertThat(vnpParams).containsKey("vnp_ExpireDate");
+        assertThat(VnpaySignatureVerifier.verify(vnpParams, vnpaySecret)).isTrue();
+
+        expiredVnpay.setCreatedAt(Instant.now().minusSeconds(20 * 60));
+        orderRepository.saveAndFlush(expiredVnpay);
+
+        // 2. Place fresh VNPAY order (only 5 min old -> must NOT be cancelled)
+        MockHttpSession s2 = new MockHttpSession();
+        commerceService.addToCart(s2, mbp.getId(), 1);
+        ShopOrder freshVnpay = commerceService.placeOrder(
+                s2, UserPrincipal.from(customerUser), hnStore.getId(),
+                "Khách VNPay Còn Hạn", "0901234567", customerUser.getEmail(),
+                "", "PICKUP", "VNPAY", null);
+        freshVnpay.setCreatedAt(Instant.now().minusSeconds(5 * 60));
+        orderRepository.saveAndFlush(freshVnpay);
+
+        // 3. Place PICKUP COD order and backdate 25 hours (> 24h -> must be cancelled)
+        MockHttpSession s3 = new MockHttpSession();
+        commerceService.addToCart(s3, mbp.getId(), 1);
+        ShopOrder expiredPickupCod = commerceService.placeOrder(
+                s3, UserPrincipal.from(customerUser), hnStore.getId(),
+                "Khách Giữ Máy Quá 24h", "0901234567", customerUser.getEmail(),
+                "", "PICKUP", "COD", null);
+        expiredPickupCod.setCreatedAt(Instant.now().minusSeconds(25 * 3600));
+        orderRepository.saveAndFlush(expiredPickupCod);
+
+        // Stock after 3 orders placed: 10 - 3 = 7
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), mbp.getId()).orElseThrow().getQuantity())
+                .isEqualTo(7);
+        assertThat(voucherRepository.findByCodeIgnoreCase("TECH500K").orElseThrow().getUsedCount())
+                .isEqualTo(usedBefore + 1);
+
+        int cancelled = commerceService.cancelExpiredUnpaidOrders(Instant.now());
+        assertThat(cancelled).isGreaterThanOrEqualTo(2);
+
+        ShopOrder afterExpiredVnpay = orderRepository.findById(expiredVnpay.getId()).orElseThrow();
+        ShopOrder afterFreshVnpay = orderRepository.findById(freshVnpay.getId()).orElseThrow();
+        ShopOrder afterExpiredPickup = orderRepository.findById(expiredPickupCod.getId()).orElseThrow();
+        ShopOrder seededShippingCod = orderRepository.findByOrderCode("TC-20261205-012").orElseThrow();
+
+        assertThat(afterExpiredVnpay.getStatus()).isEqualTo("CANCELLED");
+        assertThat(afterExpiredVnpay.isStockRestored()).isTrue();
+        assertThat(afterExpiredVnpay.getSerialNote()).contains("quá hạn thanh toán VNPay");
+
+        assertThat(afterExpiredPickup.getStatus()).isEqualTo("CANCELLED");
+        assertThat(afterExpiredPickup.isStockRestored()).isTrue();
+        assertThat(afterExpiredPickup.getSerialNote()).contains("quá hạn giữ máy tại quầy");
+
+        assertThat(afterFreshVnpay.getStatus()).isNotEqualTo("CANCELLED");
+        assertThat(seededShippingCod.getStatus()).isEqualTo("SHIPPING");
+
+        // 2 cancelled orders restored +2 stock (7 -> 9) and decremented voucher once
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), mbp.getId()).orElseThrow().getQuantity())
+                .isEqualTo(9);
+        assertThat(voucherRepository.findByCodeIgnoreCase("TECH500K").orElseThrow().getUsedCount())
+                .isEqualTo(usedBefore);
+
+        // Second run is idempotent: 0 newly cancelled, stock stays 9
+        assertThat(commerceService.cancelExpiredUnpaidOrders(Instant.now())).isZero();
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), mbp.getId()).orElseThrow().getQuantity())
+                .isEqualTo(9);
     }
 
     private ShopOrder createPaidCompletedOrder(Product product, String code) {
