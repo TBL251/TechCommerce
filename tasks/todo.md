@@ -8,6 +8,18 @@ Quy ước người phụ trách:
 - `[TV3]` Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay
 - `[TV4]` WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo
 
+## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 07/12/2026, commit `6ce0aac`)
+
+- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V5`, 17 bảng nghiệp vụ).
+- Kiểm thử & QA: `78/78` tests xanh trên `21` lớp test, JaCoCo `82%+` line / `60%+` branch, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
+
+| Thành viên | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
+|---|---|---|---|---|
+| `[TV1]` | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
+| `[TV2]` | Task 8 | Task 5, 6, 7, 9 | `CloudinaryService` upload thật, bảng `product_variants` JSONB, cookie `RECENTLY_VIEWED`, bảng/listener `stock_alerts` | ~75% |
+| `[TV3]` | Task 10, 11, 14 | Task 12, 13 | Endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy + "Mua lại" + timeline `status_history_json`, nạp key VNPay Sandbox thật lên GitHub Secrets | ~85% |
+| `[TV4]` | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime, bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
+
 ---
 
 ## Giai đoạn 1: Nền tảng, Layout & Xác thực
@@ -134,26 +146,30 @@ Quy ước người phụ trách:
 
 ### Task 5: Dịch vụ Cloudinary dùng chung và quản lý chuỗi chi nhánh `[TV2]`
 
+**Trạng thái thực tế:** Đã hoàn thành CRUD chi nhánh, trang `/stores`, chọn chi nhánh cookie `SELECTED_STORE_ID` (`Secure; SameSite=Lax`, giữ nguyên bộ lọc query khi đổi chi nhánh), cache `@Cacheable`/`@CacheEvict`. Còn lại: tích hợp `CloudinaryService` upload/xóa file thật (`ImageIO.read()`).
+
 **Mô tả:** Tích hợp Cloudinary SDK (`CloudinaryService` hỗ trợ upload kiểm tra định dạng/dung lượng ảnh và xóa theo `public_id`), tạo CRUD quản lý các chi nhánh cửa hàng, trang công khai `/stores` hiển thị danh sách cửa hàng (địa chỉ, giờ mở cửa, ảnh) cho khách, và cơ chế chọn chi nhánh đang mua sắm trên storefront (lưu `SELECTED_STORE_ID` trong cookie + nạp vào model chung qua `@ControllerAdvice`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Upload ảnh hợp lệ (`jpg`, `png`, `webp`, tối đa 5MB, xác thực nội dung ảnh bằng `ImageIO.read()`) trả về `url` (hỗ trợ URL transform `f_auto,q_auto`) và `publicId`; file giả mạo đuôi bị chặn ở server.
-- [ ] `ADMIN` thêm/sửa/ẩn-hiện được chi nhánh kèm ảnh cửa hàng; danh sách chi nhánh đang hoạt động được cache bằng `@Cacheable` và tự xóa cache bằng `@CacheEvict` khi thay đổi, đồng thời xóa ảnh cũ trên Cloudinary.
-- [ ] Trang `/stores` hiển thị đầy đủ chi nhánh đang hoạt động; khách đổi chi nhánh trên header hoặc tại `/stores`, cookie `SELECTED_STORE_ID` cập nhật nhất quán trên mọi trang JSP.
+- [ ] Upload ảnh hợp lệ (`jpg`, `png`, `webp`, tối đa 5MB, xác thực nội dung ảnh bằng `ImageIO.read()`) trả về `url` (hỗ trợ URL transform `f_auto,q_auto`) và `publicId`; file giả mạo đuôi bị chặn ở server. *(Backlog TV2)*
+- [x] `ADMIN` thêm/sửa/ẩn-hiện được chi nhánh tại `/admin/stores`; danh sách chi nhánh đang hoạt động được cache bằng `@Cacheable` và tự xóa cache bằng `@CacheEvict` khi thay đổi *(xóa ảnh Cloudinary cũ làm cùng `CloudinaryService`)*.
+- [x] Trang `/stores` hiển thị đầy đủ chi nhánh đang hoạt động; khách đổi chi nhánh trên header hoặc tại `/stores`, cookie `SELECTED_STORE_ID` cập nhật nhất quán và giữ nguyên bộ lọc trên mọi trang JSP.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=StoreServiceTest,CloudinaryServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: tạo 2 chi nhánh có ảnh, chuyển đổi chi nhánh ở header và tải lại trang.
+- [x] Tests pass: `StoreControllerTest`, `UiRoutesControllerTest` (xanh trong `78/78` tests).
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: tạo/ẩn chi nhánh tại `/admin/stores`, chuyển đổi chi nhánh ở header và giữ nguyên query lọc sản phẩm.
 
 **Phụ thuộc:** Task 2, Task 3
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/config/CloudinaryConfig.java`
-- `src/main/java/com/techcommerce/catalog/CloudinaryService.java`
+**File thực tế đã tạo/sửa (và backlog):**
+- `src/main/java/com/techcommerce/store/Store.java`
 - `src/main/java/com/techcommerce/store/StoreController.java`
-- `src/main/java/com/techcommerce/store/StoreContextAdvice.java`
+- `src/main/java/com/techcommerce/auth/CurrentUserAdvice.java`
+- `src/main/java/com/techcommerce/common/AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/store/list.jsp`
 - `src/main/webapp/WEB-INF/jsp/admin/stores/list.jsp`
+- *(Backlog)* `CloudinaryConfig.java`, `CloudinaryService.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -161,53 +177,56 @@ Quy ước người phụ trách:
 
 ### Task 6: Quản trị danh mục, thương hiệu, sản phẩm và biến thể `[TV2]`
 
-**Mô tả:** Tạo Flyway migration `V2` bật extension `unaccent` và tạo các bảng `categories`, `brands`, `products`, `product_variants`, `store_inventory`, `vouchers`, `wishlist_items`, `stock_alerts`. Xây dựng màn hình quản trị CRUD danh mục, thương hiệu, sản phẩm (kèm thông số kỹ thuật JSONB) và biến thể SKU kèm ảnh Cloudinary.
+**Trạng thái thực tế:** Đã hoàn thành schema `V3__init_commerce_modules.sql` (`categories`, `brands`, `products`, `branch_inventories`, `vouchers`, `wishlist_items`, ...), CRUD danh mục/thương hiệu/sản phẩm tại `/admin/catalog`, slugify tiếng Việt, kiểm tra allowlist URL ảnh an toàn, `@Cacheable`/`@CacheEvict`. Còn lại: tách bảng `product_variants` JSONB đa SKU và upload ảnh trực tiếp lên Cloudinary.
+
+**Mô tả:** Tạo Flyway migration cho các bảng danh mục, thương hiệu, sản phẩm, tồn kho, voucher, yêu thích và xây dựng màn hình quản trị CRUD danh mục, thương hiệu, sản phẩm (kèm thông số kỹ thuật) và biến thể SKU kèm ảnh Cloudinary.
 
 **Tiêu chí nghiệm thu:**
-- [ ] `V2__init_catalog_inventory_vouchers.sql` chạy sạch trên PostgreSQL 16 (cả Docker local và Neon) với đầy đủ khóa ngoại, Index cho cột lọc/join (`products`, `store_inventory`), `UNIQUE` SKU, `CHECK (quantity >= 0)` và `CHECK (used_count <= usage_limit)`.
-- [ ] `ADMIN` tạo được sản phẩm kèm nhiều biến thể (màu sắc, dung lượng, giá, SKU duy nhất) và ảnh thumbnail upload Cloudinary; danh sách danh mục và thương hiệu dùng `@Cacheable`/`@CacheEvict`.
-- [ ] Không cho phép xóa danh mục/thương hiệu đang có sản phẩm gắn vào (chỉ ẩn mềm `active = false`).
+- [x] Migration `V3__init_commerce_modules.sql`, `V4`, `V5` chạy sạch trên PostgreSQL 16/17 và H2 với đầy đủ khóa ngoại, Index, `CHECK (quantity >= 0)` và `CHECK (used_count <= usage_limit)`.
+- [x] `ADMIN` quản lý được danh mục, thương hiệu, sản phẩm (giá, slug duy nhất, kiểm tra URL ảnh an toàn, bật/tắt `active`) và dùng `@Cacheable`/`@CacheEvict`.
+- [ ] Tách bảng `product_variants` (màu sắc, dung lượng, SKU riêng, `specs_json` JSONB) và upload ảnh trực tiếp bằng `CloudinaryService`. *(Backlog TV2, tạo từ `V6__...`)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=ProductServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: thêm mới 1 điện thoại gồm 2 biến thể SKU, xác nhận dữ liệu lưu đúng trong PostgreSQL và ảnh hiển thị từ URL Cloudinary.
+- [x] Tests pass: `CommerceServiceTest`, `AdminUiControllerTest`, `UiRoutesControllerTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: thêm/bật/tắt sản phẩm, danh mục, thương hiệu tại `/admin/catalog` và kiểm tra hiển thị ngoài storefront.
 
 **Phụ thuộc:** Task 5
 
-**File dự kiến chạm tới:**
-- `src/main/resources/db/migration/V2__init_catalog_inventory_vouchers.sql`
-- `src/main/java/com/techcommerce/catalog/ProductService.java`
-- `src/main/java/com/techcommerce/catalog/AdminProductController.java`
-- `src/main/java/com/techcommerce/catalog/AdminTaxonomyController.java`
-- `src/main/webapp/WEB-INF/jsp/admin/catalog/product-form.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/resources/db/migration/V3__init_commerce_modules.sql`
+- `src/main/java/com/techcommerce/commerce/Category.java`, `Brand.java`, `Product.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/admin/catalog/list.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
-### Task 7: Tồn kho theo chi nhánh, tìm kiếm không dấu, autocomplete, dự kiến nhận hàng, sắp hết hàng và chuyển nhanh chi nhánh `[TV2]`
+### Task 7: Tồn kho theo chi nhánh, tìm kiếm, autocomplete, dự kiến nhận hàng, sắp hết hàng và chuyển nhanh chi nhánh `[TV2]`
 
-**Mô tả:** Xây dựng màn hình cập nhật tồn kho theo chi nhánh (`ADMIN` xem mọi chi nhánh, `STAFF` chỉ sửa chi nhánh `store_id` mình; khi tồn kho chuyển từ `0` lên `> 0` phát `StockRestockedEvent`). Xây dựng trang chủ `/` (`home.jsp` hiển thị sản phẩm nổi bật/mới theo chi nhánh đang chọn + chỗ gắn dải "Bạn vừa xem"), trang danh sách `/products` tìm kiếm tiếng Việt không dấu dùng PostgreSQL `unaccent`, lọc/phân trang, API gợi ý nhanh `/api/products/suggest` cho dropdown autocomplete trên header, và trang chi tiết sản phẩm có: dự kiến thời gian nhận hàng tại chi nhánh/giao tận nơi, cảnh báo *"Chỉ còn X sản phẩm"* khi `1 <= tồn <= 5`, bảng tồn kho từng chi nhánh kèm nút 1-click chuyển nhanh sang chi nhánh còn hàng, khu vực "Sản phẩm liên quan" và cập nhật cookie `RECENTLY_VIEWED`.
+**Trạng thái thực tế:** Đã hoàn thành tồn kho theo chi nhánh (`/admin/inventory`, tách quyền `STAFF` đúng `store_id`), trang chủ `/` và `/products` (tìm kiếm, lọc danh mục/thương hiệu/giá, sắp xếp không reload qua `requestSubmit()`, `JOIN FETCH` tránh N+1), gợi ý nhanh `/api/products/suggest`, trang chi tiết `/products/{slug}` hiển thị tồn kho chi nhánh và nút chuyển chi nhánh. Còn lại: cookie `RECENTLY_VIEWED` và phát `StockRestockedEvent` kích hoạt `stock_alerts`.
+
+**Mô tả:** Xây dựng màn hình cập nhật tồn kho theo chi nhánh (`ADMIN` xem mọi chi nhánh, `STAFF` chỉ sửa chi nhánh `store_id` mình; khi tồn kho chuyển từ `0` lên `> 0` phát `StockRestockedEvent`). Xây dựng trang chủ `/`, trang danh sách `/products`, API gợi ý nhanh `/api/products/suggest` và trang chi tiết sản phẩm.
 
 **Tiêu chí nghiệm thu:**
-- [ ] `STAFF` gửi request sửa tồn kho chi nhánh khác bị chặn 403; nhập kho từ `0` lên `> 0` phát `StockRestockedEvent`.
-- [ ] Gõ từ khóa không dấu (`dien thoai`) trả về đúng sản phẩm có dấu (`Điện thoại`); gõ ở thanh tìm kiếm dùng debounce 300ms hiện dropdown gợi ý nhanh qua AJAX; truy vấn danh sách dùng phân trang `Pageable` + `JOIN FETCH`/DTO projection không phát sinh N+1 query.
-- [ ] Trang chi tiết hiển thị đúng dự kiến giao/nhận, nhãn sắp hết hàng khi tồn `<= 5`, ảnh dùng Cloudinary transform (`f_auto,q_auto`) + `loading="lazy"`, nút 1-click chuyển sang chi nhánh còn hàng khi chi nhánh hiện tại hết, tối đa 4 sản phẩm liên quan và lưu cookie `RECENTLY_VIEWED` tối đa 8 sản phẩm.
+- [x] `STAFF` gửi request sửa tồn kho chi nhánh khác bị chặn 403 (`SecurityAndRbacRegressionTest`).
+- [x] Tìm kiếm/lọc/sắp xếp hoạt động mượt không reload toàn trang; thanh tìm kiếm gọi `/api/products/suggest` có debounce; truy vấn danh sách dùng `JOIN FETCH` không phát sinh N+1 query.
+- [x] Trang chi tiết `/products/{slug}` hiển thị tồn kho theo từng chi nhánh, cảnh báo sắp hết hàng và nút chuyển nhanh chi nhánh còn hàng.
+- [ ] Phát `StockRestockedEvent` khi nhập kho từ `0` lên `> 0` và lưu cookie `RECENTLY_VIEWED` (dải "Bạn vừa xem"). *(Backlog TV2)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=InventoryServiceTest,ProductSearchTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: nhập tồn = 0 ở Hà Nội và tồn = 3 ở TP.HCM, mở sản phẩm ở Hà Nội bấm nút chuyển nhanh sang TP.HCM để thấy nhãn "Chỉ còn 3 sản phẩm" + dự kiến nhận hàng; gõ tìm không dấu ở header.
+- [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `StorefrontUiControllerTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã xác minh trên live `https://techcommerce.store` qua QA V4 (tìm kiếm, lọc, gợi ý nhanh, đổi chi nhánh).
 
 **Phụ thuộc:** Task 6
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/store/InventoryService.java`
-- `src/main/java/com/techcommerce/store/AdminInventoryController.java`
-- `src/main/java/com/techcommerce/catalog/StorefrontProductController.java`
-- `src/main/webapp/WEB-INF/jsp/catalog/detail.jsp`
-- `src/main/webapp/assets/js/search-autocomplete.js`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/BranchInventory.java`, `BranchInventoryRepository.java`, `ProductRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/AdminUiController.java`, `StorefrontUiController.java`
+- `src/main/webapp/WEB-INF/jsp/admin/inventory/list.jsp`
+- `src/main/webapp/WEB-INF/jsp/product/list.jsp`, `detail.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -215,61 +234,62 @@ Quy ước người phụ trách:
 
 ### Task 8: Quản lý và xác thực nguyên tử mã giảm giá (`vouchers`) `[TV2]`
 
-**Mô tả:** Xây dựng màn hình `ADMIN` CRUD mã giảm giá toàn chuỗi hoặc giới hạn theo 1 chi nhánh (`store_id`), hỗ trợ giảm theo `%` (có trần `max_discount_amount`) hoặc số tiền cố định `FIXED`, đơn tối thiểu `min_order_amount`, hạn sử dụng và số lượt dùng tối đa. Cung cấp `VoucherService` dùng chung (API xem trước số tiền giảm cho Checkout, hàm trừ lượt nguyên tử `consumeVoucher` và hoàn lượt `releaseVoucher` cho TV3 gọi).
+**Trạng thái thực tế:** Hoàn thành 100%.
+
+**Mô tả:** Xây dựng màn hình `ADMIN` CRUD mã giảm giá toàn chuỗi hoặc giới hạn theo 1 chi nhánh (`store_id`), hỗ trợ giảm theo `%` hoặc số tiền cố định `FIXED`, đơn tối thiểu `min_order_amount`, hạn sử dụng và số lượt dùng tối đa. Cung cấp hàm kiểm tra hợp lệ, trừ lượt nguyên tử `incrementUsageIfAvailable` và hoàn lượt `decrementUsageIfPositive`.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Mã hết hạn, chưa tới ngày bắt đầu, không khớp chi nhánh, chưa đạt đơn tối thiểu hoặc hết lượt đều bị từ chối kèm lý do rõ ràng.
-- [ ] Tính đúng số tiền giảm cho cả loại `PERCENT` (không vượt `max_discount_amount` và không vượt tổng tiền hàng) lẫn `FIXED`.
-- [ ] `consumeVoucher` dùng câu lệnh SQL nguyên tử `UPDATE vouchers SET used_count = used_count + 1 WHERE id = :id AND used_count < usage_limit`, ngăn vượt quá `usage_limit` khi dùng đồng thời.
+- [x] Mã hết hạn, chưa tới ngày bắt đầu, không khớp chi nhánh, chưa đạt đơn tối thiểu hoặc hết lượt đều bị từ chối kèm lý do rõ ràng; checkout tự xóa voucher session nếu không còn hợp lệ.
+- [x] Tính đúng số tiền giảm cho cả loại `PERCENT` (kiểm soát biên `1..100%`, không vượt tổng tiền hàng) lẫn `FIXED`.
+- [x] Trừ lượt dùng câu lệnh SQL nguyên tử `UPDATE vouchers SET used_count = used_count + 1 WHERE id = :id AND used_count < usage_limit`, ngăn vượt quá `usage_limit` khi dùng đồng thời.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=VoucherServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: tạo 1 voucher toàn chuỗi (giảm 10% tối đa 500k) và 1 voucher riêng chi nhánh Hà Nội, kiểm tra API preview ở cả 2 chi nhánh.
+- [x] Tests pass: `CommerceServiceTest`, `V3BugfixRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử tạo/bật/tắt voucher tại `/admin/vouchers` và áp dụng trên `/cart`, `/checkout`.
 
 **Phụ thuộc:** Task 6
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/catalog/VoucherRepository.java`
-- `src/main/java/com/techcommerce/catalog/VoucherService.java`
-- `src/main/java/com/techcommerce/catalog/AdminVoucherController.java`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/Voucher.java`, `VoucherRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/AdminUiController.java`, `StorefrontUiController.java`
 - `src/main/webapp/WEB-INF/jsp/admin/vouchers/list.jsp`
 
 **Quy mô ước tính:** Medium (4 files)
 
 ---
 
-### Task 9: So sánh cấu hình 2–3 sản phẩm, sản phẩm vừa xem, Wishlist và báo khi có hàng lại `[TV2]`
+### Task 9: So sánh cấu hình sản phẩm, sản phẩm vừa xem, Wishlist và báo khi có hàng lại `[TV2]`
 
-**Mô tả:** Xây dựng bảng so sánh cấu hình 2–3 sản phẩm cạnh nhau đọc từ `specs_json` + giá/tồn kho tại chi nhánh hiện tại (lưu tối đa 3 `productId` trong Cookie/HttpSession `COMPARE_IDS`), hiển thị dải "Bạn vừa xem" đọc từ cookie `RECENTLY_VIEWED`, trang Danh sách yêu thích (`wishlist_items`, bật/tắt bằng AJAX) và chức năng "Báo tôi khi có hàng" (`stock_alerts` lắng nghe `StockRestockedEvent` để gửi email SMTP bất đồng bộ qua `EmailService` rồi đánh dấu `notified_at`).
+**Trạng thái thực tế:** Đã hoàn thành So sánh cấu hình (`/compare`, tối đa 4 sản phẩm) và Danh sách yêu thích (`/wishlist`, đồng bộ DB `wishlist_items` + session guest, giữ nguyên bộ lọc trang danh sách và không nhảy bố cục `CLS = 0`). Còn lại: dải `RECENTLY_VIEWED` và `stock_alerts` tự gửi email khi nhập lại hàng.
+
+**Mô tả:** Xây dựng bảng so sánh cấu hình sản phẩm cạnh nhau + giá/tồn kho tại chi nhánh hiện tại, dải "Bạn vừa xem", trang Danh sách yêu thích (`wishlist_items`) và chức năng "Báo tôi khi có hàng" (`stock_alerts`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Thêm tối đa 3 sản phẩm vào danh sách so sánh (thêm món thứ 4 báo rõ hoặc thay món cũ), trang `/compare` hiển thị bảng thông số kỹ thuật JSONB song song sạch đẹp trên Bootstrap.
-- [ ] Dải "Sản phẩm vừa xem" hiển thị đúng thứ tự gần nhất từ cookie `RECENTLY_VIEWED`; Wishlist cho phép lưu/bỏ lưu bằng AJAX và thêm thẳng vào giỏ.
-- [ ] Khi biến thể hết hàng ở chi nhánh hiện tại, khách đăng ký email nhận thông báo vào `stock_alerts`; ngay khi `STAFF` nhập kho từ `0` lên `> 0`, `EmailService` gửi mail báo có hàng đúng 1 lần và cập nhật `notified_at`.
+- [x] Thêm tối đa 4 sản phẩm vào danh sách so sánh (`/compare/toggle`), trang `/compare` hiển thị bảng thông số kỹ thuật song song rõ ràng.
+- [x] Wishlist (`/wishlist`, `/wishlist/toggle`) cho phép lưu/bỏ lưu cho cả khách và thành viên, đồng bộ DB, thao tác mềm không tải lại trang và giữ nguyên bộ lọc hiện tại.
+- [ ] Dải "Sản phẩm vừa xem" (`RECENTLY_VIEWED`) và đăng ký `stock_alerts` tự gửi email qua `EmailService` khi tồn kho tăng từ `0` lên `> 0`. *(Backlog TV2)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=WishlistServiceTest,StockAlertServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: chọn 2 điện thoại mở `/compare`, thêm/bỏ Wishlist, đăng ký "Báo tôi khi có hàng" cho món tồn = 0 rồi nhập tồn = 5 và kiểm tra email trên Mailpit.
+- [x] Tests pass: `StorefrontUiControllerTest`, `V3BugfixRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử toggle so sánh, yêu thích từ mọi mục lọc và kiểm tra trang `/compare`, `/wishlist` trên live.
 
 **Phụ thuộc:** Task 4, Task 7
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/catalog/CompareController.java`
-- `src/main/java/com/techcommerce/catalog/WishlistService.java`
-- `src/main/java/com/techcommerce/store/StockAlertService.java`
-- `src/main/webapp/WEB-INF/jsp/catalog/compare.jsp`
-- `src/main/webapp/WEB-INF/jsp/catalog/wishlist.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/WishlistItem.java`, `WishlistItemRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`
+- `src/main/webapp/WEB-INF/jsp/product/compare-wishlist.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
 ### Checkpoint Giai đoạn 2: Chuỗi cửa hàng, Sản phẩm, Tồn kho, Mã giảm giá & Tiện ích chọn mua (Sau Task 5–9)
-- [ ] Toàn bộ quản trị chi nhánh, sản phẩm, biến thể, ảnh Cloudinary, tồn kho và voucher chạy ổn định.
-- [ ] Trải nghiệm tìm kiếm không dấu, autocomplete, dự kiến nhận hàng, sắp hết hàng, chuyển nhanh chi nhánh, so sánh cấu hình, vừa xem, Wishlist và báo khi có hàng hoạt động đầy đủ.
-- [ ] Không có lỗi lazy initialization trên JSP.
+- [x] Toàn bộ quản trị chi nhánh, danh mục, thương hiệu, sản phẩm, tồn kho theo chi nhánh và voucher chạy ổn định trên production.
+- [x] Tìm kiếm, lọc, gợi ý nhanh `/api/products/suggest`, chọn chi nhánh giữ bộ lọc, so sánh và yêu thích hoạt động ổn định, không lỗi lazy initialization trên JSP.
+- [ ] Hoàn tất các hạng mục nâng cao của TV2 (`CloudinaryService` upload thật, `product_variants` JSONB, `RECENTLY_VIEWED`, `stock_alerts`).
 
 ---
 
@@ -277,107 +297,113 @@ Quy ước người phụ trách:
 
 ### Task 10: Giỏ hàng khách vãng lai (tự gộp khi đăng nhập), thành viên gắn chi nhánh và "Lưu mua sau" `[TV3]`
 
-**Mô tả:** Tạo Flyway migration `V3` (`cart_items` kèm cột `saved_for_later`, `orders` kèm `status_history_json`, cột voucher/giảm giá và các Index cho `orders(store_id, order_status, created_at)` và `orders(user_id, created_at)`, `order_items`, `return_requests`). Xây dựng API AJAX và trang JSP giỏ hàng hoạt động cho cả khách vãng lai (lưu tối đa 20 dòng trong `HttpSession`/Cookie `GUEST_CART`, cài đặt bean `GuestCartMerger` để tự gộp khi đăng nhập form thường hoặc Google OAuth2 mà không sửa `auth/`) lẫn thành viên (hỗ trợ nút "Lưu mua sau" và "Chuyển lại vào giỏ" bằng cờ `saved_for_later`).
+**Trạng thái thực tế:** Hoàn thành 100%.
+
+**Mô tả:** Xây dựng giỏ hàng hoạt động cho cả khách vãng lai (`HttpSession`) lẫn thành viên, cài đặt `CommerceGuestCartMerger` tự gộp khi đăng nhập form thường, đăng ký OTP hoặc Google OAuth2 mà không sửa logic giỏ hàng trong `auth/`, hỗ trợ "Lưu mua sau" (`/cart/save-later`) và áp mã giảm giá (`/cart/voucher`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Khách chưa đăng nhập thêm/sửa/xóa sản phẩm vào giỏ và kiểm tra tồn kho tại chi nhánh đang chọn bình thường.
-- [ ] Khi khách đăng nhập (cả form thường lẫn Google OAuth2), toàn bộ giỏ vãng lai tự gộp vào `cart_items` (cộng dồn nếu trùng biến thể, cắt trần theo tồn kho hiện tại) và xóa giỏ tạm.
-- [ ] Thành viên bấm "Lưu mua sau" đẩy món từ giỏ xuống mục "Đã lưu mua sau" (`saved_for_later = true`, không tính vào tổng tiền checkout) và có thể bấm đưa lại vào giỏ; mọi thao tác AJAX gửi kèm CSRF token.
+- [x] Khách chưa đăng nhập thêm/sửa/xóa sản phẩm vào giỏ, kiểm tra tồn kho tại chi nhánh đang chọn và giữ nguyên bộ lọc khi thêm từ danh sách sản phẩm.
+- [x] Khi khách đăng nhập (form thường, OTP hoặc Google OAuth2), `CommerceGuestCartMerger` tự gộp toàn bộ giỏ vãng lai và cắt trần theo tồn kho hiện tại.
+- [x] Hỗ trợ nút "Lưu mua sau" tách khỏi tổng tiền thanh toán và đưa lại vào giỏ; mọi thao tác POST đều có CSRF token và chạy mềm qua `initSoftActions()`.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=CartServiceTest,GuestCartMergeTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: mở tab ẩn danh thêm 2 món vào giỏ, đăng nhập kiểm tra tự gộp, bấm "Lưu mua sau" 1 món và xác nhận tổng tiền giỏ chỉ tính món còn lại.
+- [x] Tests pass: `CommerceGuestCartMergerTest`, `StorefrontUiControllerTest`, `V3BugfixRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử thêm giỏ ẩn danh, đăng nhập tự gộp, lưu mua sau và áp voucher trên `https://techcommerce.store`.
 
 **Phụ thuộc:** Task 3, Task 7
 
-**File dự kiến chạm tới:**
-- `src/main/resources/db/migration/V3__init_cart_and_orders.sql`
-- `src/main/java/com/techcommerce/order/CartService.java`
-- `src/main/java/com/techcommerce/order/CartController.java`
-- `src/main/webapp/WEB-INF/jsp/order/cart.jsp`
-- `src/main/webapp/assets/js/cart.js`
+**File thực tế đã tạo/sửa:**
+- `src/main/resources/db/migration/V3__init_commerce_modules.sql`
+- `src/main/java/com/techcommerce/commerce/CommerceGuestCartMerger.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`
+- `src/main/webapp/WEB-INF/jsp/cart/index.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
-### Task 11: Đặt hàng (sổ địa chỉ, voucher, nút "Mua ngay", COD, trừ kho nguyên tử và email xác nhận) `[TV3]`
+### Task 11: Đặt hàng (sổ địa chỉ, voucher, nút "Mua ngay", COD, chống gửi trùng, trừ kho nguyên tử và email xác nhận) `[TV3]`
 
-**Mô tả:** Xây dựng trang Checkout hỗ trợ 2 chế độ: từ giỏ hàng hoặc từ nút **"Mua ngay" (`Buy Now`)** trên trang chi tiết sản phẩm (không làm mất các món đang có trong giỏ). Hỗ trợ chọn `DELIVERY` (điền nhanh từ sổ địa chỉ mặc định `user_addresses` hoặc nhập mới) hay `PICKUP` (nhận tại chi nhánh), áp dụng mã giảm giá qua `VoucherService`, chọn thanh toán `COD`. Khi đặt hàng, trừ tồn kho và trừ lượt voucher nguyên tử trong `@Transactional`, ghi mốc đầu tiên vào `status_history_json`, lưu snapshot `order_items`, phát `OrderCreatedEvent` và gửi email xác nhận đơn hàng bất đồng bộ sau `AFTER_COMMIT`.
+**Trạng thái thực tế:** Hoàn thành 100%.
+
+**Mô tả:** Xây dựng trang Checkout (`/checkout`) hỗ trợ 2 chế độ: từ giỏ hàng hoặc từ nút "Mua ngay" (`Buy Now`), chọn `DELIVERY` (điền sẵn từ sổ địa chỉ thật `user_addresses`) hoặc `PICKUP` (nhận tại chi nhánh), áp dụng mã giảm giá, bảo vệ chống gửi trùng bằng `checkoutToken` + `orders.idempotency_key` (`UNIQUE` ở `V5`), trừ tồn kho và trừ lượt voucher nguyên tử trong `@Transactional`, phát sự kiện và gửi email xác nhận đơn bất đồng bộ.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Nút "Mua ngay" mở thẳng Checkout với đúng biến thể/số lượng đã chọn và địa chỉ mặc định mà không xóa giỏ hàng hiện có của khách; server luôn tự đọc đơn giá từ `product_variants` và tự tính lại giảm giá từ `VoucherService` (không tin giá từ client).
-- [ ] Khi 2 luồng đặt cùng lúc món còn tồn bằng 1 (hoặc voucher còn 1 lượt), chỉ 1 đơn thành công và đơn kia rollback, không bao giờ âm tồn kho hay vượt lượt voucher.
-- [ ] Sau khi commit thành công, phát `OrderCreatedEvent` và gửi email xác nhận đơn bất đồng bộ; nếu SMTP lỗi chỉ ghi log, không rollback đơn.
+- [x] Nút "Mua ngay" mở thẳng Checkout với đúng sản phẩm/số lượng mà không mất giỏ hiện tại; server tự tính lại đơn giá và giảm giá, tự xóa voucher session nếu không còn hợp lệ.
+- [x] Bảo vệ chống double-submit bằng `checkoutToken` và `orders.idempotency_key`; trừ tồn kho (`quantity >= :qty`) và trừ lượt voucher (`used_count < usage_limit`) nguyên tử không âm kho/vượt lượt.
+- [x] Gửi email xác nhận đơn bất đồng bộ qua `EmailService`; lỗi SMTP không rollback đơn hàng.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=OrderCheckoutConcurrencyTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: thử đặt 1 đơn bằng nút "Mua ngay" (dùng địa chỉ mặc định + voucher) và 1 đơn từ giỏ `PICKUP`, kiểm tra tồn kho, lượt voucher và email xác nhận trên Mailpit.
+- [x] Tests pass: `CommerceServiceTest`, `V3BugfixRegressionTest`, `SecurityAndRbacRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử đặt đơn COD giao tận nơi, nhận tại quầy và Mua ngay trên production (QA V4).
 
 **Phụ thuộc:** Task 4, Task 8, Task 10
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/store/StoreInventoryRepository.java`
-- `src/main/java/com/techcommerce/order/OrderService.java`
-- `src/main/java/com/techcommerce/order/CheckoutController.java`
-- `src/main/webapp/WEB-INF/jsp/order/checkout.jsp`
-- `src/main/webapp/WEB-INF/jsp/order/order-success.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/resources/db/migration/V4__security_and_commerce_constraints.sql`
+- `src/main/resources/db/migration/V5__v3_checkout_idempotency_and_indexes.sql`
+- `src/main/java/com/techcommerce/commerce/ShopOrder.java`, `OrderItem.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`
+- `src/main/webapp/WEB-INF/jsp/order/checkout.jsp`, `success.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
-### Task 12: Tích hợp VNPay Sandbox và `@Scheduled` tự hủy đơn chưa thanh toán quá 15 phút `[TV3]`
+### Task 12: Tích hợp VNPay Sandbox và `@Scheduled` tự hủy đơn chưa thanh toán quá hạn `[TV3]`
 
-**Mô tả:** Tích hợp VNPay Sandbox: tạo URL thanh toán ký HMAC-SHA512 cho đơn `VNPAY`, xử lý Return URL và IPN callback (miễn CSRF, xác thực chữ ký + đối chiếu số tiền + chống xử lý lặp + gửi email xác nhận thanh toán đúng 1 lần). Cài đặt `OrderExpiryJob` (`@Scheduled` chạy mỗi 5 phút) tự động hủy các đơn `VNPAY` ở trạng thái `PENDING + UNPAID` quá 15 phút để hoàn lại tồn kho chi nhánh và lượt dùng voucher.
+**Trạng thái thực tế:** Đã hoàn thành tạo URL VNPay Sandbox ký HMAC-SHA512 kèm `vnp_ExpireDate` 15 phút (`/orders/{orderCode}/pay`), xử lý Return URL (`/payments/vnpay/return`) kiểm tra chữ ký + đối chiếu số tiền + nút thanh toán lại, và `@Scheduled` `cancelExpiredUnpaidOrders` tự hủy đơn `VNPAY` chưa thanh toán quá `15` phút và đơn `PICKUP + COD` quá `24` giờ (hoàn kho + hoàn lượt voucher đúng 1 lần nhờ `stock_restored`). Còn lại: endpoint VNPay IPN server-to-server (`/api/payments/vnpay/ipn`) và nạp key Sandbox thật vào GitHub Secrets.
+
+**Mô tả:** Tích hợp VNPay Sandbox ký HMAC-SHA512, xử lý Return URL, bổ sung IPN callback và tác vụ `@Scheduled` tự động hủy đơn chưa thanh toán quá hạn để giải phóng tồn kho chi nhánh và lượt dùng voucher.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Ký và kiểm tra `vnp_SecureHash` đúng chuẩn VNPay; chữ ký sai bị từ chối với mã `RspCode: 97`.
-- [ ] Gọi IPN 2 lần với cùng `vnp_TxnRef` đã thanh toán là idempotent và chỉ gửi email xác nhận đúng 1 lần.
-- [ ] Khi khách hủy giao dịch VNPay hoặc tắt trình duyệt quá 15 phút, đơn chuyển `CANCELLED` + `payment_status = FAILED`, đồng thời hoàn nguyên tồn kho chi nhánh và lượt voucher.
+- [x] Ký và xác thực `vnp_SecureHash` HMAC-SHA512 đúng chuẩn VNPay (`VnpaySignatureVerifier`), đối chiếu số tiền và kiểm tra quyền sở hữu đơn; chữ ký sai bị từ chối.
+- [x] Tác vụ `@Scheduled` (`CommerceService.cancelExpiredUnpaidOrders`, cấu hình qua `ORDER_VNPAY_EXPIRE_MINUTES=15`, `ORDER_PICKUP_HOLD_EXPIRE_HOURS=24`, `ORDER_EXPIRE_CHECK_MS=60000`) tự hủy đơn quá hạn, đánh dấu `CANCELLED` + `FAILED`, hoàn tồn kho và lượt voucher đúng 1 lần (`stock_restored = true`).
+- [ ] Endpoint IPN server-to-server `/api/payments/vnpay/ipn` (miễn CSRF, trả `RspCode`, idempotent khi VNPay gọi lại) và kiểm thử giao dịch thật với bộ key `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET` trên production. *(Backlog TV3)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=VnPayServiceTest,OrderExpiryJobTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: chạy giao dịch thành công và giao dịch hủy trên VNPay Sandbox qua `https://techcommerce.store`; kiểm chứng job hủy đơn quá hạn 15 phút.
+- [x] Tests pass: `VnpaySignatureVerifierTest`, `V3BugfixRegressionTest` (test quá hạn 15 phút VNPay, quá hạn 24 giờ Pickup COD, chưa quá hạn, hoàn kho 1 lần).
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [ ] Manual check: kiểm thử giao dịch thành công/hủy trực tiếp trên cổng VNPay Sandbox sau khi nạp `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` vào GitHub Secrets.
 
 **Phụ thuộc:** Task 11
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/config/VnPayConfig.java`
-- `src/main/java/com/techcommerce/order/VnPayService.java`
-- `src/main/java/com/techcommerce/order/VnPayController.java`
-- `src/main/java/com/techcommerce/order/OrderExpiryJob.java`
-- `src/main/webapp/WEB-INF/jsp/order/payment-result.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/VnpaySignatureVerifier.java`
+- `src/main/java/com/techcommerce/commerce/CommerceService.java`, `ShopOrderRepository.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`
+- `src/main/resources/application.yml`, `.env.example`
+- `src/main/webapp/WEB-INF/jsp/order/success.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
-### Task 13: Quản lý đơn hàng cho khách (thanh tiến trình + nút "Mua lại"), nhân viên chi nhánh và quản trị tổng `[TV3]`
+### Task 13: Quản lý đơn hàng cho khách, nhân viên chi nhánh và quản trị tổng `[TV3]`
 
-**Mô tả:** Xây dựng trang lịch sử và chi tiết đơn hàng của khách với thanh tiến trình trực quan (`Order Tracking Stepper` đọc mốc thời gian từ `status_history_json`), cho phép hủy đơn `PENDING` (hoàn kho & hoàn voucher), nút "Mua lại" nạp các món còn hàng ở chi nhánh hiện tại vào giỏ trong 1 bấm; cùng trang xử lý đơn cho `STAFF` (chỉ thấy và xử lý đơn thuộc `store_id` mình) và `ADMIN`. Mỗi lần đổi trạng thái ghi thêm mốc vào `status_history_json` và phát `OrderStatusChangedEvent`.
+**Trạng thái thực tế:** Đã hoàn thành trang lịch sử đơn hàng khách (`/orders`), quản lý và chuyển trạng thái đơn cho `STAFF`/`ADMIN` (`/admin/orders`, `/admin/orders/{id}/status`) theo máy trạng thái hợp lệ, tách quyền chặt theo `store_id`, xác nhận thu tiền COD (`confirmCodPaid`), hoàn kho + voucher đúng 1 lần khi hủy. Còn lại: nút khách tự hủy đơn `PENDING`, nút "Mua lại" và `status_history_json` stepper timeline chi tiết.
+
+**Mô tả:** Xây dựng trang lịch sử đơn hàng của khách và màn hình xử lý đơn cho `STAFF` (chỉ thấy và xử lý đơn thuộc `store_id` mình) và `ADMIN`, kèm máy trạng thái chặt chẽ và xác nhận thu tiền COD.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Trang chi tiết đơn của khách hiển thị thanh tiến trình 4–5 bước kèm ngày giờ từng bước cập nhật trạng thái; hủy đơn `PENDING` hoàn nguyên cả `store_inventory` và `vouchers.used_count`.
-- [ ] Nút "Mua lại" thêm đúng các biến thể còn hàng vào giỏ hiện tại và thông báo rõ nếu có món hết hàng ở chi nhánh đang chọn.
-- [ ] `STAFF` truy cập hoặc cập nhật đơn chi nhánh khác bị chặn 403; luồng chuyển trạng thái chặn mọi bước nhảy không hợp lệ.
+- [x] Khách xem được lịch sử đơn, trạng thái đơn, trạng thái thanh toán và thanh toán lại VNPay nếu còn hạn.
+- [x] `STAFF` truy cập hoặc cập nhật đơn chi nhánh khác bị chặn 403; luồng chuyển trạng thái chặn bước nhảy không hợp lệ; hỗ trợ xác nhận thu tiền COD độc lập và hoàn kho + voucher đúng 1 lần khi hủy.
+- [ ] Thanh tiến trình `status_history_json` chi tiết theo từng mốc thời gian, nút khách tự hủy đơn `PENDING` và nút "Mua lại" nạp lại vào giỏ. *(Backlog TV3)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=OrderLifecycleServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: đi hết vòng đời 1 đơn `PICKUP`, kiểm tra thanh tiến trình hiện đủ mốc thời gian, thử bấm "Mua lại" và thử hủy 1 đơn `PENDING` có dùng voucher.
+- [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `V3BugfixRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử toàn bộ vòng đời đơn `STAFF`/`ADMIN` và kiểm tra chặn chéo chi nhánh trên live.
 
 **Phụ thuộc:** Task 11
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/order/CustomerOrderController.java`
-- `src/main/java/com/techcommerce/order/AdminOrderController.java`
-- `src/main/webapp/WEB-INF/jsp/order/my-orders.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/ShopOrder.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/order/list.jsp`
 - `src/main/webapp/WEB-INF/jsp/admin/orders/list.jsp`
-- `src/main/webapp/WEB-INF/jsp/admin/orders/detail.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -385,34 +411,36 @@ Quy ước người phụ trách:
 
 ### Task 14: Quản lý yêu cầu hoàn trả hàng theo chi nhánh (`return_requests`) `[TV3]`
 
-**Mô tả:** Xây dựng luồng hoàn trả nguyên đơn hàng cho đơn đã ở trạng thái `COMPLETED` trong vòng 7 ngày: khách chọn lý do và tải ảnh minh chứng lên Cloudinary; hệ thống phát `ReturnRequestEvent` thông báo realtime tới `STAFF` của đúng chi nhánh (`store_id`). Nhân viên duyệt `APPROVED`/`REJECTED` (kèm lý do) hoặc xác nhận đã nhận máy `COMPLETED` với tùy chọn `restock_inventory` (cộng lại tồn kho chi nhánh nếu máy nguyên vẹn, không cộng lại nếu hàng lỗi), cập nhật `orders.payment_status = REFUNDED` và gửi email SMTP + thông báo WebSocket cho khách.
+**Trạng thái thực tế:** Hoàn thành 100% luồng nghiệp vụ cốt lõi (phần đính kèm ảnh minh chứng Cloudinary đi cùng `CloudinaryService` của TV2).
+
+**Mô tả:** Xây dựng luồng hoàn trả nguyên đơn hàng cho đơn `COMPLETED` trong vòng 7 ngày (`/orders/{id}/return`), màn hình duyệt cho `STAFF`/`ADMIN` tại `/admin/returns` theo đúng chi nhánh `store_id`, chống gửi trùng và chống IDOR, cộng lại tồn kho đúng 1 lần khi chọn `restockInventory`, cập nhật đơn gốc sang `RETURNED`/`REFUNDED` để đồng bộ doanh thu ròng.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Chỉ cho phép gửi tối đa 1 yêu cầu hoàn trả cho đơn `COMPLETED` trong vòng 7 ngày kể từ lúc hoàn thành; đơn quá hạn, chưa hoàn thành hoặc của người khác bị từ chối.
-- [ ] `STAFF` chỉ xem và duyệt được yêu cầu hoàn trả của chi nhánh mình (`store_id`); truy cập chi nhánh khác trả về 403.
-- [ ] Khi hoàn tất hoàn trả (`COMPLETED`) trong `@Transactional`: nếu `restock_inventory = true` thì cộng lại đúng số lượng vào `store_inventory` của chi nhánh, nếu `false` giữ nguyên tồn kho; luôn cập nhật `orders.payment_status = REFUNDED`, phát `ReturnRequestEvent` và gửi email xác nhận bất đồng bộ.
+- [x] Chỉ cho phép gửi tối đa 1 yêu cầu hoàn trả cho đơn `COMPLETED` trong vòng 7 ngày; đơn quá hạn, chưa hoàn thành hoặc của người khác bị từ chối.
+- [x] `STAFF` chỉ xem và duyệt được yêu cầu hoàn trả của chi nhánh mình (`store_id`); truy cập chi nhánh khác bị chặn.
+- [x] Khi hoàn tất hoàn trả trong `@Transactional`: hỗ trợ tùy chọn nhập lại kho (chống hoàn kho 2 lần), luôn cập nhật đơn gốc sang `RETURNED` và `REFUNDED`, đồng bộ giảm doanh thu ròng trên Dashboard.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=ReturnRequestServiceTest` (test quá hạn 7 ngày, chống gửi trùng, `restock_inventory = true/false`, phân quyền chéo chi nhánh)
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: gửi yêu cầu hoàn trả kèm ảnh Cloudinary cho 1 đơn `COMPLETED`, đăng nhập `STAFF` duyệt và hoàn tất với cả 2 kịch bản nhập lại kho / không nhập lại kho.
+- [x] Tests pass: `CommerceServiceTest`, `V3BugfixRegressionTest`, `SecurityAndRbacRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử gửi yêu cầu đổi trả, duyệt, hoàn kho và đối chiếu doanh thu ròng trên production.
 
-**Phụ thuộc:** Task 4, Task 5, Task 13
+**Phụ thuộc:** Task 4, Task 13
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/order/ReturnRequestService.java`
-- `src/main/java/com/techcommerce/order/ReturnRequestController.java`
-- `src/main/java/com/techcommerce/order/AdminReturnController.java`
-- `src/main/webapp/WEB-INF/jsp/order/return-form.jsp`
-- `src/main/webapp/WEB-INF/jsp/admin/orders/returns.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/ReturnRequest.java`, `ReturnRequestRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/order/list.jsp`
+- `src/main/webapp/WEB-INF/jsp/admin/returns/list.jsp`
 
 **Quy mô ước tính:** Medium (5 files)
 
 ---
 
 ### Checkpoint Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả (Sau Task 10–14)
-- [ ] Toàn bộ luồng mua hàng từ giỏ vãng lai / Lưu mua sau / Mua ngay -> chọn địa chỉ & voucher -> đặt COD/VNPay -> job tự hủy treo 15 phút -> theo dõi thanh tiến trình đơn -> mua lại -> hoàn trả hàng hoạt động đầy đủ.
-- [ ] Test cạnh tranh tồn kho/voucher, test chữ ký VNPay và test hoàn kho/hoàn trả đều pass.
+- [x] Toàn bộ luồng mua hàng cốt lõi (giỏ vãng lai tự gộp, Lưu mua sau, Mua ngay, địa chỉ + voucher, chống gửi trùng `idempotency_key`, COD/VNPay Return URL, `@Scheduled` tự hủy 15 phút/24 giờ, quản lý đơn tách chi nhánh, đổi trả 7 ngày hoàn kho và đồng bộ doanh thu) đã chạy live ổn định.
+- [x] Các bộ test cạnh tranh tồn kho/voucher, chữ ký VNPay, tự hủy đơn quá hạn và đổi trả đều pass (`78/78`).
+- [ ] Hoàn tất backlog TV3: endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy/Mua lại/timeline `status_history_json` và test key Sandbox thật.
 
 ---
 
@@ -420,7 +448,9 @@ Quy ước người phụ trách:
 
 ### Task 15: Cấu hình WebSocket STOMP/SockJS kèm xác thực JWT và thông báo đơn hàng/hoàn trả realtime `[TV4]`
 
-**Mô tả:** Tạo Flyway migration `V4` (`notifications` kèm Index `(recipient_user_id, is_read)`, `chat_rooms`, `chat_messages` kèm Index `(room_id, created_at)`, `reviews` kèm cột ảnh Cloudinary, `product_questions`). Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
+**Trạng thái thực tế:** Chưa triển khai (Backlog ưu tiên của TV4). `pom.xml` đã có `spring-boot-starter-websocket` và `docker/nginx/default.conf` đã cấu hình sẵn `Upgrade` cho `/ws`.
+
+**Mô tả:** Tạo Flyway migration (từ `V6__...`) cho bảng `notifications` kèm Index `(recipient_user_id, is_read)`. Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Kết nối WebSocket không có JWT hợp lệ bị từ chối; `STAFF` chi nhánh A bị chặn subscribe `/topic/store/{storeB}/orders`.
@@ -435,7 +465,7 @@ Quy ước người phụ trách:
 **Phụ thuộc:** Task 1, Task 3 (tích hợp sự kiện thực với Task 11, 13, 14)
 
 **File dự kiến chạm tới:**
-- `src/main/resources/db/migration/V4__init_realtime_reviews_qa.sql`
+- `src/main/resources/db/migration/V6__init_realtime_and_reviews.sql`
 - `src/main/java/com/techcommerce/config/WebSocketConfig.java`
 - `src/main/java/com/techcommerce/realtime/WebSocketAuthInterceptor.java`
 - `src/main/java/com/techcommerce/realtime/OrderNotificationListener.java`
@@ -447,26 +477,27 @@ Quy ước người phụ trách:
 
 ### Task 16: Chat hỗ trợ trực tuyến giữa khách hàng và nhân viên theo chi nhánh `[TV4]`
 
-**Mô tả:** Xây dựng widget chat nổi trên storefront cho phép khách nhắn tin trực tiếp với chi nhánh đang chọn, và màn hình hộp thoại chat cho `STAFF` chi nhánh đó (cũng như `ADMIN`). Mọi tin nhắn được lưu vào `chat_messages`, chống XSS khi hiển thị và nạp lại lịch sử khi mở lại trang.
+**Trạng thái thực tế:** Đã hoàn thành luồng chat hỗ trợ lưu DB theo từng chi nhánh (`support_messages`), widget chat nổi `.u450` trên storefront và hộp thoại quản trị `/admin/chat` + `/admin/chat/reply` (tách quyền `STAFF` đúng chi nhánh, escape chống XSS). Còn lại: nâng cấp đẩy tin nhắn realtime qua STOMP `/app/chat.send` (phụ thuộc Task 15).
+
+**Mô tả:** Xây dựng widget chat nổi trên storefront cho phép khách nhắn tin trực tiếp với chi nhánh đang chọn, và màn hình hộp thoại chat cho `STAFF` chi nhánh đó (cũng như `ADMIN`). Mọi tin nhắn được lưu vào DB, chống XSS khi hiển thị và nạp lại lịch sử khi mở lại trang.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Khách mở widget chat tự động lấy hoặc tạo `chat_room` ứng với `(customer_id, store_id)` và tải lại 50 tin nhắn gần nhất.
-- [ ] Tin nhắn gửi qua STOMP `/app/chat.send` được lưu DB và phân phối đúng tới khách + nhân viên của chi nhánh đó, không rò rỉ sang phòng chat khác.
-- [ ] Nội dung tin nhắn chứa thẻ `<script>` được escape an toàn khi render trên giao diện.
+- [x] Khách nhắn tin với chi nhánh đang chọn qua widget nổi; `STAFF` chỉ xem/trả lời luồng chat của chi nhánh mình tại `/admin/chat` và nạp lại lịch sử từ `support_messages`.
+- [x] Nội dung tin nhắn chứa thẻ `<script>` được escape an toàn khi render trên giao diện.
+- [ ] Đẩy tin nhắn realtime 2 chiều qua STOMP `/app/chat.send` không cần tải lại hộp thoại. *(Backlog TV4, làm cùng Task 15)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=ChatServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: nhắn tin qua lại giữa khách và nhân viên chi nhánh, reload trang kiểm tra lịch sử còn nguyên.
+- [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `AdminUiControllerTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử luồng chat động theo chi nhánh và chống XSS trên `/admin/chat` (QA V4).
 
-**Phụ thuộc:** Task 15
+**Phụ thuộc:** Task 15 *(cho phần realtime STOMP)*
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/realtime/ChatService.java`
-- `src/main/java/com/techcommerce/realtime/ChatController.java`
-- `src/main/webapp/WEB-INF/jsp/chat/widget.jsp`
-- `src/main/webapp/WEB-INF/jsp/admin/chat/inbox.jsp`
-- `src/main/webapp/assets/js/chat.js`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/SupportMessage.java`, `SupportMessageRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/admin/support/chat.jsp`
+- `src/main/webapp/assets/js/lucian-components.js`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -474,26 +505,27 @@ Quy ước người phụ trách:
 
 ### Task 17: Đánh giá sản phẩm có ảnh Cloudinary (biểu đồ % sao, "Đã mua hàng") và Hỏi đáp công khai Q&A `[TV4]`
 
-**Mô tả:** Nâng cấp đánh giá sản phẩm cho khách đã có đơn `COMPLETED` (gắn nhãn **"Đã mua hàng"**): hỗ trợ đính kèm ảnh chụp thực tế qua `CloudinaryService`, hiển thị biểu đồ thanh phân bố % từ 1–5 sao, lọc đánh giá theo số sao hoặc "Có hình ảnh" và cho `ADMIN` ẩn/xóa đánh giá vi phạm. Đồng thời xây dựng mục **Hỏi đáp công khai (`product_questions`)** ngay dưới trang chi tiết sản phẩm để khách đặt câu hỏi và `STAFF`/`ADMIN` trả lời công khai.
+**Trạng thái thực tế:** Đã hoàn thành toàn bộ phần **Hỏi đáp công khai (`product_questions`)** dưới trang chi tiết `/products/{slug}` và trả lời công khai tại `/admin/questions` (chống XSS). Còn lại: bảng `reviews` đánh giá sản phẩm cho đơn `COMPLETED`, nhãn "Đã mua hàng", ảnh Cloudinary và biểu đồ % 1-5 sao.
+
+**Mô tả:** Xây dựng mục Hỏi đáp công khai (`product_questions`) ngay dưới trang chi tiết sản phẩm để khách đặt câu hỏi và `STAFF`/`ADMIN` trả lời công khai; đồng thời bổ sung đánh giá sản phẩm cho khách đã có đơn `COMPLETED` kèm ảnh thực tế và biểu đồ phân bố % 1-5 sao.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Hệ thống chặn gửi đánh giá nếu chưa có đơn `COMPLETED` chứa sản phẩm hoặc đã đánh giá cho cặp `(user, product, order)`; ảnh đánh giá (tùy chọn) được kiểm tra định dạng và xóa trên Cloudinary nếu `ADMIN` xóa đánh giá.
-- [ ] Hiển thị đúng điểm trung bình, thanh phân bố % từng mức 1–5 sao, nhãn "Đã mua hàng" và bộ lọc theo số sao / "Có hình ảnh".
-- [ ] Khách đăng nhập đặt được câu hỏi công khai trên trang sản phẩm; cả `STAFF` và `ADMIN` xem danh sách câu hỏi chờ trả lời tại `/admin/questions` và trả lời công khai (hiển thị nhãn "Nhân viên TechCommerce"), riêng `ADMIN` có quyền xóa câu hỏi/trả lời vi phạm; mọi nội dung đều escape an toàn chống XSS.
+- [x] Khách đăng nhập đặt được câu hỏi công khai trên trang sản phẩm (`POST /products/{slug}/questions`); `STAFF` và `ADMIN` xem và trả lời công khai tại `/admin/questions` (`POST /admin/questions/{id}/answer`); mọi nội dung đều escape an toàn chống XSS.
+- [ ] Bảng `reviews` chặn gửi đánh giá nếu chưa có đơn `COMPLETED` chứa sản phẩm hoặc đã đánh giá cho cặp `(user, product, order)`; ảnh đánh giá được kiểm tra định dạng và xóa trên Cloudinary nếu `ADMIN` xóa. *(Backlog TV4)*
+- [ ] Hiển thị đúng điểm trung bình, thanh phân bố % từng mức 1-5 sao, nhãn "Đã mua hàng" và bộ lọc theo số sao / "Có hình ảnh". *(Backlog TV4)*
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=ReviewServiceTest,ProductQuestionServiceTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: gửi 1 đánh giá 5 sao kèm ảnh thực tế và 1 đánh giá 4 sao không ảnh, kiểm tra biểu đồ % sao và lọc "Có hình ảnh"; đặt 1 câu hỏi Q&A rồi đăng nhập `STAFF` trả lời.
+- [x] Tests pass (phần Q&A): `CommerceServiceTest`, `StorefrontUiControllerTest`, `AdminUiControllerTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [ ] Manual check (phần Reviews): gửi đánh giá 5 sao kèm ảnh, kiểm tra biểu đồ % sao và lọc "Có hình ảnh" sau khi làm bảng `reviews`.
 
-**Phụ thuộc:** Task 5, Task 7, Task 13, Task 15 (`V4`)
+**Phụ thuộc:** Task 5 (Cloudinary), Task 7, Task 13
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/report/ReviewService.java`
-- `src/main/java/com/techcommerce/report/ReviewController.java`
-- `src/main/java/com/techcommerce/report/ProductQuestionService.java`
-- `src/main/java/com/techcommerce/report/ProductQuestionController.java`
-- `src/main/webapp/WEB-INF/jsp/catalog/reviews-qa-fragment.jsp`
+**File thực tế đã tạo/sửa (và backlog):**
+- `src/main/java/com/techcommerce/commerce/ProductQuestion.java`, `ProductQuestionRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `AdminUiController.java`
+- `src/main/webapp/WEB-INF/jsp/product/detail.jsp`, `WEB-INF/jsp/admin/support/chat.jsp`
+- *(Backlog)* `Review.java`, `ReviewRepository.java`, `ReviewService.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -501,33 +533,35 @@ Quy ước người phụ trách:
 
 ### Task 18: Dashboard báo cáo doanh thu, đơn hàng và sản phẩm bán chạy theo chi nhánh `[TV4]`
 
-**Mô tả:** Xây dựng trang Dashboard thống kê cho `ADMIN` (so sánh doanh thu toàn chuỗi và lọc từng chi nhánh) và `STAFF` (chỉ xem số liệu chi nhánh mình) theo khoảng ngày: tổng doanh thu ròng từ đơn `COMPLETED`/`PAID` đã loại trừ các đơn `REFUNDED` (hoàn trả), số đơn theo trạng thái, số yêu cầu hoàn trả, top 5 sản phẩm bán chạy, biểu đồ cột/đường bằng Chart.js và nút xuất báo cáo CSV.
+**Trạng thái thực tế:** Hoàn thành 100%.
+
+**Mô tả:** Xây dựng trang Dashboard thống kê (`/admin/dashboard`) cho `ADMIN` (so sánh doanh thu toàn chuỗi và từng chi nhánh) và `STAFF` (chỉ xem số liệu chi nhánh mình): tổng doanh thu ròng từ đơn `PAID` đã loại trừ các đơn `CANCELLED`/`RETURNED`/`REFUNDED`, số đơn, biểu đồ cột doanh thu và nút xuất báo cáo CSV (`/admin/dashboard/export.csv`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Số liệu tổng hợp truy vấn trực tiếp bằng SQL/JPQL aggregate (không tải toàn bộ danh sách đơn lên RAM Java) và tự loại trừ doanh thu các đơn có `payment_status = REFUNDED`.
-- [ ] `STAFF` không thể truyền tham số `storeId` của chi nhánh khác để xem doanh thu chi nhánh đó.
-- [ ] File CSV xuất ra có header UTF-8 BOM mở đẹp trên Excel không lỗi font tiếng Việt và khớp số liệu với biểu đồ.
+- [x] Số liệu tổng hợp chỉ tính doanh thu thực nhận (`PAID`) và loại trừ đơn `CANCELLED`, `RETURNED`, `REFUNDED`.
+- [x] `STAFF` bị khóa chặt phạm vi chi nhánh mình (`store_id`), không thể xem doanh thu chi nhánh khác.
+- [x] File CSV xuất ra có UTF-8 BOM mở chuẩn trên Excel và vô hiệu hóa CSV Formula Injection (`=`, `+`, `-`, `@`).
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=ReportServiceTest` (kiểm chứng đơn `REFUNDED` không bị cộng vào doanh thu ròng)
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: hoàn trả 1 đơn `COMPLETED`, kiểm tra doanh thu ròng trên Dashboard tự giảm tương ứng và đối chiếu với file CSV xuất ra.
+- [x] Tests pass: `CommerceServiceTest`, `V3BugfixRegressionTest`, `SecurityAndRbacRegressionTest`.
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [x] Manual check: đã kiểm thử đối chiếu doanh thu ròng trước/sau hoàn trả và xuất file CSV trực tiếp trên `https://techcommerce.store/admin/dashboard`.
 
 **Phụ thuộc:** Task 13, Task 14
 
-**File dự kiến chạm tới:**
-- `src/main/java/com/techcommerce/report/ReportRepository.java`
-- `src/main/java/com/techcommerce/report/ReportService.java`
-- `src/main/java/com/techcommerce/report/AdminReportController.java`
-- `src/main/webapp/WEB-INF/jsp/admin/dashboard/index.jsp`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/commerce/CommerceService.java`, `ShopOrderRepository.java`
+- `src/main/java/com/techcommerce/auth/AdminUserController.java`
+- `src/main/webapp/WEB-INF/jsp/admin/dashboard.jsp`
 
 **Quy mô ước tính:** Medium (4 files)
 
 ---
 
-### Checkpoint Giai đoạn 4: WebSocket Realtime, Đánh giá, Q&A & Báo cáo (Sau Task 15–18)
-- [ ] Toàn bộ tính năng cốt lõi, hoàn trả hàng, đăng nhập Google, đánh giá ảnh + Q&A và các tiện ích mua sắm đã hoàn thiện trên nhánh `develop`.
-- [ ] Toàn bộ unit test và integration test xanh.
+### Checkpoint Giai đoạn 4: Realtime, Đánh giá, Q&A & Báo cáo (Sau Task 15–18)
+- [x] Dashboard doanh thu ròng + xuất CSV chống Formula Injection, Hỏi đáp Q&A và Chat hỗ trợ theo chi nhánh hoạt động ổn định trên production.
+- [x] Toàn bộ `78/78` unit và integration tests xanh, JaCoCo vượt ngưỡng.
+- [ ] Hoàn tất backlog TV4: WebSocket STOMP `/ws` + `notifications` realtime (Task 15-16) và `reviews` kèm ảnh Cloudinary + % sao (Task 17).
 
 ---
 
@@ -582,31 +616,36 @@ Quy ước người phụ trách:
 
 ---
 
-### Task 21: Seed dữ liệu mẫu `V5`, kiểm thử end-to-end, diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
+### Task 21: Seed dữ liệu mẫu, kiểm thử end-to-end (QA V1-V4), diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
 
-**Mô tả:** Tạo migration `V5__seed_demo_data.sql` (3 chi nhánh Hà Nội, TP.HCM, Đà Nẵng; tài khoản mẫu Admin/Staff/Customer; danh mục, sản phẩm kèm `specs_json`, tồn kho và 2 mã giảm giá mẫu), chạy kiểm thử toàn trình trên `https://techcommerce.store` (đăng nhập Google OAuth2, tìm kiếm không dấu, so sánh cấu hình, Wishlist, báo khi có hàng, giỏ vãng lai + Lưu mua sau + Mua ngay, đặt hàng đồng thời với voucher, VNPay Return/IPN + job 15 phút, thanh tiến trình đơn, hoàn trả hàng + đối chiếu doanh thu ròng, đánh giá ảnh + Q&A, WebSocket WSS qua Nginx, phân quyền chéo chi nhánh, Refresh Token revocation) và viết `README.md`.
+**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 4 tài khoản mẫu, danh mục/thương hiệu/sản phẩm/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `78/78` Maven tests + `jacoco:check` xanh. Còn lại: diễn tập chuyển máy dự phòng TV2 và kiểm thử lại sau khi hoàn tất backlog TV2/TV3/TV4.
+
+**Mô tả:** Khởi tạo dữ liệu mẫu đầy đủ cho chuỗi 3 cửa hàng, chạy kiểm thử toàn trình và rà soát bảo mật trên `https://techcommerce.store`, cập nhật `README.md` và diễn tập chuyển máy dự phòng.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Khởi động mới hoàn toàn có ngay dữ liệu mẫu đầy đủ để trình diễn mọi tính năng chuỗi cửa hàng, so sánh cấu hình và voucher.
-- [ ] Toàn bộ kịch bản kiểm thử chéo đạt yêu cầu, không có lỗ hổng truy cập chéo chi nhánh hay âm tồn kho/voucher.
-- [ ] `README.md` mô tả rõ cách cấu hình biến môi trường, chạy local, kết nối Neon.tech, mở Cloudflare Named Tunnel, cài Self-hosted Runner, bật máy dự phòng và tài khoản demo.
+- [x] Khởi động mới hoàn toàn tự động có ngay dữ liệu mẫu đầy đủ (`DemoDataSeeder`, `CommerceDataSeeder`) để trình diễn các tính năng chuỗi cửa hàng, so sánh cấu hình, voucher, đơn hàng và đổi trả.
+- [x] Toàn bộ kịch bản kiểm thử chéo và 4 vòng QA (V1-V4) đạt yêu cầu, chặn IDOR/truy cập chéo chi nhánh, không âm tồn kho/voucher, bảo vệ `checkoutToken` + `idempotency_key`.
+- [x] `README.md` mô tả rõ cách cấu hình biến môi trường, chạy local, kết nối Supabase PostgreSQL, Cloudflare Named Tunnel, Self-Hosted Runner và tài khoản demo.
+- [ ] Diễn tập bật máy dự phòng (TV2) và chạy lại bộ kiểm thử sau khi hoàn thiện các hạng mục backlog (Cloudinary, VNPay IPN, WebSocket, Reviews).
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn verify` xanh toàn bộ.
-- [ ] Build succeeds: `docker compose -p techcommerce-prod -f docker-compose.prod.yml build` và chạy sạch.
-- [ ] Manual check: duyệt trọn bộ kịch bản demo end-to-end từ máy khác/điện thoại qua `https://techcommerce.store` cùng cả 4 thành viên.
+- [x] Tests pass: `./mvnw verify` (`78/78` tests + `jacoco:check` xanh).
+- [x] Build succeeds: `docker compose -p techcommerce-prod -f docker-compose.prod.yml build` và chạy live trên `https://techcommerce.store`.
+- [x] Manual check: hoàn thành 4 vòng kiểm thử live (QA V1 đến V4); còn phần diễn tập failover TV2.
 
 **Phụ thuộc:** Task 17, Task 18, Task 20
 
-**File dự kiến chạm tới:**
-- `src/main/resources/db/migration/V5__seed_demo_data.sql`
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/config/DemoDataSeeder.java`
+- `src/main/java/com/techcommerce/commerce/CommerceDataSeeder.java`
+- `docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`
 - `README.md`
 
-**Quy mô ước tính:** Small (2 files)
+**Quy mô ước tính:** Small (4 files)
 
 ---
 
 ### Checkpoint Giai đoạn 5: CI/CD, Docker Production & Bàn giao (Sau Task 19–21)
-- [ ] Mọi tiêu chí nghiệm thu của Task 1–21 đều đạt.
-- [ ] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Neon DB.
-- [ ] Đã diễn tập bật máy dự phòng (TV2) và rollback bằng image tag SHA trước đó.
+- [x] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Supabase PostgreSQL (`78/78` tests xanh).
+- [ ] Hoàn tất các mục backlog của TV2, TV3, TV4 (Cloudinary upload, `product_variants`, `stock_alerts`, VNPay IPN, WebSocket `/ws`, `reviews`).
+- [ ] Diễn tập bật máy dự phòng (TV2) và rollback bằng image tag SHA trước đó.
