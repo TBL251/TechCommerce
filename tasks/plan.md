@@ -1,23 +1,29 @@
 # Kế hoạch triển khai: Website bán hàng TechCommerce (mô hình chuỗi cửa hàng)
 
-## Tổng quan
+## Tổng quan và trạng thái hiện tại (cập nhật 07/12/2026)
 
-TechCommerce là hệ thống thương mại điện tử bán thiết bị công nghệ vận hành theo mô hình chuỗi cửa hàng. Khách hàng chọn chi nhánh để xem tồn kho thực tế, dự kiến thời gian giao/nhận và cảnh báo sắp hết hàng; tìm kiếm sản phẩm tiếng Việt không dấu kèm gợi ý nhanh; so sánh cấu hình 2–3 máy cạnh nhau; xem lại sản phẩm vừa xem; lưu danh sách yêu thích, đăng ký báo khi có hàng lại và chuyển nhanh sang chi nhánh còn hàng. Người mua có thể thêm giỏ từ lúc chưa đăng nhập, lưu món để mua sau, bấm "Mua ngay", đăng nhập nhanh bằng Google hoặc email, chọn sổ địa chỉ, áp dụng mã giảm giá theo chuỗi/chi nhánh, thanh toán COD hoặc VNPay sandbox, theo dõi thanh tiến trình đơn hàng kèm thông báo realtime, nhắn tin trực tiếp với chi nhánh, xem/gửi đánh giá kèm ảnh thực tế + hỏi đáp Q&A và gửi yêu cầu hoàn trả trong 7 ngày. Hệ thống tuân thủ chặt bộ công nghệ: Spring Boot 3, JSP/JSTL, SiteMesh 3, Bootstrap 5, Spring Data JPA, PostgreSQL 16, JWT (Access + Refresh Token), WebSocket, Cloudinary, đóng gói Docker, CI/CD GitHub Actions (Self-hosted Runner trên máy TV1) và public qua Cloudflare Named Tunnel gắn tên miền cố định `https://techcommerce.store`. Kế hoạch triển khai chia thành 5 giai đoạn cho nhóm 4 thành viên.
+TechCommerce là hệ thống thương mại điện tử bán thiết bị công nghệ vận hành theo mô hình chuỗi cửa hàng (`HN-01`, `HCM-01`, `DN-01`), hiện đã triển khai live tại `https://techcommerce.store` ở commit `6ce0aac`.
 
-## Ngăn xếp công nghệ đã chốt (giữ nguyên ràng buộc)
+Trạng thái thực tế sau 4 vòng kiểm thử QA (`FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`):
+- Cơ sở dữ liệu chạy trên **Supabase PostgreSQL 17** (Docker PostgreSQL 16 khi dev local) với **5 bản Flyway migration (`V1` đến `V5`)** và **17 bảng nghiệp vụ**.
+- Bộ kiểm thử tự động đạt **78/78 tests xanh** trên **21 lớp test**, ngưỡng JaCoCo vượt chuẩn (`82%+` line, `60%+` branch), tích hợp CI/CD GitHub Actions (GHCR + Self-Hosted Runner trên Windows) và Cloudflare Named Tunnel.
+- Các phân hệ lõi đã hoạt động end-to-end: xác thực JWT HttpOnly + `token_version` + Google OAuth2 + OTP email 6 số, chọn chi nhánh đồng bộ tồn kho, danh mục/sản phẩm/tồn kho/voucher, tìm kiếm + gợi ý nhanh `/api/products/suggest`, so sánh 4 máy + yêu thích, giỏ hàng vãng lai tự gộp + Lưu mua sau + Mua ngay, Checkout có `checkoutToken` và `idempotency_key`, VNPay Sandbox Return URL + `@Scheduled` tự hủy đơn quá hạn (`15` phút với `VNPAY`, `24` giờ với `PICKUP + COD`), quản lý đơn hàng + đổi trả 7 ngày, chat hỗ trợ theo chi nhánh, hỏi đáp Q&A, Dashboard doanh thu ròng + xuất CSV chống Formula Injection, cùng cơ chế thao tác mềm không tải lại trang (`initSoftActions()`).
+- Các hạng mục nâng cao còn lại (backlog giai đoạn hoàn thiện): upload ảnh thật qua Cloudinary SDK (`CloudinaryService`), bảng biến thể `product_variants` JSONB và `stock_alerts` tự gửi mail, endpoint VNPay IPN server-to-server (`/api/payments/vnpay/ipn`), nút khách tự hủy đơn / "Mua lại" / timeline `status_history_json`, tầng WebSocket STOMP/SockJS realtime (`/ws` + bảng `notifications`), và bảng đánh giá có ảnh (`reviews`).
 
-| Thành phần | Phiên bản / Thư viện đề xuất | Vai trò |
+## Ngăn xếp công nghệ thực tế (giữ nguyên ràng buộc)
+
+| Thành phần | Phiên bản / Thư viện đang dùng | Vai trò |
 |---|---|---|
-| Runtime & Build | Java 17 (LTS), Maven 3.9+, packaging `war` | Biên dịch và đóng gói executable WAR chạy được JSP trong Docker |
-| Backend Framework | Spring Boot 3.3.x (Web, Data JPA, Security, OAuth2 Client, Validation, WebSocket, Mail, Scheduling) | Nghiệp vụ, bảo mật, đăng nhập Google, CSDL, realtime, email SMTP và tác vụ định kỳ tự hủy đơn treo |
-| View & Layout | JSP, Jakarta JSTL 3.0 (`jakarta.servlet.jsp.jstl`), `tomcat-embed-jasper`, SiteMesh `3.2.2` | Render giao diện phía server và ghép layout chung |
-| Frontend UI | Bootstrap 5.3, Bootstrap Icons, Chart.js, SockJS + STOMP.js | Giao diện responsive cho storefront, trang quản trị, biểu đồ và WebSocket client |
-| Cơ sở dữ liệu | PostgreSQL 16 (`unaccent` + `JSONB`, Docker local khi dev; Neon.tech miễn phí cho demo chung) + Flyway | Lưu trữ quan hệ, tìm kiếm không dấu, dùng chung dữ liệu khi bật máy dự phòng |
-| Xác thực | Spring Security 6 + `jjwt` 0.12.x + Google OAuth2 | Access Token ngắn hạn + Refresh Token lưu bản băm trong PostgreSQL (HttpOnly Cookie + Bearer), hỗ trợ đăng nhập nhanh bằng Google |
-| Lưu trữ ảnh | Cloudinary Java SDK (`cloudinary-http44`) | Upload, tối ưu kích thước và xóa ảnh sản phẩm, chi nhánh, đánh giá, minh chứng hoàn trả |
-| Email SMTP | Spring Mail (`JavaMailSender`) + `@Async` | Gửi email quên mật khẩu, xác nhận đơn hàng, thông báo có hàng lại và kết quả hoàn trả bất đồng bộ |
-| Thanh toán | COD + VNPay Sandbox (HMAC-SHA512) | Thanh toán khi nhận hàng và thanh toán trực tuyến kiểm thử |
-| Đóng gói, Public & CI/CD | Docker (multi-stage), Docker Compose, Nginx, Cloudflare Named Tunnel (`cloudflared` + tên miền cố định), GitHub Actions + Self-hosted Runner, GHCR | Kiểm thử tự động, build/push image, deploy container trên máy cá nhân và mở public HTTPS/WSS cố định |
+| Runtime & Build | Java 17/21 (LTS), Maven Wrapper, packaging `war` | Biên dịch và đóng gói executable WAR chạy được JSP trong Docker |
+| Backend Framework | Spring Boot `3.3.5` (Web, Data JPA, Security, OAuth2 Client, Validation, Mail, Scheduling, Caching, WebSocket starter) | Nghiệp vụ, bảo mật, đăng nhập Google, CSDL, email SMTP bất đồng bộ và tác vụ định kỳ tự hủy đơn treo |
+| View & Layout | JSP, Jakarta JSTL 3.0 (`jakarta.servlet.jsp.jstl`), `tomcat-embed-jasper`, SiteMesh `3.2.2` | Render giao diện phía server và ghép 3 layout `web.jsp`, `admin.jsp`, `auth.jsp` |
+| Frontend UI | Tailwind static build (`tailwind.min.css`), Bootstrap Icons, Lucian UI components (`lucian-components.js`), Dark/Light mode WCAG 2.2 AA | Giao diện responsive, thao tác mềm không reload trang (`initSoftActions`), biểu đồ báo cáo doanh thu |
+| Cơ sở dữ liệu | PostgreSQL 17 (Supabase Prod) / PostgreSQL 16 (Docker Local) / H2 (Test) + Flyway `V1`..`V5` | Lưu trữ quan hệ 17 bảng nghiệp vụ, quản lý migration tự động |
+| Xác thực | Spring Security 6 + `jjwt 0.12.6` + Google OAuth2 + OTP Email | Access Token + Refresh Token lưu bản băm trong PostgreSQL (HttpOnly Cookie) + `token_version` thu hồi tức thì |
+| Ảnh & Tài nguyên | URL ảnh sản phẩm có kiểm tra allowlist an toàn (Cloudinary SDK upload thật nằm ở backlog TV2) | Hiển thị ảnh tối ưu nhẹ băng thông, chặn URL không hợp lệ |
+| Email SMTP | Spring Mail (`JavaMailSender`) + `@Async` (`EmailService`, `EmailTemplate`) | Gửi email OTP đăng ký, quên mật khẩu, xác nhận đơn hàng bất đồng bộ |
+| Thanh toán | COD + VNPay Sandbox (HMAC-SHA512 Return URL, `vnp_ExpireDate` 15 phút, `@Scheduled` tự hủy đơn quá hạn) | Thanh toán khi nhận hàng, thanh toán trực tuyến và tự hoàn kho/voucher khi quá hạn |
+| Đóng gói, Public & CI/CD | Docker (multi-stage non-root), Docker Compose, Nginx (gzip + rate-limit + cache), Cloudflare Named Tunnel (`https://techcommerce.store`), GitHub Actions + Self-hosted Runner, GHCR | Chạy 78 tests + JaCoCo, build/push image, deploy tự động |
 
 ## Kiến trúc hệ thống
 
@@ -143,14 +149,23 @@ erDiagram
 10. Tiêu chuẩn bảo mật xuyên suốt (thuần stack): bật HTTP Security Headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`) qua Spring Security/Nginx; chống IDOR bằng điều kiện `user_id`/`store_id` trực tiếp trong Repository; mọi dữ liệu người dùng trên JSP xuất qua `<c:out>`; kiểm tra nội dung ảnh thực tế bằng `ImageIO.read()` trong `CloudinaryService`; Checkout luôn tính lại đơn giá từ `product_variants` và giảm giá từ `VoucherService` ở phía server; cấu hình `limit_req_zone` trong `nginx/default.conf` chống spam `/auth/forgot-password`, đăng ký và gửi Q&A/chat.
 11. Tiêu chuẩn hiệu năng và chống giật lag (không thêm hạ tầng ngoài): chọn region **Singapore (`ap-southeast-1`)** trên Neon.tech; đặt `spring.jpa.open-in-view=false`; tạo đầy đủ Index PostgreSQL trong `V1`–`V4` và dùng `@EntityGraph`/`JOIN FETCH`/DTO projection triệt tiêu lỗi N+1; bật `@EnableCaching` (Spring Cache in-memory có sẵn) cho `stores`, `categories`, `brands` kèm `@CacheEvict` khi quản trị chỉnh sửa; dùng URL transform Cloudinary (`f_auto,q_auto,w_600,c_limit` cho danh sách, `w_1200` cho chi tiết) + `loading="lazy"`; bật `gzip on` và `Cache-Control` cho `/assets/**` trên Nginx; bắt buộc phân trang `Pageable`, debounce 300ms cho autocomplete và giới hạn JVM `-Xms256m -Xmx512m` trong `Dockerfile`.
 
-## Phân chia công việc cho 4 thành viên
+## Phân chia công việc và tiến độ thực tế cho 4 thành viên (cập nhật 07/12/2026)
 
-| Thành viên | Vai trò chính | Package & Thư mục sở hữu | Nghiệp vụ phụ trách |
-|---|---|---|---|
-| TV1 | Tech Lead, Auth, Layout & DevOps | `config/` (Security, SiteMesh), `auth/`, `common/` (Events, EmailService), `decorators/`, `docker/`, `.github/` | Khởi tạo dự án, SiteMesh decorators + Bootstrap 5 khung giao diện, Spring Security + JWT (Access/Refresh Token, Google OAuth2, khóa tạm sai mật khẩu, CSRF), đăng ký/đăng nhập/quên mật khẩu (SMTP)/hồ sơ + sổ địa chỉ/quản lý nhân viên, `EmailService` dùng chung, Dockerfile, Docker Compose, Nginx + Cloudflare Named Tunnel, GitHub Actions CI + CD (Self-hosted Runner) |
-| TV2 | Chuỗi cửa hàng, Catalog, Tồn kho, Voucher & Tiện ích chọn mua | `store/`, `catalog/`, `config/CloudinaryConfig`, `jsp/store/`, `jsp/catalog/`, `jsp/admin/catalog/` | `CloudinaryService` dùng chung, CRUD chi nhánh + chọn chi nhánh (cookie), CRUD danh mục/thương hiệu/sản phẩm/biến thể, tồn kho từng chi nhánh (`STAFF` chỉ sửa chi nhánh mình), tìm kiếm không dấu (`unaccent`) + autocomplete + sản phẩm liên quan + chuyển nhanh chi nhánh còn hàng + dự kiến nhận hàng/sắp hết hàng, mã giảm giá (`vouchers`), so sánh 2–3 máy (`specs_json`), sản phẩm vừa xem, Wishlist và đăng ký báo khi có hàng lại (`stock_alerts`) |
-| TV3 | Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay | `order/`, `config/VnPayConfig`, `jsp/order/`, `jsp/admin/orders/` | Giỏ hàng khách vãng lai (tự gộp khi đăng nhập) + thành viên + "Lưu mua sau" (`saved_for_later`), Checkout sổ địa chỉ + voucher + nút "Mua ngay" (`Buy Now`) + giao hàng/nhận tại chi nhánh, trừ/hoàn tồn kho và voucher nguyên tử, COD + VNPay Sandbox (Return URL, IPN, `@Scheduled` tự hủy đơn quá 15 phút) + email xác nhận đơn, lịch sử đơn có thanh tiến trình (`Order Tracking Stepper`) + nút "Mua lại", xử lý đơn và luồng hoàn trả hàng (`return_requests`) cho `STAFF`/`ADMIN` |
-| TV4 | WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo | `realtime/`, `report/`, `config/WebSocketConfig`, `jsp/chat/`, `jsp/admin/dashboard/` | Cấu hình WebSocket STOMP/SockJS + bảo mật JWT, thông báo realtime đơn hàng & hoàn trả (lưu DB + đẩy STOMP từ event), chat trực tuyến theo chi nhánh, đánh giá đã mua hàng kèm ảnh Cloudinary + biểu đồ % 1–5 sao + lọc theo sao/có ảnh, hỏi đáp công khai dưới sản phẩm (`product_questions`), dashboard doanh thu/đơn hàng theo chi nhánh (trừ đơn `REFUNDED`, Chart.js + xuất CSV) |
+| Thành viên | Vai trò chính | Package & Thư mục thực tế | Đã hoàn thành (đang chạy live) | Hạng mục còn lại (Backlog) | Tiến độ |
+|---|---|---|---|---|---|
+| TV1 | Tech Lead, Auth, Layout & DevOps | `config/`, `auth/`, `common/` (`EmailService`, `DomainEvents`, `GlobalExceptionHandler`, `ValidationUtils`), `decorators/`, `docker/`, `.github/` | Khởi tạo WAR + Flyway `V1`..`V5`; SiteMesh 3 + 3 decorator + Tailwind/Lucian UI + Dark/Light WCAG 2.2 AA + `initSoftActions()` chống reload; Spring Security 6 + JWT HttpOnly + `token_version` + Google OAuth2 + OTP 6 số + CSRF + khóa 15 phút khi sai 5 lần; hồ sơ, sổ địa chỉ, quên mật khẩu SMTP, quản lý `STAFF` gắn chi nhánh; Docker non-root, Nginx, Cloudflare Tunnel `techcommerce.store`, Supabase PostgreSQL, CI/CD GHCR + Self-Hosted Runner, QA V1 đến V4 (`78/78` tests) | Duy trì vận hành, duyệt PR và diễn tập chuyển máy dự phòng TV2 | 100% (Task 1, 2, 3, 4, 19, 20, 21 phần nền tảng) |
+| TV2 | Chuỗi cửa hàng, Catalog, Tồn kho, Voucher & Tiện ích chọn mua | `store/`, `commerce/` (`Category`, `Brand`, `Product`, `BranchInventory`, `Voucher`, `WishlistItem`, `CommerceService`), `common/StorefrontUiController`, `common/AdminUiController`, `jsp/store/`, `jsp/product/`, `jsp/admin/stores/`, `catalog/`, `inventory/`, `vouchers/` | CRUD chi nhánh + `/stores` + `/stores/select` giữ nguyên bộ lọc query; CRUD danh mục, thương hiệu, sản phẩm (slug tiếng Việt, kiểm tra URL ảnh an toàn, `@Cacheable`/`@CacheEvict`, `JOIN FETCH`); quản lý tồn kho theo chi nhánh tách quyền `STAFF` và trừ kho nguyên tử; tìm kiếm/lọc/sắp xếp + gợi ý `/api/products/suggest`; quản trị và trừ/hoàn lượt voucher nguyên tử; so sánh tối đa 4 sản phẩm (`/compare`) và yêu thích (`/wishlist`, đồng bộ DB + session) | Upload/xóa ảnh thật qua `CloudinaryService` (Task 5-6), tách bảng `product_variants` JSONB (Task 6), dải "Bạn vừa xem" `RECENTLY_VIEWED` và `stock_alerts` tự gửi email khi nhập lại hàng (Task 7, 9) | ~75% (xong lõi Task 5-9, còn phần nâng cao) |
+| TV3 | Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay | `commerce/` (`ShopOrder`, `OrderItem`, `ReturnRequest`, `CommerceGuestCartMerger`, `VnpaySignatureVerifier`, `CommerceService`), `jsp/cart/`, `jsp/order/`, `jsp/admin/orders/`, `jsp/admin/returns/` | Giỏ hàng vãng lai (`HttpSession`) tự gộp khi đăng nhập thường/OTP/Google + Lưu mua sau; Checkout hỗ trợ Mua ngay, giao tận nơi / nhận tại quầy, điền sẵn địa chỉ thật, chống gửi trùng (`checkoutToken` + `orders.idempotency_key`), tự xóa voucher cũ không hợp lệ, trừ kho & voucher nguyên tử + gửi mail xác nhận; VNPay Sandbox outbound HMAC-SHA512 (`/orders/{code}/pay`, `vnp_ExpireDate` 15 phút) + Return URL (`/payments/vnpay/return`) + nút thanh toán lại; `@Scheduled` tự hủy đơn quá hạn (`15` phút `VNPAY`, `24` giờ `PICKUP + COD`) và hoàn kho/voucher đúng 1 lần; quản lý đơn theo máy trạng thái + xác nhận thu tiền COD + tách quyền `STAFF`; đổi trả 7 ngày (`/orders/{id}/return`, `/admin/returns`) chống IDOR/trùng lặp, hoàn kho đúng 1 lần và đồng bộ `RETURNED`/`REFUNDED` | Endpoint VNPay IPN server-to-server (`/api/payments/vnpay/ipn`, Task 12), nút khách tự hủy đơn `PENDING` + "Mua lại" + thanh tiến trình `status_history_json` (Task 13), và kiểm thử giao dịch VNPay thật khi nạp `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET` lên GitHub Secrets | ~85% (xong lõi Task 10-14, còn IPN và tiện ích phụ) |
+| TV4 | Realtime, Chat, Đánh giá, Q&A & Báo cáo | `commerce/` (`SupportMessage`, `ProductQuestion`, `CommerceService`), `auth/AdminUserController` (dashboard + CSV), `jsp/admin/support/chat.jsp`, `jsp/admin/dashboard.jsp` | Chat hỗ trợ theo chi nhánh (`support_messages`, widget nổi `.u450` trên storefront và `/admin/chat` + `/admin/chat/reply`, escape XSS); Hỏi đáp công khai dưới trang sản phẩm (`product_questions`, `POST /products/{slug}/questions`, `/admin/questions` + trả lời công khai, escape XSS); Dashboard báo cáo doanh thu ròng (`/admin/dashboard`, loại trừ đơn `CANCELLED`/`RETURNED`/`REFUNDED`, chỉ tính đơn `PAID`, `STAFF` chỉ xem chi nhánh mình, biểu đồ Lucian) + xuất CSV UTF-8 BOM (`/admin/dashboard/export.csv`) chống CSV Formula Injection | Tầng WebSocket STOMP/SockJS (`/ws`) + `HandshakeInterceptor` JWT + bảng `notifications`/`chat_rooms` đẩy thông báo và chat không cần reload (Task 15 và phần realtime Task 16); bảng `reviews` đánh giá có nhãn "Đã mua hàng", ảnh Cloudinary và biểu đồ % 1-5 sao (Task 17) | ~60% (xong Task 18 + Q&A + Chat HTTP, còn WebSocket và Reviews) |
+
+### Flyway migrations thực tế đã áp dụng (`src/main/resources/db/migration/`)
+
+- `V1__init_stores_and_users.sql`: `stores`, `users`, `user_addresses`, `password_reset_tokens`, `refresh_tokens`.
+- `V2__add_email_verification_otps.sql`: `email_verification_otps` (xác thực OTP 6 chữ số khi đăng ký).
+- `V3__init_commerce_modules.sql`: `categories`, `brands`, `products`, `branch_inventories`, `vouchers`, `orders`, `order_items`, `return_requests`, `product_questions`, `support_messages`, `wishlist_items` (tổng 17 bảng nghiệp vụ).
+- `V4__security_and_commerce_constraints.sql`: `users.token_version`, `orders.stock_restored`, `orders.payment_txn_ref` và các index kiểm soát toàn vẹn.
+- `V5__v3_checkout_idempotency_and_indexes.sql`: `orders.idempotency_key` (`UNIQUE`) và index tối ưu truy vấn.
+- Ghi chú: các bản migration mới cho `product_variants`, `stock_alerts`, `notifications`, `chat_rooms`, `reviews` (khi triển khai backlog TV2/TV4) sẽ tiếp tục đánh số từ `V6__...` trở đi, không chỉnh sửa `V1`..`V5`.
 
 ### Quy tắc phối hợp Git, biến môi trường và tránh xung đột
 
@@ -165,14 +180,14 @@ erDiagram
   - `V4`: `notifications`, `chat_rooms`, `chat_messages`, `reviews` (kèm ảnh Cloudinary), `product_questions` (TV4)
   - `V5`: seed dữ liệu mẫu 3 chi nhánh, tài khoản admin/staff/customer, sản phẩm, tồn kho và 2 mã giảm giá mẫu (TV1 + TV2 phối hợp)
 
-#### Bảng quy ước đường dẫn URL theo thành viên (khớp `SecurityConfig` và `SiteMeshConfig`)
+#### Bảng quy ước đường dẫn URL thực tế theo thành viên (khớp `SecurityConfig` và `SiteMeshConfig`)
 
-| Thành viên | Đường dẫn công khai / Khách hàng | Đường dẫn quản trị / API |
+| Thành viên | Đường dẫn công khai / Khách hàng đang chạy | Đường dẫn quản trị / API đang chạy (và backlog) |
 |---|---|---|
-| TV1 | `/auth/**`, `/profile/**`, `/health-jsp`, trang lỗi `/error` (`403`/`404`/`500`) | `/admin/users/**` |
-| TV2 | `/`, `/stores/**`, `/products/**`, `/compare`, `/wishlist` | `/api/products/suggest`, `/api/wishlist/**`, `/api/stock-alerts/**`, `/api/vouchers/preview`, `/admin/stores/**`, `/admin/catalog/**`, `/admin/inventory/**`, `/admin/vouchers/**` |
-| TV3 | `/cart/**`, `/checkout/**`, `/orders/**`, `/returns/**`, `/payments/vnpay/return` | `/api/cart/**`, `/api/payments/vnpay/ipn` (miễn CSRF), `/admin/orders/**`, `/admin/returns/**` |
-| TV4 | `/chat/**` | `/ws/**`, `/api/notifications/**`, `/api/reviews/**`, `/api/questions/**`, `/admin/chat/**`, `/admin/questions/**`, `/admin/dashboard/**` |
+| TV1 | `/`, `/health-jsp`, `/auth/**`, `/profile/**`, trang lỗi `/error` (`400`/`403`/`404`/`500`) | `/api/health`, `/admin/users/**` |
+| TV2 | `/stores`, `/stores/select`, `/products`, `/products/{slug}`, `/compare`, `/compare/toggle`, `/wishlist`, `/wishlist/toggle` | `/api/products/suggest`, `/admin/stores/**`, `/admin/catalog/**`, `/admin/inventory/**`, `/admin/vouchers/**` *(backlog: `/api/stock-alerts/**`, upload Cloudinary)* |
+| TV3 | `/cart/**`, `/checkout`, `/order/success`, `/orders`, `/orders/{orderCode}/pay`, `/orders/{id}/return`, `/payments/vnpay/return` | `/admin/orders/**`, `/admin/returns/**` *(backlog: `/api/payments/vnpay/ipn` miễn CSRF)* |
+| TV4 | `/products/{slug}/questions`, widget chat storefront | `/admin/dashboard`, `/admin/dashboard/export.csv`, `/admin/chat/**`, `/admin/questions/**` *(backlog: `/ws/**`, `/api/notifications/**`, `/api/reviews/**`)* |
 
 ## Lộ trình thực hiện theo 5 giai đoạn
 
@@ -188,36 +203,36 @@ erDiagram
 
 Chi tiết từng task kèm tiêu chí nghiệm thu, lệnh kiểm chứng và danh sách file nằm trong [todo.md](file:///e:/TechCommerce/tasks/todo.md).
 
-### Giai đoạn 1: Nền tảng, Layout & Xác thực
-- Task 1: Khởi tạo dự án Spring Boot 3 (WAR), PostgreSQL 16, Flyway `V1` và Docker Compose local `[TV1]`
-- Task 2: Cấu hình SiteMesh 3.2 và khung giao diện Bootstrap 5 (`web.jsp`, `admin.jsp`, `auth.jsp`) `[TV1]`
-- Task 3: Xác thực Spring Security 6 + JWT (Access + Refresh Token lưu PostgreSQL), đăng nhập nhanh bằng Google OAuth2, CSRF và chống thử sai mật khẩu `[TV1]`
-- Task 4: Hồ sơ, sổ địa chỉ giao hàng, quên mật khẩu (SMTP) và phân quyền nhân viên theo chi nhánh `[TV1]`
+### Giai đoạn 1: Nền tảng, Layout & Xác thực (Hoàn thành 100%)
+- `[x]` Task 1: Khởi tạo dự án Spring Boot 3 (WAR), PostgreSQL, Flyway `V1`..`V5` và Docker Compose local `[TV1]`
+- `[x]` Task 2: Cấu hình SiteMesh 3.2 và khung giao diện (`web.jsp`, `admin.jsp`, `auth.jsp`, Tailwind/Lucian UI, `initSoftActions`) `[TV1]`
+- `[x]` Task 3: Xác thực Spring Security 6 + JWT (Access + Refresh Token + `token_version`), Google OAuth2, OTP email 6 số, CSRF và chống thử sai mật khẩu `[TV1]`
+- `[x]` Task 4: Hồ sơ, sổ địa chỉ giao hàng, quên mật khẩu (SMTP) và phân quyền nhân viên theo chi nhánh `[TV1]`
 
-### Giai đoạn 2: Chuỗi cửa hàng, Sản phẩm, Tồn kho, Mã giảm giá & Tiện ích chọn mua
-- Task 5: Dịch vụ Cloudinary dùng chung và quản lý chuỗi chi nhánh + chọn chi nhánh trên storefront `[TV2]`
-- Task 6: Quản trị danh mục, thương hiệu, sản phẩm, biến thể và ảnh Cloudinary `[TV2]`
-- Task 7: Quản lý tồn kho theo chi nhánh, tìm kiếm không dấu (`unaccent`), autocomplete, sản phẩm liên quan, chuyển nhanh chi nhánh còn hàng và hiển thị dự kiến nhận hàng / sắp hết hàng `[TV2]`
-- Task 8: Quản lý và xác thực nguyên tử mã giảm giá (`vouchers`) toàn chuỗi hoặc theo chi nhánh `[TV2]`
-- Task 9: So sánh cấu hình 2–3 sản phẩm, sản phẩm vừa xem gần đây, danh sách yêu thích (`Wishlist`) và đăng ký báo khi có hàng lại (`stock_alerts`) `[TV2]`
+### Giai đoạn 2: Chuỗi cửa hàng, Sản phẩm, Tồn kho, Mã giảm giá & Tiện ích chọn mua (Xong lõi, còn backlog nâng cao)
+- `[~]` Task 5: Quản lý chuỗi chi nhánh + chọn chi nhánh giữ bộ lọc trên storefront *(đã xong CRUD + cookie; còn `CloudinaryService` upload thật)* `[TV2]`
+- `[~]` Task 6: Quản trị danh mục, thương hiệu, sản phẩm *(đã xong CRUD + `@Cacheable` + kiểm tra URL ảnh; còn bảng `product_variants` JSONB + upload Cloudinary)* `[TV2]`
+- `[~]` Task 7: Quản lý tồn kho theo chi nhánh, tìm kiếm/lọc, gợi ý `/api/products/suggest` *(đã xong lõi; còn `RECENTLY_VIEWED` cookie và `StockRestockedEvent`)* `[TV2]`
+- `[x]` Task 8: Quản lý và xác thực nguyên tử mã giảm giá (`vouchers`) toàn chuỗi hoặc theo chi nhánh `[TV2]`
+- `[~]` Task 9: So sánh cấu hình sản phẩm và Wishlist *(đã xong `/compare` tối đa 4 máy và `/wishlist`; còn `stock_alerts` báo khi có hàng)* `[TV2]`
 
-### Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả
-- Task 10: Giỏ hàng khách vãng lai (tự gộp khi đăng nhập), thành viên gắn chi nhánh và "Lưu mua sau" (`saved_for_later`) `[TV3]`
-- Task 11: Đặt hàng (sổ địa chỉ, áp dụng voucher, nút "Mua ngay", giao tận nơi/nhận tại chi nhánh, trừ kho & voucher nguyên tử, COD + email xác nhận) `[TV3]`
-- Task 12: Tích hợp VNPay Sandbox (Return URL + IPN) và `@Scheduled` tự hủy đơn chưa thanh toán quá 15 phút `[TV3]`
-- Task 13: Quản lý đơn hàng cho khách (thanh tiến trình `Order Tracking Stepper` + nút "Mua lại"), nhân viên chi nhánh và quản trị tổng `[TV3]`
-- Task 14: Quản lý yêu cầu hoàn trả hàng theo chi nhánh (`return_requests`, ảnh Cloudinary, tùy chọn nhập lại kho) `[TV3]`
+### Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả (Xong lõi, còn IPN và tiện ích phụ)
+- `[x]` Task 10: Giỏ hàng khách vãng lai (tự gộp khi đăng nhập thường/OTP/Google), thành viên gắn chi nhánh và "Lưu mua sau" `[TV3]`
+- `[x]` Task 11: Đặt hàng (sổ địa chỉ, voucher, nút "Mua ngay", giao tận nơi/nhận tại chi nhánh, chống gửi trùng `idempotency_key`, trừ kho & voucher nguyên tử, COD + email xác nhận) `[TV3]`
+- `[~]` Task 12: Tích hợp VNPay Sandbox (Return URL + `vnp_ExpireDate` 15 phút) và `@Scheduled` tự hủy đơn quá hạn (`15` phút `VNPAY`, `24` giờ `PICKUP + COD`) *(đã xong Return URL + job tự hủy; còn endpoint IPN `/api/payments/vnpay/ipn` và nạp key Sandbox production)* `[TV3]`
+- `[~]` Task 13: Quản lý đơn hàng cho khách, nhân viên chi nhánh (tách quyền `store_id`, xác nhận thu COD) và quản trị tổng *(đã xong vòng đời đơn; còn nút khách tự hủy, "Mua lại" và `status_history_json` stepper)* `[TV3]`
+- `[x]` Task 14: Quản lý yêu cầu hoàn trả hàng 7 ngày theo chi nhánh (`return_requests`, chống IDOR/trùng lặp, hoàn kho đúng 1 lần, đồng bộ `RETURNED`/`REFUNDED`) `[TV3]`
 
-### Giai đoạn 4: WebSocket Realtime, Đánh giá, Q&A & Báo cáo
-- Task 15: Cấu hình WebSocket STOMP/SockJS kèm xác thực JWT và thông báo đơn hàng/hoàn trả realtime `[TV4]`
-- Task 16: Chat hỗ trợ trực tuyến giữa khách hàng và nhân viên theo chi nhánh `[TV4]`
-- Task 17: Đánh giá sản phẩm có ảnh Cloudinary (nhãn "Đã mua hàng", biểu đồ % sao, lọc) và Hỏi đáp công khai (`product_questions`) `[TV4]`
-- Task 18: Dashboard báo cáo doanh thu (loại trừ đơn `REFUNDED`), đơn hàng và sản phẩm bán chạy theo chi nhánh `[TV4]`
+### Giai đoạn 4: Realtime, Chat, Đánh giá, Q&A & Báo cáo (Xong Dashboard, Q&A và Chat HTTP; còn WebSocket và Reviews)
+- `[ ]` Task 15: Cấu hình WebSocket STOMP/SockJS kèm xác thực JWT và thông báo đơn hàng/hoàn trả realtime (`notifications`) `[TV4]`
+- `[~]` Task 16: Chat hỗ trợ giữa khách hàng và nhân viên theo chi nhánh *(đã xong luồng DB `support_messages` + widget nổi + `/admin/chat`; còn nâng cấp đẩy tin nhắn realtime qua STOMP)* `[TV4]`
+- `[~]` Task 17: Hỏi đáp công khai (`product_questions`) và Đánh giá sản phẩm *(đã xong Q&A trên trang sản phẩm + `/admin/questions`; còn bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao)* `[TV4]`
+- `[x]` Task 18: Dashboard báo cáo doanh thu ròng (loại trừ `CANCELLED`/`RETURNED`/`REFUNDED`, chỉ tính `PAID`), đơn hàng theo chi nhánh và xuất CSV chống Formula Injection `[TV4]`
 
-### Giai đoạn 5: CI/CD, Docker Production, Cloudflare Tunnel & Kiểm thử hoàn thiện
-- Task 19: Thiết lập GitHub Actions CI (kiểm thử và build tự động trên PR) `[TV1]`
-- Task 20: Đóng gói Docker Production, Nginx WebSocket, Cloudflare Named Tunnel (`techcommerce.store` + Neon DB) và CD Self-hosted Runner `[TV1]`
-- Task 21: Seed dữ liệu mẫu `V5`, kiểm thử end-to-end, diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
+### Giai đoạn 5: CI/CD, Docker Production, Cloudflare Tunnel & Kiểm thử hoàn thiện (CI/CD và Production đã xong)
+- `[x]` Task 19: Thiết lập GitHub Actions CI (`78/78` tests H2 + PostgreSQL 16 + `jacoco:check` + Docker build) `[TV1]`
+- `[x]` Task 20: Đóng gói Docker Production, Nginx, Cloudflare Named Tunnel (`https://techcommerce.store` + Supabase PostgreSQL) và CD Self-hosted Runner `[TV1]`
+- `[~]` Task 21: Seed dữ liệu mẫu (`DemoDataSeeder` + `CommerceDataSeeder`), kiểm thử end-to-end 4 vòng QA (V1-V4) và rà soát bảo mật *(đã hoàn thành QA V4 live trên `techcommerce.store`; còn diễn tập máy dự phòng TV2 và kiểm thử lại sau khi hoàn tất backlog TV2/TV3/TV4)* `[Cả nhóm]`
 
 ## Rủi ro và biện pháp giảm thiểu
 
