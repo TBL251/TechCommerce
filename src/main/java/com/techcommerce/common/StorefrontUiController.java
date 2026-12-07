@@ -432,8 +432,14 @@ public class StorefrontUiController {
         String referer = req.getHeader("Referer");
         if (StringUtils.hasText(referer)) {
             try {
-                String path = java.net.URI.create(referer).getPath();
-                if (StringUtils.hasText(path) && path.startsWith("/") && !path.startsWith("//")) {
+                java.net.URI uri = java.net.URI.create(referer);
+                String path = uri.getRawPath();
+                if (StringUtils.hasText(path) && path.startsWith("/") && !path.startsWith("//")
+                        && !path.contains("\r") && !path.contains("\n")) {
+                    String rawQuery = uri.getRawQuery();
+                    if (StringUtils.hasText(rawQuery) && !rawQuery.contains("\r") && !rawQuery.contains("\n")) {
+                        return "redirect:" + path + "?" + rawQuery;
+                    }
                     return "redirect:" + path;
                 }
             } catch (IllegalArgumentException ignored) {}

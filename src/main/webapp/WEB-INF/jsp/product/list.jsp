@@ -26,7 +26,7 @@
                             <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
                         </span>
                         <input id="inStockCheck" class="u433-in" type="checkbox" role="switch" name="inStock" value="true" ${inStockOnly ? 'checked' : ''}
-                               onchange="this.form.submit()">
+                               onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                         <span class="u433-sw" aria-hidden="true"></span>
                     </label>
                 </div>
@@ -36,13 +36,13 @@
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Danh mục</h2>
                     <div class="u433-rg" role="radiogroup" aria-label="Lọc danh mục">
                         <label class="u433-row">
-                            <input class="u433-in" type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''} onchange="this.form.submit()">
+                            <input class="u433-in" type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Tất cả danh mục</span>
                         </label>
                         <c:forEach var="cat" items="${categories}">
                             <label class="u433-row">
-                                <input class="u433-in" type="radio" name="category" value="${cat.slug}" ${selectedCategory == cat.slug ? 'checked' : ''} onchange="this.form.submit()">
+                                <input class="u433-in" type="radio" name="category" value="${cat.slug}" ${selectedCategory == cat.slug ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                                 <span class="u433-rd" aria-hidden="true"></span>
                                 <span><c:out value="${cat.name}"/></span>
                             </label>
@@ -53,7 +53,7 @@
                 <!-- Thương hiệu -->
                 <div class="space-y-2 pb-4 border-b border-outline-variant/60">
                     <label for="filter-brand" class="block text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Thương hiệu</label>
-                    <select id="filter-brand" name="brand" onchange="this.form.submit()"
+                    <select id="filter-brand" name="brand" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"
                             class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
                         <option value="">Tất cả thương hiệu</option>
                         <c:forEach var="b" items="${brands}">
@@ -67,22 +67,22 @@
                     <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Mức giá</h2>
                     <div class="u433-rg" role="radiogroup" aria-label="Lọc mức giá">
                         <label class="u433-row px-2 py-1 rounded-lg ${empty selectedPriceRange ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                            <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange ? 'checked' : ''} onchange="this.form.submit()">
+                            <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Tất cả mức giá</span>
                         </label>
                         <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == 'under15' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                            <input class="u433-in" type="radio" name="priceRange" value="under15" ${selectedPriceRange == 'under15' ? 'checked' : ''} onchange="this.form.submit()">
+                            <input class="u433-in" type="radio" name="priceRange" value="under15" ${selectedPriceRange == 'under15' ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Dưới 15 triệu</span>
                         </label>
                         <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == '15to30' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                            <input class="u433-in" type="radio" name="priceRange" value="15to30" ${selectedPriceRange == '15to30' ? 'checked' : ''} onchange="this.form.submit()">
+                            <input class="u433-in" type="radio" name="priceRange" value="15to30" ${selectedPriceRange == '15to30' ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>15 – 30 triệu</span>
                         </label>
                         <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == 'over30' ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                            <input class="u433-in" type="radio" name="priceRange" value="over30" ${selectedPriceRange == 'over30' ? 'checked' : ''} onchange="this.form.submit()">
+                            <input class="u433-in" type="radio" name="priceRange" value="over30" ${selectedPriceRange == 'over30' ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Trên 30 triệu</span>
                         </label>
@@ -112,7 +112,7 @@
                     <c:if test="${not empty selectedBrand}"><input type="hidden" name="brand" value="<c:out value='${selectedBrand}'/>"/></c:if>
                     <c:if test="${not empty selectedPriceRange}"><input type="hidden" name="priceRange" value="<c:out value='${selectedPriceRange}'/>"/></c:if>
                     <c:if test="${inStockOnly}"><input type="hidden" name="inStock" value="true"/></c:if>
-                    <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp sản phẩm"
+                    <select name="sort" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" aria-label="Sắp xếp sản phẩm"
                             class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
                         <option value="" ${empty selectedSort ? 'selected' : ''}>Sắp xếp: Phổ biến nhất</option>
                         <option value="price_asc" ${selectedSort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>

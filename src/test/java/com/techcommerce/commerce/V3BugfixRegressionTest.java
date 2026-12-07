@@ -553,6 +553,26 @@ class V3BugfixRegressionTest {
         assertThat(mainCss).contains(".bg-primary-fixed\\/40");
         assertThat(mainCss).contains(".bg-primary-fixed\\/25");
         assertThat(mainCss).contains(".bg-surface-container-low\\/60");
+
+        // Cart/wishlist/compare actions on filtered /products?category=... must preserve query string
+        String filteredReferer = "https://techcommerce.store/products?category=laptop&sort=price_asc";
+        mockMvc.perform(post("/cart/add").with(csrf()).session(session).cookie(customerCookie)
+                        .header("Referer", filteredReferer)
+                        .param("productId", String.valueOf(mouse.getId())).param("quantity", "1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products?category=laptop&sort=price_asc"));
+
+        mockMvc.perform(post("/wishlist/toggle").with(csrf()).session(session).cookie(customerCookie)
+                        .header("Referer", filteredReferer)
+                        .param("productId", String.valueOf(mouse.getId())))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products?category=laptop&sort=price_asc"));
+
+        mockMvc.perform(post("/compare/toggle").with(csrf()).session(session).cookie(customerCookie)
+                        .header("Referer", filteredReferer)
+                        .param("productId", String.valueOf(mouse.getId())))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products?category=laptop&sort=price_asc"));
     }
 
     private ShopOrder createPaidCompletedOrder(Product product, String code) {

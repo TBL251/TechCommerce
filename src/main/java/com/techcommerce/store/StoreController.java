@@ -68,9 +68,19 @@ public class StoreController {
         if (referer != null && !referer.isBlank()) {
             try {
                 java.net.URI uri = java.net.URI.create(referer);
-                String path = uri.getPath();
-                if (path == null || path.isBlank() || !path.startsWith("/") || path.startsWith("//")) {
+                String path = uri.getRawPath();
+                if (path == null || path.isBlank() || !path.startsWith("/") || path.startsWith("//")
+                        || path.contains("\r") || path.contains("\n")) {
                     path = "/";
+                }
+                String rawQuery = uri.getRawQuery();
+                if (rawQuery != null && !rawQuery.isBlank() && !rawQuery.contains("\r") && !rawQuery.contains("\n")) {
+                    String kept = java.util.Arrays.stream(rawQuery.split("&"))
+                            .filter(p -> !p.isBlank() && !p.startsWith("branch="))
+                            .collect(java.util.stream.Collectors.joining("&"));
+                    if (!kept.isEmpty()) {
+                        return "redirect:" + path + "?" + kept;
+                    }
                 }
                 return "redirect:" + path;
             } catch (IllegalArgumentException ignored) {
