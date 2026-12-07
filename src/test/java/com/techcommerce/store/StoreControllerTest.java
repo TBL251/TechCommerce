@@ -56,6 +56,12 @@ class StoreControllerTest {
                 .andExpect(redirectedUrl("/"))
                 .andExpect(cookie().value("SELECTED_STORE_ID", String.valueOf(hn.getId())));
 
+        mockMvc.perform(get("/stores/select")
+                        .param("storeId", String.valueOf(hn.getId()))
+                        .header("Referer", "https://techcommerce.store/products?category=laptop&branch=DN-01&sort=price_asc"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products?category=laptop&sort=price_asc"));
+
         mockMvc.perform(get("/").cookie(new Cookie("SELECTED_STORE_ID", String.valueOf(hn.getId()))))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("currentStore"));
