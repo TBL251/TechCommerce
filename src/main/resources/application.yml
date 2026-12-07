@@ -58,3 +58,7 @@ app:
     hash-secret: ${VNPAY_HASH_SECRET:}
     pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
     return-url: ${VNPAY_RETURN_URL:http://localhost:8080/payments/vnpay/return}
+  order:
+    vnpay-expire-minutes: ${ORDER_VNPAY_EXPIRE_MINUTES:15}
+    pickup-hold-expire-hours: ${ORDER_PICKUP_HOLD_EXPIRE_HOURS:24}
+    expire-check-ms: ${ORDER_EXPIRE_CHECK_MS:60000}

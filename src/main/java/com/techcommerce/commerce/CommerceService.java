@@ -5,10 +5,13 @@ import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,6 +98,9 @@ public class CommerceService {
             ShopOrder order
     ) {}
 
+    private static final Logger log = LoggerFactory.getLogger(CommerceService.class);
+    private static final Set<String> AUTO_CANCELLABLE_STATUSES = Set.of("PENDING", "READY_PICKUP", "PREPARING");
+
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
     private final ProductRepository productRepository;
@@ -110,6 +116,8 @@ public class CommerceService {
     private final String vnpayHashSecret;
     private final String vnpayPayUrl;
     private final String vnpayReturnUrl;
+    private final long vnpayExpireMinutes;
+    private final long pickupHoldExpireHours;
 
     @Autowired
     public CommerceService(
@@ -127,7 +135,9 @@ public class CommerceService {
             @Value("${app.vnpay.tmn-code:}") String vnpayTmnCode,
             @Value("${app.vnpay.hash-secret:}") String vnpayHashSecret,
             @Value("${app.vnpay.pay-url:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}") String vnpayPayUrl,
-            @Value("${app.vnpay.return-url:http://localhost:8080/payments/vnpay/return}") String vnpayReturnUrl
+            @Value("${app.vnpay.return-url:http://localhost:8080/payments/vnpay/return}") String vnpayReturnUrl,
+            @Value("${app.order.vnpay-expire-minutes:15}") long vnpayExpireMinutes,
+            @Value("${app.order.pickup-hold-expire-hours:24}") long pickupHoldExpireHours
     ) {
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
@@ -144,6 +154,8 @@ public class CommerceService {
         this.vnpayHashSecret = vnpayHashSecret;
         this.vnpayPayUrl = vnpayPayUrl;
         this.vnpayReturnUrl = vnpayReturnUrl;
+        this.vnpayExpireMinutes = Math.max(1L, vnpayExpireMinutes);
+        this.pickupHoldExpireHours = Math.max(1L, pickupHoldExpireHours);
     }
 
     // --- Role & Branch Scope Enforcement (BUG-02) ---
@@ -750,7 +762,8 @@ public class CommerceService {
                 vnpayReturnUrl,
                 order.getOrderCode(),
                 order.getTotalAmount(),
-                clientIp
+                clientIp,
+                vnpayExpireMinutes
         ));
     }
 
@@ -1335,26 +1348,8 @@ public class CommerceService {
             throw new IllegalArgumentException("Không thể chuyển trạng thái đơn hàng từ " + current + " sang " + target + ".");
         }
 
-        if ("CANCELLED".equals(target) && !o.isStockRestored()) {
-            o.setStockRestored(true);
-            if (o.getStoreId() != null && o.getItems() != null) {
-                List<OrderItem> sortedItems = new ArrayList<>(o.getItems());
-                sortedItems.sort(Comparator.comparing(OrderItem::getProductId, Comparator.nullsLast(Long::compareTo)));
-                Instant now = Instant.now();
-                for (OrderItem item : sortedItems) {
-                    if (item.getProductId() != null) {
-                        inventoryRepository.findByStoreIdAndProductIdForUpdate(o.getStoreId(), item.getProductId())
-                                .ifPresent(inv -> {
-                                    inv.setQuantity(inv.getQuantity() + item.getQuantity());
-                                    inv.setUpdatedAt(now);
-                                    inventoryRepository.save(inv);
-                                });
-                    }
-                }
-            }
-            if (StringUtils.hasText(o.getVoucherCode())) {
-                voucherRepository.decrementUsageIfPositive(o.getVoucherCode());
-            }
+        if ("CANCELLED".equals(target)) {
+            restoreOrderStockAndVoucherOnce(o);
         }
 
         if ("COMPLETED".equals(target) && confirmCodPaid) {
@@ -1366,6 +1361,85 @@ public class CommerceService {
             o.setSerialNote(cleanSerialNote);
         }
         return orderRepository.save(o);
+    }
+
+    @Scheduled(
+            fixedDelayString = "${app.order.expire-check-ms:60000}",
+            initialDelayString = "${app.order.expire-initial-delay-ms:60000}"
+    )
+    @Transactional
+    public int cancelExpiredUnpaidOrders() {
+        return cancelExpiredUnpaidOrders(Instant.now());
+    }
+
+    @Transactional
+    public int cancelExpiredUnpaidOrders(Instant now) {
+        Instant refNow = now != null ? now : Instant.now();
+        Instant vnpayCutoff = refNow.minus(vnpayExpireMinutes, ChronoUnit.MINUTES);
+        Instant pickupCutoff = refNow.minus(pickupHoldExpireHours, ChronoUnit.HOURS);
+
+        List<Long> candidateIds = orderRepository.findExpiredUnpaidOrderIds(vnpayCutoff, pickupCutoff);
+        int cancelledCount = 0;
+        for (Long orderId : candidateIds) {
+            Optional<ShopOrder> lockedOpt = orderRepository.findByIdForUpdate(orderId);
+            if (lockedOpt.isEmpty()) {
+                continue;
+            }
+            ShopOrder o = lockedOpt.get();
+            String status = o.getStatus() != null ? o.getStatus().toUpperCase(Locale.ROOT) : "";
+            if (!"UNPAID".equalsIgnoreCase(o.getPaymentStatus()) || !AUTO_CANCELLABLE_STATUSES.contains(status)) {
+                continue;
+            }
+            Instant createdAt = o.getCreatedAt();
+            if (createdAt == null) {
+                continue;
+            }
+            boolean expiredVnpay = "VNPAY".equalsIgnoreCase(o.getPaymentMethod()) && createdAt.isBefore(vnpayCutoff);
+            boolean expiredPickupHold = "COD".equalsIgnoreCase(o.getPaymentMethod())
+                    && "PICKUP".equalsIgnoreCase(o.getFulfillmentType())
+                    && createdAt.isBefore(pickupCutoff);
+            if (!expiredVnpay && !expiredPickupHold) {
+                continue;
+            }
+            restoreOrderStockAndVoucherOnce(o);
+            o.setStatus("CANCELLED");
+            if (!StringUtils.hasText(o.getSerialNote())) {
+                o.setSerialNote(expiredVnpay
+                        ? "Tự động hủy do quá hạn thanh toán VNPay (" + vnpayExpireMinutes + " phút)"
+                        : "Tự động hủy do quá hạn giữ máy tại quầy (" + pickupHoldExpireHours + " giờ)");
+            }
+            orderRepository.save(o);
+            cancelledCount++;
+        }
+        if (cancelledCount > 0) {
+            log.info("Auto-cancelled {} expired unpaid order(s) and restored inventory/vouchers.", cancelledCount);
+        }
+        return cancelledCount;
+    }
+
+    private void restoreOrderStockAndVoucherOnce(ShopOrder o) {
+        if (o.isStockRestored()) {
+            return;
+        }
+        o.setStockRestored(true);
+        if (o.getStoreId() != null && o.getItems() != null) {
+            List<OrderItem> sortedItems = new ArrayList<>(o.getItems());
+            sortedItems.sort(Comparator.comparing(OrderItem::getProductId, Comparator.nullsLast(Long::compareTo)));
+            Instant now = Instant.now();
+            for (OrderItem item : sortedItems) {
+                if (item.getProductId() != null) {
+                    inventoryRepository.findByStoreIdAndProductIdForUpdate(o.getStoreId(), item.getProductId())
+                            .ifPresent(inv -> {
+                                inv.setQuantity(inv.getQuantity() + item.getQuantity());
+                                inv.setUpdatedAt(now);
+                                inventoryRepository.save(inv);
+                            });
+                }
+            }
+        }
+        if (StringUtils.hasText(o.getVoucherCode())) {
+            voucherRepository.decrementUsageIfPositive(o.getVoucherCode());
+        }
     }
 
     @Transactional(readOnly = true)
