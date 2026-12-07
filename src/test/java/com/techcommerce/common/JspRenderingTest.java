@@ -56,6 +56,8 @@ class JspRenderingTest {
                 .contains("#090").contains("#092").contains("#440").contains("#095");
         assertThat(js)
                 .contains("TechCommerceLucian").contains("prefers-reduced-motion")
+                .contains("initSoftActions").contains("FormData(form, submitter)")
+                .contains("'/auth/'").contains("'/checkout'")
                 .contains("#403").contains("#401").contains("#405").contains("#433")
                 .contains("#008").contains("#022").contains("#004").contains("#438")
                 .contains("#450").contains("#436").contains("#018").contains("#443")
