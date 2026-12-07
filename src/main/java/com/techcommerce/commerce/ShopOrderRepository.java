@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,4 +24,19 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM ShopOrder o WHERE o.orderCode = :orderCode")
     Optional<ShopOrder> findByOrderCodeForUpdate(@Param("orderCode") String orderCode);
+
+    @Query("""
+            SELECT o.id FROM ShopOrder o
+            WHERE o.paymentStatus = 'UNPAID'
+              AND o.status IN ('PENDING', 'READY_PICKUP', 'PREPARING')
+              AND (
+                    (o.paymentMethod = 'VNPAY' AND o.createdAt < :vnpayCutoff)
+                 OR (o.paymentMethod = 'COD' AND o.fulfillmentType = 'PICKUP' AND o.createdAt < :pickupCutoff)
+              )
+            ORDER BY o.id ASC
+            """)
+    List<Long> findExpiredUnpaidOrderIds(
+            @Param("vnpayCutoff") Instant vnpayCutoff,
+            @Param("pickupCutoff") Instant pickupCutoff
+    );
 }
