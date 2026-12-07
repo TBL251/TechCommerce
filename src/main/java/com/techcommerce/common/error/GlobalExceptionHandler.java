@@ -120,7 +120,7 @@ public class GlobalExceptionHandler {
         if (currentUser != null) {
             mav.addObject("currentUser", currentUser);
         }
-        mav.addObject("activeStores", currentUserAdvice.activeStores());
+        mav.addObject("activeStores", currentUserAdvice.activeStores(request));
         Store currentStore = currentUserAdvice.currentStore(request);
         if (currentStore != null) {
             mav.addObject("currentStore", currentStore);

@@ -67,6 +67,20 @@ public class PasswordResetService {
         return Optional.of(rawToken);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isResetTokenValid(String rawToken) {
+        if (!StringUtils.hasText(rawToken)) {
+            return false;
+        }
+        Instant now = Instant.now();
+        String hash = JwtService.sha256Hex(rawToken.trim());
+        return tokenRepository.findByTokenHash(hash)
+                .filter(t -> t.isValid(now))
+                .flatMap(t -> userRepository.findById(t.getUserId()))
+                .filter(User::isEnabled)
+                .isPresent();
+    }
+
     @Transactional
     public boolean resetPassword(String rawToken, String newPassword) {
         if (!StringUtils.hasText(rawToken) || newPassword == null || newPassword.length() < 8) {

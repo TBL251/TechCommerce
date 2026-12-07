@@ -157,6 +157,11 @@ public class AuthController {
             model.addAttribute("error", "Vui lòng nhập đầy đủ họ tên và email.");
             return "auth/register";
         }
+        if (fullName.trim().length() > 150) {
+            response.setStatus(HttpStatus.BAD_REQUEST.value());
+            model.addAttribute("error", "Họ và tên không được vượt quá 150 ký tự.");
+            return "auth/register";
+        }
         if (!ValidationUtils.isValidEmail(cleanEmail)) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             model.addAttribute("error", "Địa chỉ email không đúng định dạng hợp lệ.");

@@ -47,7 +47,7 @@
                             </div>
                         </div>
                         <div class="rounded-xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
-                            <img id="detail-main-img" src="<c:out value='${product.imageUrl}'/>" alt="<c:out value='${product.name}'/>" class="w-full h-full object-cover"/>
+                            <img id="detail-main-img" src="<c:out value='${product.imageUrl}'/>" alt="<c:out value='${product.name}'/>" width="600" height="450" class="w-full h-full object-cover"/>
                         </div>
                         <c:if test="${fn:length(product.galleryList) > 1}">
                             <div class="grid grid-cols-4 gap-2">
@@ -55,7 +55,7 @@
                                     <button type="button" onclick="document.getElementById('detail-main-img').src='<c:out value="${img}"/>'"
                                             aria-label="Xem ảnh sản phẩm thứ ${st.count}"
                                             class="rounded-lg overflow-hidden border border-outline-variant hover:border-primary aspect-square p-0 bg-white">
-                                        <img src="<c:out value='${img}'/>" alt="" class="w-full h-full object-cover" loading="lazy"/>
+                                        <img src="<c:out value='${img}'/>" alt="" width="120" height="120" class="w-full h-full object-cover" loading="lazy"/>
                                     </button>
                                 </c:forEach>
                             </div>

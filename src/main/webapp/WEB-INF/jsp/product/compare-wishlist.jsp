@@ -26,7 +26,7 @@
     </div>
 
     <!-- Compare Panel -->
-    <div class="cw-panel rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden" data-panel="COMPARE">
+    <div class="cw-panel rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden" data-panel="COMPARE" ${activeTab == 'WISHLIST' ? 'hidden' : ''}>
         <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
             <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Bảng đối chiếu cấu hình (${fn:length(compareItems)} sản phẩm)</h2>
             <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline">+ Thêm sản phẩm</a>
@@ -108,7 +108,7 @@
     </div>
 
     <!-- Wishlist Grid -->
-    <div class="cw-panel space-y-4" data-panel="WISHLIST">
+    <div class="cw-panel space-y-4" data-panel="WISHLIST" ${activeTab != 'WISHLIST' ? 'hidden' : ''}>
         <h2 class="text-base font-headline font-bold text-on-surface mb-0">Danh sách sản phẩm yêu thích (${fn:length(wishlistItems)})</h2>
         <c:choose>
             <c:when test="${empty wishlistItems}">
@@ -124,7 +124,7 @@
                         <article class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 flex flex-col justify-between gap-3">
                             <div class="space-y-2.5">
                                 <a href="${ctx}/products/${w.slug}" class="block rounded-xl overflow-hidden bg-white h-36">
-                                    <img src="<c:out value='${w.imageUrl}'/>" alt="<c:out value='${w.name}'/>" class="w-full h-full object-cover" loading="lazy"/>
+                                    <img src="<c:out value='${w.imageUrl}'/>" alt="<c:out value='${w.name}'/>" width="320" height="144" class="w-full h-full object-cover" loading="lazy"/>
                                 </a>
                                 <a href="${ctx}/products/${w.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none leading-snug"><c:out value="${w.name}"/></a>
                                 <div class="font-mono text-sm font-bold text-primary"><c:out value="${w.priceFormatted}"/></div>

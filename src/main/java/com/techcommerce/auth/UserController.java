@@ -43,27 +43,42 @@ public class UserController {
     }
 
     @GetMapping("/auth/reset-password")
-    public String resetPasswordPage(@RequestParam String token, Model model) {
-        model.addAttribute("token", token);
+    public String resetPasswordPage(@RequestParam(required = false) String token, Model model) {
+        String safeToken = token != null ? token.trim() : "";
+        boolean valid = passwordResetService.isResetTokenValid(safeToken);
+        model.addAttribute("token", safeToken);
+        model.addAttribute("tokenInvalid", !valid);
+        if (!valid) {
+            model.addAttribute("error", "Liên kết đặt lại mật khẩu không hợp lệ, đã sử dụng hoặc đã hết hạn 15 phút.");
+        }
         return "auth/reset-password";
     }
 
     @PostMapping("/auth/reset-password")
     public String handleResetPassword(
-            @RequestParam String token,
-            @RequestParam String newPassword,
-            @RequestParam String confirmPassword,
+            @RequestParam(required = false) String token,
+            @RequestParam(required = false) String newPassword,
+            @RequestParam(required = false) String confirmPassword,
             Model model,
             RedirectAttributes redirectAttributes
     ) {
-        if (newPassword == null || !newPassword.equals(confirmPassword)) {
-            model.addAttribute("token", token);
+        String safeToken = token != null ? token.trim() : "";
+        if (newPassword == null || newPassword.length() < 8) {
+            model.addAttribute("token", safeToken);
+            model.addAttribute("tokenInvalid", !passwordResetService.isResetTokenValid(safeToken));
+            model.addAttribute("error", "Mật khẩu mới phải từ 8 ký tự trở lên.");
+            return "auth/reset-password";
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            model.addAttribute("token", safeToken);
+            model.addAttribute("tokenInvalid", !passwordResetService.isResetTokenValid(safeToken));
             model.addAttribute("error", "Mật khẩu xác nhận không khớp.");
             return "auth/reset-password";
         }
-        boolean success = passwordResetService.resetPassword(token, newPassword);
+        boolean success = passwordResetService.resetPassword(safeToken, newPassword);
         if (!success) {
-            model.addAttribute("token", token);
+            model.addAttribute("token", safeToken);
+            model.addAttribute("tokenInvalid", true);
             model.addAttribute("error", "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn 15 phút.");
             return "auth/reset-password";
         }
@@ -145,8 +160,11 @@ public class UserController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes
     ) {
-        addressService.setDefaultAddress(principal.id(), id);
-        redirectAttributes.addFlashAttribute("message", "Đã cập nhật địa chỉ mặc định.");
+        if (addressService.setDefaultAddress(principal.id(), id)) {
+            redirectAttributes.addFlashAttribute("message", "Đã cập nhật địa chỉ mặc định.");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Không tìm thấy địa chỉ nhận hàng.");
+        }
         return "redirect:/profile";
     }
 
@@ -156,8 +174,11 @@ public class UserController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes
     ) {
-        addressService.deleteAddress(principal.id(), id);
-        redirectAttributes.addFlashAttribute("message", "Đã xóa địa chỉ.");
+        if (addressService.deleteAddress(principal.id(), id)) {
+            redirectAttributes.addFlashAttribute("message", "Đã xóa địa chỉ.");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Không tìm thấy địa chỉ nhận hàng.");
+        }
         return "redirect:/profile";
     }
 }

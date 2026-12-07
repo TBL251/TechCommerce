@@ -24,10 +24,11 @@ public class HealthController {
     @GetMapping("/")
     public String home(Model model, @ModelAttribute("currentStore") Store currentStore) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
+        var activeProducts = commerceService.listActiveProducts();
         model.addAttribute("appName", "TechCommerce");
         model.addAttribute("heroImageUrl", CommerceDataSeeder.HERO_IMAGE_URL);
-        model.addAttribute("featuredProducts", commerceService.listFeaturedProducts());
-        model.addAttribute("recentProducts", commerceService.listRecentProducts());
+        model.addAttribute("featuredProducts", commerceService.selectFeaturedProducts(activeProducts));
+        model.addAttribute("recentProducts", commerceService.selectRecentProducts(activeProducts));
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
         return "health";
     }

@@ -78,7 +78,7 @@
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="submit" name="decision" value="APPROVED"
-                                    class="h-10 rounded-xl bg-[#14B8A6] hover:bg-[#0D9488] text-white font-semibold border-0">
+                                    class="h-10 rounded-xl bg-secondary hover:bg-[#115E59] text-white font-semibold border-0">
                                 Duyệt đổi trả / Hoàn kho
                             </button>
                             <button type="submit" name="decision" value="REJECTED"

@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.WebUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -74,11 +75,12 @@ public class StorefrontUiController {
             Model model
     ) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
-        List<Product> filtered = commerceService.filterProducts(
-                q, category, brand, priceRange, Boolean.TRUE.equals(inStock), sort, storeId);
+        Map<Long, Integer> stockByProduct = commerceService.getStockByProduct(storeId);
+        List<Product> filtered = commerceService.filterProductsWithStock(
+                q, category, brand, priceRange, Boolean.TRUE.equals(inStock), sort, stockByProduct);
 
         model.addAttribute("products", filtered);
-        model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
+        model.addAttribute("stockByProduct", stockByProduct);
         model.addAttribute("query", q == null ? "" : q);
         model.addAttribute("selectedCategory", category == null ? "" : category);
         model.addAttribute("selectedBrand", brand == null ? "" : brand);
@@ -191,7 +193,11 @@ public class StorefrontUiController {
     public String addToCart(@RequestParam Long productId, @RequestParam(defaultValue = "1") int quantity,
                             @RequestParam(defaultValue = "false") boolean buyNow,
                             HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
-        commerceService.addToCart(session, productId, quantity);
+        boolean added = commerceService.addToCart(session, productId, quantity);
+        if (!added) {
+            ra.addFlashAttribute("error", "Không thể thêm sản phẩm (sản phẩm không tồn tại, đã ngừng kinh doanh hoặc số lượng không hợp lệ).");
+            return safeRedirectBack(req, "/cart");
+        }
         if (buyNow) return "redirect:/checkout";
         ra.addFlashAttribute("message", "Đã thêm sản phẩm vào giỏ hàng.");
         return safeRedirectBack(req, "/cart");
@@ -273,6 +279,7 @@ public class StorefrontUiController {
         model.addAttribute("appliedVoucher", voucherCode);
         model.addAttribute("checkoutPhone", checkoutPhone);
         model.addAttribute("checkoutAddress", checkoutAddress);
+        model.addAttribute("checkoutToken", commerceService.issueCheckoutToken(session));
         return "order/checkout";
     }
 
@@ -286,18 +293,21 @@ public class StorefrontUiController {
             @RequestParam(defaultValue = "PICKUP") String fulfillmentType,
             @RequestParam(defaultValue = "VNPAY") String paymentMethod,
             @RequestParam(required = false) String voucherCode,
+            @RequestParam(required = false) String checkoutToken,
             HttpSession session,
             @ModelAttribute("currentUser") UserPrincipal user,
             RedirectAttributes ra
     ) {
-        try {
-            ShopOrder order = commerceService.placeOrder(
-                    session, user, storeId, customerName, customerPhone, customerEmail,
-                    shippingAddress, fulfillmentType, paymentMethod, voucherCode);
-            return "redirect:/order/success?orderCode=" + order.getOrderCode();
-        } catch (IllegalArgumentException ex) {
-            ra.addFlashAttribute("error", ex.getMessage());
-            return commerceService.getCartCount(session) > 0 ? "redirect:/checkout" : "redirect:/cart";
+        synchronized (WebUtils.getSessionMutex(session)) {
+            try {
+                ShopOrder order = commerceService.placeOrder(
+                        session, user, storeId, customerName, customerPhone, customerEmail,
+                        shippingAddress, fulfillmentType, paymentMethod, voucherCode, checkoutToken);
+                return "redirect:/order/success?orderCode=" + order.getOrderCode();
+            } catch (IllegalArgumentException ex) {
+                ra.addFlashAttribute("error", ex.getMessage());
+                return commerceService.getCartCount(session) > 0 ? "redirect:/checkout" : "redirect:/cart";
+            }
         }
     }
 
@@ -305,6 +315,7 @@ public class StorefrontUiController {
     public String orderSuccess(
             @RequestParam(required = false) String orderCode,
             @ModelAttribute("currentUser") UserPrincipal user,
+            HttpServletRequest req,
             HttpServletResponse response,
             Model model
     ) {
@@ -315,15 +326,50 @@ public class StorefrontUiController {
             return "error/404";
         }
         ShopOrder order = opt.get();
+        boolean paymentPending = commerceService.isVnpayPaymentPending(order);
         model.addAttribute("order", order);
         model.addAttribute("orderCode", order.getOrderCode());
+        model.addAttribute("paymentPending", paymentPending);
+        if (paymentPending) {
+            commerceService.buildVnpayUrlForOrder(order, req.getRemoteAddr())
+                    .ifPresent(url -> model.addAttribute("vnpayPayUrl", url));
+        }
         return "order/success";
+    }
+
+    @GetMapping("/orders/{orderCode}/pay")
+    public String payOrderViaVnpay(
+            @PathVariable String orderCode,
+            @ModelAttribute("currentUser") UserPrincipal user,
+            HttpServletRequest req,
+            HttpServletResponse response,
+            Model model,
+            RedirectAttributes ra
+    ) {
+        Optional<ShopOrder> opt = commerceService.getAuthorizedOrderByCode(orderCode, user);
+        if (opt.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("errorMessage", "Không tìm thấy đơn hàng cần thanh toán.");
+            return "error/404";
+        }
+        ShopOrder order = opt.get();
+        if (!commerceService.isVnpayPaymentPending(order)) {
+            ra.addFlashAttribute("message", "Đơn hàng này đã thanh toán hoặc không áp dụng thanh toán trực tuyến VNPay.");
+            return "redirect:/order/success?orderCode=" + order.getOrderCode();
+        }
+        Optional<String> payUrl = commerceService.buildVnpayUrlForOrder(order, req.getRemoteAddr());
+        if (payUrl.isEmpty()) {
+            ra.addFlashAttribute("error", "Cổng thanh toán VNPay chưa được cấu hình mã định danh website. Đơn hàng đang ở trạng thái chờ thanh toán.");
+            return "redirect:/order/success?orderCode=" + order.getOrderCode();
+        }
+        return "redirect:" + payUrl.get();
     }
 
     @GetMapping("/payments/vnpay/return")
     public String vnpayReturn(
             @RequestParam Map<String, String> allParams,
             @ModelAttribute("currentUser") UserPrincipal user,
+            HttpServletRequest req,
             HttpServletResponse response,
             Model model
     ) {
@@ -336,9 +382,14 @@ public class StorefrontUiController {
         if (!result.paymentSuccess()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             model.addAttribute("paymentFailed", true);
+            model.addAttribute("paymentPending", commerceService.isVnpayPaymentPending(result.order()));
             model.addAttribute("errorMessage", result.message());
             model.addAttribute("order", result.order());
             model.addAttribute("orderCode", result.order() != null ? result.order().getOrderCode() : "");
+            if (result.order() != null) {
+                commerceService.buildVnpayUrlForOrder(result.order(), req.getRemoteAddr())
+                        .ifPresent(url -> model.addAttribute("vnpayPayUrl", url));
+            }
             return "order/success";
         }
         if (result.order() == null) {
@@ -346,6 +397,7 @@ public class StorefrontUiController {
         }
         model.addAttribute("order", result.order());
         model.addAttribute("orderCode", result.order().getOrderCode());
+        model.addAttribute("paymentPending", false);
         model.addAttribute("message", result.message());
         return "order/success";
     }

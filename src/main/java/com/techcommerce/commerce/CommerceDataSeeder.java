@@ -4,6 +4,7 @@ import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserRepository;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,6 +67,7 @@ public class CommerceDataSeeder {
     }
 
     @Transactional
+    @CacheEvict(value = {"categories", "brands"}, allEntries = true)
     public void seedIfEmpty() {
         List<Store> stores = storeRepository.findByActiveTrueOrderByIdAsc();
         if (stores.isEmpty()) {
@@ -226,8 +228,12 @@ public class CommerceDataSeeder {
                 "customer@techcommerce.store", "120 Cầu Giấy, Hà Nội", "PICKUP", "VNPAY", "PAID", "COMPLETED",
                 28490000L, 200000L, "PICKUP15", "F2L9981234VN", Instant.now().minus(3, ChronoUnit.DAYS),
                 iphone16, 1);
+        ShopOrder ordReturnedApproved = ensureOrder("TC-20261130-006", customerId, hn, "Trần Thu Hà", "0913224466",
+                "ha.tran@example.com", "18 Thái Hà, Hà Nội", "PICKUP", "VNPAY", "REFUNDED", "RETURNED",
+                13490000L, 0L, null, "D27U23Q889VN", Instant.now().minus(4, ChronoUnit.DAYS),
+                dellMon, 1);
         ShopOrder ord5 = ensureOrder("TC-20261129-004", customerId, dn, "Trần Anh Tuấn", "0936778899",
-                "tuan.tran@example.com", "88 Nguyễn Văn Linh, Đà Nẵng", "PICKUP", "VNPAY", "PAID", "COMPLETED",
+                "tuan.tran@example.com", "88 Nguyễn Văn Linh, Đà Nẵng", "PICKUP", "VNPAY", "REFUNDED", "RETURNED",
                 27990000L, 0L, null, "C02M3A7712VN", Instant.now().minus(5, ChronoUnit.DAYS),
                 mba13, 1);
 
@@ -235,7 +241,7 @@ public class CommerceDataSeeder {
         ensureReturn("RT-2026-019", ord1, dn, "Nguyễn Minh Quân", "ASUS Dual RTX 4070 SUPER 12GB",
                 "Quạt số 2 kêu nhẹ ở tải cao, yêu cầu thẩm định đổi mới trong 7 ngày.", 17890000L, "PENDING",
                 "Chờ kỹ thuật viên kiểm tra stress test 15 phút tại quầy DN-01.", false);
-        ensureReturn("RT-2026-017", ordCompleted, hn, "Trần Thu Hà", "Dell UltraSharp U2723QE 27\" 4K",
+        ensureReturn("RT-2026-017", ordReturnedApproved, hn, "Trần Thu Hà", "Dell UltraSharp U2723QE 27\" 4K",
                 "Phát hiện 1 điểm sáng góc phải màn hình khi test tại nhà.", 13490000L, "APPROVED",
                 "Đã xác nhận lỗi tấm nền, duyệt đổi mới nguyên seal.", false);
         ensureReturn("RT-2026-014", ord5, hcm, "Lê Hoàng Nam", "MacBook Air 13\" M3 16GB/256GB",

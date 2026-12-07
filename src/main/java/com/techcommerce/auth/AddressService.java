@@ -31,6 +31,9 @@ public class AddressService {
                 || !StringUtils.hasText(addressLine) || !StringUtils.hasText(city)) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ thông tin địa chỉ nhận hàng.");
         }
+        String cleanRecipient = ValidationUtils.requireMaxLength(recipientName, 150, "Tên người nhận");
+        String cleanAddressLine = ValidationUtils.requireMaxLength(addressLine, 255, "Địa chỉ chi tiết");
+        String cleanCity = ValidationUtils.requireMaxLength(city, 100, "Tỉnh / Thành phố");
         if (!ValidationUtils.isValidVietnamPhone(phone)) {
             throw new IllegalArgumentException("Số điện thoại nhận hàng không hợp lệ (gồm 10-11 chữ số bắt đầu bằng 0).");
         }
@@ -46,10 +49,10 @@ public class AddressService {
 
         UserAddress address = new UserAddress();
         address.setUserId(userId);
-        address.setRecipientName(recipientName.trim());
+        address.setRecipientName(cleanRecipient);
         address.setPhone(ValidationUtils.normalizePhone(phone));
-        address.setAddressLine(addressLine.trim());
-        address.setCity(city.trim());
+        address.setAddressLine(cleanAddressLine);
+        address.setCity(cleanCity);
         address.setDefaultAddress(shouldBeDefault);
         return addressRepository.saveAndFlush(address);
     }

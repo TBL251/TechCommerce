@@ -14,6 +14,7 @@ public interface ShopOrderRepository extends JpaRepository<ShopOrder, Long> {
     List<ShopOrder> findByStoreIdOrderByCreatedAtDescIdDesc(Long storeId);
     List<ShopOrder> findByUserIdOrderByCreatedAtDescIdDesc(Long userId);
     Optional<ShopOrder> findByOrderCode(String orderCode);
+    Optional<ShopOrder> findByIdempotencyKey(String idempotencyKey);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM ShopOrder o WHERE o.id = :id")
