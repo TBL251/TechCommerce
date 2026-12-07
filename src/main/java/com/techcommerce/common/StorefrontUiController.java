@@ -12,9 +12,12 @@ import com.techcommerce.commerce.ShopOrder;
 import com.techcommerce.commerce.Voucher;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -27,31 +30,42 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.WebUtils;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 public class StorefrontUiController {
+
+    public static final String RECENTLY_VIEWED_COOKIE = "RECENTLY_VIEWED";
+    private static final int RECENTLY_VIEWED_MAX = 6;
+    private static final int RECENTLY_VIEWED_MAX_AGE = 60 * 60 * 24 * 30; // 30 ngày
 
     private final CommerceService commerceService;
     private final ReviewService reviewService;
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
     private final AddressService addressService;
+    private final boolean cookieSecure;
 
+    @Autowired
     public StorefrontUiController(
             CommerceService commerceService,
             ReviewService reviewService,
             StoreRepository storeRepository,
             UserRepository userRepository,
-            AddressService addressService
+            AddressService addressService,
+            @Value("${app.cookie-secure:false}") boolean cookieSecure
     ) {
         this.commerceService = commerceService;
         this.reviewService = reviewService;
         this.storeRepository = storeRepository;
         this.userRepository = userRepository;
         this.addressService = addressService;
+        this.cookieSecure = cookieSecure;
     }
 
     @GetMapping("/api/products/suggest")
@@ -76,6 +90,7 @@ public class StorefrontUiController {
             @RequestParam(required = false) Boolean inStock,
             @RequestParam(required = false) String sort,
             @ModelAttribute("currentStore") Store currentStore,
+            HttpServletRequest request,
             Model model
     ) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
@@ -85,6 +100,8 @@ public class StorefrontUiController {
 
         model.addAttribute("products", filtered);
         model.addAttribute("stockByProduct", stockByProduct);
+        model.addAttribute("recentlyViewedProducts",
+                commerceService.getRecentlyViewedProducts(parseRecentlyViewedCookie(request), null));
         model.addAttribute("query", q == null ? "" : q);
         model.addAttribute("selectedCategory", category == null ? "" : category);
         model.addAttribute("selectedBrand", brand == null ? "" : brand);
@@ -103,6 +120,7 @@ public class StorefrontUiController {
             @RequestParam(defaultValue = "false") boolean withImages,
             @ModelAttribute("currentStore") Store currentStore,
             @ModelAttribute("currentUser") UserPrincipal currentUser,
+            HttpServletRequest request,
             HttpServletResponse response,
             Model model
     ) {
@@ -112,18 +130,103 @@ public class StorefrontUiController {
             model.addAttribute("errorMessage", "Không tìm thấy sản phẩm bạn yêu cầu.");
             return "error/404";
         }
+        List<Long> previousIds = parseRecentlyViewedCookie(request);
+        writeRecentlyViewedCookie(previousIds, product.getId(), response);
+
+        var branchStocks = commerceService.getProductBranchStocks(product.getId());
+        boolean hasOutOfStockBranch = branchStocks.stream().anyMatch(inv -> inv.getAvailable() <= 0);
+
         model.addAttribute("product", product);
-        model.addAttribute("branchStocks", commerceService.getProductBranchStocks(product.getId()));
+        model.addAttribute("variants", commerceService.listActiveProductVariants(product.getId()));
+        model.addAttribute("branchStocks", branchStocks);
+        model.addAttribute("hasOutOfStockBranch", hasOutOfStockBranch);
         model.addAttribute("questions", commerceService.getProductQuestions(product.getId()));
         model.addAttribute("reviewSummary", reviewService.getProductReviewSummary(product.getId(), rating, withImages));
         model.addAttribute("eligibleReviewOrders",
                 currentUser != null ? reviewService.findEligibleOrdersForReview(currentUser.id(), product.getId()) : List.of());
         model.addAttribute("selectedRating", rating);
         model.addAttribute("withImagesOnly", withImages);
+        model.addAttribute("recentlyViewedProducts",
+                commerceService.getRecentlyViewedProducts(previousIds, product.getId()));
         model.addAttribute("relatedProducts", commerceService.listActiveProducts().stream()
                 .filter(p -> !p.getId().equals(product.getId())).limit(4).toList());
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
         return "product/detail";
+    }
+
+    @PostMapping("/products/{slug}/stock-alert")
+    public String subscribeStockAlert(
+            @PathVariable String slug,
+            @RequestParam Long storeId,
+            @RequestParam(required = false) String email,
+            @ModelAttribute("currentUser") UserPrincipal user,
+            RedirectAttributes ra
+    ) {
+        try {
+            boolean created = commerceService.subscribeStockAlert(slug, storeId, email, user);
+            ra.addFlashAttribute("message", created
+                    ? "Đã đăng ký nhận thông báo qua email ngay khi chi nhánh nhập lại hàng."
+                    : "Email của bạn đã đăng ký nhận thông báo cho sản phẩm tại chi nhánh này rồi.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/products/" + slug;
+    }
+
+    public static List<Long> parseRecentlyViewedCookie(HttpServletRequest request) {
+        if (request == null || request.getCookies() == null) {
+            return List.of();
+        }
+        String raw = null;
+        for (Cookie c : request.getCookies()) {
+            if (RECENTLY_VIEWED_COOKIE.equals(c.getName())) {
+                raw = c.getValue();
+                break;
+            }
+        }
+        if (!StringUtils.hasText(raw)) {
+            return List.of();
+        }
+        LinkedHashSet<Long> ids = new LinkedHashSet<>();
+        for (String part : raw.split("-")) {
+            if (!StringUtils.hasText(part)) {
+                continue;
+            }
+            try {
+                long id = Long.parseLong(part.trim());
+                if (id > 0) {
+                    ids.add(id);
+                    if (ids.size() >= RECENTLY_VIEWED_MAX) {
+                        break;
+                    }
+                }
+            } catch (NumberFormatException ignored) {
+                // ignore malformed token
+            }
+        }
+        return new ArrayList<>(ids);
+    }
+
+    private void writeRecentlyViewedCookie(List<Long> previousIds, Long currentProductId, HttpServletResponse response) {
+        if (currentProductId == null || response == null) {
+            return;
+        }
+        LinkedHashSet<Long> updated = new LinkedHashSet<>();
+        updated.add(currentProductId);
+        for (Long id : previousIds) {
+            if (updated.size() >= RECENTLY_VIEWED_MAX) {
+                break;
+            }
+            updated.add(id);
+        }
+        String value = updated.stream().map(String::valueOf).collect(Collectors.joining("-"));
+        Cookie cookie = new Cookie(RECENTLY_VIEWED_COOKIE, value);
+        cookie.setPath("/");
+        cookie.setMaxAge(RECENTLY_VIEWED_MAX_AGE);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(cookieSecure);
+        cookie.setAttribute("SameSite", "Lax");
+        response.addCookie(cookie);
     }
 
     @PostMapping("/products/{slug}/questions")
