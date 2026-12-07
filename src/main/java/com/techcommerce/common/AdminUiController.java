@@ -3,6 +3,7 @@ package com.techcommerce.common;
 import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.store.StoreRepository;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -200,10 +201,16 @@ public class AdminUiController {
     public String orders(
             @ModelAttribute("currentUser") UserPrincipal currentUser,
             @RequestParam(required = false) Long selectedId,
+            HttpServletResponse response,
             Model model
     ) {
         var scopedOrders = commerceService.listManageableOrders(currentUser);
         var active = commerceService.selectManageableOrder(currentUser, scopedOrders, selectedId);
+        if (selectedId != null && active == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("errorMessage", "Không tìm thấy đơn hàng yêu cầu.");
+            return "error/404";
+        }
         model.addAttribute("orders", scopedOrders);
         model.addAttribute("selectedOrder", active);
         model.addAttribute("stores", commerceService.listManageableStores(currentUser));
@@ -216,10 +223,11 @@ public class AdminUiController {
             @PathVariable Long id,
             @RequestParam String status,
             @RequestParam(required = false) String serialNote,
+            @RequestParam(defaultValue = "false") boolean confirmCodPaid,
             RedirectAttributes ra
     ) {
         try {
-            var o = commerceService.updateOrderStatus(currentUser, id, status, serialNote);
+            var o = commerceService.updateOrderStatus(currentUser, id, status, serialNote, confirmCodPaid);
             ra.addFlashAttribute("message", "Đã cập nhật đơn " + o.getOrderCode() + " sang trạng thái: " + o.getStatusLabel() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -231,10 +239,16 @@ public class AdminUiController {
     public String returns(
             @ModelAttribute("currentUser") UserPrincipal currentUser,
             @RequestParam(required = false) Long selectedId,
+            HttpServletResponse response,
             Model model
     ) {
         var scopedReturns = commerceService.listManageableReturns(currentUser);
         var active = commerceService.selectManageableReturn(currentUser, scopedReturns, selectedId);
+        if (selectedId != null && active == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("errorMessage", "Không tìm thấy phiếu đổi trả yêu cầu.");
+            return "error/404";
+        }
         model.addAttribute("returns", scopedReturns);
         model.addAttribute("selectedReturn", active);
         return "admin/returns/list";

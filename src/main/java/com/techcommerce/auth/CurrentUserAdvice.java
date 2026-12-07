@@ -58,8 +58,14 @@ public class CurrentUserAdvice {
     }
 
     @ModelAttribute("activeStores")
-    public List<Store> activeStores() {
-        return storeRepository.findByActiveTrueOrderByIdAsc();
+    public List<Store> activeStores(HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        List<Store> cached = (List<Store>) request.getAttribute("tc.activeStores");
+        if (cached == null) {
+            cached = storeRepository.findByActiveTrueOrderByIdAsc();
+            request.setAttribute("tc.activeStores", cached);
+        }
+        return cached;
     }
 
     @ModelAttribute("navCategories")
@@ -78,7 +84,11 @@ public class CurrentUserAdvice {
         String storeId = readCookie(request, "SELECTED_STORE_ID");
         if (storeId == null) return null;
         try {
-            return storeRepository.findById(Long.parseLong(storeId)).filter(Store::isActive).orElse(null);
+            long parsedId = Long.parseLong(storeId);
+            return activeStores(request).stream()
+                    .filter(s -> s.getId() != null && s.getId().equals(parsedId))
+                    .findFirst()
+                    .orElse(null);
         } catch (NumberFormatException e) {
             return null;
         }

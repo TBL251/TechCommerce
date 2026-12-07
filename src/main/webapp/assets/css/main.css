@@ -14,28 +14,28 @@
     /* Ink & Text Hierarchy */
     --tc-ink: #0F172A;
     --tc-ink-secondary: #475569;
-    --tc-ink-muted: #64748B;
+    --tc-ink-muted: #475569;
 
-    /* Brand & Semantic Signal Tokens (Soft Sky Blue + Mint Teal) */
-    --tc-primary: #3B82F6;
-    --tc-primary-hover: #2563EB;
+    /* Brand & Semantic Signal Tokens (WCAG 2.2 AA >= 4.5:1 against #FFFFFF) */
+    --tc-primary: #1D4ED8;
+    --tc-primary-hover: #1E40AF;
     --tc-primary-soft: #EFF6FF;
     --tc-primary-border: #BFDBFE;
 
-    --tc-accent: #14B8A6;
-    --tc-accent-hover: #0F766E;
+    --tc-accent: #0F766E;
+    --tc-accent-hover: #115E59;
     --tc-accent-soft: #F0FDFA;
     --tc-accent-pill: #CCFBF1;
     --tc-accent-border: #99F6E4;
 
-    --tc-cyan: #06B6D4;
+    --tc-cyan: #0E7490;
     --tc-cyan-soft: #ECFEFF;
 
-    --tc-warning: #F59E0B;
+    --tc-warning: #B45309;
     --tc-warning-soft: #FFFBEB;
     --tc-warning-border: #FDE68A;
 
-    --tc-danger: #EF4444;
+    --tc-danger: #DC2626;
     --tc-danger-soft: #FEF2F2;
     --tc-danger-border: #FECACA;
 
@@ -60,10 +60,10 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
     /* Align Bootstrap 5.3 utility RGB variables with Soft Sky & Mint */
-    --bs-primary: #2563EB;
-    --bs-primary-rgb: 37, 99, 235;
-    --bs-secondary: #14B8A6;
-    --bs-secondary-rgb: 20, 184, 166;
+    --bs-primary: #1D4ED8;
+    --bs-primary-rgb: 29, 78, 216;
+    --bs-secondary: #0F766E;
+    --bs-secondary-rgb: 15, 118, 110;
 }
 
 :root[data-theme="dark"],
@@ -157,8 +157,22 @@ html.dark .text-on-secondary-fixed,
 html.dark .text-on-secondary-fixed-variant { color: #5EEAD4 !important; }
 :root[data-theme="dark"] .text-on-primary-fixed,
 :root[data-theme="dark"] .text-on-primary-fixed-variant,
+:root[data-theme="dark"] .text-primary,
 html.dark .text-on-primary-fixed,
-html.dark .text-on-primary-fixed-variant { color: #93C5FD !important; }
+html.dark .text-on-primary-fixed-variant,
+html.dark .text-primary { color: #93C5FD !important; }
+:root[data-theme="dark"] .text-secondary,
+html.dark .text-secondary { color: #5EEAD4 !important; }
+:root[data-theme="dark"] .text-tertiary,
+html.dark .text-tertiary { color: #67E8F9 !important; }
+:root[data-theme="dark"] .text-outline,
+html.dark .text-outline { color: #CBD5E1 !important; }
+:root[data-theme="dark"] .bg-error-container,
+html.dark .bg-error-container { background-color: rgba(220, 38, 38, 0.2) !important; }
+:root[data-theme="dark"] .text-on-error-container,
+:root[data-theme="dark"] .text-error,
+html.dark .text-on-error-container,
+html.dark .text-error { color: #FCA5A5 !important; }
 :root[data-theme="dark"] .dropdown-menu,
 html.dark .dropdown-menu {
     background-color: var(--tc-surface) !important;
@@ -221,7 +235,7 @@ html.dark .tc-mint-pill {
     left: 1rem;
     z-index: 2000;
     padding: 0.6rem 1.1rem;
-    background-color: var(--tc-primary);
+    background-color: #1D4ED8;
     color: #ffffff;
     font-weight: 600;
     border-radius: var(--tc-radius-sm);

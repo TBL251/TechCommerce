@@ -83,6 +83,9 @@ public class ShopOrder {
     @Column(name = "payment_txn_ref", length = 80)
     private String paymentTxnRef;
 
+    @Column(name = "idempotency_key", unique = true, length = 100)
+    private String idempotencyKey;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -102,6 +105,7 @@ public class ShopOrder {
             case "SHIPPING" -> "Đang giao hàng";
             case "COMPLETED" -> "Hoàn tất";
             case "RETURN_REQUESTED" -> "Đang đổi trả";
+            case "RETURNED" -> "Đã hoàn trả";
             case "CANCELLED" -> "Đã hủy";
             default -> status;
         };
@@ -112,7 +116,7 @@ public class ShopOrder {
             case "PENDING" -> 1;
             case "PREPARING", "READY_PICKUP" -> 2;
             case "SHIPPING" -> 3;
-            case "COMPLETED", "RETURN_REQUESTED" -> 4;
+            case "COMPLETED", "RETURN_REQUESTED", "RETURNED" -> 4;
             default -> 1;
         };
     }
@@ -123,8 +127,17 @@ public class ShopOrder {
 
     public String getPaymentLabel() {
         String method = "VNPAY".equalsIgnoreCase(paymentMethod) ? "VNPay QR" : "COD / Tại quầy";
-        String paid = "PAID".equalsIgnoreCase(paymentStatus) ? "Đã thanh toán" : "Thanh toán khi nhận";
-        return method + " · " + paid;
+        String state;
+        if ("PAID".equalsIgnoreCase(paymentStatus)) {
+            state = "Đã thanh toán";
+        } else if ("REFUNDED".equalsIgnoreCase(paymentStatus)) {
+            state = "Đã hoàn tiền";
+        } else if ("VNPAY".equalsIgnoreCase(paymentMethod)) {
+            state = "Chờ thanh toán";
+        } else {
+            state = "Chưa thu tiền";
+        }
+        return method + " · " + state;
     }
 
     public String getFirstItemSummary() {
@@ -180,6 +193,8 @@ public class ShopOrder {
     public void setStockRestored(boolean stockRestored) { this.stockRestored = stockRestored; }
     public String getPaymentTxnRef() { return paymentTxnRef; }
     public void setPaymentTxnRef(String paymentTxnRef) { this.paymentTxnRef = paymentTxnRef; }
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public List<OrderItem> getItems() { return items; }
