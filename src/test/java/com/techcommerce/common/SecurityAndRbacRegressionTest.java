@@ -397,12 +397,18 @@ class SecurityAndRbacRegressionTest {
         mockMvc.perform(post("/cart/add").with(csrf()).session(session)
                 .param("productId", String.valueOf(thinkpad.getId())).param("quantity", "2"));
 
+        MvcResult chkRes = mockMvc.perform(get("/checkout").session(session).cookie(authCookie(customerA)))
+                .andExpect(status().isOk())
+                .andReturn();
+        String checkoutToken = String.valueOf(chkRes.getModelAndView().getModel().get("checkoutToken"));
+
         mockMvc.perform(post("/checkout").with(csrf()).session(session).cookie(authCookie(customerA))
                         .param("storeId", String.valueOf(hnStore.getId()))
                         .param("customerName", "Khách Mua")
                         .param("customerPhone", "0901234567")
                         .param("fulfillmentType", "PICKUP")
-                        .param("paymentMethod", "COD"))
+                        .param("paymentMethod", "COD")
+                        .param("checkoutToken", checkoutToken))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/checkout"))
                 .andExpect(flash().attributeExists("error"));
@@ -417,7 +423,8 @@ class SecurityAndRbacRegressionTest {
                         .param("customerPhone", "0901234567")
                         .param("fulfillmentType", "DELIVERY")
                         .param("shippingAddress", "   ")
-                        .param("paymentMethod", "COD"))
+                        .param("paymentMethod", "COD")
+                        .param("checkoutToken", checkoutToken))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("error"));
 
@@ -428,7 +435,8 @@ class SecurityAndRbacRegressionTest {
                         .param("customerPhone", "0901234567")
                         .param("fulfillmentType", "DELIVERY")
                         .param("shippingAddress", "12 Cầu Giấy, Hà Nội")
-                        .param("paymentMethod", "COD"))
+                        .param("paymentMethod", "COD")
+                        .param("checkoutToken", checkoutToken))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
         assertThat(inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), thinkpad.getId()).orElseThrow().getQuantity()).isZero();
