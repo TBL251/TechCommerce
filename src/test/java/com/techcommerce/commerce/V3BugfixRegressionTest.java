@@ -290,12 +290,14 @@ class V3BugfixRegressionTest {
                 .as("Stale ineligible voucher must be cleared from session")
                 .isNull();
 
+        String checkoutToken = commerceService.issueCheckoutToken(session);
         mockMvc.perform(post("/checkout").with(csrf()).session(session).cookie(customerCookie)
                         .param("storeId", String.valueOf(hnStore.getId()))
                         .param("customerName", "Khách Giỏ Nhỏ")
                         .param("customerPhone", "0905666777")
                         .param("fulfillmentType", "PICKUP")
-                        .param("paymentMethod", "COD"))
+                        .param("paymentMethod", "COD")
+                        .param("checkoutToken", checkoutToken))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/order/success?orderCode=TC-*"));
     }
@@ -510,6 +512,47 @@ class V3BugfixRegressionTest {
         assertThat(stats.getPrepareStatementCount())
                 .as("listActiveProducts with JOIN FETCH must execute at most 1 SQL query")
                 .isLessThanOrEqualTo(1L);
+    }
+
+    @Test
+    void bugQaV4_enforcesCheckoutTokenOnHttpPostAndDarkModeOpacityContrastRules() throws Exception {
+        Product mouse = productRepository.findBySlug("logitech-mx-master-3s").orElseThrow();
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/cart/add").with(csrf()).session(session).cookie(customerCookie)
+                        .param("productId", String.valueOf(mouse.getId())).param("quantity", "1"))
+                .andExpect(status().is3xxRedirection());
+
+        long ordersBefore = orderRepository.count();
+
+        // Missing checkoutToken on HTTP POST /checkout must be rejected
+        mockMvc.perform(post("/checkout").with(csrf()).session(session).cookie(customerCookie)
+                        .param("storeId", String.valueOf(hnStore.getId()))
+                        .param("customerName", "Khách Thiếu Token")
+                        .param("customerPhone", "0901234567")
+                        .param("fulfillmentType", "PICKUP")
+                        .param("paymentMethod", "COD"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/checkout"))
+                .andExpect(flash().attributeExists("error"));
+
+        // Unissued/forged checkoutToken before GET /checkout must also be rejected
+        mockMvc.perform(post("/checkout").with(csrf()).session(session).cookie(customerCookie)
+                        .param("storeId", String.valueOf(hnStore.getId()))
+                        .param("customerName", "Khách Giả Token")
+                        .param("customerPhone", "0901234567")
+                        .param("fulfillmentType", "PICKUP")
+                        .param("paymentMethod", "COD")
+                        .param("checkoutToken", "unissued-forged-token-v4"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/checkout"))
+                .andExpect(flash().attributeExists("error"));
+
+        assertThat(orderRepository.count()).isEqualTo(ordersBefore);
+
+        String mainCss = Files.readString(Path.of("src/main/webapp/assets/css/main.css"));
+        assertThat(mainCss).contains(".bg-primary-fixed\\/40");
+        assertThat(mainCss).contains(".bg-primary-fixed\\/25");
+        assertThat(mainCss).contains(".bg-surface-container-low\\/60");
     }
 
     private ShopOrder createPaidCompletedOrder(Product product, String code) {
