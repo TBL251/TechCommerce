@@ -65,11 +65,11 @@ jobs:
           Copy-Item "e:\TechCommerce\docker\nginx\default.conf" -Destination "$PWD\docker\nginx\default.conf" -Force
 
       - name: Log in to GitHub Container Registry (GHCR)
-        shell: powershell
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $env:GHCR_TOKEN | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate .env.prod from GitHub Secrets
         shell: powershell
