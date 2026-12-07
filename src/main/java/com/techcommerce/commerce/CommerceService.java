@@ -1,9 +1,13 @@
 package com.techcommerce.commerce;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.techcommerce.auth.UserPrincipal;
+import com.techcommerce.common.event.DomainEvents;
 import com.techcommerce.common.event.DomainEvents.OrderCreatedEvent;
 import com.techcommerce.common.event.DomainEvents.OrderStatusChangedEvent;
 import com.techcommerce.common.event.DomainEvents.ReturnRequestEvent;
+import com.techcommerce.common.media.CloudinaryService;
 import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
@@ -21,6 +25,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.WebUtils;
 
 import java.time.Instant;
@@ -104,11 +109,14 @@ public class CommerceService {
     ) {}
 
     private static final Logger log = LoggerFactory.getLogger(CommerceService.class);
+    private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
     private static final Set<String> AUTO_CANCELLABLE_STATUSES = Set.of("PENDING", "READY_PICKUP", "PREPARING");
 
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository variantRepository;
+    private final StockAlertRepository stockAlertRepository;
     private final BranchInventoryRepository inventoryRepository;
     private final VoucherRepository voucherRepository;
     private final ShopOrderRepository orderRepository;
@@ -117,15 +125,14 @@ public class CommerceService {
     private final SupportMessageRepository supportMessageRepository;
     private final WishlistItemRepository wishlistItemRepository;
     private final StoreRepository storeRepository;
+    private final CloudinaryService cloudinaryService;
+    private final ApplicationEventPublisher eventPublisher;
     private final String vnpayTmnCode;
     private final String vnpayHashSecret;
     private final String vnpayPayUrl;
     private final String vnpayReturnUrl;
     private final long vnpayExpireMinutes;
     private final long pickupHoldExpireHours;
-
-    @Autowired(required = false)
-    private ApplicationEventPublisher eventPublisher;
 
     @Autowired(required = false)
     private SimpMessagingTemplate messagingTemplate;
@@ -135,6 +142,8 @@ public class CommerceService {
             CategoryRepository categoryRepository,
             BrandRepository brandRepository,
             ProductRepository productRepository,
+            ProductVariantRepository variantRepository,
+            StockAlertRepository stockAlertRepository,
             BranchInventoryRepository inventoryRepository,
             VoucherRepository voucherRepository,
             ShopOrderRepository orderRepository,
@@ -143,6 +152,8 @@ public class CommerceService {
             SupportMessageRepository supportMessageRepository,
             WishlistItemRepository wishlistItemRepository,
             StoreRepository storeRepository,
+            CloudinaryService cloudinaryService,
+            ApplicationEventPublisher eventPublisher,
             @Value("${app.vnpay.tmn-code:}") String vnpayTmnCode,
             @Value("${app.vnpay.hash-secret:}") String vnpayHashSecret,
             @Value("${app.vnpay.pay-url:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}") String vnpayPayUrl,
@@ -153,6 +164,8 @@ public class CommerceService {
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
         this.productRepository = productRepository;
+        this.variantRepository = variantRepository;
+        this.stockAlertRepository = stockAlertRepository;
         this.inventoryRepository = inventoryRepository;
         this.voucherRepository = voucherRepository;
         this.orderRepository = orderRepository;
@@ -161,6 +174,8 @@ public class CommerceService {
         this.supportMessageRepository = supportMessageRepository;
         this.wishlistItemRepository = wishlistItemRepository;
         this.storeRepository = storeRepository;
+        this.cloudinaryService = cloudinaryService;
+        this.eventPublisher = eventPublisher;
         this.vnpayTmnCode = vnpayTmnCode;
         this.vnpayHashSecret = vnpayHashSecret;
         this.vnpayPayUrl = vnpayPayUrl;
@@ -313,6 +328,84 @@ public class CommerceService {
 
     public List<ProductQuestion> getProductQuestions(Long productId) {
         return questionRepository.findByProductIdOrderByCreatedAtDesc(productId);
+    }
+
+    // --- Product Variants, Recently Viewed & Stock Alerts (TV2) ---
+
+    public List<ProductVariant> listAllProductVariants() {
+        return variantRepository.findAllByOrderByProductIdAscPriceAscIdAsc();
+    }
+
+    public List<ProductVariant> listProductVariants(Long productId) {
+        return variantRepository.findByProductIdOrderByPriceAscIdAsc(productId);
+    }
+
+    public List<ProductVariant> listActiveProductVariants(Long productId) {
+        return variantRepository.findByProductIdAndActiveTrueOrderByPriceAscIdAsc(productId);
+    }
+
+    public List<Product> getRecentlyViewedProducts(List<Long> productIds, Long excludeProductId) {
+        if (productIds == null || productIds.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Product> activeById = new LinkedHashMap<>();
+        for (Product p : productRepository.findAllById(productIds)) {
+            if (p.isActive()) {
+                activeById.put(p.getId(), p);
+            }
+        }
+        List<Product> ordered = new ArrayList<>();
+        for (Long id : productIds) {
+            if (id == null || Objects.equals(id, excludeProductId)) {
+                continue;
+            }
+            Product found = activeById.get(id);
+            if (found != null) {
+                ordered.add(found);
+                if (ordered.size() >= 6) {
+                    break;
+                }
+            }
+        }
+        return ordered;
+    }
+
+    @Transactional
+    public boolean subscribeStockAlert(String productSlug, Long storeId, String rawEmail, UserPrincipal currentUser) {
+        Product product = findProductBySlug(productSlug)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm đang kinh doanh."));
+        if (storeId == null) {
+            throw new IllegalArgumentException("Vui lòng chọn chi nhánh muốn nhận thông báo khi có hàng.");
+        }
+        Store store = storeRepository.findById(storeId)
+                .filter(Store::isActive)
+                .orElseThrow(() -> new IllegalArgumentException("Chi nhánh không tồn tại hoặc đã ngừng hoạt động."));
+
+        String email = StringUtils.hasText(rawEmail)
+                ? rawEmail.trim()
+                : (currentUser != null && StringUtils.hasText(currentUser.email()) ? currentUser.email().trim() : "");
+        if (!ValidationUtils.isValidEmail(email)) {
+            throw new IllegalArgumentException("Vui lòng nhập địa chỉ email hợp lệ để nhận thông báo có hàng.");
+        }
+
+        Optional<BranchInventory> invOpt = inventoryRepository.findByStoreIdAndProductId(store.getId(), product.getId());
+        if (invOpt.isPresent() && invOpt.get().getAvailable() > 0) {
+            throw new IllegalArgumentException("Sản phẩm hiện đang còn hàng tại chi nhánh " + store.getCode() + ", bạn có thể đặt mua ngay.");
+        }
+
+        if (stockAlertRepository.existsByProductIdAndStoreIdAndEmailIgnoreCaseAndNotifiedFalse(
+                product.getId(), store.getId(), email)) {
+            return false;
+        }
+
+        StockAlert alert = new StockAlert();
+        alert.setProduct(product);
+        alert.setStore(store);
+        alert.setUserId(currentUser != null ? currentUser.id() : null);
+        alert.setEmail(email);
+        alert.setNotified(false);
+        stockAlertRepository.save(alert);
+        return true;
     }
 
     // --- Session Cart, Save-for-later, Compare, Wishlist (BUG-08: Empty by Default) ---
@@ -1030,7 +1123,17 @@ public class CommerceService {
     }
 
     @Transactional
+    @CacheEvict(value = "stores", allEntries = true)
     public Store saveStore(String code, String name, String city, String address, String phone, String openingHours) {
+        return saveStore(code, name, city, address, phone, openingHours, null, null);
+    }
+
+    @Transactional
+    @CacheEvict(value = "stores", allEntries = true)
+    public Store saveStore(
+            String code, String name, String city, String address, String phone, String openingHours,
+            String imageUrl, MultipartFile imageFile
+    ) {
         if (!StringUtils.hasText(code) || !StringUtils.hasText(name)) {
             throw new IllegalArgumentException("Mã chi nhánh và tên showroom không được để trống.");
         }
@@ -1057,6 +1160,19 @@ public class CommerceService {
                 : "08:30 - 21:30";
 
         Store s = storeRepository.findByCode(normCode).orElseGet(Store::new);
+        String oldPublicId = s.getImagePublicId();
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            CloudinaryService.UploadResult uploaded = cloudinaryService.uploadImage(imageFile, "techcommerce/stores");
+            s.setImageUrl(uploaded.url());
+            s.setImagePublicId(uploaded.publicId());
+        } else if (StringUtils.hasText(imageUrl)) {
+            if (!ValidationUtils.isSafeImageUrl(imageUrl)) {
+                throw new IllegalArgumentException("Đường dẫn ảnh chi nhánh không hợp lệ.");
+            }
+            s.setImageUrl(imageUrl.trim());
+        }
+
         s.setCode(normCode);
         s.setName(cleanName);
         s.setCity(cleanCity);
@@ -1065,6 +1181,10 @@ public class CommerceService {
         s.setOpeningHours(cleanHours);
         s.setActive(true);
         Store saved = storeRepository.save(s);
+
+        if (StringUtils.hasText(oldPublicId) && !oldPublicId.equals(saved.getImagePublicId())) {
+            cloudinaryService.deleteByPublicId(oldPublicId);
+        }
 
         for (Product p : productRepository.findAll()) {
             if (inventoryRepository.findByStoreIdAndProductId(saved.getId(), p.getId()).isEmpty()) {
@@ -1079,6 +1199,7 @@ public class CommerceService {
     }
 
     @Transactional
+    @CacheEvict(value = "stores", allEntries = true)
     public Store toggleStore(Long storeId) {
         Store s = storeRepository.findById(storeId).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chi nhánh."));
         s.setActive(!s.isActive());
@@ -1087,6 +1208,14 @@ public class CommerceService {
 
     @Transactional
     public Product createProduct(String sku, String name, Long categoryId, Long brandId, long price, String imageUrl, String specCpu) {
+        return createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, null);
+    }
+
+    @Transactional
+    public Product createProduct(
+            String sku, String name, Long categoryId, Long brandId, long price,
+            String imageUrl, String specCpu, MultipartFile imageFile
+    ) {
         if (!StringUtils.hasText(sku) || !StringUtils.hasText(name) || price <= 0) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ SKU, tên sản phẩm và giá bán hợp lệ.");
         }
@@ -1096,7 +1225,12 @@ public class CommerceService {
                 ? ValidationUtils.requireMaxLength(specCpu, 180, "Thông số cấu hình")
                 : "Cấu hình tiêu chuẩn chính hãng";
         String resolvedImageUrl = CommerceDataSeeder.HERO_IMAGE_URL;
-        if (StringUtils.hasText(imageUrl)) {
+        String resolvedPublicId = null;
+        if (imageFile != null && !imageFile.isEmpty()) {
+            CloudinaryService.UploadResult uploaded = cloudinaryService.uploadImage(imageFile, "techcommerce/products");
+            resolvedImageUrl = uploaded.url();
+            resolvedPublicId = uploaded.publicId();
+        } else if (StringUtils.hasText(imageUrl)) {
             if (!ValidationUtils.isSafeImageUrl(imageUrl)) {
                 throw new IllegalArgumentException("Đường dẫn ảnh sản phẩm không hợp lệ (chỉ chấp nhận URL http/https hoặc đường dẫn nội bộ '/...').");
             }
@@ -1126,6 +1260,7 @@ public class CommerceService {
         p.setPrice(price);
         p.setOriginalPrice(Math.round(price * 1.08));
         p.setImageUrl(resolvedImageUrl);
+        p.setImagePublicId(resolvedPublicId);
         p.setSpecCpu(cleanSpecCpu);
         p.setActive(true);
         Product saved = productRepository.save(p);
@@ -1138,6 +1273,91 @@ public class CommerceService {
             inventoryRepository.save(inv);
         }
         return saved;
+    }
+
+    @Transactional
+    public ProductVariant createProductVariant(
+            Long productId, String sku, String color, String storage, long price,
+            String specsJson, String imageUrl, MultipartFile imageFile
+    ) {
+        if (productId == null || !StringUtils.hasText(sku) || price <= 0) {
+            throw new IllegalArgumentException("Vui lòng chọn sản phẩm, nhập mã SKU biến thể và giá bán lớn hơn 0.");
+        }
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm gốc."));
+        String cleanSku = ValidationUtils.requireMaxLength(sku, 64, "Mã SKU biến thể").toUpperCase(Locale.ROOT);
+        if (variantRepository.findBySkuIgnoreCase(cleanSku).isPresent()) {
+            throw new IllegalArgumentException("Mã SKU biến thể " + cleanSku + " đã tồn tại.");
+        }
+        String cleanColor = StringUtils.hasText(color)
+                ? ValidationUtils.requireMaxLength(color, 60, "Màu sắc")
+                : "Tiêu chuẩn";
+        String cleanStorage = StringUtils.hasText(storage)
+                ? ValidationUtils.requireMaxLength(storage, 60, "Phiên bản / Dung lượng")
+                : "Tiêu chuẩn";
+        String normalizedSpecs = normalizeSpecsJson(specsJson);
+
+        String resolvedUrl = product.getImageUrl();
+        String resolvedPublicId = null;
+        if (imageFile != null && !imageFile.isEmpty()) {
+            CloudinaryService.UploadResult uploaded = cloudinaryService.uploadImage(imageFile, "techcommerce/variants");
+            resolvedUrl = uploaded.url();
+            resolvedPublicId = uploaded.publicId();
+        } else if (StringUtils.hasText(imageUrl)) {
+            if (!ValidationUtils.isSafeImageUrl(imageUrl)) {
+                throw new IllegalArgumentException("Đường dẫn ảnh biến thể không hợp lệ.");
+            }
+            resolvedUrl = imageUrl.trim();
+        }
+
+        ProductVariant variant = new ProductVariant();
+        variant.setProduct(product);
+        variant.setSku(cleanSku);
+        variant.setColor(cleanColor);
+        variant.setStorage(cleanStorage);
+        variant.setPrice(price);
+        variant.setSpecsJson(normalizedSpecs);
+        variant.setImageUrl(resolvedUrl);
+        variant.setImagePublicId(resolvedPublicId);
+        variant.setActive(true);
+        return variantRepository.save(variant);
+    }
+
+    @Transactional
+    public ProductVariant toggleProductVariant(Long variantId) {
+        ProductVariant variant = variantRepository.findById(variantId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy biến thể sản phẩm."));
+        variant.setActive(!variant.isActive());
+        return variantRepository.save(variant);
+    }
+
+    @Transactional
+    public void deleteProductVariant(Long variantId) {
+        ProductVariant variant = variantRepository.findById(variantId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy biến thể sản phẩm."));
+        String publicId = variant.getImagePublicId();
+        variantRepository.delete(variant);
+        if (StringUtils.hasText(publicId)) {
+            cloudinaryService.deleteByPublicId(publicId);
+        }
+    }
+
+    private static String normalizeSpecsJson(String specsJson) {
+        if (!StringUtils.hasText(specsJson)) {
+            return "{}";
+        }
+        String trimmed = specsJson.trim();
+        try {
+            JsonNode node = JSON_MAPPER.readTree(trimmed);
+            if (!node.isObject()) {
+                throw new IllegalArgumentException("Thông số kỹ thuật JSON phải là một JSON object (ví dụ {\"ram\":\"16GB\",\"ssd\":\"512GB\"}).");
+            }
+            return JSON_MAPPER.writeValueAsString(node);
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Thông số kỹ thuật JSON không đúng cú pháp (ví dụ {\"ram\":\"16GB\",\"ssd\":\"512GB\"}).");
+        }
     }
 
     @Transactional
@@ -1216,13 +1436,22 @@ public class CommerceService {
                         existing.getStore().getId(), existing.getProduct().getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản ghi tồn kho."));
 
+        int prevAvailable = inv.getAvailable();
         int next = exactQty != null ? exactQty : inv.getQuantity() + delta;
         if (next < inv.getReservedQuantity()) {
             throw new IllegalArgumentException("Tồn kho không thể nhỏ hơn số lượng đang giữ đơn (" + inv.getReservedQuantity() + ").");
         }
         inv.setQuantity(Math.max(0, next));
         inv.setUpdatedAt(Instant.now());
-        return inventoryRepository.save(inv);
+        BranchInventory saved = inventoryRepository.save(inv);
+        if (prevAvailable <= 0 && saved.getAvailable() > 0) {
+            eventPublisher.publishEvent(new DomainEvents.StockRestockedEvent(
+                    saved.getStore().getId(),
+                    saved.getProduct().getId(),
+                    saved.getAvailable()
+            ));
+        }
+        return saved;
     }
 
     public List<Voucher> listVouchers() { return voucherRepository.findAllByOrderByIdDesc(); }
