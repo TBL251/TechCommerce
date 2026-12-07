@@ -92,6 +92,15 @@
                                 <option value="CANCELLED" ${selectedOrder.status == 'CANCELLED' ? 'selected' : ''}>Hủy đơn</option>
                             </select>
                         </div>
+                        <c:if test="${selectedOrder.paymentMethod == 'COD' && selectedOrder.paymentStatus != 'PAID' && selectedOrder.status != 'CANCELLED' && selectedOrder.status != 'RETURNED'}">
+                            <div class="ux u433">
+                                <label class="u433-row">
+                                    <input class="u433-in" type="checkbox" name="confirmCodPaid" value="true">
+                                    <span class="u433-cb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9.5"/></svg></span>
+                                    <span>Xác nhận đã thu đủ tiền mặt COD (<span class="font-mono font-bold"><c:out value="${selectedOrder.totalFormatted}"/></span>)</span>
+                                </label>
+                            </div>
+                        </c:if>
                         <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 transition-colors">
                             Lưu cập nhật đơn hàng
                         </button>

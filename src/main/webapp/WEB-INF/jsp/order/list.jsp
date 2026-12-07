@@ -90,6 +90,12 @@
                             </div>
                             <div class="md:col-span-2 flex sm:flex-col items-center sm:items-end justify-between gap-2">
                                 <span class="font-mono text-sm font-bold text-primary"><c:out value="${ord.totalFormatted}"/></span>
+                                <c:if test="${ord.paymentMethod == 'VNPAY' && ord.paymentStatus == 'UNPAID' && ord.status != 'CANCELLED' && ord.status != 'RETURNED'}">
+                                    <a href="${ctx}/orders/${ord.orderCode}/pay"
+                                       class="px-3 py-1 rounded-lg bg-primary hover:bg-primary-container text-white text-[11px] font-semibold text-decoration-none">
+                                        Thanh toán VNPay
+                                    </a>
+                                </c:if>
                                 <c:if test="${ord.returnEligible}">
                                     <button type="button" onclick="document.getElementById('ret-form-${ord.id}').classList.toggle('hidden')"
                                             class="px-3 py-1 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-primary text-[11px] font-semibold border-0">

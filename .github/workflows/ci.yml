@@ -6,15 +6,19 @@ on:
   push:
     branches: [ "develop" ]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
-  contents: write
-  pull-requests: write
-  packages: write
+  contents: read
 
 jobs:
   verify:
     name: Maven Test & Docker Build Check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     services:
       postgres:
@@ -39,7 +43,7 @@ jobs:
           git fetch --depth=1 origin "${{ github.sha }}"
           git checkout -f FETCH_HEAD
 
-      - name: Run unit and integration tests on H2 & PostgreSQL 16 (JDK 17)
+      - name: Run unit, integration, and JaCoCo coverage gate on H2 & PostgreSQL 16 (JDK 17)
         run: |
           if [ -n "$JAVA_HOME_17_X64" ]; then
             export JAVA_HOME="$JAVA_HOME_17_X64"
@@ -56,6 +60,16 @@ jobs:
             -Dspring.flyway.user=techcommerce \
             -Dspring.flyway.password=techcommerce_dev
 
+      - name: Upload Surefire & JaCoCo test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          retention-days: 14
+
       - name: Verify production Docker image build
         run: |
           docker build -t techcommerce:ci .
@@ -65,6 +79,9 @@ jobs:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       merged: ${{ steps.merge.outputs.merged }}
 
@@ -76,7 +93,6 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -e
-          # Check if develop has commits ahead of main
           COMPARE=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$REPO/compare/main...develop")
           AHEAD=$(echo "$COMPARE" | jq -r '.ahead_by')
@@ -86,7 +102,6 @@ jobs:
             exit 0
           fi
 
-          # Find existing open PR develop -> main or create a new one
           PR_NUM=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$REPO/pulls?state=open&head=${REPO%%/*}:develop&base=main" \
             | jq -r '.[0].number // empty')
@@ -108,5 +123,8 @@ jobs:
     name: Trigger CD Build & Deploy
     needs: promote-to-main
     if: needs.promote-to-main.outputs.merged == 'true'
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/cd.yml
     secrets: inherit

@@ -3,6 +3,8 @@ package com.techcommerce.store;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,9 +21,19 @@ public class StoreController {
     private static final int COOKIE_MAX_AGE = 60 * 60 * 24 * 90; // 90 ngày
 
     private final StoreRepository storeRepository;
+    private boolean cookieSecure;
 
     public StoreController(StoreRepository storeRepository) {
+        this(storeRepository, false);
+    }
+
+    @Autowired
+    public StoreController(
+            StoreRepository storeRepository,
+            @Value("${app.cookie-secure:false}") boolean cookieSecure
+    ) {
         this.storeRepository = storeRepository;
+        this.cookieSecure = cookieSecure;
     }
 
     /** Chọn chi nhánh — đặt cookie rồi redirect về trang trước (bỏ query ?branch= cũ nếu có). */
@@ -34,6 +46,7 @@ public class StoreController {
             Cookie cookie = new Cookie(COOKIE_NAME, "");
             cookie.setPath("/");
             cookie.setMaxAge(0);
+            cookie.setSecure(cookieSecure);
             cookie.setAttribute("SameSite", "Lax");
             response.addCookie(cookie);
         } else {
@@ -45,6 +58,7 @@ public class StoreController {
                 cookie.setPath("/");
                 cookie.setMaxAge(COOKIE_MAX_AGE);
                 cookie.setHttpOnly(false);
+                cookie.setSecure(cookieSecure);
                 cookie.setAttribute("SameSite", "Lax");
                 response.addCookie(cookie);
             });

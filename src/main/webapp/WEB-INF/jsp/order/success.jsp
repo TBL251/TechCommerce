@@ -38,10 +38,18 @@
                     </div>
                 </c:if>
                 <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface mb-0">
-                    <c:out value="${paymentFailed ? 'Giao dịch thanh toán chưa hoàn tất' : 'Đặt hàng thành công'}"/>
+                    <c:choose>
+                        <c:when test="${paymentFailed}">Giao dịch thanh toán chưa hoàn tất</c:when>
+                        <c:when test="${paymentPending}">Đặt giữ đơn thành công · Chờ thanh toán VNPay</c:when>
+                        <c:otherwise>Đặt hàng thành công</c:otherwise>
+                    </c:choose>
                 </h1>
                 <p class="text-xs text-on-surface-variant mb-0">
-                    <c:out value="${not empty errorMessage ? errorMessage : 'Chi nhánh đã trừ tồn kho giữ máy và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.'}"/>
+                    <c:choose>
+                        <c:when test="${not empty errorMessage}"><c:out value="${errorMessage}"/></c:when>
+                        <c:when test="${paymentPending}">Đơn hàng đã được giữ tồn kho nhưng chưa thanh toán. Vui lòng hoàn tất thanh toán qua cổng VNPay để xác nhận thu tiền.</c:when>
+                        <c:otherwise>Chi nhánh đã trừ tồn kho giữ máy và bắt đầu chuẩn bị thiết bị nguyên seal cho bạn.</c:otherwise>
+                    </c:choose>
                 </p>
             </div>
         </div>
@@ -70,8 +78,13 @@
             </div>
         </c:if>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="${ctx}/orders" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center justify-center gap-2 text-decoration-none">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 flex-wrap">
+            <c:if test="${paymentPending && not empty order}">
+                <a href="${ctx}/orders/${order.orderCode}/pay" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center justify-center gap-2 text-decoration-none">
+                    <span class="material-symbols-outlined text-[18px]">qr_code_2</span><span>Thanh toán ngay qua VNPay</span>
+                </a>
+            </c:if>
+            <a href="${ctx}/orders" class="w-full sm:w-auto px-5 py-2.5 rounded-xl ${paymentPending ? 'bg-surface-container-low hover:bg-surface-container text-on-surface' : 'bg-primary hover:bg-primary-container text-white'} text-xs font-semibold inline-flex items-center justify-center gap-2 text-decoration-none">
                 <span class="material-symbols-outlined text-[18px]">package_2</span><span>Xem đơn hàng của tôi</span>
             </a>
             <a href="${ctx}/products" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold inline-flex items-center justify-center text-decoration-none">

@@ -29,6 +29,8 @@
 
 /* ---- #447 Day-night dark mode toggle (MIT License (c) 2026 Seokwoooo) ---- */
 .u447{position:relative;width:74px;height:32px;display:inline-block;flex:none;overflow:hidden;border-radius:999px}
+.u447.hidden{display:none}
+@media (min-width:640px){.u447.sm\:inline-block{display:inline-block}}
 .u447-stage{position:absolute;left:50%;top:50%;width:176px;height:74px;transform:translate(-50%,-50%) scale(.42);transform-origin:center;display:grid;place-items:center}
 .u447-b{position:relative;width:176px;height:74px;padding:0;border:0;border-radius:37px;overflow:hidden;isolation:isolate;background:#4FA8F7;box-shadow:inset 0 3px 7px rgba(0,0,0,.28),inset 0 -1px 2px rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.06),0 10px 24px -14px rgba(20,40,90,.55);transition:transform .45s var(--ux-spring)}
 .u447-b:active{transform:scale(.97)}
@@ -521,7 +523,8 @@
 .u450-open svg path{fill:currentColor}
 .u450-open svg circle{fill:var(--ux-accent)}
 .u450.is-open .u450-open{opacity:0;transform:scale(.4) rotate(-30deg);visibility:hidden;transition:opacity .15s,transform .3s var(--ux-ease),visibility 0s .3s}
-.u450 button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+.u450 .u450-open:focus,.u450 .u450-open:focus-visible{outline:2px solid #FFFFFF!important;outline-offset:-4px!important}
+.u450 button:focus,.u450 button:focus-visible{outline:2px solid var(--ux-accent)!important;outline-offset:2px!important}
 .u450 .u450-in:focus-visible{outline:none!important;box-shadow:inset 0 0 0 1.5px var(--ux-accent)}
 .u450-p{position:absolute;right:0;bottom:0;width:min(286px,calc(100vw - 32px));height:256px;display:flex;flex-direction:column;padding:14px;opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
 .u450.is-open .u450-p{opacity:1;visibility:visible;transition:opacity .25s .12s,visibility 0s}

@@ -26,6 +26,7 @@
     <form action="${ctx}/checkout" method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start m-0">
         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
         <input type="hidden" name="voucherCode" value="<c:out value='${appliedVoucher}'/>"/>
+        <input type="hidden" name="checkoutToken" value="<c:out value='${checkoutToken}'/>"/>
 
         <!-- Left Form (8 cols) -->
         <div class="lg:col-span-8 space-y-5">

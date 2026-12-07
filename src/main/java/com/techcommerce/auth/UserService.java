@@ -41,6 +41,7 @@ public class UserService {
         if (!StringUtils.hasText(fullName)) {
             throw new IllegalArgumentException("Họ và tên không được để trống.");
         }
+        String cleanName = ValidationUtils.requireMaxLength(fullName, 150, "Họ và tên");
         String normalizedPhone = null;
         if (StringUtils.hasText(phone)) {
             if (!ValidationUtils.isValidVietnamPhone(phone)) {
@@ -49,7 +50,7 @@ public class UserService {
             normalizedPhone = ValidationUtils.normalizePhone(phone);
         }
         User user = getById(userId);
-        user.setFullName(fullName.trim());
+        user.setFullName(cleanName);
         user.setPhone(normalizedPhone);
         return userRepository.save(user);
     }
@@ -80,9 +81,14 @@ public class UserService {
         if (!StringUtils.hasText(fullName) || !StringUtils.hasText(email)) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ họ tên và email nhân viên.");
         }
+        String cleanName = ValidationUtils.requireMaxLength(fullName, 150, "Họ và tên nhân viên");
         String cleanEmail = email.trim().toLowerCase();
         if (!ValidationUtils.isValidEmail(cleanEmail)) {
             throw new IllegalArgumentException("Email nhân viên không đúng định dạng hợp lệ.");
+        }
+        String cleanPhone = null;
+        if (StringUtils.hasText(phone)) {
+            cleanPhone = ValidationUtils.requireMaxLength(phone, 20, "Số điện thoại nhân viên");
         }
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("Mật khẩu nhân viên phải từ 8 ký tự trở lên.");
@@ -93,8 +99,8 @@ public class UserService {
 
         User staff = new User();
         staff.setEmail(cleanEmail);
-        staff.setFullName(fullName.trim());
-        staff.setPhone(StringUtils.hasText(phone) ? phone.trim() : null);
+        staff.setFullName(cleanName);
+        staff.setPhone(cleanPhone);
         staff.setPasswordHash(passwordEncoder.encode(password));
         staff.setRole("STAFF");
         staff.setStoreId(storeId);

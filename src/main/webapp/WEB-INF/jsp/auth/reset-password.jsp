@@ -42,6 +42,21 @@
                     </div>
                 </c:if>
 
+                <c:choose>
+                    <c:when test="${tokenInvalid}">
+                        <div class="pt-2 space-y-3">
+                            <a href="${pageContext.request.contextPath}/auth/forgot-password"
+                               class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 text-decoration-none">
+                                <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+                                <span>Yêu cầu liên kết đặt lại mật khẩu mới</span>
+                            </a>
+                            <div class="text-center">
+                                <a href="${pageContext.request.contextPath}/auth/login"
+                                   class="text-xs font-semibold text-primary text-decoration-none hover:underline">Quay lại đăng nhập</a>
+                            </div>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
                 <form action="${pageContext.request.contextPath}/auth/reset-password" method="post" class="space-y-4">
                     <c:if test="${not empty _csrf}">
                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
@@ -111,6 +126,8 @@
                         <p class="u438-live" role="status"></p>
                     </div>
                 </form>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </body>
 

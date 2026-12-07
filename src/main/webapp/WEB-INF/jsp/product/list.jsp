@@ -159,7 +159,7 @@
                             <article class="bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all">
                                 <div class="space-y-3">
                                     <a href="${ctx}/products/${p.slug}" class="block rounded-xl bg-surface-container-low p-3 text-decoration-none group">
-                                        <img src="<c:out value='${p.imageUrl}'/>" alt="<c:out value='${p.name}'/>" loading="lazy"
+                                        <img src="<c:out value='${p.imageUrl}'/>" alt="<c:out value='${p.name}'/>" width="360" height="160" loading="lazy"
                                              class="w-full h-40 object-cover rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
                                     </a>
                                     <div>

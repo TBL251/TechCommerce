@@ -12,8 +12,16 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BranchInventoryRepository extends JpaRepository<BranchInventory, Long> {
-    List<BranchInventory> findByProductIdOrderByStoreIdAsc(Long productId);
-    List<BranchInventory> findByStoreIdOrderByProductIdAsc(Long storeId);
+
+    @Query("SELECT b FROM BranchInventory b JOIN FETCH b.store JOIN FETCH b.product p JOIN FETCH p.category JOIN FETCH p.brand WHERE b.product.id = :productId ORDER BY b.store.id ASC")
+    List<BranchInventory> findByProductIdOrderByStoreIdAsc(@Param("productId") Long productId);
+
+    @Query("SELECT b FROM BranchInventory b JOIN FETCH b.store JOIN FETCH b.product p JOIN FETCH p.category JOIN FETCH p.brand WHERE b.store.id = :storeId ORDER BY b.product.id ASC")
+    List<BranchInventory> findByStoreIdOrderByProductIdAsc(@Param("storeId") Long storeId);
+
+    @Query("SELECT b FROM BranchInventory b JOIN FETCH b.store JOIN FETCH b.product p JOIN FETCH p.category JOIN FETCH p.brand ORDER BY b.store.id ASC, b.product.id ASC")
+    List<BranchInventory> findAllWithStoreAndProduct();
+
     Optional<BranchInventory> findByStoreIdAndProductId(Long storeId, Long productId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

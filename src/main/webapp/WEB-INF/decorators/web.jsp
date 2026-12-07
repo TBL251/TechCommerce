@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&icon_names=account_circle,add_circle,add_location_alt,add_shopping_cart,admin_panel_settings,arrow_back,arrow_forward,assignment_return,badge,bar_chart,bolt,call,category,chat_bubble,check_circle,close,compare_arrows,confirmation_number,delete,desktop_windows,devices,error,expand_more,favorite,grid_view,group,headphones,hourglass_top,info,inventory_2,keyboard,laptop_mac,location_on,lock,lock_reset,logout,mail,mark_email_unread,memory,menu,mouse,open_in_new,package_2,payments,person,person_add,qr_code_2,receipt_long,refresh,schedule,shield_lock,shopping_cart,smartphone,star,storefront,verified_user,warning&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
@@ -52,11 +52,11 @@
                 <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-primary text-white inline-flex items-center justify-center shadow-sm shrink-0">
                     <span class="material-symbols-outlined text-[17px] sm:text-[19px]">memory</span>
                 </span>
-                <span class="text-sm sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+                <span class="text-[13px] sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
             </a>
 
             <!-- 2. Nút Danh mục (Dropdown danh mục thật từ DB) -->
-            <div class="dropdown hidden md:block shrink-0">
+            <div class="dropdown hidden xl:block shrink-0">
                 <button class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mở danh mục sản phẩm">
                     <span class="material-symbols-outlined text-[17px] text-primary">grid_view</span>
@@ -106,7 +106,7 @@
                 <button class="h-8 sm:h-9 px-2 sm:px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Chọn chi nhánh mua sắm">
                     <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-secondary shrink-0">location_on</span>
-                    <span class="truncate max-w-[46px] sm:max-w-[115px]">
+                    <span class="hidden min-[390px]:inline truncate max-w-[64px] sm:max-w-[115px]">
                         <c:choose>
                             <c:when test="${not empty currentStore}">
                                 <c:out value="${currentStore.city}"/>
@@ -170,7 +170,7 @@
         <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
             <a class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold text-decoration-none transition-colors ${fn:startsWith(reqUri, ctx += '/cart') ? 'text-primary bg-primary-fixed' : 'text-on-surface hover:bg-surface-container-low'}"
                href="${ctx}/cart" aria-label="Giỏ hàng">
-                <span class="hidden sm:inline">Giỏ hàng</span>
+                <span class="hidden xl:inline">Giỏ hàng</span>
                 <span class="relative inline-flex items-center">
                     <span class="material-symbols-outlined text-[19px] sm:text-[20px]">shopping_cart</span>
                     <span id="cart-badge" class="ml-0.5 sm:ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white font-mono text-[10px] font-bold">

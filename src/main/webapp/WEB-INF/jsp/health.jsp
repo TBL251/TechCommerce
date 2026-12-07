@@ -49,7 +49,7 @@
             <div class="lg:col-span-5">
                 <div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-outline-variant shadow-sm space-y-3">
                     <c:if test="${not empty heroImageUrl}">
-                        <img class="w-full h-56 sm:h-60 object-cover rounded-xl" alt="Thiết bị công nghệ TechCommerce" src="<c:out value='${heroImageUrl}'/>"/>
+                        <img class="w-full h-56 sm:h-60 object-cover rounded-xl" width="640" height="240" alt="Thiết bị công nghệ TechCommerce" src="<c:out value='${heroImageUrl}'/>"/>
                     </c:if>
                     <div class="grid grid-cols-3 gap-2 text-center">
                         <div class="p-2.5 rounded-xl bg-primary-fixed"><div class="font-mono text-base font-bold text-primary">15'</div><div class="text-[11px] text-on-surface-variant">Nhận tại quầy</div></div>
@@ -94,7 +94,7 @@
                         <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
                             <div class="space-y-3">
                                 <a href="${ctx}/products/${fp.slug}" class="block bg-surface-container-low rounded-lg p-2.5 text-decoration-none">
-                                    <img class="w-full h-44 object-cover rounded-md bg-white" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
+                                    <img class="w-full h-44 object-cover rounded-md bg-white" width="400" height="176" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
                                 </a>
                                 <a href="${ctx}/products/${fp.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none line-clamp-2">
                                     <c:out value="${fp.name}"/>
@@ -133,7 +133,7 @@
                     <c:forEach var="rp" items="${recentProducts}">
                         <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
                            href="${ctx}/products/${rp.slug}">
-                            <img class="w-14 h-14 object-cover rounded-lg bg-white shrink-0" alt="<c:out value='${rp.name}'/>" src="<c:out value='${rp.imageUrl}'/>" loading="lazy"/>
+                            <img class="w-14 h-14 object-cover rounded-lg bg-white shrink-0" width="56" height="56" alt="<c:out value='${rp.name}'/>" src="<c:out value='${rp.imageUrl}'/>" loading="lazy"/>
                             <div class="min-w-0">
                                 <p class="text-xs sm:text-sm font-medium text-on-surface truncate mb-0.5"><c:out value="${rp.name}"/></p>
                                 <p class="font-mono text-xs text-primary font-semibold mb-0"><c:out value="${rp.priceFormatted}"/></p>
@@ -182,7 +182,7 @@
                             <p class="text-xs font-mono font-semibold text-on-surface flex items-center gap-2 mb-4"><span class="material-symbols-outlined text-outline text-base shrink-0">call</span><span><c:out value="${st.phone}"/></span></p>
                         </div>
                         <a href="${ctx}/stores/select?storeId=${st.id}"
-                           class="w-full py-2.5 px-4 rounded-xl ${isSelected ? 'bg-[#14B8A6] text-white' : 'bg-primary hover:bg-primary-container text-white'} text-xs font-semibold flex items-center justify-center gap-2 text-decoration-none transition-colors">
+                           class="w-full py-2.5 px-4 rounded-xl ${isSelected ? 'bg-secondary text-white' : 'bg-primary hover:bg-primary-container text-white'} text-xs font-semibold flex items-center justify-center gap-2 text-decoration-none transition-colors">
                             <span class="material-symbols-outlined text-base">${isSelected ? 'check_circle' : 'storefront'}</span>
                             <span>${isSelected ? 'Đang chọn mặc định' : 'Chọn chi nhánh này'}</span>
                         </a>
