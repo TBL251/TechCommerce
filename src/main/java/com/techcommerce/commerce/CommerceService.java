@@ -546,7 +546,7 @@ public class CommerceService {
                 }
                 @SuppressWarnings("unchecked")
                 Set<String> issuedTokens = (Set<String>) session.getAttribute(SESSION_CHECKOUT_TOKENS);
-                if (issuedTokens != null && !issuedTokens.contains(trimmedToken)) {
+                if (issuedTokens == null || !issuedTokens.contains(trimmedToken)) {
                     throw new IllegalArgumentException("Phiên đặt hàng đã hết hiệu lực hoặc đã được xử lý.");
                 }
             }

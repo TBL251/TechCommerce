@@ -124,13 +124,27 @@ html.dark .bg-background { background-color: var(--tc-bg) !important; }
 :root[data-theme="dark"] .bg-surface-container-lowest,
 html.dark .bg-surface-container-lowest { background-color: var(--tc-surface) !important; }
 :root[data-theme="dark"] .bg-surface-container-low,
-html.dark .bg-surface-container-low { background-color: var(--tc-surface-subtle) !important; }
+:root[data-theme="dark"] .bg-surface-container-low\/50,
+:root[data-theme="dark"] .bg-surface-container-low\/60,
+html.dark .bg-surface-container-low,
+html.dark .bg-surface-container-low\/50,
+html.dark .bg-surface-container-low\/60 { background-color: var(--tc-surface-subtle) !important; }
+:root[data-theme="dark"] .hover\:bg-surface-container-low\/40:hover,
+:root[data-theme="dark"] .hover\:bg-surface-container-low\/50:hover,
+:root[data-theme="dark"] .hover\:bg-surface-container-low\/60:hover,
+html.dark .hover\:bg-surface-container-low\/40:hover,
+html.dark .hover\:bg-surface-container-low\/50:hover,
+html.dark .hover\:bg-surface-container-low\/60:hover { background-color: var(--tc-surface-hover) !important; }
 :root[data-theme="dark"] .bg-surface-container,
 :root[data-theme="dark"] .bg-surface-container-high,
 html.dark .bg-surface-container,
 html.dark .bg-surface-container-high { background-color: var(--tc-surface-hover) !important; }
 :root[data-theme="dark"] .bg-primary-fixed,
 html.dark .bg-primary-fixed { background-color: var(--tc-primary-soft) !important; }
+:root[data-theme="dark"] .bg-primary-fixed\/40,
+html.dark .bg-primary-fixed\/40 { background-color: rgba(30, 58, 138, 0.42) !important; }
+:root[data-theme="dark"] .bg-primary-fixed\/25,
+html.dark .bg-primary-fixed\/25 { background-color: rgba(30, 58, 138, 0.28) !important; }
 :root[data-theme="dark"] .bg-secondary-fixed,
 :root[data-theme="dark"] .bg-secondary-container,
 html.dark .bg-secondary-fixed,

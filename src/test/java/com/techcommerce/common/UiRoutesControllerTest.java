@@ -98,11 +98,17 @@ class UiRoutesControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cart"));
 
+        var chkRes = mockMvc.perform(get("/checkout").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        String checkoutToken = String.valueOf(chkRes.getModelAndView().getModel().get("checkoutToken"));
+
         mockMvc.perform(post("/checkout").with(csrf()).session(session)
                         .param("customerName", "Nguyễn Văn Test")
                         .param("customerPhone", "0909888777")
                         .param("fulfillmentType", "PICKUP")
-                        .param("paymentMethod", "VNPAY"))
+                        .param("paymentMethod", "VNPAY")
+                        .param("checkoutToken", checkoutToken))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/order/success?orderCode=TC-*"));
 

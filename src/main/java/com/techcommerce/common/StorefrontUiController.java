@@ -299,6 +299,10 @@ public class StorefrontUiController {
             RedirectAttributes ra
     ) {
         synchronized (WebUtils.getSessionMutex(session)) {
+            if (!StringUtils.hasText(checkoutToken)) {
+                ra.addFlashAttribute("error", "Phiên đặt hàng không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại và đặt hàng.");
+                return commerceService.getCartCount(session) > 0 ? "redirect:/checkout" : "redirect:/cart";
+            }
             try {
                 ShopOrder order = commerceService.placeOrder(
                         session, user, storeId, customerName, customerPhone, customerEmail,
