@@ -205,7 +205,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.1"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.2"></script>
 <script>
     function toggleAdminSidebar(open) {
         var s = document.getElementById('admin-sidebar');
@@ -219,38 +219,6 @@
             if (b) b.classList.add('hidden');
         }
     }
-    (function () {
-        document.addEventListener('submit', async function (e) {
-            const form = e.target;
-            if (e.defaultPrevented || !form || (form.method || '').toLowerCase() !== 'post' || form.action.includes('/auth/')) return;
-            e.preventDefault();
-            const submitter = e.submitter;
-            const fd = submitter ? new FormData(form, submitter) : new FormData(form);
-            if (submitter && submitter.name && !fd.has(submitter.name)) {
-                fd.append(submitter.name, submitter.value);
-            }
-            const btn = submitter || form.querySelector('button[type="submit"]');
-            if (btn) btn.disabled = true;
-            try {
-                const body = form.enctype === 'multipart/form-data' ? fd : new URLSearchParams(fd);
-                const res = await fetch(form.action, { method: 'POST', body: body, credentials: 'same-origin' });
-                if (res.ok && new URL(res.url, location.origin).pathname === location.pathname) {
-                    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-                    const newMain = doc.querySelector('main'), curMain = document.querySelector('main');
-                    if (newMain && curMain) {
-                        curMain.innerHTML = newMain.innerHTML;
-                        if (window.TechCommerceLucian) window.TechCommerceLucian.init(curMain);
-                    }
-                } else {
-                    location.assign(res.url);
-                }
-            } catch (_) {
-                form.submit();
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        });
-    })();
 </script>
 </body>
 </html>

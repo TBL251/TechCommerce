@@ -1437,6 +1437,156 @@
     });
   }
 
+  /* Unified soft-action handler: avoids full page reload and scroll reset on same-page POST/GET actions */
+  function initSoftActions() {
+    if (document.__tcSoftActionsBound || !document.querySelector('main')) return;
+    document.__tcSoftActionsBound = true;
+
+    function isExcludedPath(pathname) {
+      return pathname.indexOf('/auth/') === 0 ||
+        pathname === '/checkout' ||
+        pathname.indexOf('/oauth2/') === 0 ||
+        pathname.indexOf('/payments/') === 0 ||
+        /\/export\.csv$/i.test(pathname) ||
+        /\/orders\/[^/]+\/pay$/i.test(pathname);
+    }
+
+    function closeOpenDropdowns() {
+      if (!window.bootstrap || !window.bootstrap.Dropdown) return;
+      document.querySelectorAll('[data-bs-toggle="dropdown"].show').forEach(function (el) {
+        try { window.bootstrap.Dropdown.getOrCreateInstance(el).hide(); } catch (_) {}
+      });
+    }
+
+    function swapFromHtml(html, finalUrl, pushHistory) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var newMain = doc.querySelector('main');
+      var curMain = document.querySelector('main');
+      if (!newMain || !curMain) {
+        window.location.assign(finalUrl);
+        return;
+      }
+      var keepY = window.scrollY;
+      curMain.innerHTML = newMain.innerHTML;
+
+      // Sync header cart badge, store selector, user label, and CSRF meta token if changed
+      var newBadge = doc.getElementById('cart-badge');
+      var curBadge = document.getElementById('cart-badge');
+      if (newBadge && curBadge) curBadge.textContent = newBadge.textContent;
+
+      var newStoreBtn = doc.querySelector('[aria-label="Chọn chi nhánh mua sắm"]');
+      var curStoreBtn = document.querySelector('[aria-label="Chọn chi nhánh mua sắm"]');
+      if (newStoreBtn && curStoreBtn) {
+        curStoreBtn.innerHTML = newStoreBtn.innerHTML;
+        var newMenu = newStoreBtn.parentElement && newStoreBtn.parentElement.querySelector('.dropdown-menu');
+        var curMenu = curStoreBtn.parentElement && curStoreBtn.parentElement.querySelector('.dropdown-menu');
+        if (newMenu && curMenu) curMenu.innerHTML = newMenu.innerHTML;
+      }
+
+      var newUserBtn = doc.querySelector('header .dropdown button[data-bs-toggle="dropdown"] span.truncate');
+      var curUserBtn = document.querySelector('header .dropdown button[data-bs-toggle="dropdown"] span.truncate');
+      if (newUserBtn && curUserBtn) curUserBtn.textContent = newUserBtn.textContent;
+
+      var newCsrf = doc.querySelector('meta[name="_csrf"]');
+      var curCsrf = document.querySelector('meta[name="_csrf"]');
+      if (newCsrf && curCsrf) curCsrf.content = newCsrf.content;
+
+      if (doc.title) document.title = doc.title;
+      closeOpenDropdowns();
+      initAll(curMain);
+
+      if (finalUrl && finalUrl !== window.location.href) {
+        try {
+          if (pushHistory) window.history.pushState({ tcSoft: true }, '', finalUrl);
+          else window.history.replaceState({ tcSoft: true }, '', finalUrl);
+        } catch (_) {}
+      }
+      if (Math.abs(window.scrollY - keepY) > 2) {
+        window.scrollTo(0, keepY);
+      }
+    }
+
+    async function softGet(url, pushHistory) {
+      try {
+        var res = await fetch(url, { credentials: 'same-origin' });
+        var finalUrl = new URL(res.url, window.location.origin);
+        var ct = res.headers.get('content-type') || '';
+        if (res.ok && finalUrl.origin === window.location.origin &&
+            finalUrl.pathname === window.location.pathname && ct.indexOf('text/html') !== -1) {
+          swapFromHtml(await res.text(), finalUrl.href, pushHistory);
+        } else {
+          window.location.assign(res.url);
+        }
+      } catch (_) {
+        window.location.assign(url);
+      }
+    }
+
+    document.addEventListener('submit', async function (e) {
+      var form = e.target;
+      if (e.defaultPrevented || !form || form.hasAttribute('data-no-ajax') || form.target === '_blank') return;
+      var method = (form.method || 'get').toLowerCase();
+      var actionUrl;
+      try { actionUrl = new URL(form.getAttribute('action') || window.location.href, window.location.href); }
+      catch (_) { return; }
+      if (actionUrl.origin !== window.location.origin || isExcludedPath(actionUrl.pathname)) return;
+
+      if (method === 'get') {
+        if (actionUrl.pathname !== window.location.pathname) return;
+        e.preventDefault();
+        var qs = new URLSearchParams(new FormData(form)).toString();
+        actionUrl.search = qs;
+        await softGet(actionUrl.href, true);
+        return;
+      }
+
+      if (method !== 'post') return;
+      e.preventDefault();
+      var submitter = e.submitter;
+      var fd = submitter ? new FormData(form, submitter) : new FormData(form);
+      if (submitter && submitter.name && !fd.has(submitter.name)) {
+        fd.append(submitter.name, submitter.value);
+      }
+      var btn = submitter || form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        var body = form.enctype === 'multipart/form-data' ? fd : new URLSearchParams(fd);
+        var res = await fetch(actionUrl.href, { method: 'POST', body: body, credentials: 'same-origin' });
+        var finalUrl = new URL(res.url, window.location.origin);
+        var ct = res.headers.get('content-type') || '';
+        if (res.ok && finalUrl.origin === window.location.origin &&
+            finalUrl.pathname === window.location.pathname && ct.indexOf('text/html') !== -1) {
+          swapFromHtml(await res.text(), finalUrl.href, false);
+        } else {
+          window.location.assign(res.url);
+        }
+      } catch (_) {
+        form.submit();
+      } finally {
+        if (btn && btn.isConnected) btn.disabled = false;
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link || link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-no-ajax')) return;
+      var rawHref = link.getAttribute('href');
+      if (!rawHref || rawHref.charAt(0) === '#') return;
+      var hrefUrl;
+      try { hrefUrl = new URL(rawHref, window.location.href); } catch (_) { return; }
+      if (hrefUrl.origin !== window.location.origin || isExcludedPath(hrefUrl.pathname)) return;
+      var isStoreSwitch = hrefUrl.pathname.endsWith('/stores/select');
+      if (hrefUrl.pathname !== window.location.pathname && !isStoreSwitch) return;
+      e.preventDefault();
+      softGet(hrefUrl.href, !isStoreSwitch);
+    });
+
+    window.addEventListener('popstate', function () {
+      softGet(window.location.href, false);
+    });
+  }
+
   function initAll(scope) {
     var root = scope || document;
     initThemeToggles(root);
@@ -1455,6 +1605,7 @@
     initLoadingButtons(root);
     initFloatingSupport(root);
     initDeleteConfirm();
+    initSoftActions();
     initQtySteppers(root);
     initRadioCards(root);
     initCheckoutSteps(root);

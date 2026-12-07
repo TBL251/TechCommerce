@@ -93,7 +93,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.1"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.2"></script>
 <script>
     (function () {
         const key = 'tc_scroll_' + location.pathname + location.search;
