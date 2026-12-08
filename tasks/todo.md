@@ -3,22 +3,23 @@
 Tài liệu kiến trúc và phân công chi tiết: [plan.md](file:///e:/TechCommerce/tasks/plan.md)
 
 Quy ước người phụ trách:
-- `[TV1]` Tech Lead, Auth, Layout & DevOps
-- `[TV2]` Chuỗi cửa hàng, Catalog, Tồn kho, Voucher & Tiện ích chọn mua
-- `[TV3]` Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay
-- `[TV4]` WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo
+- `[TV1]` (`Tam`) Tech Lead, Auth, Layout & DevOps
+- `[TV2]` (`KhoaMai25`) Chuỗi cửa hàng, Catalog, Tồn kho, Voucher & Tiện ích chọn mua
+- `[TV3]` (`baohuy110506`) Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay
+- `[TV4]` (`huynhvietchung`) WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo
 
-## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 07/12/2026, commit `6ce0aac`)
+## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 08/12/2026, commit `95b6251`)
 
-- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V5`, 17 bảng nghiệp vụ).
+- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V5`, 17 bảng nghiệp vụ; nhánh `develop` và `main` đã đồng bộ cùng commit `95b6251` với đầy đủ tác giả 4 thành viên).
 - Kiểm thử & QA: `78/78` tests xanh trên `21` lớp test, JaCoCo `82%+` line / `60%+` branch, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
+- Rà soát nhánh & commit chưa gộp: nhánh `origin/feature/tv2-backlog-completion` của TV2 đã có 5 commit hoàn thiện backlog (`bcfee2b..258bfde`, `84/84` tests xanh) chưa merge vào `develop`; TV3 và TV4 chưa có nhánh/commit backlog mới trên `origin`.
 
-| Thành viên | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
-|---|---|---|---|---|
-| `[TV1]` | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
-| `[TV2]` | Task 8 | Task 5, 6, 7, 9 | `CloudinaryService` upload thật, bảng `product_variants` JSONB, cookie `RECENTLY_VIEWED`, bảng/listener `stock_alerts` | ~75% |
-| `[TV3]` | Task 10, 11, 14 | Task 12, 13 | Endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy + "Mua lại" + timeline `status_history_json`, nạp key VNPay Sandbox thật lên GitHub Secrets | ~85% |
-| `[TV4]` | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime, bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
+| Thành viên | Commit trên `develop` | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
+|---|---|---|---|---|---|
+| `[TV1]` `Tam` | 81 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
+| `[TV2]` `KhoaMai25` | 15 *(+5 chờ merge)* | Task 8 | Task 5, 6, 7, 9 | **Rebase/cherry-pick & merge** 5 commit từ `origin/feature/tv2-backlog-completion` (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`) vào `develop` | ~75% trên `develop` *(100% trên nhánh TV2)* |
+| `[TV3]` `baohuy110506` | 8 | Task 10, 11, 14 | Task 12, 13 | Endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy + "Mua lại" + timeline `status_history_json`, nạp key VNPay Sandbox thật lên GitHub Secrets | ~85% |
+| `[TV4]` `huynhvietchung` | 7 | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime (`V7__...`), bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
 
 ---
 
@@ -289,7 +290,7 @@ Quy ước người phụ trách:
 ### Checkpoint Giai đoạn 2: Chuỗi cửa hàng, Sản phẩm, Tồn kho, Mã giảm giá & Tiện ích chọn mua (Sau Task 5–9)
 - [x] Toàn bộ quản trị chi nhánh, danh mục, thương hiệu, sản phẩm, tồn kho theo chi nhánh và voucher chạy ổn định trên production.
 - [x] Tìm kiếm, lọc, gợi ý nhanh `/api/products/suggest`, chọn chi nhánh giữ bộ lọc, so sánh và yêu thích hoạt động ổn định, không lỗi lazy initialization trên JSP.
-- [ ] Hoàn tất các hạng mục nâng cao của TV2 (`CloudinaryService` upload thật, `product_variants` JSONB, `RECENTLY_VIEWED`, `stock_alerts`).
+- [ ] Hoàn tất các hạng mục nâng cao của TV2 bằng cách rebase/cherry-pick và merge 5 commit từ `origin/feature/tv2-backlog-completion` (`CloudinaryService`, Flyway `V6` `product_variants`, `RECENTLY_VIEWED`, `stock_alerts`) vào `develop`.
 
 ---
 
@@ -450,7 +451,7 @@ Quy ước người phụ trách:
 
 **Trạng thái thực tế:** Chưa triển khai (Backlog ưu tiên của TV4). `pom.xml` đã có `spring-boot-starter-websocket` và `docker/nginx/default.conf` đã cấu hình sẵn `Upgrade` cho `/ws`.
 
-**Mô tả:** Tạo Flyway migration (từ `V6__...`) cho bảng `notifications` kèm Index `(recipient_user_id, is_read)`. Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
+**Mô tả:** Tạo Flyway migration (từ `V7__...` sau khi merge `V6` của TV2) cho bảng `notifications` kèm Index `(recipient_user_id, is_read)`. Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
 
 **Tiêu chí nghiệm thu:**
 - [ ] Kết nối WebSocket không có JWT hợp lệ bị từ chối; `STAFF` chi nhánh A bị chặn subscribe `/topic/store/{storeB}/orders`.
@@ -465,7 +466,7 @@ Quy ước người phụ trách:
 **Phụ thuộc:** Task 1, Task 3 (tích hợp sự kiện thực với Task 11, 13, 14)
 
 **File dự kiến chạm tới:**
-- `src/main/resources/db/migration/V6__init_realtime_and_reviews.sql`
+- `src/main/resources/db/migration/V7__init_realtime_and_reviews.sql`
 - `src/main/java/com/techcommerce/config/WebSocketConfig.java`
 - `src/main/java/com/techcommerce/realtime/WebSocketAuthInterceptor.java`
 - `src/main/java/com/techcommerce/realtime/OrderNotificationListener.java`
@@ -618,7 +619,7 @@ Quy ước người phụ trách:
 
 ### Task 21: Seed dữ liệu mẫu, kiểm thử end-to-end (QA V1-V4), diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
 
-**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 4 tài khoản mẫu, danh mục/thương hiệu/sản phẩm/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `78/78` Maven tests + `jacoco:check` xanh. Còn lại: diễn tập chuyển máy dự phòng TV2 và kiểm thử lại sau khi hoàn tất backlog TV2/TV3/TV4.
+**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 5 tài khoản mẫu gồm cả `STAFF` `DN-01` xuất ra `demo-accounts.txt`, danh mục/thương hiệu/sản phẩm/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `78/78` Maven tests + `jacoco:check` xanh. Còn lại: diễn tập chuyển máy dự phòng TV2 và kiểm thử lại sau khi hoàn tất backlog TV2/TV3/TV4.
 
 **Mô tả:** Khởi tạo dữ liệu mẫu đầy đủ cho chuỗi 3 cửa hàng, chạy kiểm thử toàn trình và rà soát bảo mật trên `https://techcommerce.store`, cập nhật `README.md` và diễn tập chuyển máy dự phòng.
 
