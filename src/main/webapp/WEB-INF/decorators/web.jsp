@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&icon_names=account_circle,add_circle,add_location_alt,add_shopping_cart,admin_panel_settings,arrow_back,arrow_forward,assignment_return,badge,bar_chart,bolt,call,category,chat_bubble,check_circle,close,compare_arrows,confirmation_number,delete,desktop_windows,devices,error,expand_more,favorite,grid_view,group,headphones,hourglass_top,info,inventory_2,keyboard,laptop_mac,location_on,lock,lock_reset,logout,mail,mark_email_unread,memory,menu,mouse,open_in_new,package_2,payments,person,person_add,qr_code_2,receipt_long,refresh,schedule,shield_lock,shopping_cart,smartphone,star,storefront,verified_user,warning&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&icon_names=account_circle,add_circle,add_location_alt,add_shopping_cart,admin_panel_settings,arrow_back,arrow_forward,assignment_return,badge,bar_chart,bolt,call,category,chat,chat_bubble,check_circle,close,compare_arrows,confirmation_number,delete,desktop_windows,devices,error,expand_more,favorite,forum,grid_view,group,headphones,hourglass_top,image,info,inventory_2,keyboard,laptop_mac,location_on,lock,lock_reset,logout,mail,mark_email_unread,memory,menu,mouse,notifications,open_in_new,package_2,payments,person,person_add,photo_camera,qr_code_2,receipt_long,refresh,schedule,shield_lock,shopping_cart,smartphone,star,storefront,verified_user,warning&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
@@ -195,6 +195,41 @@
 
             <c:choose>
                 <c:when test="${not empty currentUser}">
+                    <div id="tc-notification-root"
+                         data-ctx="${ctx}"
+                         data-user-id="${currentUser.id}"
+                         data-role="${currentUser.role}"
+                         data-store-id="${currentUser.storeId}"
+                         class="dropdown">
+                        <button class="h-8 sm:h-9 px-2 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface inline-flex items-center gap-1 transition-colors relative"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo">
+                            <span class="relative inline-flex">
+                                <span class="material-symbols-outlined text-[19px]">notifications</span>
+                                <span id="tc-notif-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-secondary"></span>
+                            </span>
+                            <span id="tc-notif-badge"
+                                  class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white font-mono text-[10px] font-bold">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow-xl border rounded-2xl p-0 mt-2 overflow-hidden" style="width: 340px;">
+                            <div class="px-4 py-3 border-b border-surface-container flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-on-surface">Thông báo</span>
+                                    <span id="tc-notif-new-pill" class="hidden px-2 py-0.5 rounded-full tc-branch-chip text-[10px] font-semibold">0 mới</span>
+                                </div>
+                                <button id="tc-notif-mark-all" type="button"
+                                        class="text-[11px] font-semibold text-primary hover:underline border-0 bg-transparent p-0">
+                                    Đánh dấu đã đọc
+                                </button>
+                            </div>
+                            <div id="tc-notif-list" class="max-h-80 overflow-y-auto divide-y divide-outline-variant/40">
+                                <div class="px-4 py-6 text-center text-xs text-on-surface-variant">Chưa có thông báo mới.</div>
+                            </div>
+                            <div class="px-4 py-2.5 border-t border-surface-container bg-surface-container-low/50 text-center">
+                                <a href="${ctx}/orders" class="text-xs font-semibold text-primary hover:underline text-decoration-none">Xem đơn hàng của tôi</a>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="dropdown">
                         <button class="h-8 sm:h-9 px-2 sm:px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -316,7 +351,12 @@
 </footer>
 
 <!-- Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450 -->
-<div class="ux u450">
+<div class="ux u450"
+     data-ctx="${ctx}"
+     data-authenticated="${not empty currentUser}"
+     data-user-id="${not empty currentUser ? currentUser.id : ''}"
+     data-store-id="${not empty currentStore ? currentStore.id : ''}"
+     data-store-code="${not empty currentStore ? currentStore.code : 'HN-01'}">
     <button type="button" class="u450-top is-hide" aria-label="Lên đầu trang">
         <svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="19.5"/><circle class="pr" cx="22" cy="22" r="19.5"/></svg>
         <svg class="ar" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14.5V4M4.5 8 9 3.5 13.5 8"/></svg>
@@ -364,5 +404,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${ctx}/assets/js/lucian-components.js?v=6.2"></script>
+<c:if test="${not empty currentUser}">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="${ctx}/assets/js/notifications.js?v=1.0"></script>
+    <script src="${ctx}/assets/js/chat-realtime.js?v=1.0"></script>
+</c:if>
 </body>
 </html>
