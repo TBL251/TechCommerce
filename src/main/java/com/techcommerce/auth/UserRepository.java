@@ -16,6 +16,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findAllByOrderByIdAsc();
 
+    List<User> findByRoleAndEnabledTrue(String role);
+
+    List<User> findByRoleAndStoreIdAndEnabledTrue(String role, Long storeId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.role = 'ADMIN' AND u.enabled = true")
     List<User> findActiveAdminsForUpdate();
