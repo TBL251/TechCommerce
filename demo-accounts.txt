@@ -1,0 +1,34 @@
+TechCommerce - Tai khoan mau (Demo Accounts)
+==============================================
+Mat khau dung chung: Password123!
+Trang dang nhap: https://techcommerce.store/auth/login
+
+1. Admin chuoi (Toan he thong)
+   Email   : admin@techcommerce.store
+   Mat khau: Password123!
+   Vai tro : ADMIN (ALL)
+   SDT     : 0901000001
+
+2. Staff HN-01 (TechCommerce Ha Noi)
+   Email   : staff.hn@techcommerce.store
+   Mat khau: Password123!
+   Vai tro : STAFF (HN-01)
+   SDT     : 0901000002
+
+3. Staff HCM-01 (TechCommerce TP.HCM)
+   Email   : staff.hcm@techcommerce.store
+   Mat khau: Password123!
+   Vai tro : STAFF (HCM-01)
+   SDT     : 0901000003
+
+4. Staff DN-01 (TechCommerce Da Nang)
+   Email   : staff.dn@techcommerce.store
+   Mat khau: Password123!
+   Vai tro : STAFF (DN-01)
+   SDT     : 0901000005
+
+5. Khach hang mau
+   Email   : customer@techcommerce.store
+   Mat khau: Password123!
+   Vai tro : CUSTOMER (USER)
+   SDT     : 0901000004

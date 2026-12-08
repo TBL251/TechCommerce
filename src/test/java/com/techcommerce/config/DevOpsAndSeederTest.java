@@ -69,6 +69,8 @@ class DevOpsAndSeederTest {
         assertThat(storeRepository.count()).isEqualTo(3);
         assertThat(userRepository.findByEmailIgnoreCase("admin@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("staff.hn@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.hcm@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.dn@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("customer@techcommerce.store")).isPresent();
         assertThat(userAddressRepository.count()).isGreaterThanOrEqualTo(3);
         assertThat(passwordResetTokenRepository.count()).isGreaterThanOrEqualTo(1);

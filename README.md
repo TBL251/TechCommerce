@@ -242,13 +242,14 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 
 ### 3. Tài khoản mẫu phục vụ chấm điểm & kiểm thử
 
-Mật khẩu dùng chung cho cả 4 tài khoản mẫu: **`Password123!`**
+Mật khẩu dùng chung cho cả 5 tài khoản mẫu: **`Password123!`**
 
 | Email đăng nhập | Vai trò | Chi nhánh gắn kèm | Quyền hạn chính |
 | :--- | :--- | :--- | :--- |
 | `admin@techcommerce.store` | `ADMIN` | Toàn hệ thống | Toàn quyền quản trị chuỗi, cấp tài khoản Staff, khóa tài khoản |
 | `staff.hn@techcommerce.store` | `STAFF` | `HN-01` (Hà Nội) | Vận hành đơn hàng, tồn kho và hỗ trợ khách tại showroom Hà Nội |
 | `staff.hcm@techcommerce.store` | `STAFF` | `HCM-01` (TP.HCM) | Vận hành đơn hàng, tồn kho và hỗ trợ khách tại showroom TP.HCM |
+| `staff.dn@techcommerce.store` | `STAFF` | `DN-01` (Đà Nẵng) | Vận hành đơn hàng, tồn kho và hỗ trợ khách tại showroom Đà Nẵng |
 | `customer@techcommerce.store` | `CUSTOMER` | Khách mua lẻ | Quản lý sổ địa chỉ, đặt hàng, đánh giá và gửi yêu cầu đổi trả |
 
 <div align="right">

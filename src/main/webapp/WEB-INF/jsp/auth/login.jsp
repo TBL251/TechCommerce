@@ -106,48 +106,10 @@
         <p class="u401-live" role="status"></p>
     </div>
 
-    <!-- Quick-Fill Demo Accounts -->
-    <div class="p-3.5 rounded-xl bg-surface-container-low">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-primary text-[16px]">bolt</span>
-                <span class="text-xs font-semibold text-on-surface">Điền nhanh tài khoản mẫu</span>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface-variant font-mono text-[11px] font-medium">Password123!</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="fillDemoLogin('admin@techcommerce.store')"
-                    class="px-3 py-2 rounded-lg bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-xs font-medium transition-all flex items-center justify-between border-0">
-                <span>Admin chuỗi</span><span class="font-mono text-[10px] text-primary font-semibold">ALL</span>
-            </button>
-            <button type="button" onclick="fillDemoLogin('staff.hn@techcommerce.store')"
-                    class="px-3 py-2 rounded-lg bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-xs font-medium transition-all flex items-center justify-between border-0">
-                <span>Staff HN-01</span><span class="font-mono text-[10px] text-tertiary font-semibold">HN</span>
-            </button>
-            <button type="button" onclick="fillDemoLogin('staff.hcm@techcommerce.store')"
-                    class="px-3 py-2 rounded-lg bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-xs font-medium transition-all flex items-center justify-between border-0">
-                <span>Staff HCM-01</span><span class="font-mono text-[10px] text-tertiary font-semibold">HCM</span>
-            </button>
-            <button type="button" onclick="fillDemoLogin('customer@techcommerce.store')"
-                    class="px-3 py-2 rounded-lg bg-surface-container-lowest hover:bg-primary-fixed text-on-surface text-xs font-medium transition-all flex items-center justify-between border-0">
-                <span>Khách hàng</span><span class="font-mono text-[10px] text-on-surface-variant font-semibold">USER</span>
-            </button>
-        </div>
-    </div>
-
     <p class="text-center text-xs text-on-surface-variant mb-0">
         Chưa có tài khoản?
         <a class="font-semibold text-primary hover:underline text-decoration-none ml-1" href="${ctx}/auth/register">Đăng ký ngay</a>
     </p>
 </div>
-
-<script>
-    function fillDemoLogin(email) {
-        var em = document.getElementById('email');
-        var pw = document.getElementById('password');
-        if (em) { em.value = email; em.dispatchEvent(new Event('input', { bubbles: true })); }
-        if (pw) { pw.value = 'Password123!'; pw.dispatchEvent(new Event('input', { bubbles: true })); }
-    }
-</script>
 </body>
 </html>
