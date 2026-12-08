@@ -9,6 +9,8 @@ services:
     container_name: techcommerce-prod-app
     restart: unless-stopped
     mem_limit: 768m
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
     environment:
       SPRING_PROFILES_ACTIVE: prod
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://techcommerce.store}
@@ -64,6 +66,21 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     networks:
       - tc_prod_net
+
+  # Tu dong kiem tra GHCR moi 60s va cap nhat rieng container app (chi dinh qua label)
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: techcommerce-prod-watchtower
+    restart: unless-stopped
+    environment:
+      DOCKER_API_VERSION: "1.44"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_POLL_INTERVAL: "60"
+      WATCHTOWER_INCLUDE_RESTARTING: "true"
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 networks:
   tc_prod_net:
