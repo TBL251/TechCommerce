@@ -264,7 +264,7 @@ Mật khẩu dùng chung cho cả 4 tài khoản mẫu: **`Password123!`**
 [![][docker-shield]][docker-link]
 [![][cloudflare-shield]][official-site]
 
-Môi trường production được định nghĩa trong [`docker-compose.prod.yml`](./docker-compose.prod.yml), bao gồm 3 container: `app` (Spring Boot WAR), `nginx` (Reverse Proxy hỗ trợ WebSocket Upgrade) và `cloudflared` (đường hầm kết nối ra Cloudflare Edge, không cần mở port modem/router).
+Môi trường production được định nghĩa trong [`docker-compose.prod.yml`](./docker-compose.prod.yml), bao gồm 4 container: `app` (Spring Boot WAR), `nginx` (Reverse Proxy dùng Docker DNS động và hỗ trợ WebSocket Upgrade), `cloudflared` (đường hầm Cloudflare Named Tunnel) và `watchtower` (tự kiểm tra GHCR mỗi 60 giây để cập nhật `app` mà không cần chạy GitHub Actions Runner trên máy host).
 
 ```bash
 # Khởi động toàn bộ cụm container production
@@ -274,10 +274,10 @@ docker compose -p techcommerce-prod -f docker-compose.prod.yml --env-file .env.p
 docker compose -p techcommerce-prod -f docker-compose.prod.yml logs -f app
 ```
 
-### `B` GitHub Actions CI/CD & Self-Hosted Runner
+### `B` GitHub Actions CI/CD & Watchtower tự cập nhật
 
-- **Luồng CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Tự động kích hoạt khi đẩy code lên `develop` hoặc mở Pull Request vào `main`/`develop`. Chạy toàn bộ unit & integration tests và kiểm tra đóng gói Docker image.
-- **Luồng CD ([`.github/workflows/cd.yml`](./.github/workflows/cd.yml))**: Tự động kích hoạt khi đẩy code lên `main`. Sau khi vượt qua bộ test, GitHub Actions build image đẩy lên `ghcr.io/tbl251/techcommerce` và giao cho **Self-Hosted Runner** trên máy chủ kéo image mới về khởi động lại container.
+- **Luồng CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Tự động kích hoạt khi đẩy code lên `develop` hoặc mở Pull Request vào `develop`. Chạy toàn bộ unit & integration tests, kiểm tra đóng gói Docker image và tự động merge `develop` sang `main` khi xanh.
+- **Luồng CD ([`.github/workflows/cd.yml`](./.github/workflows/cd.yml))**: Tự động kích hoạt khi có commit mới trên `main`, build và đẩy image `ghcr.io/tbl251/techcommerce:latest` (kèm tag commit SHA) lên GHCR. Container `watchtower` chạy sẵn trong Docker trên máy host sẽ tự pull image `:latest` và khởi động lại `app` trong vòng 60 giây.
 
 <div align="right">
 
