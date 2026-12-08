@@ -110,12 +110,13 @@ public class DemoDataSeeder implements ApplicationRunner {
     public void seedIfEmpty() {
         Store hn = ensureStore("HN-01", "TechCommerce Hà Nội", "120 Cầu Giấy, Quận Cầu Giấy", "Hà Nội", "02438889999");
         Store hcm = ensureStore("HCM-01", "TechCommerce TP.HCM", "245 Nguyễn Thị Minh Khai, Quận 1", "TP.HCM", "02838889999");
-        ensureStore("DN-01", "TechCommerce Đà Nẵng", "88 Nguyễn Văn Linh, Quận Hải Châu", "Đà Nẵng", "02363888999");
+        Store dn = ensureStore("DN-01", "TechCommerce Đà Nẵng", "88 Nguyễn Văn Linh, Quận Hải Châu", "Đà Nẵng", "02363888999");
 
         String defaultHash = passwordEncoder.encode("Password123!");
         ensureUser("admin@techcommerce.store", "Quản Trị Tổng", "0901000001", defaultHash, "ADMIN", null);
         User staffHn = ensureUser("staff.hn@techcommerce.store", "Nhân Viên Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
         ensureUser("staff.hcm@techcommerce.store", "Nhân Viên Chi Nhánh TP.HCM", "0901000003", defaultHash, "STAFF", hcm.getId());
+        ensureUser("staff.dn@techcommerce.store", "Nhân Viên Chi Nhánh Đà Nẵng", "0901000005", defaultHash, "STAFF", dn.getId());
         User customer = ensureUser("customer@techcommerce.store", "Khách Hàng Mẫu", "0901000004", defaultHash, "CUSTOMER", null);
 
         seedUserAddresses(customer, staffHn);
