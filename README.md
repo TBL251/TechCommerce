@@ -264,22 +264,20 @@ Mật khẩu dùng chung cho cả 4 tài khoản mẫu: **`Password123!`**
 [![][docker-shield]][docker-link]
 [![][cloudflare-shield]][official-site]
 
-Môi trường production được định nghĩa trong [`docker-compose.prod.yml`](./docker-compose.prod.yml), bao gồm 3 container: `app` (Spring Boot WAR), `nginx` (build từ `docker/nginx/Dockerfile`, Reverse Proxy dùng Docker DNS động và hỗ trợ WebSocket Upgrade) và `cloudflared` (đường hầm Cloudflare Named Tunnel). GitHub Actions Runner chạy riêng trong [`docker-compose.runner.yml`](./docker-compose.runner.yml) (`restart: unless-stopped`) để tự khởi động cùng Docker Desktop.
+Môi trường production được định nghĩa trong [`docker-compose.prod.yml`](./docker-compose.prod.yml), bao gồm 3 container: `app` (Spring Boot WAR), `nginx` (Reverse Proxy hỗ trợ WebSocket Upgrade) và `cloudflared` (đường hầm kết nối ra Cloudflare Edge, không cần mở port modem/router).
 
 ```bash
-# Khởi động cụm container production
-docker compose -p techcommerce-prod -f docker-compose.prod.yml --env-file .env.prod build nginx
-docker compose -p techcommerce-prod -f docker-compose.prod.yml --env-file .env.prod up -d --no-build --remove-orphans
+# Khởi động toàn bộ cụm container production
+docker compose -p techcommerce-prod -f docker-compose.prod.yml --env-file .env.prod up -d --remove-orphans
 
-# Khởi động GitHub Actions Runner trong Docker (chỉ cần chạy 1 lần, sau đó tự bật cùng Docker Desktop)
-cp .env.runner.example .env.runner
-docker compose -p techcommerce-runner -f docker-compose.runner.yml --env-file .env.runner up -d
+# Theo dõi nhật ký ứng dụng theo thời gian thực
+docker compose -p techcommerce-prod -f docker-compose.prod.yml logs -f app
 ```
 
-### `B` GitHub Actions CI/CD & Self-Hosted Runner trong Docker
+### `B` GitHub Actions CI/CD & Self-Hosted Runner
 
-- **Luồng CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Tự động kích hoạt khi đẩy code lên `develop` hoặc mở Pull Request vào `develop`. Chạy toàn bộ unit & integration tests, kiểm tra đóng gói Docker image và tự động merge `develop` sang `main` khi xanh.
-- **Luồng CD ([`.github/workflows/cd.yml`](./.github/workflows/cd.yml))**: Tự động kích hoạt khi có commit mới trên `main`, build và đẩy image lên `ghcr.io/tbl251/techcommerce`, sau đó giao cho container `techcommerce-github-runner` (`self-hosted, linux, docker`) tự sinh `.env.prod` từ GitHub Secrets, đồng bộ `docker-compose.prod.yml` + `nginx/default.conf`, pull image mới và khởi động lại stack production.
+- **Luồng CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Tự động kích hoạt khi đẩy code lên `develop` hoặc mở Pull Request vào `main`/`develop`. Chạy toàn bộ unit & integration tests và kiểm tra đóng gói Docker image.
+- **Luồng CD ([`.github/workflows/cd.yml`](./.github/workflows/cd.yml))**: Tự động kích hoạt khi đẩy code lên `main`. Sau khi vượt qua bộ test, GitHub Actions build image đẩy lên `ghcr.io/tbl251/techcommerce` và giao cho **Self-Hosted Runner** trên máy chủ kéo image mới về khởi động lại container.
 
 <div align="right">
 
