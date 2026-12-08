@@ -922,7 +922,7 @@
           }
         }
       });
-      if (form && inp && msgs) {
+      if (form && inp && msgs && root.dataset.authenticated !== 'true') {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var v = inp.value.trim(); if (!v) return;
