@@ -343,38 +343,12 @@ docker compose up -d
 [![][pr-welcome-shield]][pr-welcome-link]
 [![][ai-rules-shield]][contributing-doc]
 
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/TBL251">
-        <img src="https://avatars.githubusercontent.com/u/257138450?s=80&v=4" width="64" alt="TBL251" /><br/>
-        <sub><b>TBL251</b></sub>
-      </a><br/>
-      <sub>TV1 · Auth &amp; DevOps</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/KhoaMai25">
-        <img src="https://avatars.githubusercontent.com/u/228283979?s=80&v=4" width="64" alt="KhoaMai25" /><br/>
-        <sub><b>KhoaMai25</b></sub>
-      </a><br/>
-      <sub>TV2 · Catalog &amp; Store</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/baohuy110506">
-        <img src="https://avatars.githubusercontent.com/u/212018875?s=80&v=4" width="64" alt="baohuy110506" /><br/>
-        <sub><b>baohuy110506</b></sub>
-      </a><br/>
-      <sub>TV3 · Order &amp; VNPay</sub>
-    </td>
-    <td align="center">
-      <a href="https://github.com/huynhvietchung">
-        <img src="https://avatars.githubusercontent.com/u/167406502?s=80&v=4" width="64" alt="huynhvietchung" /><br/>
-        <sub><b>huynhvietchung</b></sub>
-      </a><br/>
-      <sub>TV4 · Chat, Q&amp;A &amp; Report</sub>
-    </td>
-  </tr>
-</table>
+<p>
+  <a href="https://github.com/TBL251" title="TBL251 — TV1 · Auth & DevOps"><img src="https://avatars.githubusercontent.com/u/257138450?s=80&v=4" width="56" alt="TBL251" /></a>&nbsp;
+  <a href="https://github.com/KhoaMai25" title="KhoaMai25 — TV2 · Catalog & Store"><img src="https://avatars.githubusercontent.com/u/228283979?s=80&v=4" width="56" alt="KhoaMai25" /></a>&nbsp;
+  <a href="https://github.com/baohuy110506" title="baohuy110506 — TV3 · Order & VNPay"><img src="https://avatars.githubusercontent.com/u/212018875?s=80&v=4" width="56" alt="baohuy110506" /></a>&nbsp;
+  <a href="https://github.com/huynhvietchung" title="huynhvietchung — TV4 · Chat, Q&A & Report"><img src="https://avatars.githubusercontent.com/u/167406502?s=80&v=4" width="56" alt="huynhvietchung" /></a>
+</p>
 
 <div align="right">
 
