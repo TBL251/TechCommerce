@@ -1,5 +1,10 @@
 package com.techcommerce.commerce;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -97,8 +102,51 @@ public class ShopOrder {
     public String getTotalFormatted() { return Product.formatVnd(totalAmount); }
     public String getCreatedAtFormatted() { return VN_FMT.format(createdAt); }
 
-    public String getStatusLabel() {
+    @Column(name = "status_history_json", nullable = false, columnDefinition = "TEXT")
+    private String statusHistoryJson = "[]";
+
+    private static final ObjectMapper HISTORY = new ObjectMapper();
+
+    public record Milestone(String status, String at) {
+        @JsonIgnore
+        public String getLabel() { return statusLabel(status); }
+        @JsonIgnore
+        public String getTime() { return at == null ? "Chưa có thời gian" : VN_FMT.format(Instant.parse(at)); }
+    }
+
+    public List<Milestone> getTimeline() {
+        try {
+            List<Milestone> steps = HISTORY.readValue(statusHistoryJson, new TypeReference<>() {});
+            if (steps.isEmpty()) {
+                // Older orders only have a reliable creation time.
+                steps.add(new Milestone("CREATED", createdAt.toString()));
+                steps.add(new Milestone(status, null));
+            }
+            return steps;
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Không đọc được lịch sử đơn hàng", ex);
+        }
+    }
+
+    @PrePersist
+    void initialHistory() {
+        writeHistory(List.of(new Milestone("CREATED", createdAt.toString()),
+                new Milestone(status, createdAt.toString())));
+    }
+
+    private void writeHistory(List<Milestone> steps) {
+        try {
+            statusHistoryJson = HISTORY.writeValueAsString(steps);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Không ghi được lịch sử đơn hàng", ex);
+        }
+    }
+
+    public String getStatusLabel() { return statusLabel(status); }
+
+    private static String statusLabel(String status) {
         return switch (status) {
+            case "CREATED" -> "Đã đặt đơn";
             case "PENDING" -> "Chờ xác nhận";
             case "PREPARING" -> "Đang chuẩn bị";
             case "READY_PICKUP" -> "Sẵn sàng tại quầy";
@@ -128,7 +176,9 @@ public class ShopOrder {
     public String getPaymentLabel() {
         String method = "VNPAY".equalsIgnoreCase(paymentMethod) ? "VNPay QR" : "COD / Tại quầy";
         String state;
-        if ("PAID".equalsIgnoreCase(paymentStatus)) {
+        if ("FAILED".equalsIgnoreCase(paymentStatus)) {
+            state = "Đã hủy thanh toán";
+        } else if ("PAID".equalsIgnoreCase(paymentStatus)) {
             state = "Đã thanh toán";
         } else if ("REFUNDED".equalsIgnoreCase(paymentStatus)) {
             state = "Đã hoàn tiền";
@@ -178,7 +228,14 @@ public class ShopOrder {
     public String getPaymentStatus() { return paymentStatus; }
     public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
     public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public void setStatus(String status) {
+        if (id != null && !this.status.equals(status)) {
+            List<Milestone> steps = getTimeline();
+            steps.add(new Milestone(status, Instant.now().toString()));
+            writeHistory(steps);
+        }
+        this.status = status;
+    }
     public long getSubtotal() { return subtotal; }
     public void setSubtotal(long subtotal) { this.subtotal = subtotal; }
     public long getDiscountAmount() { return discountAmount; }
