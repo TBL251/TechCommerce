@@ -29,6 +29,9 @@ public class SupportMessage {
     @Column(name = "store_code", nullable = false, length = 32)
     private String storeCode = "HN-01";
 
+    @Column(name = "customer_user_id")
+    private Long customerUserId;
+
     @Column(name = "customer_name", nullable = false, length = 150)
     private String customerName;
 
@@ -57,6 +60,8 @@ public class SupportMessage {
     public void setStoreId(Long storeId) { this.storeId = storeId; }
     public String getStoreCode() { return storeCode; }
     public void setStoreCode(String storeCode) { this.storeCode = storeCode; }
+    public Long getCustomerUserId() { return customerUserId; }
+    public void setCustomerUserId(Long customerUserId) { this.customerUserId = customerUserId; }
     public String getCustomerName() { return customerName; }
     public void setCustomerName(String customerName) { this.customerName = customerName; }
     public String getProductRef() { return productRef; }
