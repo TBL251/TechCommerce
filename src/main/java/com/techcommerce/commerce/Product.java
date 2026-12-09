@@ -52,6 +52,9 @@ public class Product {
     @Column(name = "image_url", nullable = false, length = 700)
     private String imageUrl = "";
 
+    @Column(name = "image_public_id", length = 200)
+    private String imagePublicId;
+
     @Column(name = "gallery_urls", nullable = false, columnDefinition = "TEXT")
     private String galleryUrls = "";
 
@@ -120,6 +123,8 @@ public class Product {
     public void setBadgeText(String badgeText) { this.badgeText = badgeText; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getImagePublicId() { return imagePublicId; }
+    public void setImagePublicId(String imagePublicId) { this.imagePublicId = imagePublicId; }
     public String getGalleryUrls() { return galleryUrls; }
     public void setGalleryUrls(String galleryUrls) { this.galleryUrls = galleryUrls; }
     public String getSpecCpu() { return specCpu; }

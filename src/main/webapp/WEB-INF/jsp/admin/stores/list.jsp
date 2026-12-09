@@ -34,8 +34,15 @@
                         <tr class="hover:bg-surface-container-low/40">
                             <td class="py-3.5 px-4 font-mono font-bold text-primary"><c:out value="${st.code}"/></td>
                             <td class="py-3.5 px-4">
-                                <div class="font-semibold text-on-surface"><c:out value="${st.name}"/> (<c:out value="${st.city}"/>)</div>
-                                <div class="text-[11px] text-on-surface-variant mt-0.5"><c:out value="${st.address}"/></div>
+                                <div class="flex items-center gap-2.5">
+                                    <c:if test="${not empty st.imageUrl}">
+                                        <img src="<c:out value='${st.imageUrl}'/>" alt="<c:out value='${st.name}'/>" class="w-9 h-9 rounded-lg object-cover border border-outline-variant/50 shrink-0"/>
+                                    </c:if>
+                                    <div>
+                                        <div class="font-semibold text-on-surface"><c:out value="${st.name}"/> (<c:out value="${st.city}"/>)</div>
+                                        <div class="text-[11px] text-on-surface-variant mt-0.5"><c:out value="${st.address}"/></div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="py-3.5 px-4 font-mono text-on-surface-variant"><c:out value="${st.openingHours}"/></td>
                             <td class="py-3.5 px-4 font-mono text-on-surface"><c:out value="${st.phone}"/></td>
@@ -56,7 +63,7 @@
 
         <aside class="xl:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm">
             <h2 class="text-sm font-headline font-bold text-on-surface mb-4">Thêm / Cập nhật chi nhánh</h2>
-            <form action="${ctx}/admin/stores" method="post" class="space-y-3 text-xs m-0">
+            <form action="${ctx}/admin/stores" method="post" enctype="multipart/form-data" class="space-y-3 text-xs m-0">
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
@@ -85,6 +92,10 @@
                         <label for="store-phone" class="block font-semibold text-on-surface mb-1">Hotline</label>
                         <input id="store-phone" name="phone" type="text" value="02923888999" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                     </div>
+                </div>
+                <div>
+                    <label for="store-image-file" class="block font-semibold text-on-surface mb-1">Ảnh showroom (JPG, PNG, WEBP ≤ 5MB)</label>
+                    <input id="store-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
                 </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 transition-colors">
                     Lưu chi nhánh vào DB
