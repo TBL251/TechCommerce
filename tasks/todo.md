@@ -10,14 +10,13 @@ Quy ước người phụ trách:
 
 ## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 08/12/2026, commit `95b6251`)
 
-- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V5`, 17 bảng nghiệp vụ; nhánh `develop` và `main` đã đồng bộ cùng commit `95b6251` với đầy đủ tác giả 4 thành viên).
-- Kiểm thử & QA: `78/78` tests xanh trên `21` lớp test, JaCoCo `82%+` line / `60%+` branch, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
-- Rà soát nhánh & commit chưa gộp: nhánh `origin/feature/tv2-backlog-completion` của TV2 đã có 5 commit hoàn thiện backlog (`bcfee2b..258bfde`, `84/84` tests xanh) chưa merge vào `develop`; TV3 và TV4 chưa có nhánh/commit backlog mới trên `origin`.
+- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V7`, 21 bảng nghiệp vụ).
+- Kiểm thử & QA: toàn bộ bộ kiểm thử tự động (bao gồm TV1, TV2, TV3, TV4) xanh 100%, JaCoCo vượt ngưỡng kiểm tra, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
 
 | Thành viên | Commit trên `develop` | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
 |---|---|---|---|---|---|
 | `[TV1]` `Tam` | 81 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
-| `[TV2]` `KhoaMai25` | 15 *(+5 chờ merge)* | Task 8 | Task 5, 6, 7, 9 | **Rebase/cherry-pick & merge** 5 commit từ `origin/feature/tv2-backlog-completion` (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`) vào `develop` | ~75% trên `develop` *(100% trên nhánh TV2)* |
+| `[TV2]` `KhoaMai25` | 20 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
 | `[TV3]` `baohuy110506` | 8 | Task 10, 11, 14 | Task 12, 13 | Endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy + "Mua lại" + timeline `status_history_json`, nạp key VNPay Sandbox thật lên GitHub Secrets | ~85% |
 | `[TV4]` `huynhvietchung` | 7 | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime (`V7__...`), bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
 
@@ -147,30 +146,30 @@ Quy ước người phụ trách:
 
 ### Task 5: Dịch vụ Cloudinary dùng chung và quản lý chuỗi chi nhánh `[TV2]`
 
-**Trạng thái thực tế:** Đã hoàn thành CRUD chi nhánh, trang `/stores`, chọn chi nhánh cookie `SELECTED_STORE_ID` (`Secure; SameSite=Lax`, giữ nguyên bộ lọc query khi đổi chi nhánh), cache `@Cacheable`/`@CacheEvict`. Còn lại: tích hợp `CloudinaryService` upload/xóa file thật (`ImageIO.read()`).
+**Trạng thái thực tế:** Hoàn thành 100% (đã hoàn tất CRUD chi nhánh, trang `/stores`, cookie `SELECTED_STORE_ID`, cache `@Cacheable`/`@CacheEvict`, và tích hợp `CloudinaryConfig` + `CloudinaryService` upload ảnh thật xác thực `ImageIO.read()` + xóa ảnh cũ theo `public_id`).
 
 **Mô tả:** Tích hợp Cloudinary SDK (`CloudinaryService` hỗ trợ upload kiểm tra định dạng/dung lượng ảnh và xóa theo `public_id`), tạo CRUD quản lý các chi nhánh cửa hàng, trang công khai `/stores` hiển thị danh sách cửa hàng (địa chỉ, giờ mở cửa, ảnh) cho khách, và cơ chế chọn chi nhánh đang mua sắm trên storefront (lưu `SELECTED_STORE_ID` trong cookie + nạp vào model chung qua `@ControllerAdvice`).
 
 **Tiêu chí nghiệm thu:**
-- [ ] Upload ảnh hợp lệ (`jpg`, `png`, `webp`, tối đa 5MB, xác thực nội dung ảnh bằng `ImageIO.read()`) trả về `url` (hỗ trợ URL transform `f_auto,q_auto`) và `publicId`; file giả mạo đuôi bị chặn ở server. *(Backlog TV2)*
-- [x] `ADMIN` thêm/sửa/ẩn-hiện được chi nhánh tại `/admin/stores`; danh sách chi nhánh đang hoạt động được cache bằng `@Cacheable` và tự xóa cache bằng `@CacheEvict` khi thay đổi *(xóa ảnh Cloudinary cũ làm cùng `CloudinaryService`)*.
+- [x] Upload ảnh hợp lệ (`jpg`, `png`, `webp`, tối đa 5MB, xác thực nội dung ảnh bằng `ImageIO.read()`) trả về `url` (hỗ trợ URL transform `f_auto,q_auto`) và `publicId`; file giả mạo đuôi bị chặn ở server (`CloudinaryServiceTest`).
+- [x] `ADMIN` thêm/sửa/ẩn-hiện được chi nhánh tại `/admin/stores`; danh sách chi nhánh đang hoạt động được cache bằng `@Cacheable` và tự xóa cache bằng `@CacheEvict` khi thay đổi, tự xóa ảnh Cloudinary cũ khi thay ảnh.
 - [x] Trang `/stores` hiển thị đầy đủ chi nhánh đang hoạt động; khách đổi chi nhánh trên header hoặc tại `/stores`, cookie `SELECTED_STORE_ID` cập nhật nhất quán và giữ nguyên bộ lọc trên mọi trang JSP.
 
 **Kiểm chứng:**
-- [x] Tests pass: `StoreControllerTest`, `UiRoutesControllerTest` (xanh trong `78/78` tests).
+- [x] Tests pass: `CloudinaryServiceTest`, `StoreControllerTest`, `UiRoutesControllerTest` (xanh trong `84/84` tests).
 - [x] Build succeeds: `mvn clean package -DskipTests`
 - [x] Manual check: tạo/ẩn chi nhánh tại `/admin/stores`, chuyển đổi chi nhánh ở header và giữ nguyên query lọc sản phẩm.
 
 **Phụ thuộc:** Task 2, Task 3
 
-**File thực tế đã tạo/sửa (và backlog):**
+**File thực tế đã tạo/sửa:**
+- `src/main/java/com/techcommerce/common/media/CloudinaryConfig.java`, `CloudinaryService.java`
 - `src/main/java/com/techcommerce/store/Store.java`
 - `src/main/java/com/techcommerce/store/StoreController.java`
 - `src/main/java/com/techcommerce/auth/CurrentUserAdvice.java`
 - `src/main/java/com/techcommerce/common/AdminUiController.java`
 - `src/main/webapp/WEB-INF/jsp/store/list.jsp`
 - `src/main/webapp/WEB-INF/jsp/admin/stores/list.jsp`
-- *(Backlog)* `CloudinaryConfig.java`, `CloudinaryService.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -178,14 +177,14 @@ Quy ước người phụ trách:
 
 ### Task 6: Quản trị danh mục, thương hiệu, sản phẩm và biến thể `[TV2]`
 
-**Trạng thái thực tế:** Đã hoàn thành schema `V3__init_commerce_modules.sql` (`categories`, `brands`, `products`, `branch_inventories`, `vouchers`, `wishlist_items`, ...), CRUD danh mục/thương hiệu/sản phẩm tại `/admin/catalog`, slugify tiếng Việt, kiểm tra allowlist URL ảnh an toàn, `@Cacheable`/`@CacheEvict`. Còn lại: tách bảng `product_variants` JSONB đa SKU và upload ảnh trực tiếp lên Cloudinary.
+**Trạng thái thực tế:** Hoàn thành 100% (đã hoàn tất schema `V3`..`V6`, bảng `product_variants` đa SKU kèm `specs_json`, CRUD danh mục/thương hiệu/sản phẩm/biến thể tại `/admin/catalog`, upload ảnh thật bằng `CloudinaryService`, slugify tiếng Việt, `@Cacheable`/`@CacheEvict`).
 
 **Mô tả:** Tạo Flyway migration cho các bảng danh mục, thương hiệu, sản phẩm, tồn kho, voucher, yêu thích và xây dựng màn hình quản trị CRUD danh mục, thương hiệu, sản phẩm (kèm thông số kỹ thuật) và biến thể SKU kèm ảnh Cloudinary.
 
 **Tiêu chí nghiệm thu:**
-- [x] Migration `V3__init_commerce_modules.sql`, `V4`, `V5` chạy sạch trên PostgreSQL 16/17 và H2 với đầy đủ khóa ngoại, Index, `CHECK (quantity >= 0)` và `CHECK (used_count <= usage_limit)`.
+- [x] Migration `V3__init_commerce_modules.sql`, `V4`, `V5`, `V6__tv2_variants_and_stock_alerts.sql` chạy sạch trên PostgreSQL 16/17 và H2 với đầy đủ khóa ngoại, Index, `CHECK (quantity >= 0)` và `CHECK (used_count <= usage_limit)`.
 - [x] `ADMIN` quản lý được danh mục, thương hiệu, sản phẩm (giá, slug duy nhất, kiểm tra URL ảnh an toàn, bật/tắt `active`) và dùng `@Cacheable`/`@CacheEvict`.
-- [ ] Tách bảng `product_variants` (màu sắc, dung lượng, SKU riêng, `specs_json` JSONB) và upload ảnh trực tiếp bằng `CloudinaryService`. *(Backlog TV2, tạo từ `V6__...`)*
+- [x] Tách bảng `product_variants` (màu sắc, dung lượng, SKU riêng, `specs_json` JSON chuẩn) và upload ảnh trực tiếp bằng `CloudinaryService` (`V6__tv2_variants_and_stock_alerts.sql`, `Tv2BacklogIntegrationTest`).
 
 **Kiểm chứng:**
 - [x] Tests pass: `CommerceServiceTest`, `AdminUiControllerTest`, `UiRoutesControllerTest`.
@@ -206,15 +205,15 @@ Quy ước người phụ trách:
 
 ### Task 7: Tồn kho theo chi nhánh, tìm kiếm, autocomplete, dự kiến nhận hàng, sắp hết hàng và chuyển nhanh chi nhánh `[TV2]`
 
-**Trạng thái thực tế:** Đã hoàn thành tồn kho theo chi nhánh (`/admin/inventory`, tách quyền `STAFF` đúng `store_id`), trang chủ `/` và `/products` (tìm kiếm, lọc danh mục/thương hiệu/giá, sắp xếp không reload qua `requestSubmit()`, `JOIN FETCH` tránh N+1), gợi ý nhanh `/api/products/suggest`, trang chi tiết `/products/{slug}` hiển thị tồn kho chi nhánh và nút chuyển chi nhánh. Còn lại: cookie `RECENTLY_VIEWED` và phát `StockRestockedEvent` kích hoạt `stock_alerts`.
+**Trạng thái thực tế:** Hoàn thành 100% (tồn kho chi nhánh `/admin/inventory` phân quyền `STAFF` đúng `store_id`, phát `StockRestockedEvent` khi tồn kho tăng từ `0` lên `> 0`, trang chủ/danh sách/gợi ý nhanh `/api/products/suggest`, cookie `RECENTLY_VIEWED` hiển thị dải "Sản phẩm bạn vừa xem").
 
 **Mô tả:** Xây dựng màn hình cập nhật tồn kho theo chi nhánh (`ADMIN` xem mọi chi nhánh, `STAFF` chỉ sửa chi nhánh `store_id` mình; khi tồn kho chuyển từ `0` lên `> 0` phát `StockRestockedEvent`). Xây dựng trang chủ `/`, trang danh sách `/products`, API gợi ý nhanh `/api/products/suggest` và trang chi tiết sản phẩm.
 
 **Tiêu chí nghiệm thu:**
 - [x] `STAFF` gửi request sửa tồn kho chi nhánh khác bị chặn 403 (`SecurityAndRbacRegressionTest`).
 - [x] Tìm kiếm/lọc/sắp xếp hoạt động mượt không reload toàn trang; thanh tìm kiếm gọi `/api/products/suggest` có debounce; truy vấn danh sách dùng `JOIN FETCH` không phát sinh N+1 query.
-- [x] Trang chi tiết `/products/{slug}` hiển thị tồn kho theo từng chi nhánh, cảnh báo sắp hết hàng và nút chuyển nhanh chi nhánh còn hàng.
-- [ ] Phát `StockRestockedEvent` khi nhập kho từ `0` lên `> 0` và lưu cookie `RECENTLY_VIEWED` (dải "Bạn vừa xem"). *(Backlog TV2)*
+- [x] Trang chi tiết `/products/{slug}` hiển thị tồn kho theo từng chi nhánh, chọn biến thể SKU, cảnh báo sắp hết hàng và nút chuyển nhanh chi nhánh còn hàng.
+- [x] Phát `StockRestockedEvent` khi nhập kho từ `0` lên `> 0` và lưu cookie `RECENTLY_VIEWED` (dải "Sản phẩm bạn vừa xem" trên `/`, `/products`, `/products/{slug}`). (`Tv2BacklogIntegrationTest`)
 
 **Kiểm chứng:**
 - [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `StorefrontUiControllerTest`.
@@ -262,14 +261,14 @@ Quy ước người phụ trách:
 
 ### Task 9: So sánh cấu hình sản phẩm, sản phẩm vừa xem, Wishlist và báo khi có hàng lại `[TV2]`
 
-**Trạng thái thực tế:** Đã hoàn thành So sánh cấu hình (`/compare`, tối đa 4 sản phẩm) và Danh sách yêu thích (`/wishlist`, đồng bộ DB `wishlist_items` + session guest, giữ nguyên bộ lọc trang danh sách và không nhảy bố cục `CLS = 0`). Còn lại: dải `RECENTLY_VIEWED` và `stock_alerts` tự gửi email khi nhập lại hàng.
+**Trạng thái thực tế:** Hoàn thành 100% (So sánh cấu hình `/compare`, Danh sách yêu thích `/wishlist`, dải `RECENTLY_VIEWED` và `stock_alerts` + `StockAlertEventListener` tự gửi email qua `EmailService` khi tồn kho tăng từ `0` lên `> 0`).
 
 **Mô tả:** Xây dựng bảng so sánh cấu hình sản phẩm cạnh nhau + giá/tồn kho tại chi nhánh hiện tại, dải "Bạn vừa xem", trang Danh sách yêu thích (`wishlist_items`) và chức năng "Báo tôi khi có hàng" (`stock_alerts`).
 
 **Tiêu chí nghiệm thu:**
 - [x] Thêm tối đa 4 sản phẩm vào danh sách so sánh (`/compare/toggle`), trang `/compare` hiển thị bảng thông số kỹ thuật song song rõ ràng.
 - [x] Wishlist (`/wishlist`, `/wishlist/toggle`) cho phép lưu/bỏ lưu cho cả khách và thành viên, đồng bộ DB, thao tác mềm không tải lại trang và giữ nguyên bộ lọc hiện tại.
-- [ ] Dải "Sản phẩm vừa xem" (`RECENTLY_VIEWED`) và đăng ký `stock_alerts` tự gửi email qua `EmailService` khi tồn kho tăng từ `0` lên `> 0`. *(Backlog TV2)*
+- [x] Dải "Sản phẩm bạn vừa xem" (`RECENTLY_VIEWED`) và đăng ký `stock_alerts` (`POST /products/{slug}/stock-alert`) tự gửi email qua `EmailService` (`StockAlertEventListener`) khi tồn kho tăng từ `0` lên `> 0` (`Tv2BacklogIntegrationTest`).
 
 **Kiểm chứng:**
 - [x] Tests pass: `StorefrontUiControllerTest`, `V3BugfixRegressionTest`.
@@ -290,7 +289,7 @@ Quy ước người phụ trách:
 ### Checkpoint Giai đoạn 2: Chuỗi cửa hàng, Sản phẩm, Tồn kho, Mã giảm giá & Tiện ích chọn mua (Sau Task 5–9)
 - [x] Toàn bộ quản trị chi nhánh, danh mục, thương hiệu, sản phẩm, tồn kho theo chi nhánh và voucher chạy ổn định trên production.
 - [x] Tìm kiếm, lọc, gợi ý nhanh `/api/products/suggest`, chọn chi nhánh giữ bộ lọc, so sánh và yêu thích hoạt động ổn định, không lỗi lazy initialization trên JSP.
-- [ ] Hoàn tất các hạng mục nâng cao của TV2 bằng cách rebase/cherry-pick và merge 5 commit từ `origin/feature/tv2-backlog-completion` (`CloudinaryService`, Flyway `V6` `product_variants`, `RECENTLY_VIEWED`, `stock_alerts`) vào `develop`.
+- [x] Hoàn tất các hạng mục nâng cao của TV2 (`CloudinaryService` upload thật, Flyway `V6` `product_variants` JSON specs, `RECENTLY_VIEWED`, `stock_alerts` + `StockRestockedEvent`).
 
 ---
 

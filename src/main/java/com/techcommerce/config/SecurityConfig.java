@@ -87,7 +87,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/products/*/questions", "/compare/toggle", "/wishlist/toggle",
+                                "/products/*/questions", "/products/*/stock-alert", "/compare/toggle", "/wishlist/toggle",
                                 "/cart/add", "/cart/update", "/cart/remove", "/cart/save-later", "/cart/voucher"
                         ).permitAll()
                         .requestMatchers("/auth/**", "/oauth2/**", "/login/oauth2/**", "/error/**").permitAll()

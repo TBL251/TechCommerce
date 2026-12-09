@@ -28,6 +28,7 @@ public class CommerceDataSeeder {
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
     private final ProductRepository productRepository;
+    private final ProductVariantRepository variantRepository;
     private final BranchInventoryRepository inventoryRepository;
     private final VoucherRepository voucherRepository;
     private final ShopOrderRepository orderRepository;
@@ -42,6 +43,7 @@ public class CommerceDataSeeder {
             CategoryRepository categoryRepository,
             BrandRepository brandRepository,
             ProductRepository productRepository,
+            ProductVariantRepository variantRepository,
             BranchInventoryRepository inventoryRepository,
             VoucherRepository voucherRepository,
             ShopOrderRepository orderRepository,
@@ -55,6 +57,7 @@ public class CommerceDataSeeder {
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
         this.productRepository = productRepository;
+        this.variantRepository = variantRepository;
         this.inventoryRepository = inventoryRepository;
         this.voucherRepository = voucherRepository;
         this.orderRepository = orderRepository;
@@ -187,6 +190,28 @@ public class CommerceDataSeeder {
                 "Chống nước bụi IP65 · Chống rơi 3m", "Mã hóa AES 256-bit · Kèm cáp C-to-C",
                 "Ổ cứng SSD di động bọc cao su siêu bền, ghi trực tiếp Apple ProRes từ iPhone 16 Pro.",
                 "4.8", 29, false);
+
+        // Seed multi-SKU product variants with structured JSON specs (idempotent)
+        ensureVariant(mbp14, "MBP14-M4-SB-512", "Space Black", "16GB / 512GB", 34990000L, mbp14.getImageUrl(),
+                "{\"cpu\":\"Apple M4 10-Core\",\"ram\":\"16GB Unified\",\"ssd\":\"512GB NVMe\",\"display\":\"14.2\\\" Liquid Retina XDR 120Hz\"}");
+        ensureVariant(mbp14, "MBP14-M4-SL-1TB", "Silver", "24GB / 1TB", 42990000L, mbp14.getImageUrl(),
+                "{\"cpu\":\"Apple M4 10-Core\",\"ram\":\"24GB Unified\",\"ssd\":\"1TB NVMe\",\"display\":\"14.2\\\" Liquid Retina XDR 120Hz\"}");
+        ensureVariant(mba13, "MBA13-M3-MN-256", "Midnight", "16GB / 256GB", 27990000L, mba13.getImageUrl(),
+                "{\"cpu\":\"Apple M3 8-Core\",\"ram\":\"16GB Unified\",\"ssd\":\"256GB NVMe\",\"weight\":\"1.24 kg\"}");
+        ensureVariant(mba13, "MBA13-M3-SL-512", "Starlight", "16GB / 512GB", 31990000L, mba13.getImageUrl(),
+                "{\"cpu\":\"Apple M3 8-Core\",\"ram\":\"16GB Unified\",\"ssd\":\"512GB NVMe\",\"weight\":\"1.24 kg\"}");
+        ensureVariant(iphone16, "IP16P-TI-256", "Titan Sa Mạc", "256GB", 28490000L, iphone16.getImageUrl(),
+                "{\"chip\":\"Apple A18 Pro\",\"storage\":\"256GB\",\"camera\":\"48MP Fusion + 5x Tele\",\"display\":\"6.3\\\" OLED 120Hz\"}");
+        ensureVariant(iphone16, "IP16P-BK-512", "Titan Đen", "512GB", 34490000L, iphone16.getImageUrl(),
+                "{\"chip\":\"Apple A18 Pro\",\"storage\":\"512GB\",\"camera\":\"48MP Fusion + 5x Tele\",\"display\":\"6.3\\\" OLED 120Hz\"}");
+        ensureVariant(xps13, "XPS13-9340-SL-512", "Platinum Silver", "16GB / 512GB", 36990000L, xps13.getImageUrl(),
+                "{\"cpu\":\"Intel Core Ultra 7 155H\",\"ram\":\"16GB LPDDR5x\",\"ssd\":\"512GB PCIe Gen4\"}");
+        ensureVariant(xps13, "XPS13-9340-GR-1TB", "Graphite", "32GB / 1TB", 43990000L, xps13.getImageUrl(),
+                "{\"cpu\":\"Intel Core Ultra 7 155H\",\"ram\":\"32GB LPDDR5x\",\"ssd\":\"1TB PCIe Gen4\"}");
+        ensureVariant(sonyXm5, "WH1000XM5-BK", "Đen nhám", "Bản tiêu chuẩn", 7490000L, sonyXm5.getImageUrl(),
+                "{\"anc\":\"Chống ồn chủ động 8 micro\",\"battery\":\"30 giờ ANC\",\"codec\":\"LDAC / Hi-Res\"}");
+        ensureVariant(sonyXm5, "WH1000XM5-SL", "Bạc Platinum", "Bản tiêu chuẩn", 7690000L, sonyXm5.getImageUrl(),
+                "{\"anc\":\"Chống ồn chủ động 8 micro\",\"battery\":\"30 giờ ANC\",\"codec\":\"LDAC / Hi-Res\"}");
 
         // Seed realistic branch stock levels across HN-01, HCM-01, DN-01
         ensureInventory(hn, mbp14, 14, 2); ensureInventory(hcm, mbp14, 19, 1); ensureInventory(dn, mbp14, 7, 0);
@@ -446,5 +471,22 @@ public class CommerceDataSeeder {
         w.setUserId(userId);
         w.setProduct(p);
         wishlistItemRepository.save(w);
+    }
+
+    private void ensureVariant(Product product, String sku, String color, String storage, long price,
+                               String imageUrl, String specsJson) {
+        if (variantRepository.findBySkuIgnoreCase(sku).isPresent()) {
+            return;
+        }
+        ProductVariant v = new ProductVariant();
+        v.setProduct(product);
+        v.setSku(sku);
+        v.setColor(color);
+        v.setStorage(storage);
+        v.setPrice(price);
+        v.setImageUrl(imageUrl != null ? imageUrl : "");
+        v.setSpecsJson(specsJson != null ? specsJson : "{}");
+        v.setActive(true);
+        variantRepository.save(v);
     }
 }
