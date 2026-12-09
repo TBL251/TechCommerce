@@ -16,8 +16,8 @@ Quy ước người phụ trách:
 | Thành viên | Commit trên `develop` | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
 |---|---|---|---|---|---|
 | `[TV1]` `Tam` | 81 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
-| `[TV2]` `KhoaMai25` | 20 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
-| `[TV3]` `baohuy110506` | 8 | Task 10, 11, 14 | Task 12, 13 | Endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy + "Mua lại" + timeline `status_history_json`, nạp key VNPay Sandbox thật lên GitHub Secrets | ~85% |
+| `[TV2]` `KhoaMai25` | 21 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
+| `[TV3]` `baohuy110506` | 9 | Task 10, 11, 13, 14 | Task 12 | Đã bổ sung IPN `/api/payments/vnpay/ipn`, hủy đơn, mua lại và tiến trình `status_history_json`. Còn kiểm thử VNPay Sandbox thật trên production. | ~95% |
 | `[TV4]` `huynhvietchung` | 7 | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime (`V7__...`), bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
 
 ---
@@ -354,14 +354,15 @@ Quy ước người phụ trách:
 
 ### Task 12: Tích hợp VNPay Sandbox và `@Scheduled` tự hủy đơn chưa thanh toán quá hạn `[TV3]`
 
-**Trạng thái thực tế:** Đã hoàn thành tạo URL VNPay Sandbox ký HMAC-SHA512 kèm `vnp_ExpireDate` 15 phút (`/orders/{orderCode}/pay`), xử lý Return URL (`/payments/vnpay/return`) kiểm tra chữ ký + đối chiếu số tiền + nút thanh toán lại, và `@Scheduled` `cancelExpiredUnpaidOrders` tự hủy đơn `VNPAY` chưa thanh toán quá `15` phút và đơn `PICKUP + COD` quá `24` giờ (hoàn kho + hoàn lượt voucher đúng 1 lần nhờ `stock_restored`). Còn lại: endpoint VNPay IPN server-to-server (`/api/payments/vnpay/ipn`) và nạp key Sandbox thật vào GitHub Secrets.
+**Trạng thái thực tế:** Đã hoàn thành tạo URL VNPay Sandbox ký HMAC-SHA512 kèm `vnp_ExpireDate` 15 phút (`/orders/{orderCode}/pay`), xử lý Return URL (`/payments/vnpay/return`) kiểm tra chữ ký + đối chiếu số tiền + nút thanh toán lại, và `@Scheduled` `cancelExpiredUnpaidOrders` tự hủy đơn `VNPAY` chưa thanh toán quá `15` phút và đơn `PICKUP + COD` quá `24` giờ (hoàn kho + hoàn lượt voucher đúng 1 lần nhờ `stock_restored`). Đã thêm IPN trên nhánh TV3. Cần kiểm thử Sandbox bằng cấu hình thật.
 
 **Mô tả:** Tích hợp VNPay Sandbox ký HMAC-SHA512, xử lý Return URL, bổ sung IPN callback và tác vụ `@Scheduled` tự động hủy đơn chưa thanh toán quá hạn để giải phóng tồn kho chi nhánh và lượt dùng voucher.
 
 **Tiêu chí nghiệm thu:**
 - [x] Ký và xác thực `vnp_SecureHash` HMAC-SHA512 đúng chuẩn VNPay (`VnpaySignatureVerifier`), đối chiếu số tiền và kiểm tra quyền sở hữu đơn; chữ ký sai bị từ chối.
 - [x] Tác vụ `@Scheduled` (`CommerceService.cancelExpiredUnpaidOrders`, cấu hình qua `ORDER_VNPAY_EXPIRE_MINUTES=15`, `ORDER_PICKUP_HOLD_EXPIRE_HOURS=24`, `ORDER_EXPIRE_CHECK_MS=60000`) tự hủy đơn quá hạn, đánh dấu `CANCELLED` + `FAILED`, hoàn tồn kho và lượt voucher đúng 1 lần (`stock_restored = true`).
-- [ ] Endpoint IPN server-to-server `/api/payments/vnpay/ipn` (miễn CSRF, trả `RspCode`, idempotent khi VNPay gọi lại) và kiểm thử giao dịch thật với bộ key `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET` trên production. *(Backlog TV3)*
+- [x] IPN qua `GET /api/payments/vnpay/ipn` xác minh chữ ký, mã website, số tiền và khóa đơn khi cập nhật. Return và IPN dùng chung sự kiện gửi email sau commit. Kiểm thử bằng `Tv3OrdersTest`.
+- [ ] Đăng ký IPN URL với VNPay Sandbox, cấu hình `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong GitHub Secrets, kiểm thử giao dịch thành công và hủy.
 
 **Kiểm chứng:**
 - [x] Tests pass: `VnpaySignatureVerifierTest`, `V3BugfixRegressionTest` (test quá hạn 15 phút VNPay, quá hạn 24 giờ Pickup COD, chưa quá hạn, hoàn kho 1 lần).
@@ -383,14 +384,14 @@ Quy ước người phụ trách:
 
 ### Task 13: Quản lý đơn hàng cho khách, nhân viên chi nhánh và quản trị tổng `[TV3]`
 
-**Trạng thái thực tế:** Đã hoàn thành trang lịch sử đơn hàng khách (`/orders`), quản lý và chuyển trạng thái đơn cho `STAFF`/`ADMIN` (`/admin/orders`, `/admin/orders/{id}/status`) theo máy trạng thái hợp lệ, tách quyền chặt theo `store_id`, xác nhận thu tiền COD (`confirmCodPaid`), hoàn kho + voucher đúng 1 lần khi hủy. Còn lại: nút khách tự hủy đơn `PENDING`, nút "Mua lại" và `status_history_json` stepper timeline chi tiết.
+**Trạng thái thực tế:** Đã hoàn thành trang lịch sử đơn hàng khách (`/orders`), quản lý và chuyển trạng thái đơn cho `STAFF`/`ADMIN` (`/admin/orders`, `/admin/orders/{id}/status`) theo máy trạng thái hợp lệ, tách quyền chặt theo `store_id`, xác nhận thu tiền COD (`confirmCodPaid`), hoàn kho + voucher đúng 1 lần khi hủy. Khách có thể tự hủy đơn PENDING chưa thanh toán, mua lại theo tồn kho chi nhánh đang chọn và xem lịch sử trên /orders.
 
 **Mô tả:** Xây dựng trang lịch sử đơn hàng của khách và màn hình xử lý đơn cho `STAFF` (chỉ thấy và xử lý đơn thuộc `store_id` mình) và `ADMIN`, kèm máy trạng thái chặt chẽ và xác nhận thu tiền COD.
 
 **Tiêu chí nghiệm thu:**
 - [x] Khách xem được lịch sử đơn, trạng thái đơn, trạng thái thanh toán và thanh toán lại VNPay nếu còn hạn.
 - [x] `STAFF` truy cập hoặc cập nhật đơn chi nhánh khác bị chặn 403; luồng chuyển trạng thái chặn bước nhảy không hợp lệ; hỗ trợ xác nhận thu tiền COD độc lập và hoàn kho + voucher đúng 1 lần khi hủy.
-- [ ] Thanh tiến trình `status_history_json` chi tiết theo từng mốc thời gian, nút khách tự hủy đơn `PENDING` và nút "Mua lại" nạp lại vào giỏ. *(Backlog TV3)*
+- [x] Flyway V8 lưu thời điểm đổi trạng thái. Đơn cũ chỉ hiện thời gian có dữ liệu. POST `/orders/{id}/cancel` và `/orders/{id}/reorder` kiểm tra chủ đơn và CSRF.
 
 **Kiểm chứng:**
 - [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `V3BugfixRegressionTest`.
@@ -440,7 +441,7 @@ Quy ước người phụ trách:
 ### Checkpoint Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả (Sau Task 10–14)
 - [x] Toàn bộ luồng mua hàng cốt lõi (giỏ vãng lai tự gộp, Lưu mua sau, Mua ngay, địa chỉ + voucher, chống gửi trùng `idempotency_key`, COD/VNPay Return URL, `@Scheduled` tự hủy 15 phút/24 giờ, quản lý đơn tách chi nhánh, đổi trả 7 ngày hoàn kho và đồng bộ doanh thu) đã chạy live ổn định.
 - [x] Các bộ test cạnh tranh tồn kho/voucher, chữ ký VNPay, tự hủy đơn quá hạn và đổi trả đều pass (`78/78`).
-- [ ] Hoàn tất backlog TV3: endpoint VNPay IPN `/api/payments/vnpay/ipn`, nút khách tự hủy/Mua lại/timeline `status_history_json` và test key Sandbox thật.
+- [ ] Kiểm thử VNPay Sandbox thật và kiểm tra giao diện /orders sau triển khai.
 
 ---
 
