@@ -79,14 +79,18 @@
                                 <div class="text-sm font-headline font-bold text-on-surface"><c:out value="${ord.firstItemSummary}"/></div>
                                 <div class="text-xs text-on-surface-variant"><c:out value="${ord.fulfillmentLabel}"/> · <c:out value="${ord.paymentLabel}"/></div>
                             </div>
-                            <!-- Lucian UX/UI Prompt #444 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#444 -->
-                            <div class="md:col-span-4">
-                                <div class="ux u444 is-compact ${ord.stepIndex >= 4 ? 'is-done-mint' : ''}"
-                                     data-steps="Đặt đơn|Giữ máy|Giao vận|Hoàn tất"
-                                     data-current="${ord.stepIndex >= 4 ? 4 : (ord.stepIndex > 0 ? ord.stepIndex - 1 : 0)}"
-                                     data-readonly="true">
-                                    <ol class="u444-st" aria-label="Tiến độ đơn hàng ${ord.orderCode}"></ol>
-                                </div>
+                            <div class="md:col-span-4 flex flex-wrap gap-2">
+                                <form method="post" action="${ctx}/orders/${ord.id}/reorder" class="m-0">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                    <button class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary">Mua lại</button>
+                                </form>
+                                <c:if test="${ord.status == 'PENDING' && ord.paymentStatus == 'UNPAID'}">
+                                    <form method="post" action="${ctx}/orders/${ord.id}/cancel" class="m-0"
+                                          onsubmit="return confirm('Bạn muốn hủy đơn hàng này?')">
+                                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                        <button class="rounded-lg px-3 py-2 text-xs font-semibold text-error border border-outline-variant">Hủy đơn</button>
+                                    </form>
+                                </c:if>
                             </div>
                             <div class="md:col-span-2 flex sm:flex-col items-center sm:items-end justify-between gap-2">
                                 <span class="font-mono text-sm font-bold text-primary"><c:out value="${ord.totalFormatted}"/></span>
@@ -116,6 +120,14 @@
                                 </button>
                             </form>
                         </c:if>
+                        <ol aria-label="Tiến trình đơn hàng" class="flex flex-col sm:flex-row flex-wrap gap-3 list-none p-0 m-0">
+                            <c:forEach items="${ord.timeline}" var="step" varStatus="pos">
+                                <li class="flex-1 border-l-2 sm:border-l-0 sm:border-t-2 pl-3 sm:pl-0 sm:pt-2 ${pos.last ? 'border-primary text-primary' : 'border-outline-variant text-on-surface-variant'}">
+                                    <span class="text-xs font-semibold"><c:out value="${step.label}"/></span>
+                                    <span class="block text-[11px] font-mono"><c:out value="${step.time}"/></span>
+                                </li>
+                            </c:forEach>
+                        </ol>
                     </article>
                 </c:forEach>
             </div>
