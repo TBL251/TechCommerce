@@ -192,5 +192,23 @@
         </div>
     </div>
 </section>
+
+<c:if test="${not empty recentlyViewedProducts}">
+    <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
+            <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none">Xem danh mục</a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <c:forEach var="rv" items="${recentlyViewedProducts}">
+                <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors">
+                    <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-24 object-cover rounded-lg bg-white"/>
+                    <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
+                    <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
+                </a>
+            </c:forEach>
+        </div>
+    </section>
+</c:if>
 </body>
 </html>

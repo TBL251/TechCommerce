@@ -82,11 +82,35 @@
 
                     <div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-baseline justify-between gap-3">
                         <div class="flex items-baseline gap-3">
-                            <span class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${product.priceFormatted}"/></span>
+                            <span id="detail-price-display" class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${product.priceFormatted}"/></span>
                             <span class="font-mono text-sm text-on-surface-variant line-through"><c:out value="${product.originalPriceFormatted}"/></span>
                         </div>
                         <span class="text-xs font-semibold text-secondary">Hỗ trợ VNPay QR · COD · VAT</span>
                     </div>
+
+                    <!-- Multi-SKU Product Variants Selector -->
+                    <c:if test="${not empty variants}">
+                        <div class="space-y-2">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-0">Phiên bản cấu hình / Màu sắc</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="variant-selector">
+                                <c:forEach var="v" items="${variants}" varStatus="vst">
+                                    <button type="button"
+                                            class="variant-pill text-left rounded-xl border p-3 transition-colors bg-surface ${vst.first ? 'border-primary bg-primary-fixed/30' : 'border-outline-variant hover:border-primary'}"
+                                            data-sku="<c:out value='${v.sku}'/>"
+                                            data-price="<c:out value='${v.priceFormatted}'/>"
+                                            data-image="<c:out value='${v.imageUrl}'/>"
+                                            data-specs="<c:out value='${v.specsJson}'/>"
+                                            onclick="window.tcSelectVariant && window.tcSelectVariant(this)">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-semibold text-on-surface"><c:out value="${v.color}"/> · <c:out value="${v.storage}"/></span>
+                                            <span class="font-mono text-xs font-bold text-primary"><c:out value="${v.priceFormatted}"/></span>
+                                        </div>
+                                        <div class="font-mono text-[11px] text-on-surface-variant mt-0.5"><c:out value="${v.sku}"/></div>
+                                    </button>
+                                </c:forEach>
+                            </div>
+                        </div>
+                    </c:if>
 
                     <!-- Real Branch Inventory Matrix from DB -->
                     <div class="space-y-2.5">
@@ -105,6 +129,35 @@
                             </c:forEach>
                         </div>
                     </div>
+
+                    <!-- Back-in-stock Email Alert (shown when any branch is out of stock) -->
+                    <c:if test="${hasOutOfStockBranch}">
+                        <div class="rounded-xl border border-outline-variant bg-surface-container-low/60 p-4 space-y-2.5">
+                            <div class="flex items-center gap-2 text-xs font-bold text-on-surface">
+                                <span class="material-symbols-outlined text-[18px] text-primary">notifications_active</span>
+                                <span>Báo tôi khi chi nhánh nhập lại hàng</span>
+                            </div>
+                            <form action="${ctx}/products/${product.slug}/stock-alert" method="post" class="flex flex-col sm:flex-row gap-2 m-0">
+                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                <label for="stock-alert-store" class="sr-only">Chọn chi nhánh hết hàng</label>
+                                <select id="stock-alert-store" name="storeId" required class="h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
+                                    <c:forEach var="inv" items="${branchStocks}">
+                                        <c:if test="${inv.available <= 0}">
+                                            <option value="${inv.store.id}"><c:out value="${inv.store.code}"/> - <c:out value="${inv.store.city}"/></option>
+                                        </c:if>
+                                    </c:forEach>
+                                </select>
+                                <label for="stock-alert-email" class="sr-only">Email nhận thông báo</label>
+                                <input id="stock-alert-email" name="email" type="email" required
+                                       value="<c:out value='${not empty currentUser ? currentUser.email : ""}'/>"
+                                       placeholder="Nhập email nhận thông báo..."
+                                       class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
+                                <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
+                                    Đăng ký nhận tin
+                                </button>
+                            </form>
+                        </div>
+                    </c:if>
 
                     <!-- Real Add-to-Cart & Buy-Now Actions -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -166,12 +219,13 @@
                 <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-6">
                     <h2 class="text-base font-headline font-bold text-on-surface mb-4">Thông số kỹ thuật</h2>
                     <dl class="divide-y divide-outline-variant/40 text-xs mb-0">
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd class="font-mono font-semibold text-on-surface mb-0"><c:out value="${product.sku}"/></dd></div>
+                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd id="detail-spec-sku" class="font-mono font-semibold text-on-surface mb-0"><c:out value="${product.sku}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Vi xử lý / Cảm biến</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specCpu}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Bộ nhớ / Lưu trữ</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specRamStorage}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Hiển thị / Thiết kế</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specDisplay}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Pin / Kết nối</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specExtra}"/></dd></div>
                     </dl>
+                    <div id="variant-extra-specs" class="mt-3 pt-3 border-t border-outline-variant/40 text-xs space-y-1.5" hidden></div>
                 </div>
 
                 <!-- RIGHT COLUMN: Stacked Product Reviews Card + Product Q&A Card (Stitch Screen 08) -->
@@ -400,6 +454,75 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Recently Viewed Products Strip (RECENTLY_VIEWED cookie) -->
+            <c:if test="${not empty recentlyViewedProducts}">
+                <section class="space-y-4 pt-2">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
+                        <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none">Xem tất cả</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <c:forEach var="rv" items="${recentlyViewedProducts}">
+                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors">
+                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-24 object-cover rounded-lg bg-white"/>
+                                <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
+                                <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
+                            </a>
+                        </c:forEach>
+                    </div>
+                </section>
+            </c:if>
+
+            <script>
+                window.tcSelectVariant = function (btn) {
+                    if (!btn) return;
+                    document.querySelectorAll('#variant-selector .variant-pill').forEach(function (el) {
+                        el.classList.remove('border-primary', 'bg-primary-fixed/30');
+                        el.classList.add('border-outline-variant');
+                    });
+                    btn.classList.remove('border-outline-variant');
+                    btn.classList.add('border-primary', 'bg-primary-fixed/30');
+                    var sku = btn.getAttribute('data-sku');
+                    var price = btn.getAttribute('data-price');
+                    var img = btn.getAttribute('data-image');
+                    var specsRaw = btn.getAttribute('data-specs');
+                    var priceEl = document.getElementById('detail-price-display');
+                    if (priceEl && price) priceEl.textContent = price;
+                    var skuEl = document.getElementById('detail-spec-sku');
+                    if (skuEl && sku) skuEl.textContent = sku;
+                    var imgEl = document.getElementById('detail-main-img');
+                    if (imgEl && img) imgEl.src = img;
+                    var specsBox = document.getElementById('variant-extra-specs');
+                    if (specsBox && specsRaw) {
+                        try {
+                            var obj = JSON.parse(specsRaw);
+                            var keys = Object.keys(obj || {});
+                            specsBox.innerHTML = '';
+                            if (keys.length > 0) {
+                                keys.forEach(function (k) {
+                                    var row = document.createElement('div');
+                                    row.className = 'flex justify-between gap-4';
+                                    var dt = document.createElement('span');
+                                    dt.className = 'text-on-surface-variant uppercase text-[11px]';
+                                    dt.textContent = k;
+                                    var dd = document.createElement('span');
+                                    dd.className = 'font-medium text-on-surface text-right';
+                                    dd.textContent = String(obj[k]);
+                                    row.appendChild(dt);
+                                    row.appendChild(dd);
+                                    specsBox.appendChild(row);
+                                });
+                                specsBox.hidden = false;
+                            } else {
+                                specsBox.hidden = true;
+                            }
+                        } catch (e) {
+                            specsBox.hidden = true;
+                        }
+                    }
+                };
+            </script>
         </c:otherwise>
     </c:choose>
 </div>
