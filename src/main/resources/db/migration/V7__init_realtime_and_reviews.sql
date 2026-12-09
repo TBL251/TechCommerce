@@ -1,4 +1,4 @@
--- V6: Realtime WebSocket notifications, support chat customer user linkage, and verified product reviews
+-- V7: Realtime WebSocket notifications, support chat customer user linkage, and verified product reviews
 -- Compatible with PostgreSQL 16/17 (prod) and H2 MODE=PostgreSQL (test)
 
 CREATE TABLE notifications (
