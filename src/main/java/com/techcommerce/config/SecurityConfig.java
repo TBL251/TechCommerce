@@ -38,7 +38,7 @@ public class SecurityConfig {
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: https:",
-            "connect-src 'self'",
+            "connect-src 'self' ws: wss:",
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'"
@@ -59,7 +59,7 @@ public class SecurityConfig {
             @Value("${app.oauth2.google.client-secret:}") String googleClientSecret
     ) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/error/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/error/**", "/ws/**"))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.sameOrigin())
@@ -71,10 +71,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/WEB-INF/**").denyAll()
-                        .requestMatchers("/admin/users/**", "/admin/stores/**", "/admin/catalog/**", "/admin/vouchers/**").hasRole("ADMIN")
+                        .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/admin/users/**", "/admin/stores/**", "/admin/catalog/**", "/admin/vouchers/**", "/admin/questions/*/delete").hasRole("ADMIN")
                         .requestMatchers("/admin/**", "/staff/**").hasAnyRole("ADMIN", "STAFF")
-                        .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/products/suggest").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/reviews/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/products/*/reviews/*/delete").hasRole("ADMIN")
+                        .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**",
+                                "/api/notifications/**", "/api/chat/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/products/suggest", "/api/reviews/**").permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/", "/health-jsp", "/stores", "/stores/select",
