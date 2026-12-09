@@ -7,4 +7,5 @@ public interface SupportMessageRepository extends JpaRepository<SupportMessage, 
     List<SupportMessage> findAllByOrderByCreatedAtDescIdDesc();
     List<SupportMessage> findByStoreIdOrderByCreatedAtDescIdDesc(Long storeId);
     List<SupportMessage> findByThreadCodeOrderByCreatedAtAscIdAsc(String threadCode);
+    List<SupportMessage> findByCustomerUserIdAndStoreIdOrderByCreatedAtAscIdAsc(Long customerUserId, Long storeId);
 }

@@ -7,6 +7,7 @@ import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.auth.UserRepository;
 import com.techcommerce.commerce.CommerceService;
 import com.techcommerce.commerce.Product;
+import com.techcommerce.commerce.ReviewService;
 import com.techcommerce.commerce.ShopOrder;
 import com.techcommerce.commerce.Voucher;
 import com.techcommerce.store.Store;
@@ -34,17 +35,20 @@ import java.util.Optional;
 public class StorefrontUiController {
 
     private final CommerceService commerceService;
+    private final ReviewService reviewService;
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
     private final AddressService addressService;
 
     public StorefrontUiController(
             CommerceService commerceService,
+            ReviewService reviewService,
             StoreRepository storeRepository,
             UserRepository userRepository,
             AddressService addressService
     ) {
         this.commerceService = commerceService;
+        this.reviewService = reviewService;
         this.storeRepository = storeRepository;
         this.userRepository = userRepository;
         this.addressService = addressService;
@@ -95,7 +99,10 @@ public class StorefrontUiController {
     @GetMapping({"/products/detail", "/products/{slug}"})
     public String productDetail(
             @PathVariable(required = false) String slug,
+            @RequestParam(required = false) Integer rating,
+            @RequestParam(defaultValue = "false") boolean withImages,
             @ModelAttribute("currentStore") Store currentStore,
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
             HttpServletResponse response,
             Model model
     ) {
@@ -108,6 +115,11 @@ public class StorefrontUiController {
         model.addAttribute("product", product);
         model.addAttribute("branchStocks", commerceService.getProductBranchStocks(product.getId()));
         model.addAttribute("questions", commerceService.getProductQuestions(product.getId()));
+        model.addAttribute("reviewSummary", reviewService.getProductReviewSummary(product.getId(), rating, withImages));
+        model.addAttribute("eligibleReviewOrders",
+                currentUser != null ? reviewService.findEligibleOrdersForReview(currentUser.id(), product.getId()) : List.of());
+        model.addAttribute("selectedRating", rating);
+        model.addAttribute("withImagesOnly", withImages);
         model.addAttribute("relatedProducts", commerceService.listActiveProducts().stream()
                 .filter(p -> !p.getId().equals(product.getId())).limit(4).toList());
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
