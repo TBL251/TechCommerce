@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -40,10 +41,12 @@ public class AdminUiController {
             @RequestParam(required = false) String address,
             @RequestParam(required = false) String phone,
             @RequestParam(required = false) String openingHours,
+            @RequestParam(required = false) String imageUrl,
+            @RequestParam(required = false) MultipartFile imageFile,
             RedirectAttributes ra
     ) {
         try {
-            commerceService.saveStore(code, name, city, address, phone, openingHours);
+            commerceService.saveStore(code, name, city, address, phone, openingHours, imageUrl, imageFile);
             ra.addFlashAttribute("message", "Đã lưu thông tin chi nhánh " + code.toUpperCase() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -65,6 +68,7 @@ public class AdminUiController {
     @GetMapping("/catalog")
     public String catalog(Model model) {
         model.addAttribute("products", commerceService.listAllProducts());
+        model.addAttribute("variants", commerceService.listAllProductVariants());
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(null));
         model.addAttribute("categories", commerceService.listCategories());
         model.addAttribute("brands", commerceService.listBrands());
@@ -80,11 +84,55 @@ public class AdminUiController {
             @RequestParam long price,
             @RequestParam(required = false) String imageUrl,
             @RequestParam(required = false) String specCpu,
+            @RequestParam(required = false) MultipartFile imageFile,
             RedirectAttributes ra
     ) {
         try {
-            commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu);
+            commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile);
             ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + " và khởi tạo tồn kho tại các chi nhánh.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/catalog";
+    }
+
+    @PostMapping("/catalog/variants")
+    public String createVariant(
+            @RequestParam Long productId,
+            @RequestParam String sku,
+            @RequestParam(required = false) String color,
+            @RequestParam(required = false) String storage,
+            @RequestParam long price,
+            @RequestParam(required = false) String specsJson,
+            @RequestParam(required = false) String imageUrl,
+            @RequestParam(required = false) MultipartFile imageFile,
+            RedirectAttributes ra
+    ) {
+        try {
+            var v = commerceService.createProductVariant(productId, sku, color, storage, price, specsJson, imageUrl, imageFile);
+            ra.addFlashAttribute("message", "Đã thêm biến thể SKU " + v.getSku() + " (" + v.getVariantLabel() + ").");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/catalog";
+    }
+
+    @PostMapping("/catalog/variants/{id}/toggle")
+    public String toggleVariant(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            var v = commerceService.toggleProductVariant(id);
+            ra.addFlashAttribute("message", "Đã " + (v.isActive() ? "mở bán" : "tạm ẩn") + " biến thể " + v.getSku() + ".");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/catalog";
+    }
+
+    @PostMapping("/catalog/variants/{id}/delete")
+    public String deleteVariant(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            commerceService.deleteProductVariant(id);
+            ra.addFlashAttribute("message", "Đã xóa biến thể sản phẩm.");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
