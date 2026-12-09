@@ -721,6 +721,55 @@ public class CommerceService {
         }
     }
 
+    private ShopOrder requireOwner(Optional<ShopOrder> found, UserPrincipal user) {
+        if (user == null || user.id() == null) throw new AccessDeniedException("Vui lòng đăng nhập.");
+        return found.filter(order -> user.id().equals(order.getUserId()))
+                .orElseThrow(() -> new AccessDeniedException("Bạn không có quyền truy cập đơn hàng này."));
+    }
+
+    @Transactional
+    public void cancelMyOrder(Long id, UserPrincipal user) {
+        ShopOrder order = requireOwner(orderRepository.findByIdForUpdate(id), user);
+        if (!"PENDING".equals(order.getStatus()) || !"UNPAID".equals(order.getPaymentStatus())) {
+            throw new IllegalArgumentException("Chỉ có thể hủy đơn chờ xác nhận và chưa thanh toán.");
+        }
+        restoreOrderStockAndVoucherOnce(order);
+        order.setStatus("CANCELLED");
+        order.setPaymentStatus("FAILED");
+        orderRepository.save(order);
+        eventPublisher.publishEvent(new OrderStatusChangedEvent(id, order.getOrderCode(),
+                order.getStoreId(), user.id(), "PENDING", "CANCELLED"));
+    }
+
+    @Transactional(readOnly = true)
+    public String reorder(Long id, UserPrincipal user, Long storeId, HttpSession session) {
+        ShopOrder order = requireOwner(orderRepository.findById(id), user);
+        if (storeId == null || storeRepository.findById(storeId).filter(Store::isActive).isEmpty()) {
+            throw new IllegalArgumentException("Hãy chọn chi nhánh trước khi mua lại.");
+        }
+        Map<Long, Integer> cart = getOrInitCart(session);
+        List<String> limited = new ArrayList<>();
+        int added = 0;
+        for (OrderItem item : order.getItems()) {
+            Long productId = item.getProductId();
+            int available = productId == null ? 0 : inventoryRepository
+                    .findByStoreIdAndProductId(storeId, productId)
+                    .map(BranchInventory::getAvailable).orElse(0);
+            int room = Math.min(20, available) - cart.getOrDefault(productId, 0);
+            int qty = Math.min(room, item.getQuantity());
+            if (qty <= 0 || !addToCart(session, productId, qty)) {
+                limited.add(item.getProductName() + (available == 0 ? " (hết hàng)" : " (không thể thêm)"));
+                continue;
+            }
+            added += qty;
+            if (qty < item.getQuantity()) limited.add(item.getProductName() + " (chỉ thêm " + qty + ")");
+        }
+        String result = "Đã thêm " + added + " sản phẩm vào giỏ.";
+        if (!limited.isEmpty()) result += " " + String.join(", ", limited);
+        if (added == 0) throw new IllegalArgumentException(result);
+        return result;
+    }
+
     @Transactional(readOnly = true)
     public List<ShopOrder> listCustomerOrders(UserPrincipal user) {
         if (user == null || user.id() == null) {
@@ -783,6 +832,40 @@ public class CommerceService {
         ));
     }
 
+    public record PaymentConfirmed(String email, String code, String total) {}
+
+    private void confirmVnpay(ShopOrder order, Map<String, String> params) {
+        order.setPaymentStatus("PAID");
+        order.setPaymentTxnRef(params.getOrDefault("vnp_TransactionNo", order.getOrderCode()));
+        orderRepository.save(order);
+        if (eventPublisher != null && StringUtils.hasText(order.getCustomerEmail())) {
+            eventPublisher.publishEvent(new PaymentConfirmed(
+                    order.getCustomerEmail(), order.getOrderCode(), order.getTotalFormatted()));
+        }
+    }
+
+    @Transactional
+    public String processVnpayIpn(Map<String, String> params) {
+        if (!VnpaySignatureVerifier.verify(params, vnpayHashSecret)
+                || !StringUtils.hasText(vnpayTmnCode)
+                || !vnpayTmnCode.trim().equals(params.get("vnp_TmnCode"))) return "97";
+        String ref = params.getOrDefault("vnp_TxnRef", "");
+        if (!ORDER_CODE_PATTERN.matcher(ref).matches()) return "01";
+        ShopOrder order = orderRepository.findByOrderCodeForUpdate(ref).orElse(null);
+        if (order == null || !"VNPAY".equals(order.getPaymentMethod())) return "01";
+        if (!Long.toString(Math.multiplyExact(order.getTotalAmount(), 100L))
+                .equals(params.get("vnp_Amount"))) return "04";
+        if (!isVnpayPaymentPending(order)) return "02";
+        String response = params.getOrDefault("vnp_ResponseCode", "");
+        String status = params.getOrDefault("vnp_TransactionStatus", "");
+        if (!response.matches("[0-9]{2}") || !status.matches("[0-9]{2}")) return "99";
+        // A failed attempt remains retryable until the existing expiry job releases stock.
+        if ("00".equals(response) && "00".equals(status)) {
+            confirmVnpay(order, params);
+        }
+        return "00";
+    }
+
     @Transactional
     public VnpayReturnResult processVnpayReturn(Map<String, String> params, UserPrincipal currentUser) {
         if (params == null || params.isEmpty()) {
@@ -791,7 +874,8 @@ public class CommerceService {
         if (!StringUtils.hasText(vnpayHashSecret)) {
             return new VnpayReturnResult(false, false, false, "Cổng thanh toán VNPay chưa được cấu hình khóa xác thực.", null);
         }
-        if (!VnpaySignatureVerifier.verify(params, vnpayHashSecret)) {
+        if (!VnpaySignatureVerifier.verify(params, vnpayHashSecret)
+                || (params.containsKey("vnp_TmnCode") && !vnpayTmnCode.trim().equals(params.get("vnp_TmnCode")))) {
             return new VnpayReturnResult(false, false, false, "Chữ ký bảo mật VNPay không hợp lệ.", null);
         }
         String txnRef = params.get("vnp_TxnRef");
@@ -837,9 +921,10 @@ public class CommerceService {
         String respCode = params.get("vnp_ResponseCode");
         String txStatus = params.getOrDefault("vnp_TransactionStatus", respCode);
         if ("00".equals(respCode) && "00".equals(txStatus)) {
-            order.setPaymentStatus("PAID");
-            order.setPaymentTxnRef(params.getOrDefault("vnp_TransactionNo", txnRef.trim()));
-            orderRepository.save(order);
+            if (!isVnpayPaymentPending(order)) {
+                return new VnpayReturnResult(false, false, false, "Đơn không còn chờ thanh toán.", visibleOrder);
+            }
+            confirmVnpay(order, params);
             return new VnpayReturnResult(true, true, false, "Thanh toán VNPay thành công.", visibleOrder);
         }
         return new VnpayReturnResult(true, false, false, "Giao dịch VNPay không thành công hoặc đã bị hủy.", visibleOrder);
@@ -1432,6 +1517,7 @@ public class CommerceService {
             }
             restoreOrderStockAndVoucherOnce(o);
             o.setStatus("CANCELLED");
+            o.setPaymentStatus("FAILED");
             if (!StringUtils.hasText(o.getSerialNote())) {
                 o.setSerialNote(expiredVnpay
                         ? "Tự động hủy do quá hạn thanh toán VNPay (" + vnpayExpireMinutes + " phút)"

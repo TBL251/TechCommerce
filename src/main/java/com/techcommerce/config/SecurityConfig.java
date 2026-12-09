@@ -78,7 +78,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/products/*/reviews/*/delete").hasRole("ADMIN")
                         .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**",
                                 "/api/notifications/**", "/api/chat/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/products/suggest", "/api/reviews/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/ipn", "/api/health", "/api/products/suggest", "/api/reviews/**").permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/", "/health-jsp", "/stores", "/stores/select",
