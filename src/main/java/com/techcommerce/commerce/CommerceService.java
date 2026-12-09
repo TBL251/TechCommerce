@@ -1,6 +1,9 @@
 package com.techcommerce.commerce;
 
 import com.techcommerce.auth.UserPrincipal;
+import com.techcommerce.common.event.DomainEvents.OrderCreatedEvent;
+import com.techcommerce.common.event.DomainEvents.OrderStatusChangedEvent;
+import com.techcommerce.common.event.DomainEvents.ReturnRequestEvent;
 import com.techcommerce.common.validation.ValidationUtils;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
@@ -11,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -118,6 +123,12 @@ public class CommerceService {
     private final String vnpayReturnUrl;
     private final long vnpayExpireMinutes;
     private final long pickupHoldExpireHours;
+
+    @Autowired(required = false)
+    private ApplicationEventPublisher eventPublisher;
+
+    @Autowired(required = false)
+    private SimpMessagingTemplate messagingTemplate;
 
     @Autowired
     public CommerceService(
@@ -701,6 +712,11 @@ public class CommerceService {
                     issuedTokens.remove(trimmedToken);
                 }
             }
+            if (eventPublisher != null) {
+                eventPublisher.publishEvent(new OrderCreatedEvent(
+                        saved.getId(), saved.getOrderCode(), saved.getStoreId(), saved.getUserId(), saved.getCustomerEmail()
+                ));
+            }
             return saved;
         }
     }
@@ -895,7 +911,14 @@ public class CommerceService {
         req.setTechnicianNote("Chờ tiếp nhận kiểm định tại chi nhánh " + order.getStoreCode());
         order.setStatus("RETURN_REQUESTED");
         orderRepository.save(order);
-        return returnRequestRepository.save(req);
+        ReturnRequest savedReq = returnRequestRepository.save(req);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new ReturnRequestEvent(
+                    savedReq.getId(), order.getId(), order.getOrderCode(), order.getStoreId(),
+                    order.getUserId(), order.getCustomerEmail(), "REQUESTED"
+            ));
+        }
+        return savedReq;
     }
 
     @Transactional
@@ -1360,7 +1383,13 @@ public class CommerceService {
         if (cleanSerialNote != null) {
             o.setSerialNote(cleanSerialNote);
         }
-        return orderRepository.save(o);
+        ShopOrder updated = orderRepository.save(o);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new OrderStatusChangedEvent(
+                    updated.getId(), updated.getOrderCode(), updated.getStoreId(), updated.getUserId(), current, target
+            ));
+        }
+        return updated;
     }
 
     @Scheduled(
@@ -1501,7 +1530,16 @@ public class CommerceService {
                     orderRepository.save(ord);
                 }
             });
-            return returnRequestRepository.save(r);
+            ReturnRequest rejected = returnRequestRepository.save(r);
+            if (eventPublisher != null) {
+                Long ownerId = parentOrderOpt.map(ShopOrder::getUserId).orElse(null);
+                String ownerEmail = parentOrderOpt.map(ShopOrder::getCustomerEmail).orElse("");
+                eventPublisher.publishEvent(new ReturnRequestEvent(
+                        rejected.getId(), rejected.getOrderId(), rejected.getOrderCode(), rejected.getStoreId(),
+                        ownerId, ownerEmail, rejected.getStatus()
+                ));
+            }
+            return rejected;
         }
 
         // normDecision == APPROVED
@@ -1549,7 +1587,16 @@ public class CommerceService {
         if (restock && !r.isRestockItem()) {
             r.setRestockItem(true);
         }
-        return returnRequestRepository.save(r);
+        ReturnRequest decided = returnRequestRepository.save(r);
+        if (eventPublisher != null) {
+            Long ownerId = parentOrderOpt.map(ShopOrder::getUserId).orElse(null);
+            String ownerEmail = parentOrderOpt.map(ShopOrder::getCustomerEmail).orElse("");
+            eventPublisher.publishEvent(new ReturnRequestEvent(
+                    decided.getId(), decided.getOrderId(), decided.getOrderCode(), decided.getStoreId(),
+                    ownerId, ownerEmail, decided.getStatus()
+            ));
+        }
+        return decided;
     }
 
     // --- Support Chat & Product Q&A (BUG-02 & BUG-18) ---
@@ -1572,6 +1619,16 @@ public class CommerceService {
         pq.setAnswer(answer.trim());
         pq.setAnswered(true);
         questionRepository.save(pq);
+    }
+
+    @Transactional
+    public void deleteQuestion(UserPrincipal actor, Long questionId) {
+        if (actor == null || !"ADMIN".equals(actor.role())) {
+            throw new AccessDeniedException("Chỉ quản trị viên mới có quyền xóa câu hỏi Q&A.");
+        }
+        ProductQuestion pq = questionRepository.findById(questionId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy câu hỏi."));
+        questionRepository.delete(pq);
     }
 
     @Transactional(readOnly = true)
@@ -1627,11 +1684,19 @@ public class CommerceService {
         reply.setThreadCode(anchor.getThreadCode());
         reply.setStoreId(anchor.getStoreId());
         reply.setStoreCode(anchor.getStoreCode());
+        reply.setCustomerUserId(anchor.getCustomerUserId());
         reply.setCustomerName(anchor.getCustomerName());
         reply.setProductRef(anchor.getProductRef());
         reply.setSenderRole("STAFF");
         reply.setMessage(message.trim());
         reply.setRead(true);
-        supportMessageRepository.save(reply);
+        SupportMessage savedReply = supportMessageRepository.save(reply);
+        if (messagingTemplate != null) {
+            var payload = com.techcommerce.realtime.RealtimeChatService.ChatMessagePayload.from(savedReply);
+            messagingTemplate.convertAndSend("/topic/chat/thread/" + savedReply.getThreadCode(), payload);
+            if (savedReply.getStoreId() != null) {
+                messagingTemplate.convertAndSend("/topic/store/" + savedReply.getStoreId() + "/chat", payload);
+            }
+        }
     }
 }

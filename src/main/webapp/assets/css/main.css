@@ -300,6 +300,39 @@ table th {
     border-color: var(--tc-primary-hover);
 }
 
+/* Stitch Screen 08, 14 & 22 Realtime Notification, Chat Bubbles & Star Distribution */
+.tc-notif-unread {
+    background-color: var(--tc-primary-soft);
+}
+.tc-notif-unread:hover {
+    background-color: var(--tc-surface-hover);
+}
+.tc-star-track {
+    background-color: var(--tc-surface-hover);
+    height: 8px;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+.tc-star-fill {
+    background-color: var(--tc-primary);
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 240ms var(--ease-out);
+}
+.tc-chat-bubble-in {
+    background-color: var(--tc-surface-subtle);
+    color: var(--tc-ink);
+    border-radius: 16px 16px 16px 4px;
+}
+.tc-chat-bubble-out {
+    background-color: #1D4ED8;
+    color: #FFFFFF;
+    border-radius: 16px 16px 4px 16px;
+}
+.tc-thread-active {
+    background-color: var(--tc-primary-soft);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
