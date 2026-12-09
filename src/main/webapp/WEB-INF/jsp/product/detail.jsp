@@ -160,9 +160,10 @@
                 </div>
             </div>
 
-            <!-- Specs + Live DB Q&A -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5">
+            <!-- Stitch Screen 08 Bottom 2-Column Section: Specs (Left) + Stacked Reviews & Q&A (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT COLUMN: Thông số kỹ thuật -->
+                <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-6">
                     <h2 class="text-base font-headline font-bold text-on-surface mb-4">Thông số kỹ thuật</h2>
                     <dl class="divide-y divide-outline-variant/40 text-xs mb-0">
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd class="font-mono font-semibold text-on-surface mb-0"><c:out value="${product.sku}"/></dd></div>
@@ -173,43 +174,229 @@
                     </dl>
                 </div>
 
-                <div class="lg:col-span-7 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-headline font-bold text-on-surface mb-0">Hỏi đáp sản phẩm (<c:out value="${fn:length(questions)}"/>)</h2>
-                        <span class="px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">Kỹ thuật viên trực tuyến</span>
-                    </div>
+                <!-- RIGHT COLUMN: Stacked Product Reviews Card + Product Q&A Card (Stitch Screen 08) -->
+                <div class="lg:col-span-7 space-y-6">
 
-                    <form action="${ctx}/products/${product.slug}/questions" method="post" class="flex flex-col sm:flex-row gap-2">
-                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                        <label for="product-question-input" class="sr-only">Đặt câu hỏi về sản phẩm</label>
-                        <input id="product-question-input" name="question" type="text" required aria-label="Đặt câu hỏi về sản phẩm" placeholder="Đặt câu hỏi về bảo hành, VAT, tương thích..."
-                               class="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
-                        <button type="submit" class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
-                            Gửi câu hỏi
-                        </button>
-                    </form>
+                    <!-- 1. PRODUCT REVIEWS & STAR RATING DISTRIBUTION CARD -->
+                    <section id="product-reviews" class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base font-headline font-bold text-on-surface mb-0">
+                                Đánh giá (<c:out value="${reviewSummary.averageFormatted()}"/>★ · <c:out value="${reviewSummary.totalCount()}"/> đánh giá đã mua)
+                            </h2>
+                            <span class="px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">Xác thực mua hàng</span>
+                        </div>
 
-                    <div class="space-y-3 text-xs">
-                        <c:forEach var="qa" items="${questions}">
-                            <div class="p-3.5 rounded-xl bg-surface-container-low space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-semibold text-on-surface"><c:out value="${qa.customerName}"/></span>
-                                    <span class="text-[11px] text-on-surface-variant"><c:out value="${qa.createdAtFormatted}"/></span>
+                        <!-- Stitch Rating Summary & 5★-1★ Distribution Box -->
+                        <div class="rounded-xl bg-surface-container-low p-4 flex flex-col sm:flex-row sm:items-center gap-5">
+                            <div class="flex flex-col items-center justify-center shrink-0 px-2">
+                                <span class="text-3xl font-bold text-on-surface font-mono tc-mono">
+                                    <c:out value="${reviewSummary.averageFormatted()}"/>
+                                </span>
+                                <div class="flex items-center gap-0.5 mt-1" style="color: #FBBF24;" aria-label="Điểm trung bình ${reviewSummary.averageFormatted()} trên 5 sao">
+                                    <c:forEach begin="1" end="5">
+                                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                    </c:forEach>
                                 </div>
-                                <p class="text-on-surface mb-0"><c:out value="${qa.question}"/></p>
-                                <c:choose>
-                                    <c:when test="${qa.answered}">
-                                        <div class="pt-1.5 text-primary font-medium">TechCommerce: <c:out value="${qa.answer}"/></div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <div class="pt-1 text-[11px] text-on-surface-variant italic">Đang chờ kỹ thuật viên chi nhánh phản hồi...</div>
-                                    </c:otherwise>
-                                </c:choose>
                             </div>
-                        </c:forEach>
-                        <c:if test="${empty questions}">
-                            <p class="text-xs text-on-surface-variant mb-0">Chưa có câu hỏi nào. Hãy đặt câu hỏi đầu tiên cho kỹ thuật viên!</p>
+
+                            <div class="flex-1 space-y-2">
+                                <c:forEach var="st" items="${reviewSummary.distribution()}">
+                                    <div class="flex items-center gap-2.5 text-xs">
+                                        <span class="w-7 font-mono text-on-surface-variant shrink-0"><c:out value="${st.star()}"/>★</span>
+                                        <div class="flex-1 tc-star-track">
+                                            <div class="tc-star-fill" style="width: ${st.percent()}%;"></div>
+                                        </div>
+                                        <span class="w-9 text-right font-mono text-[11px] text-on-surface-variant shrink-0"><c:out value="${st.percent()}"/>%</span>
+                                    </div>
+                                </c:forEach>
+                            </div>
+                        </div>
+
+                        <!-- Filter Pills by Star & With Images -->
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <a href="${ctx}/products/${product.slug}#product-reviews"
+                               class="px-3 py-1 rounded-full text-decoration-none font-semibold transition-colors ${empty selectedRating && !withImagesOnly ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface hover:bg-surface-container'}">
+                                Tất cả
+                            </a>
+                            <c:forEach var="st" items="${reviewSummary.distribution()}">
+                                <a href="${ctx}/products/${product.slug}?rating=${st.star()}&amp;withImages=${withImagesOnly}#product-reviews"
+                                   class="px-2.5 py-1 rounded-full text-decoration-none font-mono font-semibold transition-colors ${selectedRating == st.star() ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface hover:bg-surface-container'}">
+                                    <c:out value="${st.star()}"/>★ (<c:out value="${st.count()}"/>)
+                                </a>
+                            </c:forEach>
+                            <a href="${ctx}/products/${product.slug}?withImages=${!withImagesOnly}${not empty selectedRating ? '&amp;rating=' += selectedRating : ''}#product-reviews"
+                               class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-decoration-none font-semibold transition-colors ${withImagesOnly ? 'bg-primary text-white' : 'bg-surface-container-low text-on-surface hover:bg-surface-container'}">
+                                <span class="material-symbols-outlined text-[14px]">photo_camera</span>
+                                <span>Có hình ảnh</span>
+                            </a>
+                        </div>
+
+                        <!-- Verified Buyer Review Submission Form -->
+                        <c:if test="${not empty eligibleReviewOrders}">
+                            <form action="${ctx}/products/${product.slug}/reviews" method="post" enctype="multipart/form-data"
+                                  class="p-4 rounded-xl bg-surface-container-low/70 border border-outline-variant/60 space-y-3 text-xs m-0">
+                                <c:if test="${not empty _csrf}">
+                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                </c:if>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-semibold text-on-surface">Gửi đánh giá từ đơn hàng đã hoàn tất</span>
+                                    <select name="orderId" aria-label="Đơn hàng đủ điều kiện đánh giá"
+                                            class="h-8 px-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-mono text-[11px] text-on-surface">
+                                        <c:forEach var="eo" items="${eligibleReviewOrders}">
+                                            <option value="${eo.orderId()}">
+                                                #<c:out value="${eo.orderCode()}"/> · <c:out value="${eo.storeCode()}"/>
+                                            </option>
+                                        </c:forEach>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-4">
+                                        <label for="review-rating-select" class="block text-[11px] text-on-surface-variant mb-1">Mức đánh giá</label>
+                                        <select id="review-rating-select" name="rating"
+                                                class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-semibold">
+                                            <option value="5">5 ★ — Rất hài lòng</option>
+                                            <option value="4">4 ★ — Hài lòng</option>
+                                            <option value="3">3 ★ — Bình thường</option>
+                                            <option value="2">2 ★ — Chưa tốt</option>
+                                            <option value="1">1 ★ — Không hài lòng</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-8">
+                                        <label for="review-image-input" class="block text-[11px] text-on-surface-variant mb-1">Ảnh thực tế (JPG/PNG/WEBP, tối đa 5MB)</label>
+                                        <input id="review-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                                               class="w-full h-9 px-2.5 py-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-[11px] text-on-surface"/>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <label for="review-comment-input" class="sr-only">Nội dung đánh giá sản phẩm</label>
+                                    <input id="review-comment-input" name="comment" type="text" maxlength="2000" required
+                                           placeholder="Chia sẻ trải nghiệm thực tế về sản phẩm..."
+                                           class="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface focus:outline-none focus:border-primary"/>
+                                    <button type="submit"
+                                            class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
+                                        Gửi đánh giá
+                                    </button>
+                                </div>
+                            </form>
                         </c:if>
+
+                        <!-- Verified Customer Review List -->
+                        <div class="divide-y divide-outline-variant/40 text-xs">
+                            <c:forEach var="rv" items="${reviewSummary.reviews()}">
+                                <article class="py-3.5 first:pt-0 last:pb-0 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-semibold text-on-surface"><c:out value="${rv.authorName()}"/></span>
+                                            <span class="font-mono text-[11px]" style="color: #F59E0B;"><c:out value="${rv.rating()}"/>★</span>
+                                            <span class="text-[11px] font-mono text-on-surface-variant"><c:out value="${rv.createdAtFormatted()}"/></span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <c:if test="${rv.verifiedPurchase()}">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">
+                                                    Đã mua tại <c:out value="${rv.storeCode()}"/>
+                                                </span>
+                                            </c:if>
+                                            <c:if test="${not empty currentUser && currentUser.role == 'ADMIN'}">
+                                                <form action="${ctx}/products/${product.slug}/reviews/${rv.id()}/delete" method="post" class="m-0 inline"
+                                                      data-ux-confirm-title="Xóa đánh giá này?"
+                                                      data-ux-confirm-body="Ảnh đính kèm trên Cloudinary (nếu có) cũng sẽ được dọn sạch."
+                                                      data-ux-confirm-ok="Xóa">
+                                                    <c:if test="${not empty _csrf}">
+                                                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                                                    </c:if>
+                                                    <button type="submit" aria-label="Xóa đánh giá #${rv.id()}"
+                                                            class="px-2 py-0.5 rounded-lg bg-error-container text-error text-[11px] font-semibold border-0">
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            </c:if>
+                                        </div>
+                                    </div>
+                                    <p class="text-on-surface-variant leading-relaxed mb-0"><c:out value="${rv.comment()}"/></p>
+                                    <c:if test="${not empty rv.imageUrl()}">
+                                        <div>
+                                            <img src="<c:out value='${rv.imageUrl()}'/>"
+                                                 alt="Ảnh đánh giá thực tế của <c:out value='${rv.authorName()}'/>"
+                                                 loading="lazy"
+                                                 class="rounded-xl border border-outline-variant max-h-40 object-cover"/>
+                                        </div>
+                                    </c:if>
+                                </article>
+                            </c:forEach>
+                            <c:if test="${empty reviewSummary.reviews()}">
+                                <p class="py-3 text-xs text-on-surface-variant mb-0">
+                                    Chưa có đánh giá nào khớp bộ lọc. Khách hàng có đơn hàng đã hoàn tất có thể gửi đánh giá kèm ảnh thực tế.
+                                </p>
+                            </c:if>
+                        </div>
+                    </section>
+
+                    <!-- 2. PRODUCT Q&A CARD (Stitch Screen 08) -->
+                    <section class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-headline font-bold text-on-surface mb-0">Hỏi đáp Q&amp;A (<c:out value="${fn:length(questions)}"/>)</h2>
+                            <span class="px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">Kỹ thuật viên trực tuyến</span>
+                        </div>
+
+                        <form action="${ctx}/products/${product.slug}/questions" method="post" class="flex flex-col sm:flex-row gap-2">
+                            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                            <label for="product-question-input" class="sr-only">Đặt câu hỏi về sản phẩm</label>
+                            <input id="product-question-input" name="question" type="text" required aria-label="Đặt câu hỏi về sản phẩm" placeholder="Đặt câu hỏi về sản phẩm..."
+                                   class="flex-1 h-10 px-3.5 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
+                            <button type="submit" class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
+                                Gửi
+                            </button>
+                        </form>
+
+                        <div class="space-y-3 text-xs">
+                            <c:forEach var="qa" items="${questions}">
+                                <div class="p-4 rounded-xl bg-surface-container-low space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-semibold text-on-surface"><c:out value="${qa.customerName}"/></span>
+                                        <span class="text-[11px] text-on-surface-variant"><c:out value="${qa.createdAtFormatted}"/></span>
+                                    </div>
+                                    <p class="font-medium text-on-surface mb-0"><c:out value="${qa.question}"/></p>
+                                    <c:choose>
+                                        <c:when test="${qa.answered}">
+                                            <div class="flex items-start gap-2 pt-1">
+                                                <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full tc-branch-chip text-[10px] font-semibold">
+                                                    Nhân viên TechCommerce
+                                                </span>
+                                                <span class="text-on-surface-variant leading-relaxed"><c:out value="${qa.answer}"/></span>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <div class="pt-1 text-[11px] text-on-surface-variant italic">Đang chờ kỹ thuật viên chi nhánh phản hồi...</div>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </c:forEach>
+                            <c:if test="${empty questions}">
+                                <p class="text-xs text-on-surface-variant mb-0">Chưa có câu hỏi nào. Hãy đặt câu hỏi đầu tiên cho kỹ thuật viên!</p>
+                            </c:if>
+                        </div>
+                    </section>
+
+                    <!-- 3. STITCH SCREEN 08 LIVE BRANCH CHAT PILL TRIGGER -->
+                    <div class="flex justify-end pt-1">
+                        <c:choose>
+                            <c:when test="${not empty currentUser}">
+                                <button type="button"
+                                        data-open-branch-chat="true"
+                                        data-product-ref="<c:out value='${product.name}'/>"
+                                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-secondary hover:opacity-95 text-white text-xs font-semibold border-0 shadow-sm transition-all">
+                                    <span class="material-symbols-outlined text-[17px]">chat</span>
+                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'HN-01'}"/></span>
+                                </button>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="${ctx}/auth/login"
+                                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-secondary hover:opacity-95 text-white text-xs font-semibold text-decoration-none shadow-sm transition-all">
+                                    <span class="material-symbols-outlined text-[17px]">chat</span>
+                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'HN-01'}"/></span>
+                                </a>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </div>
             </div>

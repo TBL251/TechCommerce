@@ -311,4 +311,19 @@ public class AdminUiController {
         }
         return "redirect:/admin/chat";
     }
+
+    @PostMapping("/questions/{id}/delete")
+    public String deleteQuestion(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @PathVariable Long id,
+            RedirectAttributes ra
+    ) {
+        try {
+            commerceService.deleteQuestion(currentUser, id);
+            ra.addFlashAttribute("message", "Đã xóa câu hỏi Q&A vi phạm.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/chat";
+    }
 }

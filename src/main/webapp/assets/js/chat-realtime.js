@@ -1,0 +1,339 @@
+(function () {
+    function getCsrfHeaders() {
+        const token = document.querySelector('meta[name="_csrf"]')?.content;
+        const header = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const headers = { 'Content-Type': 'application/json' };
+        if (token && header) {
+            headers[header] = token;
+        }
+        return headers;
+    }
+
+    function withStomp(callback) {
+        if (window._tcStompConnected && window._tcStompClient) {
+            callback(window._tcStompClient);
+        }
+        document.addEventListener('tc:stomp-connected', function (e) {
+            if (e.detail && e.detail.client) {
+                callback(e.detail.client);
+            }
+        });
+    }
+
+    /* 1. Storefront Floating Support Widget (.u450) Realtime Upgrade */
+    function initStorefrontWidget() {
+        const widget = document.querySelector('.u450[data-authenticated="true"]');
+        if (!widget) return;
+
+        const ctx = widget.dataset.ctx || '';
+        const storeId = widget.dataset.storeId ? Number(widget.dataset.storeId) : null;
+        const msgsEl = widget.querySelector('.u450-msgs');
+        const formEl = widget.querySelector('.u450-f');
+        const inputEl = widget.querySelector('.u450-in');
+        const openBtn = widget.querySelector('.u450-open');
+        const subTitleEl = widget.querySelector('.u450-hd span:last-child');
+        if (!msgsEl || !formEl || !inputEl) return;
+
+        let activeThreadCode = null;
+        let historyLoaded = false;
+        let subscribedCode = null;
+        const renderedIds = new Set();
+
+        function appendWidgetBubble(msg) {
+            if (msg.id && renderedIds.has(msg.id)) return;
+            if (msg.id) renderedIds.add(msg.id);
+
+            const p = document.createElement('p');
+            const isCustomer = (msg.senderRole || '').toUpperCase() === 'CUSTOMER';
+            p.className = 'u450-bb' + (isCustomer ? ' is-me' : '');
+            p.textContent = msg.message || '';
+            msgsEl.appendChild(p);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+        }
+
+        function subscribeThread(client) {
+            if (!client || !activeThreadCode || subscribedCode === activeThreadCode) return;
+            subscribedCode = activeThreadCode;
+            if (subTitleEl) {
+                subTitleEl.textContent = 'Trực tuyến · ' + (widget.dataset.storeCode || 'HN-01');
+            }
+            client.subscribe('/topic/chat/thread/' + activeThreadCode, function (frame) {
+                try {
+                    appendWidgetBubble(JSON.parse(frame.body));
+                } catch (_) {}
+            });
+        }
+
+        async function loadHistory() {
+            if (historyLoaded) return;
+            historyLoaded = true;
+            try {
+                const q = storeId ? ('?storeId=' + encodeURIComponent(storeId)) : '';
+                const res = await fetch(ctx + '/api/chat/thread' + q, { credentials: 'same-origin' });
+                if (!res.ok) return;
+                const data = await res.json();
+                activeThreadCode = data.threadCode;
+                if (Array.isArray(data.messages) && data.messages.length > 0) {
+                    msgsEl.innerHTML = '';
+                    data.messages.forEach(appendWidgetBubble);
+                }
+                if (window._tcStompConnected && window._tcStompClient) {
+                    subscribeThread(window._tcStompClient);
+                }
+            } catch (_) {}
+        }
+
+        if (openBtn) {
+            openBtn.addEventListener('click', loadHistory);
+        }
+
+        document.querySelectorAll('[data-open-branch-chat]').forEach(function (trigger) {
+            trigger.addEventListener('click', function () {
+                const prodRef = trigger.dataset.productRef || '';
+                if (prodRef) {
+                    widget.dataset.productRef = prodRef;
+                }
+                if (!widget.classList.contains('is-open') && openBtn) {
+                    openBtn.click();
+                } else {
+                    loadHistory();
+                    inputEl.focus();
+                }
+            });
+        });
+
+        withStomp(function (client) {
+            loadHistory().then(function () {
+                subscribeThread(client);
+            });
+        });
+
+        formEl.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const text = inputEl.value.trim();
+            if (!text) return;
+            inputEl.value = '';
+            const payload = {
+                threadCode: activeThreadCode,
+                storeId: storeId,
+                productRef: widget.dataset.productRef || document.title.replace(' - TechCommerce', ''),
+                message: text
+            };
+
+            if (window._tcStompConnected && window._tcStompClient && activeThreadCode) {
+                window._tcStompClient.send('/app/chat.send', {}, JSON.stringify(payload));
+            } else {
+                try {
+                    const res = await fetch(ctx + '/api/chat/send', {
+                        method: 'POST',
+                        headers: getCsrfHeaders(),
+                        credentials: 'same-origin',
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        const saved = await res.json();
+                        activeThreadCode = saved.threadCode;
+                        appendWidgetBubble(saved);
+                    }
+                } catch (_) {}
+            }
+        });
+    }
+
+    /* 2. Stitch Screen 22 Admin / Staff Live Branch Chat (/admin/chat) */
+    function initAdminChat() {
+        const root = document.getElementById('tc-admin-chat-root');
+        if (!root) return;
+
+        const ctx = root.dataset.ctx || '';
+        const role = root.dataset.role || '';
+        const storeId = root.dataset.storeId || '';
+        const wsBadgeText = document.getElementById('tc-ws-status-label');
+        const threadListEl = document.getElementById('tc-thread-list');
+        const streamEl = document.getElementById('tc-chat-stream');
+        const headerTitleEl = document.getElementById('tc-active-thread-title');
+        const threadInputEl = document.getElementById('tc-reply-thread-code');
+        const replyForm = document.getElementById('tc-admin-reply-form');
+        const replyInput = document.getElementById('chat-reply-message');
+        const renderedIds = new Set();
+
+        let activeThread = threadInputEl ? threadInputEl.value : '';
+
+        function filterStreamByThread(threadCode) {
+            activeThread = threadCode;
+            if (threadInputEl) threadInputEl.value = threadCode;
+
+            if (threadListEl) {
+                threadListEl.querySelectorAll('[data-thread-btn]').forEach(function (btn) {
+                    const selected = btn.dataset.threadBtn === threadCode;
+                    btn.classList.toggle('tc-thread-active', selected);
+                    if (selected && headerTitleEl) {
+                        headerTitleEl.textContent = btn.dataset.threadTitle || threadCode;
+                    }
+                });
+            }
+
+            if (streamEl) {
+                let visibleCount = 0;
+                streamEl.querySelectorAll('[data-msg-thread]').forEach(function (row) {
+                    const match = !threadCode || row.dataset.msgThread === threadCode;
+                    row.classList.toggle('hidden', !match);
+                    if (match) visibleCount++;
+                    if (row.dataset.msgId) renderedIds.add(Number(row.dataset.msgId));
+                });
+                const emptyEl = document.getElementById('tc-stream-empty');
+                if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+                streamEl.scrollTop = streamEl.scrollHeight;
+            }
+        }
+
+        function ensureThreadButton(msg) {
+            if (!threadListEl || !msg.threadCode) return;
+            let btn = threadListEl.querySelector('[data-thread-btn="' + CSS.escape(msg.threadCode) + '"]');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.threadBtn = msg.threadCode;
+                btn.dataset.threadTitle = (msg.customerName || 'Khách hàng') + ' · ' + (msg.productRef || msg.storeCode || '');
+                btn.className = 'w-full text-left px-5 py-3.5 hover:bg-surface-container-low transition-colors block border-0 bg-transparent';
+
+                const top = document.createElement('div');
+                top.className = 'flex items-center justify-between gap-2 mb-1';
+
+                const nameWrap = document.createElement('div');
+                nameWrap.className = 'flex items-center gap-2 min-w-0';
+
+                const dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full bg-primary shrink-0';
+
+                const name = document.createElement('span');
+                name.className = 'text-xs font-semibold text-on-surface truncate';
+                name.textContent = msg.customerName || 'Khách hàng';
+
+                const time = document.createElement('span');
+                time.className = 'font-mono text-[11px] text-on-surface-variant shrink-0 tc-thread-time';
+                time.textContent = msg.createdAtFormatted || '';
+
+                const preview = document.createElement('p');
+                preview.className = 'text-xs text-on-surface-variant truncate mb-0 tc-thread-preview';
+                preview.textContent = msg.message || '';
+
+                nameWrap.appendChild(dot);
+                nameWrap.appendChild(name);
+                top.appendChild(nameWrap);
+                top.appendChild(time);
+                btn.appendChild(top);
+                btn.appendChild(preview);
+                threadListEl.prepend(btn);
+            } else {
+                const preview = btn.querySelector('.tc-thread-preview');
+                const time = btn.querySelector('.tc-thread-time');
+                if (preview) preview.textContent = msg.message || '';
+                if (time) time.textContent = msg.createdAtFormatted || '';
+            }
+            if (!activeThread) {
+                filterStreamByThread(msg.threadCode);
+            }
+        }
+
+        function appendStreamMessage(msg) {
+            if (!streamEl || (msg.id && renderedIds.has(Number(msg.id)))) return;
+            if (msg.id) renderedIds.add(Number(msg.id));
+            ensureThreadButton(msg);
+
+            const isStaff = (msg.senderRole || '').toUpperCase() === 'STAFF';
+            const row = document.createElement('div');
+            row.dataset.msgThread = msg.threadCode;
+            if (msg.id) row.dataset.msgId = String(msg.id);
+            row.className = 'flex ' + (isStaff ? 'justify-end' : 'justify-start')
+                + (activeThread && msg.threadCode !== activeThread ? ' hidden' : '');
+
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[78%] px-4 py-2.5 text-xs space-y-1 '
+                + (isStaff ? 'tc-chat-bubble-out' : 'tc-chat-bubble-in');
+
+            const meta = document.createElement('div');
+            meta.className = 'text-[10px] opacity-80 font-semibold';
+            meta.textContent = (isStaff ? 'Nhân viên hỗ trợ' : (msg.customerName || 'Khách hàng'))
+                + ' · ' + (msg.createdAtFormatted || '');
+
+            const text = document.createElement('div');
+            text.textContent = msg.message || '';
+
+            bubble.appendChild(meta);
+            bubble.appendChild(text);
+            row.appendChild(bubble);
+            streamEl.appendChild(row);
+
+            if (!activeThread || msg.threadCode === activeThread) {
+                const emptyEl = document.getElementById('tc-stream-empty');
+                if (emptyEl) emptyEl.classList.add('hidden');
+                streamEl.scrollTop = streamEl.scrollHeight;
+            }
+        }
+
+        if (threadListEl) {
+            threadListEl.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-thread-btn]');
+                if (btn) {
+                    filterStreamByThread(btn.dataset.threadBtn);
+                }
+            });
+        }
+
+        filterStreamByThread(activeThread);
+
+        withStomp(function (client) {
+            if (wsBadgeText) {
+                wsBadgeText.textContent = 'WebSocket đang kết nối';
+            }
+            const subscribedStores = new Set();
+            if (storeId) {
+                subscribedStores.add(String(storeId));
+                client.subscribe('/topic/store/' + storeId + '/chat', function (frame) {
+                    try { appendStreamMessage(JSON.parse(frame.body)); } catch (_) {}
+                });
+            }
+            if (role === 'ADMIN') {
+                (root.dataset.allStoreIds || '').split(',').filter(Boolean).forEach(function (sid) {
+                    if (subscribedStores.has(sid)) return;
+                    subscribedStores.add(sid);
+                    client.subscribe('/topic/store/' + sid + '/chat', function (frame) {
+                        try { appendStreamMessage(JSON.parse(frame.body)); } catch (_) {}
+                    });
+                });
+            }
+        });
+
+        if (replyForm && replyInput) {
+            replyForm.addEventListener('submit', async function (e) {
+                if (!activeThread) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const text = replyInput.value.trim();
+                if (!text) return;
+                replyInput.value = '';
+
+                const payload = { threadCode: activeThread, message: text };
+                if (window._tcStompConnected && window._tcStompClient) {
+                    window._tcStompClient.send('/app/chat.send', {}, JSON.stringify(payload));
+                } else {
+                    try {
+                        const res = await fetch(ctx + '/api/chat/send', {
+                            method: 'POST',
+                            headers: getCsrfHeaders(),
+                            credentials: 'same-origin',
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) {
+                            appendStreamMessage(await res.json());
+                        }
+                    } catch (_) {}
+                }
+            }, true);
+        }
+    }
+
+    initStorefrontWidget();
+    initAdminChat();
+})();
