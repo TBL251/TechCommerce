@@ -343,9 +343,38 @@ docker compose up -d
 [![][pr-welcome-shield]][pr-welcome-link]
 [![][ai-rules-shield]][contributing-doc]
 
-<a href="https://github.com/TBL251/TechCommerce/graphs/contributors" target="_blank">
-  <img src="https://contrib.rocks/image?repo=TBL251/TechCommerce" alt="TechCommerce Contributors" />
-</a>
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/TBL251">
+        <img src="https://avatars.githubusercontent.com/u/257138450?s=80&v=4" width="64" alt="TBL251" /><br/>
+        <sub><b>TBL251</b></sub>
+      </a><br/>
+      <sub>TV1 · Auth &amp; DevOps</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/KhoaMai25">
+        <img src="https://avatars.githubusercontent.com/u/228283979?s=80&v=4" width="64" alt="KhoaMai25" /><br/>
+        <sub><b>KhoaMai25</b></sub>
+      </a><br/>
+      <sub>TV2 · Catalog &amp; Store</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/baohuy110506">
+        <img src="https://avatars.githubusercontent.com/u/212018875?s=80&v=4" width="64" alt="baohuy110506" /><br/>
+        <sub><b>baohuy110506</b></sub>
+      </a><br/>
+      <sub>TV3 · Order &amp; VNPay</sub>
+    </td>
+    <td align="center">
+      <a href="https://github.com/huynhvietchung">
+        <img src="https://avatars.githubusercontent.com/u/167406502?s=80&v=4" width="64" alt="huynhvietchung" /><br/>
+        <sub><b>huynhvietchung</b></sub>
+      </a><br/>
+      <sub>TV4 · Chat, Q&amp;A &amp; Report</sub>
+    </td>
+  </tr>
+</table>
 
 <div align="right">
 
