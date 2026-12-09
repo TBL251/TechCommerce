@@ -527,6 +527,34 @@ public class StorefrontUiController {
         return "order/list";
     }
 
+    @PostMapping("/orders/{id}/cancel")
+    public String cancelOrder(@PathVariable Long id,
+            @ModelAttribute(value = "currentUser", binding = false) UserPrincipal user,
+            RedirectAttributes ra) {
+        try {
+            commerceService.cancelMyOrder(id, user);
+            ra.addFlashAttribute("message", "Đã hủy đơn hàng.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/orders";
+    }
+
+    @PostMapping("/orders/{id}/reorder")
+    public String reorder(@PathVariable Long id, HttpSession session,
+            @ModelAttribute(value = "currentUser", binding = false) UserPrincipal user,
+            @ModelAttribute(value = "currentStore", binding = false) Store store,
+            RedirectAttributes ra) {
+        try {
+            String message = commerceService.reorder(id, user, store == null ? null : store.getId(), session);
+            ra.addFlashAttribute("message", message);
+            return "redirect:/cart";
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/orders";
+        }
+    }
+
     @PostMapping("/orders/{id}/return")
     public String requestReturn(
             @PathVariable Long id,
