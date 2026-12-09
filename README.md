@@ -343,12 +343,9 @@ docker compose up -d
 [![][pr-welcome-shield]][pr-welcome-link]
 [![][ai-rules-shield]][contributing-doc]
 
-<p>
-  <a href="https://github.com/TBL251" title="TBL251 — TV1 · Auth & DevOps"><img src="https://avatars.githubusercontent.com/u/257138450?s=80&v=4" width="56" alt="TBL251" /></a>&nbsp;
-  <a href="https://github.com/KhoaMai25" title="KhoaMai25 — TV2 · Catalog & Store"><img src="https://avatars.githubusercontent.com/u/228283979?s=80&v=4" width="56" alt="KhoaMai25" /></a>&nbsp;
-  <a href="https://github.com/baohuy110506" title="baohuy110506 — TV3 · Order & VNPay"><img src="https://avatars.githubusercontent.com/u/212018875?s=80&v=4" width="56" alt="baohuy110506" /></a>&nbsp;
-  <a href="https://github.com/huynhvietchung" title="huynhvietchung — TV4 · Chat, Q&A & Report"><img src="https://avatars.githubusercontent.com/u/167406502?s=80&v=4" width="56" alt="huynhvietchung" /></a>
-</p>
+<a href="https://github.com/TBL251/TechCommerce/graphs/contributors" target="_blank">
+  <img src="https://contrib.rocks/image?repo=TBL251/TechCommerce" alt="TechCommerce Contributors" />
+</a>
 
 <div align="right">
 
