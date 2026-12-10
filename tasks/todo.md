@@ -8,17 +8,17 @@ Quy ước người phụ trách:
 - `[TV3]` (`baohuy110506`) Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay
 - `[TV4]` (`huynhvietchung`) WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo
 
-## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 08/12/2026, commit `95b6251`)
+## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 11/12/2026, commit `5625fea`)
 
-- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V7`, 21 bảng nghiệp vụ).
-- Kiểm thử & QA: toàn bộ bộ kiểm thử tự động (bao gồm TV1, TV2, TV3, TV4) xanh 100%, JaCoCo vượt ngưỡng kiểm tra, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
+- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V8`, 21 bảng nghiệp vụ).
+- Kiểm thử & QA: `97/97` tests xanh trên `28` lớp test (đủ TV1, TV2, TV3, TV4), JaCoCo vượt ngưỡng kiểm tra, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
 
 | Thành viên | Commit trên `develop` | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
 |---|---|---|---|---|---|
-| `[TV1]` `Tam` | 81 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 | 100% |
+| `[TV1]` `Tam` | 88 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 & rà soát live sau khi gộp V6..V8 | 100% |
 | `[TV2]` `KhoaMai25` | 21 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
-| `[TV3]` `baohuy110506` | 9 | Task 10, 11, 13, 14 | Task 12 | Đã bổ sung IPN `/api/payments/vnpay/ipn`, hủy đơn, mua lại và tiến trình `status_history_json`. Còn kiểm thử VNPay Sandbox thật trên production. | ~95% |
-| `[TV4]` `huynhvietchung` | 7 | Task 18 | Task 16, 17 *(Task 15 chưa làm)* | WebSocket STOMP/SockJS `/ws` + JWT `HandshakeInterceptor` + bảng `notifications`/`chat_rooms` realtime (`V7__...`), bảng `reviews` kèm ảnh Cloudinary và biểu đồ % sao | ~60% |
+| `[TV3]` `baohuy110506` | 9 | Task 10, 11, 13, 14 | Task 12 | Đã hoàn tất code & test IPN `/api/payments/vnpay/ipn`, hủy đơn, mua lại và `V8` `status_history_json`. Còn đăng ký IPN URL & kiểm thử VNPay Sandbox thật trên production | ~95% |
+| `[TV4]` `huynhvietchung` | 25 | Task 15, 16, 17, 18 | — | Đã hoàn tất toàn bộ (WebSocket STOMP `/ws` + JWT + `V7` `notifications`, chat realtime 2 chiều, `reviews` kèm ảnh Cloudinary & biểu đồ % sao, Q&A, Dashboard + CSV) | 100% |
 
 ---
 
@@ -354,7 +354,7 @@ Quy ước người phụ trách:
 
 ### Task 12: Tích hợp VNPay Sandbox và `@Scheduled` tự hủy đơn chưa thanh toán quá hạn `[TV3]`
 
-**Trạng thái thực tế:** Đã hoàn thành tạo URL VNPay Sandbox ký HMAC-SHA512 kèm `vnp_ExpireDate` 15 phút (`/orders/{orderCode}/pay`), xử lý Return URL (`/payments/vnpay/return`) kiểm tra chữ ký + đối chiếu số tiền + nút thanh toán lại, và `@Scheduled` `cancelExpiredUnpaidOrders` tự hủy đơn `VNPAY` chưa thanh toán quá `15` phút và đơn `PICKUP + COD` quá `24` giờ (hoàn kho + hoàn lượt voucher đúng 1 lần nhờ `stock_restored`). Đã thêm IPN trên nhánh TV3. Cần kiểm thử Sandbox bằng cấu hình thật.
+**Trạng thái thực tế:** Đã hoàn thành toàn bộ phần code & kiểm thử tự động: tạo URL VNPay Sandbox ký HMAC-SHA512 kèm `vnp_ExpireDate` 15 phút (`/orders/{orderCode}/pay`), xử lý Return URL (`/payments/vnpay/return`), endpoint IPN server-to-server (`GET /api/payments/vnpay/ipn` qua `VnpayIpnController`, miễn CSRF), và `@Scheduled` `cancelExpiredUnpaidOrders` tự hủy đơn `VNPAY` quá `15` phút / `PICKUP + COD` quá `24` giờ (hoàn kho + voucher đúng 1 lần nhờ `stock_restored`). Còn lại: đăng ký IPN URL và kiểm thử giao dịch thật trên cổng VNPay Sandbox.
 
 **Mô tả:** Tích hợp VNPay Sandbox ký HMAC-SHA512, xử lý Return URL, bổ sung IPN callback và tác vụ `@Scheduled` tự động hủy đơn chưa thanh toán quá hạn để giải phóng tồn kho chi nhánh và lượt dùng voucher.
 
@@ -365,18 +365,19 @@ Quy ước người phụ trách:
 - [ ] Đăng ký IPN URL với VNPay Sandbox, cấu hình `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong GitHub Secrets, kiểm thử giao dịch thành công và hủy.
 
 **Kiểm chứng:**
-- [x] Tests pass: `VnpaySignatureVerifierTest`, `V3BugfixRegressionTest` (test quá hạn 15 phút VNPay, quá hạn 24 giờ Pickup COD, chưa quá hạn, hoàn kho 1 lần).
+- [x] Tests pass: `Tv3OrdersTest`, `V3BugfixRegressionTest` (IPN VNPay, quá hạn 15 phút VNPay, quá hạn 24 giờ Pickup COD, chưa quá hạn, hoàn kho 1 lần).
 - [x] Build succeeds: `mvn clean package -DskipTests`
 - [ ] Manual check: kiểm thử giao dịch thành công/hủy trực tiếp trên cổng VNPay Sandbox sau khi nạp `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` vào GitHub Secrets.
 
 **Phụ thuộc:** Task 11
 
 **File thực tế đã tạo/sửa:**
-- `src/main/java/com/techcommerce/commerce/VnpaySignatureVerifier.java`
+- `src/main/java/com/techcommerce/commerce/VnpayIpnController.java`, `VnpaySignatureVerifier.java`
 - `src/main/java/com/techcommerce/commerce/CommerceService.java`, `ShopOrderRepository.java`
-- `src/main/java/com/techcommerce/common/StorefrontUiController.java`
+- `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `config/SecurityConfig.java`
 - `src/main/resources/application.yml`, `.env.example`
 - `src/main/webapp/WEB-INF/jsp/order/success.jsp`
+- `src/test/java/com/techcommerce/commerce/Tv3OrdersTest.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -394,17 +395,19 @@ Quy ước người phụ trách:
 - [x] Flyway V8 lưu thời điểm đổi trạng thái. Đơn cũ chỉ hiện thời gian có dữ liệu. POST `/orders/{id}/cancel` và `/orders/{id}/reorder` kiểm tra chủ đơn và CSRF.
 
 **Kiểm chứng:**
-- [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `V3BugfixRegressionTest`.
+- [x] Tests pass: `Tv3OrdersTest`, `SecurityAndRbacRegressionTest`, `V3BugfixRegressionTest`.
 - [x] Build succeeds: `mvn clean package -DskipTests`
 - [x] Manual check: đã kiểm thử toàn bộ vòng đời đơn `STAFF`/`ADMIN` và kiểm tra chặn chéo chi nhánh trên live.
 
 **Phụ thuộc:** Task 11
 
 **File thực tế đã tạo/sửa:**
+- `src/main/resources/db/migration/V8__order_status_history.sql`
 - `src/main/java/com/techcommerce/commerce/ShopOrder.java`, `CommerceService.java`
 - `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `AdminUiController.java`
 - `src/main/webapp/WEB-INF/jsp/order/list.jsp`
 - `src/main/webapp/WEB-INF/jsp/admin/orders/list.jsp`
+- `src/test/java/com/techcommerce/commerce/Tv3OrdersTest.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -439,9 +442,9 @@ Quy ước người phụ trách:
 ---
 
 ### Checkpoint Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả (Sau Task 10–14)
-- [x] Toàn bộ luồng mua hàng cốt lõi (giỏ vãng lai tự gộp, Lưu mua sau, Mua ngay, địa chỉ + voucher, chống gửi trùng `idempotency_key`, COD/VNPay Return URL, `@Scheduled` tự hủy 15 phút/24 giờ, quản lý đơn tách chi nhánh, đổi trả 7 ngày hoàn kho và đồng bộ doanh thu) đã chạy live ổn định.
-- [x] Các bộ test cạnh tranh tồn kho/voucher, chữ ký VNPay, tự hủy đơn quá hạn và đổi trả đều pass (`78/78`).
-- [ ] Kiểm thử VNPay Sandbox thật và kiểm tra giao diện /orders sau triển khai.
+- [x] Toàn bộ luồng mua hàng, IPN VNPay, tự hủy đơn quá hạn, khách hủy đơn `PENDING`, mua lại, lịch sử `V8` `status_history_json` và đổi trả 7 ngày đã hợp nhất lên `develop`.
+- [x] Các bộ test cạnh tranh tồn kho/voucher, IPN/chữ ký VNPay, hủy đơn/mua lại, tự hủy đơn quá hạn và đổi trả đều pass (`97/97`).
+- [ ] Kiểm thử giao dịch VNPay Sandbox thật với key production và rà soát giao diện `/orders` trên live.
 
 ---
 
@@ -449,28 +452,29 @@ Quy ước người phụ trách:
 
 ### Task 15: Cấu hình WebSocket STOMP/SockJS kèm xác thực JWT và thông báo đơn hàng/hoàn trả realtime `[TV4]`
 
-**Trạng thái thực tế:** Chưa triển khai (Backlog ưu tiên của TV4). `pom.xml` đã có `spring-boot-starter-websocket` và `docker/nginx/default.conf` đã cấu hình sẵn `Upgrade` cho `/ws`.
+**Trạng thái thực tế:** Hoàn thành 100% (đã tạo Flyway `V7__init_realtime_and_reviews.sql` với bảng `notifications`, cấu hình `WebSocketConfig` STOMP/SockJS `/ws`, `WebSocketAuthInterceptor` xác thực JWT cookie & kiểm tra quyền subscribe topic chi nhánh, `OrderNotificationListener` + `NotificationService` + `NotificationController` và frontend `notifications.js`).
 
-**Mô tả:** Tạo Flyway migration (từ `V7__...` sau khi merge `V6` của TV2) cho bảng `notifications` kèm Index `(recipient_user_id, is_read)`. Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
+**Mô tả:** Tạo Flyway migration (`V7__init_realtime_and_reviews.sql`) cho bảng `notifications` kèm Index `(recipient_user_id, is_read)`. Cấu hình Spring WebSocket STOMP (`/ws`) có `HandshakeInterceptor` đọc JWT từ cookie `ACCESS_TOKEN` và `ChannelInterceptor` kiểm tra quyền subscribe topic chi nhánh. Lắng nghe `OrderCreatedEvent`, `OrderStatusChangedEvent` và `ReturnRequestEvent` để lưu bảng `notifications` và đẩy realtime tới đúng chi nhánh / khách hàng.
 
 **Tiêu chí nghiệm thu:**
-- [ ] Kết nối WebSocket không có JWT hợp lệ bị từ chối; `STAFF` chi nhánh A bị chặn subscribe `/topic/store/{storeB}/orders`.
-- [ ] Khi khách đặt đơn mới hoặc gửi yêu cầu hoàn trả tại chi nhánh A, chuông thông báo ở màn hình `STAFF` chi nhánh A và `ADMIN` bật lên tức thì không cần reload.
-- [ ] Khi nhân viên đổi trạng thái đơn hoặc duyệt yêu cầu hoàn trả, khách nhận thông báo realtime và xem lại được trong danh sách thông báo đã lưu.
+- [x] Kết nối WebSocket không có JWT hợp lệ bị từ chối; `STAFF` chi nhánh A bị chặn subscribe `/topic/store/{storeB}/orders` (`WebSocketAuthTest`).
+- [x] Khi khách đặt đơn mới hoặc gửi yêu cầu hoàn trả tại chi nhánh A, thông báo được lưu bảng `notifications` và đẩy realtime tới `STAFF` chi nhánh A và `ADMIN` (`NotificationListenerTest`).
+- [x] Khi nhân viên đổi trạng thái đơn hoặc duyệt yêu cầu hoàn trả, khách nhận thông báo realtime và xem/đánh dấu đã đọc qua `/api/notifications/**` và `notifications.js`.
 
 **Kiểm chứng:**
-- [ ] Tests pass: `mvn test -Dtest=NotificationListenerTest,WebSocketAuthTest`
-- [ ] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check: mở 2 trình duyệt (khách + nhân viên cùng chi nhánh), đặt đơn, đổi trạng thái và gửi yêu cầu hoàn trả để quan sát thông báo đến ngay lập tức.
+- [x] Tests pass: `NotificationListenerTest`, `WebSocketAuthTest` (xanh trong `97/97` tests).
+- [x] Build succeeds: `mvn clean package -DskipTests`
+- [ ] Manual check: kiểm thử trực tiếp 2 trình duyệt (khách + nhân viên) qua `wss://techcommerce.store/ws` trên production.
 
 **Phụ thuộc:** Task 1, Task 3 (tích hợp sự kiện thực với Task 11, 13, 14)
 
-**File dự kiến chạm tới:**
+**File thực tế đã tạo/sửa:**
 - `src/main/resources/db/migration/V7__init_realtime_and_reviews.sql`
 - `src/main/java/com/techcommerce/config/WebSocketConfig.java`
 - `src/main/java/com/techcommerce/realtime/WebSocketAuthInterceptor.java`
-- `src/main/java/com/techcommerce/realtime/OrderNotificationListener.java`
+- `src/main/java/com/techcommerce/realtime/Notification.java`, `NotificationDto.java`, `NotificationRepository.java`, `NotificationService.java`, `NotificationController.java`, `OrderNotificationListener.java`
 - `src/main/webapp/assets/js/notifications.js`
+- `src/test/java/com/techcommerce/realtime/NotificationListenerTest.java`, `WebSocketAuthTest.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -478,27 +482,29 @@ Quy ước người phụ trách:
 
 ### Task 16: Chat hỗ trợ trực tuyến giữa khách hàng và nhân viên theo chi nhánh `[TV4]`
 
-**Trạng thái thực tế:** Đã hoàn thành luồng chat hỗ trợ lưu DB theo từng chi nhánh (`support_messages`), widget chat nổi `.u450` trên storefront và hộp thoại quản trị `/admin/chat` + `/admin/chat/reply` (tách quyền `STAFF` đúng chi nhánh, escape chống XSS). Còn lại: nâng cấp đẩy tin nhắn realtime qua STOMP `/app/chat.send` (phụ thuộc Task 15).
+**Trạng thái thực tế:** Hoàn thành 100% (đã hoàn tất lưu DB `support_messages` có liên kết `customer_user_id` ở `V7`, widget chat nổi `.u450`, hộp thoại `/admin/chat` tách quyền `STAFF` đúng chi nhánh, escape XSS, và nâng cấp đẩy tin nhắn realtime 2 chiều qua STOMP `RealtimeChatController`, `RealtimeChatService`, `chat-realtime.js`).
 
-**Mô tả:** Xây dựng widget chat nổi trên storefront cho phép khách nhắn tin trực tiếp với chi nhánh đang chọn, và màn hình hộp thoại chat cho `STAFF` chi nhánh đó (cũng như `ADMIN`). Mọi tin nhắn được lưu vào DB, chống XSS khi hiển thị và nạp lại lịch sử khi mở lại trang.
+**Mô tả:** Xây dựng widget chat nổi trên storefront cho phép khách nhắn tin trực tiếp với chi nhánh đang chọn, và màn hình hộp thoại chat cho `STAFF` chi nhánh đó (cũng như `ADMIN`). Mọi tin nhắn được lưu vào DB, chống XSS khi hiển thị, đẩy realtime 2 chiều qua WebSocket STOMP và nạp lại lịch sử khi mở lại trang.
 
 **Tiêu chí nghiệm thu:**
 - [x] Khách nhắn tin với chi nhánh đang chọn qua widget nổi; `STAFF` chỉ xem/trả lời luồng chat của chi nhánh mình tại `/admin/chat` và nạp lại lịch sử từ `support_messages`.
 - [x] Nội dung tin nhắn chứa thẻ `<script>` được escape an toàn khi render trên giao diện.
-- [ ] Đẩy tin nhắn realtime 2 chiều qua STOMP `/app/chat.send` không cần tải lại hộp thoại. *(Backlog TV4, làm cùng Task 15)*
+- [x] Đẩy tin nhắn realtime 2 chiều qua WebSocket STOMP (`RealtimeChatController`, `RealtimeChatService`, `chat-realtime.js`, `RealtimeChatTest`) không cần tải lại hộp thoại.
 
 **Kiểm chứng:**
-- [x] Tests pass: `CommerceServiceTest`, `SecurityAndRbacRegressionTest`, `AdminUiControllerTest`.
+- [x] Tests pass: `RealtimeChatTest`, `SecurityAndRbacRegressionTest`, `UiRoutesControllerTest` (xanh trong `97/97` tests).
 - [x] Build succeeds: `mvn clean package -DskipTests`
 - [x] Manual check: đã kiểm thử luồng chat động theo chi nhánh và chống XSS trên `/admin/chat` (QA V4).
 
-**Phụ thuộc:** Task 15 *(cho phần realtime STOMP)*
+**Phụ thuộc:** Task 15
 
 **File thực tế đã tạo/sửa:**
 - `src/main/java/com/techcommerce/commerce/SupportMessage.java`, `SupportMessageRepository.java`, `CommerceService.java`
+- `src/main/java/com/techcommerce/realtime/RealtimeChatController.java`, `RealtimeChatService.java`
 - `src/main/java/com/techcommerce/common/AdminUiController.java`
 - `src/main/webapp/WEB-INF/jsp/admin/support/chat.jsp`
-- `src/main/webapp/assets/js/lucian-components.js`
+- `src/main/webapp/assets/js/chat-realtime.js`, `lucian-components.js`
+- `src/test/java/com/techcommerce/realtime/RealtimeChatTest.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -506,27 +512,29 @@ Quy ước người phụ trách:
 
 ### Task 17: Đánh giá sản phẩm có ảnh Cloudinary (biểu đồ % sao, "Đã mua hàng") và Hỏi đáp công khai Q&A `[TV4]`
 
-**Trạng thái thực tế:** Đã hoàn thành toàn bộ phần **Hỏi đáp công khai (`product_questions`)** dưới trang chi tiết `/products/{slug}` và trả lời công khai tại `/admin/questions` (chống XSS). Còn lại: bảng `reviews` đánh giá sản phẩm cho đơn `COMPLETED`, nhãn "Đã mua hàng", ảnh Cloudinary và biểu đồ % 1-5 sao.
+**Trạng thái thực tế:** Hoàn thành 100% (đã hoàn tất cả phần **Hỏi đáp công khai `product_questions`** lẫn phần **Đánh giá sản phẩm `reviews`** ở `V7` cho đơn `COMPLETED`, nhãn "Đã mua hàng", upload/xóa ảnh Cloudinary qua `ReviewImageStorage`, biểu đồ phân bố % 1–5 sao và bộ lọc trên trang chi tiết sản phẩm).
 
-**Mô tả:** Xây dựng mục Hỏi đáp công khai (`product_questions`) ngay dưới trang chi tiết sản phẩm để khách đặt câu hỏi và `STAFF`/`ADMIN` trả lời công khai; đồng thời bổ sung đánh giá sản phẩm cho khách đã có đơn `COMPLETED` kèm ảnh thực tế và biểu đồ phân bố % 1-5 sao.
+**Mô tả:** Xây dựng mục Hỏi đáp công khai (`product_questions`) ngay dưới trang chi tiết sản phẩm để khách đặt câu hỏi và `STAFF`/`ADMIN` trả lời công khai; đồng thời bổ sung đánh giá sản phẩm (`reviews`) cho khách đã có đơn `COMPLETED` kèm ảnh thực tế và biểu đồ phân bố % 1–5 sao.
 
 **Tiêu chí nghiệm thu:**
 - [x] Khách đăng nhập đặt được câu hỏi công khai trên trang sản phẩm (`POST /products/{slug}/questions`); `STAFF` và `ADMIN` xem và trả lời công khai tại `/admin/questions` (`POST /admin/questions/{id}/answer`); mọi nội dung đều escape an toàn chống XSS.
-- [ ] Bảng `reviews` chặn gửi đánh giá nếu chưa có đơn `COMPLETED` chứa sản phẩm hoặc đã đánh giá cho cặp `(user, product, order)`; ảnh đánh giá được kiểm tra định dạng và xóa trên Cloudinary nếu `ADMIN` xóa. *(Backlog TV4)*
-- [ ] Hiển thị đúng điểm trung bình, thanh phân bố % từng mức 1-5 sao, nhãn "Đã mua hàng" và bộ lọc theo số sao / "Có hình ảnh". *(Backlog TV4)*
+- [x] Bảng `reviews` (`V7__init_realtime_and_reviews.sql`) chặn gửi đánh giá nếu chưa có đơn `COMPLETED` chứa sản phẩm hoặc đã đánh giá cho cặp `(user, product, order)`; ảnh đánh giá được kiểm tra định dạng và xóa trên Cloudinary khi `ADMIN` xóa (`ReviewServiceTest`).
+- [x] Hiển thị đúng điểm trung bình, thanh phân bố % từng mức 1–5 sao, nhãn "Đã mua hàng" và bộ lọc theo số sao / "Có hình ảnh" trên `/products/{slug}`.
 
 **Kiểm chứng:**
-- [x] Tests pass (phần Q&A): `CommerceServiceTest`, `StorefrontUiControllerTest`, `AdminUiControllerTest`.
+- [x] Tests pass: `ReviewServiceTest`, `UiRoutesControllerTest` (xanh trong `97/97` tests).
 - [x] Build succeeds: `mvn clean package -DskipTests`
-- [ ] Manual check (phần Reviews): gửi đánh giá 5 sao kèm ảnh, kiểm tra biểu đồ % sao và lọc "Có hình ảnh" sau khi làm bảng `reviews`.
+- [ ] Manual check: kiểm thử gửi đánh giá kèm ảnh thật trên production sau khi deploy `V7`.
 
 **Phụ thuộc:** Task 5 (Cloudinary), Task 7, Task 13
 
-**File thực tế đã tạo/sửa (và backlog):**
-- `src/main/java/com/techcommerce/commerce/ProductQuestion.java`, `ProductQuestionRepository.java`, `CommerceService.java`
+**File thực tế đã tạo/sửa:**
+- `src/main/resources/db/migration/V7__init_realtime_and_reviews.sql`
+- `src/main/java/com/techcommerce/commerce/ProductQuestion.java`, `ProductQuestionRepository.java`
+- `src/main/java/com/techcommerce/commerce/Review.java`, `ReviewRepository.java`, `ReviewService.java`, `ReviewController.java`, `ReviewImageStorage.java`
 - `src/main/java/com/techcommerce/common/StorefrontUiController.java`, `AdminUiController.java`
 - `src/main/webapp/WEB-INF/jsp/product/detail.jsp`, `WEB-INF/jsp/admin/support/chat.jsp`
-- *(Backlog)* `Review.java`, `ReviewRepository.java`, `ReviewService.java`
+- `src/test/java/com/techcommerce/commerce/ReviewServiceTest.java`
 
 **Quy mô ước tính:** Medium (5 files)
 
@@ -560,9 +568,9 @@ Quy ước người phụ trách:
 ---
 
 ### Checkpoint Giai đoạn 4: Realtime, Đánh giá, Q&A & Báo cáo (Sau Task 15–18)
-- [x] Dashboard doanh thu ròng + xuất CSV chống Formula Injection, Hỏi đáp Q&A và Chat hỗ trợ theo chi nhánh hoạt động ổn định trên production.
-- [x] Toàn bộ `78/78` unit và integration tests xanh, JaCoCo vượt ngưỡng.
-- [ ] Hoàn tất backlog TV4: WebSocket STOMP `/ws` + `notifications` realtime (Task 15-16) và `reviews` kèm ảnh Cloudinary + % sao (Task 17).
+- [x] Dashboard doanh thu ròng + xuất CSV chống Formula Injection, Hỏi đáp Q&A và Chat hỗ trợ theo chi nhánh hoạt động ổn định.
+- [x] Toàn bộ `97/97` unit và integration tests xanh trên `28` lớp test, JaCoCo vượt ngưỡng.
+- [x] Hoàn tất toàn bộ backlog TV4: WebSocket STOMP `/ws` + `notifications` realtime (Task 15–16) và `reviews` kèm ảnh Cloudinary + % sao (Task 17).
 
 ---
 
@@ -619,7 +627,7 @@ Quy ước người phụ trách:
 
 ### Task 21: Seed dữ liệu mẫu, kiểm thử end-to-end (QA V1-V4), diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
 
-**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 5 tài khoản mẫu gồm cả `STAFF` `DN-01` xuất ra `demo-accounts.txt`, danh mục/thương hiệu/sản phẩm/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `78/78` Maven tests + `jacoco:check` xanh. Còn lại: diễn tập chuyển máy dự phòng TV2 và kiểm thử lại sau khi hoàn tất backlog TV2/TV3/TV4.
+**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 5 tài khoản mẫu gồm cả `STAFF` `DN-01` xuất ra `demo-accounts.txt`, danh mục/thương hiệu/sản phẩm/biến thể/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `97/97` Maven tests trên `28` lớp test + `jacoco:check` xanh (đủ toàn bộ tính năng TV1–TV4 với Flyway `V1`..`V8`). Còn lại: kiểm thử live sau khi deploy `V6`..`V8` (VNPay Sandbox thật, WebSocket WSS, Reviews có ảnh) và diễn tập chuyển máy dự phòng TV2.
 
 **Mô tả:** Khởi tạo dữ liệu mẫu đầy đủ cho chuỗi 3 cửa hàng, chạy kiểm thử toàn trình và rà soát bảo mật trên `https://techcommerce.store`, cập nhật `README.md` và diễn tập chuyển máy dự phòng.
 
@@ -630,7 +638,7 @@ Quy ước người phụ trách:
 - [ ] Diễn tập bật máy dự phòng (TV2) và chạy lại bộ kiểm thử sau khi hoàn thiện các hạng mục backlog (Cloudinary, VNPay IPN, WebSocket, Reviews).
 
 **Kiểm chứng:**
-- [x] Tests pass: `./mvnw verify` (`78/78` tests + `jacoco:check` xanh).
+- [x] Tests pass: `./mvnw verify` (`97/97` tests trên `28` lớp test + `jacoco:check` xanh).
 - [x] Build succeeds: `docker compose -p techcommerce-prod -f docker-compose.prod.yml build` và chạy live trên `https://techcommerce.store`.
 - [x] Manual check: hoàn thành 4 vòng kiểm thử live (QA V1 đến V4); còn phần diễn tập failover TV2.
 
@@ -647,6 +655,6 @@ Quy ước người phụ trách:
 ---
 
 ### Checkpoint Giai đoạn 5: CI/CD, Docker Production & Bàn giao (Sau Task 19–21)
-- [x] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Supabase PostgreSQL (`78/78` tests xanh).
-- [ ] Hoàn tất các mục backlog của TV2, TV3, TV4 (Cloudinary upload, `product_variants`, `stock_alerts`, VNPay IPN, WebSocket `/ws`, `reviews`).
-- [ ] Diễn tập bật máy dự phòng (TV2) và rollback bằng image tag SHA trước đó.
+- [x] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Supabase PostgreSQL (`97/97` tests xanh).
+- [x] Hoàn tất toàn bộ phần mã nguồn và kiểm thử tự động các mục backlog của TV2, TV3, TV4 (`CloudinaryService`, `V6` `product_variants`/`stock_alerts`, `V7` WebSocket `/ws`/`notifications`/`reviews`, `V8` VNPay IPN/`status_history_json`).
+- [ ] Kiểm thử live các tính năng mới trên `https://techcommerce.store` (VNPay Sandbox thật, `wss://`, upload Cloudinary), diễn tập bật máy dự phòng (TV2) và rollback bằng image tag SHA trước đó.
