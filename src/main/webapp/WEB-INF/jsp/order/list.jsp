@@ -11,7 +11,7 @@
 
 <!-- Stitch 13 My Orders & Real 7-Day Return Request Submission -->
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col gap-3">
         <div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface mb-1">Đơn hàng của tôi</h1>
             <p class="text-xs text-on-surface-variant mb-0">Theo dõi tiến trình giữ máy tại quầy, giao vận và gửi yêu cầu đổi trả 7 ngày.</p>
@@ -20,10 +20,12 @@
             <div class="u039-tabs" role="tablist" aria-label="Lọc trạng thái đơn hàng">
                 <span class="u039-pill" aria-hidden="true"></span>
                 <button class="u039-tab" type="button" role="tab" aria-selected="true" data-filter-value="ALL">Tất cả (${fn:length(orders)})</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="PENDING">Chờ xác nhận</button>
                 <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="READY_PICKUP">Nhận quầy</button>
                 <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="SHIPPING">Đang giao</button>
                 <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="COMPLETED">Hoàn tất</button>
-                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="RETURN_REQUESTED">Đổi trả</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="RETURN_REQUESTED,RETURNED">Đổi trả</button>
+                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="CANCELLED">Đã hủy</button>
             </div>
         </div>
     </div>
@@ -81,14 +83,14 @@
                             </div>
                             <div class="md:col-span-4 flex flex-wrap gap-2">
                                 <form method="post" action="${ctx}/orders/${ord.id}/reorder" class="m-0">
-                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                    <button class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary">Mua lại</button>
+                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                    <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary border-0">Mua lại</button>
                                 </form>
                                 <c:if test="${ord.status == 'PENDING' && ord.paymentStatus == 'UNPAID'}">
                                     <form method="post" action="${ctx}/orders/${ord.id}/cancel" class="m-0"
                                           onsubmit="return confirm('Bạn muốn hủy đơn hàng này?')">
-                                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                        <button class="rounded-lg px-3 py-2 text-xs font-semibold text-error border border-outline-variant">Hủy đơn</button>
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                        <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-error bg-transparent border border-outline-variant">Hủy đơn</button>
                                     </form>
                                 </c:if>
                             </div>
