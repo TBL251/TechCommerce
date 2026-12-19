@@ -26,6 +26,20 @@ public final class VnpaySignatureVerifier {
     private VnpaySignatureVerifier() {
     }
 
+    /**
+     * Chuẩn hóa IP khách hàng cho trường vnp_IpAddr (tối đa 45 ký tự, tách X-Forwarded-For, đổi IPv6 loopback).
+     */
+    public static String normalizeClientIp(String rawIp) {
+        if (!StringUtils.hasText(rawIp)) {
+            return "127.0.0.1";
+        }
+        String first = rawIp.split(",")[0].trim();
+        if (!StringUtils.hasText(first) || "0:0:0:0:0:0:0:1".equals(first) || "::1".equals(first)) {
+            return "127.0.0.1";
+        }
+        return first.length() <= 45 ? first : "127.0.0.1";
+    }
+
     public static String buildPaymentUrl(
             String payUrl,
             String tmnCode,
@@ -66,7 +80,7 @@ public final class VnpaySignatureVerifier {
         params.put("vnp_OrderType", "other");
         params.put("vnp_Locale", "vn");
         params.put("vnp_ReturnUrl", returnUrl.trim());
-        params.put("vnp_IpAddr", StringUtils.hasText(clientIp) ? clientIp.trim() : "127.0.0.1");
+        params.put("vnp_IpAddr", normalizeClientIp(clientIp));
         params.put("vnp_CreateDate", VNP_TIME_FMT.format(now));
         params.put("vnp_ExpireDate", VNP_TIME_FMT.format(now.plus(safeExpireMinutes, ChronoUnit.MINUTES)));
 
