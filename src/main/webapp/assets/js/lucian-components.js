@@ -234,7 +234,8 @@
         var visible = 0;
         items.forEach(function (el) {
           var itemVal = (el.dataset[attrName] || '').toUpperCase();
-          var match = val === 'ALL' || itemVal === val.toUpperCase();
+          var allowed = val.toUpperCase().split(',');
+          var match = val === 'ALL' || allowed.indexOf(itemVal) !== -1;
           el.hidden = !match;
           el.classList.remove('u039-item-enter');
           if (match) {

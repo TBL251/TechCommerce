@@ -32,8 +32,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -192,5 +194,41 @@ class Tv3OrdersTest {
                 .isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> commerceService.cancelMyOrder(order.getId(), other))
                 .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    void normalizesClientIpHandlesZeroTotalOrderAndRendersOrdersView() throws Exception {
+        assertThat(VnpaySignatureVerifier.normalizeClientIp(null)).isEqualTo("127.0.0.1");
+        assertThat(VnpaySignatureVerifier.normalizeClientIp("0:0:0:0:0:0:0:1")).isEqualTo("127.0.0.1");
+        assertThat(VnpaySignatureVerifier.normalizeClientIp("::1")).isEqualTo("127.0.0.1");
+        assertThat(VnpaySignatureVerifier.normalizeClientIp("203.113.152.10, 10.0.0.1")).isEqualTo("203.113.152.10");
+        assertThat(VnpaySignatureVerifier.normalizeClientIp("x".repeat(50))).isEqualTo("127.0.0.1");
+
+        String payUrl = VnpaySignatureVerifier.buildPaymentUrl(
+                "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+                "TESTTMN1", vnpaySecret, "https://techcommerce.store/payments/vnpay/return",
+                "TC-20261219-ABC12345", 500000L, "0:0:0:0:0:0:0:1");
+        assertThat(payUrl).contains("vnp_IpAddr=127.0.0.1");
+
+        ShopOrder zeroTotalOrder = pendingOrder();
+        zeroTotalOrder.setTotalAmount(0L);
+        orderRepository.saveAndFlush(zeroTotalOrder);
+        assertThat(commerceService.buildVnpayUrlForOrder(zeroTotalOrder, "127.0.0.1")).isEmpty();
+
+        mockMvc.perform(get("/order/success").cookie(customerCookie).param("orderCode", zeroTotalOrder.getOrderCode()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("order/success"));
+
+        mockMvc.perform(get("/orders").cookie(customerCookie))
+                .andExpect(status().isOk())
+                .andExpect(view().name("order/list"))
+                .andExpect(model().attributeExists("orders"));
+
+        MockHttpSession noCookieSession = new MockHttpSession();
+        mockMvc.perform(post("/orders/" + zeroTotalOrder.getId() + "/reorder").session(noCookieSession).with(csrf())
+                        .cookie(customerCookie))
+                .andExpect(redirectedUrl("/cart"))
+                .andExpect(flash().attributeExists("message"));
+        assertThat(commerceService.getCartCount(noCookieSession)).isEqualTo(2);
     }
 }
