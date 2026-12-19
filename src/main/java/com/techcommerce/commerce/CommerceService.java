@@ -837,7 +837,8 @@ public class CommerceService {
     @Transactional(readOnly = true)
     public String reorder(Long id, UserPrincipal user, Long storeId, HttpSession session) {
         ShopOrder order = requireOwner(orderRepository.findById(id), user);
-        if (storeId == null || storeRepository.findById(storeId).filter(Store::isActive).isEmpty()) {
+        Long targetStoreId = storeId != null ? storeId : order.getStoreId();
+        if (targetStoreId == null || storeRepository.findById(targetStoreId).filter(Store::isActive).isEmpty()) {
             throw new IllegalArgumentException("Hãy chọn chi nhánh trước khi mua lại.");
         }
         Map<Long, Integer> cart = getOrInitCart(session);
@@ -846,7 +847,7 @@ public class CommerceService {
         for (OrderItem item : order.getItems()) {
             Long productId = item.getProductId();
             int available = productId == null ? 0 : inventoryRepository
-                    .findByStoreIdAndProductId(storeId, productId)
+                    .findByStoreIdAndProductId(targetStoreId, productId)
                     .map(BranchInventory::getAvailable).orElse(0);
             int room = Math.min(20, available) - cart.getOrDefault(productId, 0);
             int qty = Math.min(room, item.getQuantity());
@@ -907,6 +908,7 @@ public class CommerceService {
 
     public Optional<String> buildVnpayUrlForOrder(ShopOrder order, String clientIp) {
         if (!isVnpayPaymentPending(order)
+                || order.getTotalAmount() <= 0
                 || !StringUtils.hasText(vnpayTmnCode)
                 || !StringUtils.hasText(vnpayHashSecret)
                 || !StringUtils.hasText(vnpayPayUrl)
