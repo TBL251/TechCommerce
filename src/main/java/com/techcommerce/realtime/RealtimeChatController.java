@@ -87,10 +87,9 @@ public class RealtimeChatController {
         String rateKey = principal != null
                 ? "u:" + principal.id()
                 : "ip:" + (request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown");
-        if (!supportAiService.tryAcquireRateLimit(rateKey)) {
-            return ResponseEntity.status(429).body(Map.of(
-                    "error", "Bạn đang gửi quá nhanh. Vui lòng chờ khoảng 1 phút rồi thử lại nhé."
-            ));
+        PromptGuard.RateLimitDecision limit = supportAiService.checkRateLimit(rateKey);
+        if (!limit.allowed()) {
+            return ResponseEntity.status(429).body(Map.of("error", limit.errorMessage()));
         }
         Long resolvedStoreId = body.storeId() != null ? body.storeId() : readSelectedStoreCookie(request);
         java.util.List<String> recentHistory = java.util.List.of();
@@ -107,6 +106,9 @@ public class RealtimeChatController {
         SupportAiService.AiReply aiReply = supportAiService.generateReply(
                 body.message(), resolvedStoreId, body.productRef(), recentHistory
         );
+        if ("blocked".equals(aiReply.provider())) {
+            supportAiService.recordBlockedStrike(rateKey);
+        }
         if (principal != null) {
             ChatMessagePayload saved = chatService.saveAiReply(principal, resolvedStoreId, body.productRef(), aiReply.text());
             return ResponseEntity.ok(Map.of(
