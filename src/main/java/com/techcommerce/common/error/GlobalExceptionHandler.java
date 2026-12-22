@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -71,11 +72,16 @@ public class GlobalExceptionHandler {
             MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class,
             ServletRequestBindingException.class,
-            MaxUploadSizeExceededException.class
+            HttpMessageNotReadableException.class
     })
     public Object handleBadRequest(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         log.warn("Bad request on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
         return respond(HttpStatus.BAD_REQUEST, "Tham số yêu cầu không hợp lệ hoặc bị thiếu.", "error/400", request, response);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public Object handleUploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request, HttpServletResponse response) {
+        return respond(HttpStatus.BAD_REQUEST, "Ảnh vượt quá 5MB. Vui lòng quay lại và chọn ảnh nhỏ hơn.", "error/400", request, response);
     }
 
     @ExceptionHandler({ NoResourceFoundException.class, NoHandlerFoundException.class })

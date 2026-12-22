@@ -42,7 +42,7 @@
                         </span>
                     </div>
                     <div class="font-semibold text-on-surface"><c:out value="${rt.productName}"/> · <c:out value="${rt.customerName}"/></div>
-                    <p class="text-on-surface-variant mb-0"><c:out value="${rt.reason}"/></p>
+                    <p class="text-on-surface-variant mb-0" style="overflow-wrap: anywhere;"><c:out value="${rt.reason}"/></p>
                     <div class="font-mono font-bold text-on-surface pt-1">Hoàn / Đổi: <span class="text-primary"><c:out value="${rt.refundAmountFormatted}"/></span></div>
                 </a>
             </c:forEach>
