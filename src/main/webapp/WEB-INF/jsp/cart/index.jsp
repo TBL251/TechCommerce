@@ -78,7 +78,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
+                                    <div class="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
                                         <div id="cart-line-total-${line.product().id}-${line.variantId}" class="font-mono text-base font-bold text-primary"><c:out value="${line.lineTotalFormatted}"/></div>
                                         <!-- Lucian UX/UI Prompt #018 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#018 -->
                                         <div class="ux u018" data-product-id="${line.product().id}" data-variant-id="${line.variantId}" data-qty="${line.quantity()}" data-unit-price="${line.unitPrice}"
