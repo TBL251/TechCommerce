@@ -1,9 +1,14 @@
 package com.techcommerce.commerce;
 
 import com.techcommerce.auth.JwtService;
+import com.techcommerce.auth.PasswordResetService;
+import com.techcommerce.auth.PasswordResetToken;
+import com.techcommerce.auth.PasswordResetTokenRepository;
+import com.techcommerce.auth.RegistrationService;
 import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.auth.UserRepository;
+import com.techcommerce.auth.UserService;
 import com.techcommerce.common.event.DomainEvents;
 import com.techcommerce.config.DemoDataSeeder;
 import com.techcommerce.store.Store;
@@ -16,6 +21,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
@@ -54,6 +60,11 @@ class QaV5RegressionTest {
     @Autowired private StoreRepository storeRepository;
     @Autowired private UserRepository userRepository;
     @Autowired private JwtService jwtService;
+    @Autowired private UserService userService;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private RegistrationService registrationService;
+    @Autowired private PasswordResetService passwordResetService;
+    @Autowired private PasswordResetTokenRepository resetTokenRepository;
 
     private UserPrincipal admin;
     private UserPrincipal customer;
@@ -231,5 +242,51 @@ class QaV5RegressionTest {
         Store store = commerceService.saveStore("QA-ZERO", "Chi nhánh QA", "Hà Nội", "1 Phố QA", "0901234567", "08:00 - 21:00");
         assertThat(inventoryRepository.findByStoreIdOrderByProductIdAsc(store.getId())).isNotEmpty()
                 .allMatch(i -> i.getQuantity() == 0);
+    }
+
+    private void setCustomerPassword(String password) {
+        User user = userRepository.findById(customer.id()).orElseThrow();
+        user.setPasswordHash(passwordEncoder.encode(password));
+        userRepository.saveAndFlush(user);
+    }
+
+    @Test
+    void v5_13_changingThePasswordInvalidatesOpenResetLinks() {
+        setCustomerPassword("OldPass#123");
+        String link = passwordResetService.requestPasswordReset(customer.email()).orElseThrow();
+        userService.changePassword(customer.id(), "OldPass#123", "ChangedPass#1");
+        assertThat(passwordResetService.isResetTokenValid(link)).isFalse();
+        assertThat(passwordResetService.resetPassword(link, "StolenPass#1")).isFalse();
+    }
+
+    @Test
+    void v5_15_otpAndResetLinksAreSentAtMostOncePerMinute() throws Exception {
+        assertThat(registrationService.sendOtp("qa-cooldown@techcommerce.store", "QA", null, "GoodPass#1"))
+                .isEqualTo(RegistrationService.SendOtpResult.SENT);
+        mockMvc.perform(post("/auth/register/send-otp").with(csrf()).param("fullName", "QA")
+                        .param("email", "QA-cooldown@techcommerce.store")
+                        .param("password", "GoodPass#1").param("confirmPassword", "GoodPass#1"))
+                .andExpect(status().isTooManyRequests());
+
+        String link = passwordResetService.requestPasswordReset(customer.email()).orElseThrow();
+        assertThat(passwordResetService.requestPasswordReset(customer.email())).isEmpty();
+        assertThat(passwordResetService.isResetTokenValid(link)).isTrue();
+        PasswordResetToken token = resetTokenRepository.findByTokenHash(JwtService.sha256Hex(link)).orElseThrow();
+        token.setCreatedAt(Instant.now().minusSeconds(61));
+        resetTokenRepository.saveAndFlush(token);
+        assertThat(passwordResetService.requestPasswordReset(customer.email())).isPresent();
+    }
+
+    @Test
+    void v5_29_blankOrUnchangedPasswordsAreRejectedEverywhere() throws Exception {
+        setCustomerPassword("OldPass#123");
+        String blank = " ".repeat(10);
+        mockMvc.perform(post("/auth/register/send-otp").with(csrf()).param("fullName", "QA")
+                        .param("email", "qa-blank@techcommerce.store").param("password", blank).param("confirmPassword", blank))
+                .andExpect(status().isBadRequest());
+        String link = passwordResetService.requestPasswordReset(customer.email()).orElseThrow();
+        assertThat(passwordResetService.resetPassword(link, blank)).isFalse();
+        assertThatThrownBy(() -> userService.changePassword(customer.id(), "OldPass#123", blank)).hasMessageContaining("dấu cách");
+        assertThatThrownBy(() -> userService.changePassword(customer.id(), "OldPass#123", "OldPass#123")).hasMessageContaining("phải khác");
     }
 }
