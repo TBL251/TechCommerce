@@ -8,22 +8,47 @@ Trang dang nhap: https://techcommerce.store/auth/login
    Vai tro : ADMIN (ALL)
    SDT     : 0901000001
 
-2. Staff HN-01 (TechCommerce Ha Noi)
+2. Quan ly HN-01 (TechCommerce Ha Noi)
    Email   : staff.hn@techcommerce.store
    Vai tro : STAFF (HN-01)
    SDT     : 0901000002
 
-3. Staff HCM-01 (TechCommerce TP.HCM)
+3. Quan ly HCM-01 (TechCommerce TP.HCM)
    Email   : staff.hcm@techcommerce.store
    Vai tro : STAFF (HCM-01)
    SDT     : 0901000003
 
-4. Staff DN-01 (TechCommerce Da Nang)
+4. Quan ly DN-01 (TechCommerce Da Nang)
    Email   : staff.dn@techcommerce.store
    Vai tro : STAFF (DN-01)
    SDT     : 0901000005
 
-5. Khach hang mau
-   Email   : customer@techcommerce.store
-   Vai tro : CUSTOMER (USER)
-   SDT     : 0901000004
+5. Quan ly HP-01 (TechCommerce Hai Phong)
+   Email   : staff.hp@techcommerce.store
+   Vai tro : STAFF (HP-01)
+   SDT     : 0901000006
+
+6. Quan ly HUE-01 (TechCommerce Hue)
+   Email   : staff.hue@techcommerce.store
+   Vai tro : STAFF (HUE-01)
+   SDT     : 0901000007
+
+7. Quan ly NT-01 (TechCommerce Nha Trang)
+   Email   : staff.nt@techcommerce.store
+   Vai tro : STAFF (NT-01)
+   SDT     : 0901000008
+
+8. Quan ly BD-01 (TechCommerce Binh Duong)
+   Email   : staff.bd@techcommerce.store
+   Vai tro : STAFF (BD-01)
+   SDT     : 0901000009
+
+9. Quan ly CT-01 (TechCommerce Can Tho)
+   Email   : staff.ct@techcommerce.store
+   Vai tro : STAFF (CT-01)
+   SDT     : 0901000010
+
+10. Khach hang mau
+    Email   : customer@techcommerce.store
+    Vai tro : CUSTOMER (USER)
+    SDT     : 0901000004
