@@ -25,7 +25,6 @@ import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 
 import java.security.Principal;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -87,7 +86,6 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor, ChannelIn
         Optional<User> userOpt = userRepository.findById(tokenPrincipal.id());
         if (userOpt.isEmpty()
                 || !userOpt.get().isEnabled()
-                || userOpt.get().isCurrentlyLocked(Instant.now())
                 || userOpt.get().getTokenVersion() != tokenPrincipal.tokenVersion()) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return false;

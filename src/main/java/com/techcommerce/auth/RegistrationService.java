@@ -13,6 +13,7 @@ import java.util.Optional;
 public class RegistrationService {
 
     static final int OTP_TTL_SECONDS = 600;   // 10 phút
+    static final long RESEND_COOLDOWN_SECONDS = 60;
     static final int MAX_OTP_ATTEMPTS = 5;
 
     private final UserRepository userRepository;
@@ -31,13 +32,16 @@ public class RegistrationService {
         this.emailService = emailService;
     }
 
-    public enum SendOtpResult { SENT, EMAIL_TAKEN }
+    public enum SendOtpResult { SENT, EMAIL_TAKEN, TOO_SOON }
 
-    /** Tạo OTP 6 chữ số, lưu hash vào DB, gửi email. Trả về SENT hoặc EMAIL_TAKEN. */
+    /** Tạo OTP 6 chữ số, lưu hash vào DB, gửi email. Trả về SENT, EMAIL_TAKEN hoặc TOO_SOON. */
     @Transactional
     public SendOtpResult sendOtp(String email, String fullName, String phone, String rawPassword) {
         if (userRepository.existsByEmailIgnoreCase(email)) {
             return SendOtpResult.EMAIL_TAKEN;
+        }
+        if (otpRepository.existsByEmailAndCreatedAtAfter(email, Instant.now().minusSeconds(RESEND_COOLDOWN_SECONDS))) {
+            return SendOtpResult.TOO_SOON;
         }
         // Xóa OTP cũ của email này (gửi lại)
         otpRepository.deleteAllByEmail(email);
