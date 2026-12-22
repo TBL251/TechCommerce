@@ -2,6 +2,7 @@ package com.techcommerce.common;
 
 import com.techcommerce.commerce.BranchInventoryRepository;
 import com.techcommerce.commerce.ProductRepository;
+import com.techcommerce.commerce.ProductVariantRepository;
 import com.techcommerce.commerce.ShopOrderRepository;
 import com.techcommerce.commerce.VoucherRepository;
 import com.techcommerce.config.DemoDataSeeder;
@@ -42,6 +43,7 @@ class UiRoutesControllerTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private DemoDataSeeder demoDataSeeder;
     @Autowired private ProductRepository productRepository;
+    @Autowired private ProductVariantRepository variantRepository;
     @Autowired private ShopOrderRepository orderRepository;
     @Autowired private BranchInventoryRepository inventoryRepository;
     @Autowired private VoucherRepository voucherRepository;
@@ -90,6 +92,8 @@ class UiRoutesControllerTest {
 
         mockMvc.perform(post("/cart/add").with(csrf()).session(session)
                         .param("productId", String.valueOf(mbp.getId()))
+                        .param("variantId", String.valueOf(variantRepository
+                                .findByProductIdAndActiveTrueOrderByPriceAscIdAsc(mbp.getId()).get(0).getId()))
                         .param("quantity", "1"))
                 .andExpect(status().is3xxRedirection());
 

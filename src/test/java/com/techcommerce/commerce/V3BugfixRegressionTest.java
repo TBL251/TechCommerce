@@ -177,19 +177,20 @@ class V3BugfixRegressionTest {
         UserPrincipal adminPrincipal = UserPrincipal.from(adminUser);
         long revenueBefore = commerceService.computeDashboardStats(adminPrincipal).netRevenue();
 
-        // 1. Completing COD order WITHOUT confirmCodPaid keeps paymentStatus = UNPAID
+        // 1. Completing COD order WITHOUT confirmCodPaid is rejected
         mockMvc.perform(post("/admin/orders/" + codOrder.getId() + "/status")
                         .with(csrf()).cookie(adminCookie)
                         .param("status", "COMPLETED")
                         .param("serialNote", "SN-COD-001"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attributeExists("error"));
 
-        ShopOrder completedUnpaid = orderRepository.findById(codOrder.getId()).orElseThrow();
-        assertThat(completedUnpaid.getStatus()).isEqualTo("COMPLETED");
-        assertThat(completedUnpaid.getPaymentStatus()).isEqualTo("UNPAID");
+        ShopOrder stillUnpaid = orderRepository.findById(codOrder.getId()).orElseThrow();
+        assertThat(stillUnpaid.getStatus()).isEqualTo("READY_PICKUP");
+        assertThat(stillUnpaid.getPaymentStatus()).isEqualTo("UNPAID");
         assertThat(commerceService.computeDashboardStats(adminPrincipal).netRevenue()).isEqualTo(revenueBefore);
 
-        // 2. Explicit confirmCodPaid=true on COMPLETED COD order marks PAID and adds to net revenue
+        // 2. Explicit confirmCodPaid=true completes the COD order, marks it PAID and adds to net revenue
         mockMvc.perform(post("/admin/orders/" + codOrder.getId() + "/status")
                         .with(csrf()).cookie(adminCookie)
                         .param("status", "COMPLETED")
@@ -266,11 +267,12 @@ class V3BugfixRegressionTest {
     @Test
     void bugQa05_removingItemBelowVoucherMinimumAutoClearsSessionVoucherAndUnblocksCheckout() throws Exception {
         Product mbp = productRepository.findBySlug("macbook-pro-14-m4").orElseThrow();
+        String mbpVariantId = String.valueOf(commerceService.listActiveProductVariants(mbp.getId()).get(0).getId());
         Product mouse = productRepository.findBySlug("logitech-mx-master-3s").orElseThrow();
         MockHttpSession session = new MockHttpSession();
 
         mockMvc.perform(post("/cart/add").with(csrf()).session(session).cookie(customerCookie)
-                        .param("productId", String.valueOf(mbp.getId())).param("quantity", "1"))
+                        .param("productId", String.valueOf(mbp.getId())).param("variantId", mbpVariantId).param("quantity", "1"))
                 .andExpect(status().is3xxRedirection());
         mockMvc.perform(post("/cart/add").with(csrf()).session(session).cookie(customerCookie)
                         .param("productId", String.valueOf(mouse.getId())).param("quantity", "1"))
@@ -284,7 +286,7 @@ class V3BugfixRegressionTest {
 
         // Remove MacBook -> subtotal drops to 2,490,000 (< 15,000,000)
         mockMvc.perform(post("/cart/remove").with(csrf()).session(session).cookie(customerCookie)
-                        .param("productId", String.valueOf(mbp.getId())))
+                        .param("productId", String.valueOf(mbp.getId())).param("variantId", mbpVariantId))
                 .andExpect(status().is3xxRedirection());
 
         assertThat(session.getAttribute(CommerceService.SESSION_VOUCHER))

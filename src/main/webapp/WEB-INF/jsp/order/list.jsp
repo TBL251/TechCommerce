@@ -82,11 +82,11 @@
                                 <div class="text-xs text-on-surface-variant"><c:out value="${ord.fulfillmentLabel}"/> · <c:out value="${ord.paymentLabel}"/></div>
                             </div>
                             <div class="md:col-span-4 flex flex-wrap gap-2">
-                                <form method="post" action="${ctx}/orders/${ord.id}/reorder" class="m-0">
+                                <form method="post" action="${ctx}/orders/${ord.id}/reorder" data-no-ajax class="m-0">
                                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                     <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary border-0">Mua lại</button>
                                 </form>
-                                <c:if test="${ord.status == 'PENDING' && ord.paymentStatus == 'UNPAID'}">
+                                <c:if test="${ord.customerCancellable}">
                                     <form method="post" action="${ctx}/orders/${ord.id}/cancel" class="m-0"
                                           onsubmit="return confirm('Bạn muốn hủy đơn hàng này?')">
                                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
@@ -115,7 +115,7 @@
                             <form id="ret-form-${ord.id}" action="${ctx}/orders/${ord.id}/return" method="post" class="hidden pt-3 border-t border-outline-variant/50 flex flex-col sm:flex-row gap-2 m-0">
                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                 <label for="ret-reason-${ord.id}" class="sr-only">Lý do đổi trả đơn <c:out value="${ord.orderCode}"/></label>
-                                <input id="ret-reason-${ord.id}" name="reason" type="text" required aria-label="Lý do đổi trả đơn <c:out value='${ord.orderCode}'/>" placeholder="Nhập lý do đổi trả trong 7 ngày (lỗi kỹ thuật, đổi cấu hình...)"
+                                <input id="ret-reason-${ord.id}" name="reason" type="text" maxlength="1000" required aria-label="Lý do đổi trả đơn <c:out value='${ord.orderCode}'/>" placeholder="Nhập lý do đổi trả trong 7 ngày (lỗi kỹ thuật, đổi cấu hình...)"
                                        class="flex-1 h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
                                 <button type="submit" class="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0">
                                     Gửi yêu cầu thẩm định
