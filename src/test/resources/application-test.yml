@@ -17,3 +17,5 @@ app:
   vnpay:
     tmn-code: TESTTMN1
     hash-secret: test-only-vnpay-hmac-sha512-secret-key-for-unit-tests
+  ai:
+    enabled: false
