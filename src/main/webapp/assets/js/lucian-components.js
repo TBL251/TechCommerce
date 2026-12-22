@@ -738,6 +738,7 @@
       }
       var n = parseInt(root.dataset.count || '0', 10) || 0;
       var on = root.classList.contains('is-on');
+      if (on && outline) outline.style.stroke = 'transparent';
       var ci = 0, t = 0;
       function rollTo(v, up) {
         if (!roll || roll.children.length < 2) return;
