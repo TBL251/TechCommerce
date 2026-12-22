@@ -25,8 +25,7 @@
             <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden">
                 <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-2 flex-wrap">
                     <h1 class="text-base sm:text-lg font-headline font-bold text-on-surface mb-0">
-                        Giỏ hàng của bạn (<c:out value="${fn:length(cartLines)}"/> sản phẩm
-                        <c:if test="${not empty currentStore}"> · Chi nhánh <c:out value="${currentStore.code}"/></c:if>)
+                        Giỏ hàng của bạn (<c:out value="${fn:length(cartLines)}"/> sản phẩm<c:if test="${not empty currentStore}"> · Chi nhánh <c:out value="${currentStore.code}"/></c:if>)
                     </h1>
                     <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline">+ Thêm sản phẩm</a>
                 </div>
@@ -86,7 +85,7 @@
                                              data-total-target="#cart-line-total-${line.product().id}-${line.variantId}">
                                             <div class="u018-step" role="group" aria-label="Số lượng sản phẩm">
                                                 <button class="u018-b mi" type="button" aria-label="Giảm 1"><svg viewBox="0 0 20 20"><path d="M5 10h10"/></svg></button>
-                                                <span class="u018-num" aria-live="polite" aria-atomic="true"><span class="u018-sr"></span><span class="u018-col" aria-hidden="true"></span><span class="u018-col" aria-hidden="true"></span></span>
+                                                <span class="u018-num" aria-live="polite" aria-atomic="true"><span class="u018-sr"><c:out value="${line.quantity()}"/> sản phẩm</span><span class="u018-col" aria-hidden="true"></span><span class="u018-col" aria-hidden="true"></span></span>
                                                 <button class="u018-b pl" type="button" aria-label="Tăng 1"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></button>
                                             </div>
                                         </div>
@@ -149,9 +148,9 @@
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div class="flex gap-2">
                     <label for="voucher-code-input" class="sr-only">Mã giảm giá</label>
-                    <input id="voucher-code-input" name="code" type="text" aria-label="Mã giảm giá" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..."
-                           class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
-                    <button type="submit" class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0">Áp dụng</button>
+                    <input id="voucher-code-input" name="code" type="text" aria-label="Mã giảm giá" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..." ${empty cartLines ? 'disabled' : ''}
+                           class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button type="submit" ${empty cartLines ? 'disabled' : ''} class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">Áp dụng</button>
                 </div>
                 <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
                 <c:if test="${not empty availableVouchers}">
@@ -172,6 +171,14 @@
                     </div>
                 </c:if>
             </form>
+            <c:if test="${not empty appliedVoucher && not empty cartLines}">
+                <form action="${ctx}/cart/voucher" method="post" class="flex items-center justify-between gap-2 rounded-xl bg-primary-fixed/40 px-3 py-2 text-xs m-0">
+                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                    <input type="hidden" name="code" value=""/>
+                    <span class="font-mono font-semibold text-primary">Đang áp dụng: <c:out value="${appliedVoucher}"/></span>
+                    <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-error hover:bg-error-container border-0 bg-transparent">Gỡ mã</button>
+                </form>
+            </c:if>
 
             <dl class="space-y-2.5 text-xs pt-3 border-t border-outline-variant/50 mb-0">
                 <div class="flex justify-between"><dt class="text-on-surface-variant font-normal">Tạm tính</dt><dd class="font-mono font-semibold text-on-surface mb-0"><c:out value="${subtotalFormatted}"/></dd></div>
@@ -182,10 +189,20 @@
                 </div>
             </dl>
 
-            <a href="${ctx}/checkout"
-               class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 text-decoration-none shadow-sm transition-colors">
-                <span>Tiến hành đặt hàng →</span>
-            </a>
+            <c:choose>
+                <c:when test="${empty cartLines}">
+                    <button type="button" disabled
+                            class="w-full h-11 rounded-xl bg-primary/50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 cursor-not-allowed">
+                        <span>Tiến hành đặt hàng →</span>
+                    </button>
+                </c:when>
+                <c:otherwise>
+                    <a href="${ctx}/checkout"
+                       class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 text-decoration-none shadow-sm transition-colors">
+                        <span>Tiến hành đặt hàng →</span>
+                    </a>
+                </c:otherwise>
+            </c:choose>
         </aside>
     </div>
 </div>
