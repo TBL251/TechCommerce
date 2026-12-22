@@ -1,5 +1,6 @@
 package com.techcommerce.auth;
 
+import com.techcommerce.common.validation.ValidationUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -63,10 +64,10 @@ public class UserController {
             RedirectAttributes redirectAttributes
     ) {
         String safeToken = token != null ? token.trim() : "";
-        if (newPassword == null || newPassword.length() < 8) {
+        if (!ValidationUtils.isValidPassword(newPassword)) {
             model.addAttribute("token", safeToken);
             model.addAttribute("tokenInvalid", !passwordResetService.isResetTokenValid(safeToken));
-            model.addAttribute("error", "Mật khẩu mới phải từ 8 ký tự trở lên.");
+            model.addAttribute("error", ValidationUtils.PASSWORD_RULE);
             return "auth/reset-password";
         }
         if (!newPassword.equals(confirmPassword)) {

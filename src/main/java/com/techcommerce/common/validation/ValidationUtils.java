@@ -21,7 +21,13 @@ public final class ValidationUtils {
 
     private static final Pattern STORE_CODE_PATTERN = Pattern.compile("^[A-Z0-9][A-Z0-9_-]{1,31}$");
 
+    public static final String PASSWORD_RULE = "Mật khẩu phải từ 8 ký tự trở lên và không được toàn dấu cách.";
+
     private ValidationUtils() {
+    }
+
+    public static boolean isValidPassword(String password) {
+        return StringUtils.hasText(password) && password.length() >= 8;
     }
 
     public static boolean isValidEmail(String email) {
