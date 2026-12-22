@@ -118,10 +118,12 @@ public class StorefrontUiController {
             @PathVariable(required = false) String slug,
             @RequestParam(required = false) Integer rating,
             @RequestParam(defaultValue = "false") boolean withImages,
+            @RequestParam(defaultValue = "false") boolean chooseVariant,
             @ModelAttribute("currentStore") Store currentStore,
             @ModelAttribute("currentUser") UserPrincipal currentUser,
             HttpServletRequest request,
             HttpServletResponse response,
+            HttpSession session,
             Model model
     ) {
         Product product = commerceService.findProductBySlug(slug).orElse(null);
@@ -137,6 +139,11 @@ public class StorefrontUiController {
         boolean hasOutOfStockBranch = branchStocks.stream().anyMatch(inv -> inv.getAvailable() <= 0);
 
         model.addAttribute("product", product);
+        if (chooseVariant && !model.containsAttribute("error")) {
+            model.addAttribute("error", "Hãy chọn phiên bản trước khi thêm vào giỏ hàng.");
+        }
+        model.addAttribute("wishlisted", commerceService.isWishlisted(session, currentUser, product.getId()));
+        model.addAttribute("wishlistCount", commerceService.countWishlisted(session, currentUser, product.getId()));
         model.addAttribute("variants", commerceService.listActiveProductVariants(product.getId()));
         model.addAttribute("branchStocks", branchStocks);
         model.addAttribute("hasOutOfStockBranch", hasOutOfStockBranch);
@@ -271,16 +278,23 @@ public class StorefrontUiController {
 
     @PostMapping("/compare/toggle")
     public String toggleCompare(@RequestParam Long productId, HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
-        commerceService.toggleCompare(session, productId);
-        ra.addFlashAttribute("message", "Đã cập nhật danh sách so sánh cấu hình.");
+        switch (commerceService.toggleCompare(session, productId)) {
+            case ADDED -> ra.addFlashAttribute("message", "Đã thêm sản phẩm vào danh sách so sánh.");
+            case REMOVED -> ra.addFlashAttribute("message", "Đã bỏ sản phẩm khỏi danh sách so sánh.");
+            case FULL -> ra.addFlashAttribute("error", "Chỉ so sánh được tối đa 4 sản phẩm. Hãy bỏ bớt một sản phẩm trước.");
+            case NOT_FOUND -> ra.addFlashAttribute("error", "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.");
+        }
         return safeRedirectBack(req, "/compare");
     }
 
     @PostMapping("/wishlist/toggle")
     public String toggleWishlist(@RequestParam Long productId, HttpSession session,
                                  @ModelAttribute("currentUser") UserPrincipal user, HttpServletRequest req, RedirectAttributes ra) {
-        boolean added = commerceService.toggleWishlist(session, user, productId);
-        ra.addFlashAttribute("message", added ? "Đã lưu sản phẩm vào danh sách yêu thích." : "Đã bỏ khỏi danh sách yêu thích.");
+        switch (commerceService.toggleWishlist(session, user, productId)) {
+            case ADDED -> ra.addFlashAttribute("message", "Đã lưu sản phẩm vào danh sách yêu thích.");
+            case REMOVED -> ra.addFlashAttribute("message", "Đã bỏ khỏi danh sách yêu thích.");
+            default -> ra.addFlashAttribute("error", "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.");
+        }
         return safeRedirectBack(req, "/wishlist");
     }
 
@@ -297,8 +311,8 @@ public class StorefrontUiController {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
-        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, subtotal);
-        long discount = v.map(voucher -> voucher.calculateDiscount(subtotal)).orElse(0L);
+        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, lines);
+        long discount = v.map(voucher -> commerceService.calculateDiscount(voucher, lines)).orElse(0L);
         String voucherCode = v.map(Voucher::getCode).orElse("");
 
         model.addAttribute("cartLines", lines);
@@ -308,6 +322,7 @@ public class StorefrontUiController {
         model.addAttribute("discountFormatted", Product.formatVnd(discount));
         model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0L, subtotal - discount)));
         model.addAttribute("appliedVoucher", voucherCode);
+        model.addAttribute("voucherCondition", v.map(Voucher::getConditionLabel).orElse(""));
         model.addAttribute("availableVouchers", commerceService.listCustomerAvailableVouchers());
         return "cart/index";
     }
@@ -316,13 +331,21 @@ public class StorefrontUiController {
     public String addToCart(@RequestParam Long productId, @RequestParam(required = false) Long variantId,
                             @RequestParam(defaultValue = "1") int quantity,
                             @RequestParam(defaultValue = "false") boolean buyNow,
+                            @ModelAttribute("currentStore") Store currentStore,
                             HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
         if (variantId == null && !commerceService.listActiveProductVariants(productId).isEmpty()) {
             Optional<Product> product = commerceService.findActiveProduct(productId);
             if (product.isPresent()) {
-                ra.addFlashAttribute("error", "Hãy chọn phiên bản trước khi thêm vào giỏ hàng.");
-                return "redirect:/products/" + product.get().getSlug();
+                return "redirect:/products/" + product.get().getSlug() + "?chooseVariant=true";
             }
+        }
+        if (commerceService.findActiveProduct(productId).isPresent()
+                && commerceService.getStockByProduct(currentStore != null ? currentStore.getId() : null)
+                        .getOrDefault(productId, 0) <= 0) {
+            ra.addFlashAttribute("error", currentStore != null
+                    ? "Sản phẩm đã hết hàng tại " + currentStore.getName() + ". Hãy chọn chi nhánh khác."
+                    : "Sản phẩm đã hết hàng tại mọi chi nhánh.");
+            return safeRedirectBack(req, "/cart");
         }
         boolean added = commerceService.addToCart(session, productId, variantId, quantity);
         if (!added) {
@@ -358,18 +381,18 @@ public class StorefrontUiController {
     @PostMapping("/cart/voucher")
     public String applyVoucher(@RequestParam(required = false) String code, HttpSession session,
                                @ModelAttribute("currentStore") Store currentStore, RedirectAttributes ra) {
-        long subtotal = commerceService.getCartLines(session, currentStore != null ? currentStore.getId() : null)
-                .stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
+        List<CommerceService.CartLine> lines = commerceService.getCartLines(session, currentStore != null ? currentStore.getId() : null);
         if (!StringUtils.hasText(code)) {
-            commerceService.applyVoucherToSession(session, "", subtotal);
+            commerceService.applyVoucherToSession(session, "", lines);
             ra.addFlashAttribute("message", "Đã gỡ mã giảm giá.");
             return "redirect:/cart";
         }
-        Optional<Voucher> applied = commerceService.applyVoucherToSession(session, code, subtotal);
+        Optional<Voucher> applied = commerceService.applyVoucherToSession(session, code, lines);
         if (applied.isPresent()) {
-            ra.addFlashAttribute("message", "Đã áp dụng mã " + applied.get().getCode() + " (" + applied.get().getDiscountLabel() + ").");
+            ra.addFlashAttribute("message", "Đã áp dụng mã " + applied.get().getCode() + " (" + applied.get().getDiscountLabel() + "). "
+                    + applied.get().getConditionLabel());
         } else {
-            ra.addFlashAttribute("error", "Mã giảm giá không hợp lệ, đã hết hạn, hết lượt hoặc chưa đủ giá trị tối thiểu.");
+            ra.addFlashAttribute("error", "Mã giảm giá không hợp lệ, đã hết hạn, hết lượt, chưa đủ giá trị tối thiểu hoặc không áp dụng cho sản phẩm trong giỏ.");
         }
         return "redirect:/cart";
     }
@@ -386,8 +409,8 @@ public class StorefrontUiController {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
-        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, subtotal);
-        long discount = v.map(voucher -> voucher.calculateDiscount(subtotal)).orElse(0L);
+        Optional<Voucher> v = commerceService.previewAppliedVoucher(session, lines);
+        long discount = v.map(voucher -> commerceService.calculateDiscount(voucher, lines)).orElse(0L);
         String voucherCode = v.map(Voucher::getCode).orElse("");
 
         String checkoutPhone = "";
@@ -412,6 +435,7 @@ public class StorefrontUiController {
         model.addAttribute("discountFormatted", Product.formatVnd(discount));
         model.addAttribute("totalFormatted", Product.formatVnd(Math.max(0L, subtotal - discount)));
         model.addAttribute("appliedVoucher", voucherCode);
+        model.addAttribute("voucherCondition", v.map(Voucher::getConditionLabel).orElse(""));
         model.addAttribute("checkoutPhone", checkoutPhone);
         model.addAttribute("checkoutAddress", checkoutAddress);
         model.addAttribute("checkoutToken", commerceService.issueCheckoutToken(session));

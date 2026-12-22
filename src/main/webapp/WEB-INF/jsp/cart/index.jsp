@@ -153,6 +153,7 @@
                            class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
                     <button type="submit" class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0">Áp dụng</button>
                 </div>
+                <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
                 <c:if test="${not empty availableVouchers}">
                     <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
                     <div class="flex flex-wrap gap-2 pt-1">

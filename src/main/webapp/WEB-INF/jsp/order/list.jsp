@@ -80,7 +80,7 @@
                                 <div class="text-xs text-on-surface-variant"><c:out value="${ord.fulfillmentLabel}"/> · <c:out value="${ord.paymentLabel}"/></div>
                             </div>
                             <div class="md:col-span-4 flex flex-wrap gap-2">
-                                <form method="post" action="${ctx}/orders/${ord.id}/reorder" class="m-0">
+                                <form method="post" action="${ctx}/orders/${ord.id}/reorder" data-no-ajax class="m-0">
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     <button class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary">Mua lại</button>
                                 </form>

@@ -101,7 +101,7 @@ public class CommerceDataSeeder {
                 "Apple M4 10-Core CPU / 10-Core GPU", "RAM 16GB Unified · SSD 512GB",
                 "14.2\" Liquid Retina XDR 120Hz", "Pin 24 giờ · MagSafe 3 · 1.55 kg",
                 "MacBook Pro 14 inch chip Apple M4 chính hãng VN/A, hiệu năng vượt trội cho lập trình, thiết kế và dựng phim 4K.",
-                "4.9", 48, true);
+                true);
 
         Product mba13 = ensureProduct("macbook-air-13-m3", "MBA13-M3-16-256", "MacBook Air 13\" M3 16GB/256GB",
                 catLaptop, apple, 27990000L, 29990000L, "Bán chạy",
@@ -109,7 +109,7 @@ public class CommerceDataSeeder {
                 "Apple M3 8-Core CPU / 8-Core GPU", "RAM 16GB · SSD 256GB NVMe",
                 "13.6\" Liquid Retina 500 nit", "Pin 18 giờ · Mỏng 11.3mm · 1.24 kg",
                 "Siêu mỏng nhẹ, không quạt tản nhiệt, lý tưởng cho sinh viên CNTT và nhân sự di chuyển nhiều.",
-                "4.9", 64, true);
+                true);
 
         Product iphone16 = ensureProduct("iphone-16-pro-256", "IP16P-256-TI", "iPhone 16 Pro 256GB Titan Tự nhiên",
                 catPhone, apple, 28490000L, 31990000L, "Bán chạy",
@@ -117,7 +117,7 @@ public class CommerceDataSeeder {
                 "Apple A18 Pro 3nm", "Bộ nhớ 256GB NVMe",
                 "6.3\" Super Retina XDR 120Hz", "Camera 48MP ProRAW · USB-C 10Gbps",
                 "Khung viền Titan chuẩn hàng không, nút Camera Control và khả năng quay 4K 120fps Dolby Vision.",
-                "4.9", 92, true);
+                true);
 
         Product dellMon = ensureProduct("dell-ultrasharp-u2723qe", "DELL-U2723QE", "Dell UltraSharp U2723QE 27\" 4K",
                 catMonitor, dell, 13490000L, 15200000L, "Sẵn hàng 15'",
@@ -125,7 +125,7 @@ public class CommerceDataSeeder {
                 "Tấm nền IPS Black 2000:1", "Độ phân giải 4K UHD (3840×2160)",
                 "98% DCI-P3 · Delta E < 2", "USB-C 90W PD · RJ45 LAN · Hub KVM",
                 "Màn hình đồ họa chuẩn màu cao cấp tích hợp hub USB-C 90W sạc một dây duy nhất cho MacBook.",
-                "4.8", 35, true);
+                true);
 
         Product rtx4070s = ensureProduct("asus-dual-rtx-4070-super", "ASUS-4070S-12G", "ASUS Dual RTX 4070 SUPER 12GB",
                 catParts, asus, 17890000L, 19290000L, "Sẵn hàng 15'",
@@ -133,7 +133,7 @@ public class CommerceDataSeeder {
                 "NVIDIA Ada Lovelace · 7168 CUDA", "12GB GDDR6X · 192-bit",
                 "2 quạt Axial-tech · 2.56 slot", "DLSS 3.5 · Nguồn khuyến nghị 650W",
                 "Card đồ họa chơi game 2K/4K và tăng tốc AI cục bộ mát mẻ, tương thích nhiều vỏ case mATX.",
-                "4.8", 27, true);
+                true);
 
         Product xps13 = ensureProduct("dell-xps-13-9340", "DELL-XPS13-9340", "Dell XPS 13 9340 Core Ultra 5 16GB",
                 catLaptop, dell, 29490000L, 32990000L, "Sẵn hàng 15'",
@@ -141,7 +141,7 @@ public class CommerceDataSeeder {
                 "Intel Core Ultra 5 125H", "RAM 16GB LPDDR5x · SSD 512GB",
                 "13.4\" FHD+ InfinityEdge 120Hz", "Nhôm CNC nguyên khối · 1.19 kg",
                 "Thiết kế tối giản mang tính biểu tượng của dòng XPS, viền màn hình siêu mỏng 4 cạnh.",
-                "4.8", 31, false);
+                false);
 
         Product zenbook = ensureProduct("asus-zenbook-14-oled", "ASUS-UX3405MA", "ASUS Zenbook 14 OLED UX3405MA",
                 catLaptop, asus, 24990000L, 27490000L, "Giảm 9%",
@@ -149,7 +149,7 @@ public class CommerceDataSeeder {
                 "Intel Core Ultra 5 125H", "RAM 16GB · SSD 512GB PCIe 4.0",
                 "14\" 3K OLED 120Hz 100% DCI-P3", "Pin 75Wh · 1.2 kg · Chuẩn MIL-STD",
                 "Màn hình Lumina OLED 3K rực rỡ, đạt chuẩn Intel Evo cho thời lượng pin cả ngày làm việc.",
-                "4.8", 24, false);
+                false);
 
         Product thinkpad = ensureProduct("thinkpad-x1-carbon-g11", "TP-X1C11-I7", "Lenovo ThinkPad X1 Carbon Gen 11",
                 catLaptop, lenovo, 28900000L, 31900000L, "Doanh nghiệp",
@@ -157,7 +157,7 @@ public class CommerceDataSeeder {
                 "Intel Core i7-1355U vPro", "RAM 16GB · SSD 512GB",
                 "14\" WUXGA 400 nit chống chói", "Vỏ sợi Carbon · 1.12 kg · TrackPoint",
                 "Bàn phím gõ êm hàng đầu phân khúc doanh nghiệp, bảo mật vân tay và màn trập webcam vật lý.",
-                "4.9", 19, false);
+                false);
 
         Product sonyXm5 = ensureProduct("sony-wh-1000xm5", "SONY-XM5-SLV", "Sony WH-1000XM5",
                 catGear, sony, 6490000L, 7990000L, "Sẵn hàng 15'",
@@ -165,7 +165,7 @@ public class CommerceDataSeeder {
                 "8 micro chống ồn chủ động ANC", "Codec LDAC Hi-Res Wireless",
                 "Driver Carbon 30mm", "Pin 30 giờ · Sạc nhanh 3 phút nghe 3 giờ",
                 "Tai nghe chụp tai chống ồn hàng đầu, tối ưu cho môi trường văn phòng mở và di chuyển máy bay.",
-                "4.9", 53, false);
+                false);
 
         Product keychronK2 = ensureProduct("keychron-k2-pro-qmk", "KEY-K2P-QMK", "Keychron K2 Pro QMK",
                 catGear, keychron, 2390000L, 2690000L, "Sẵn hàng 15'",
@@ -173,7 +173,7 @@ public class CommerceDataSeeder {
                 "Layout 75% · Hot-swap 5-pin", "Keycap PBT Double-shot OSA",
                 "Bluetooth 5.1 (3 thiết bị) & USB-C", "Hỗ trợ remap phím QMK/VIA macOS/Win",
                 "Bàn phím cơ không dây gọn gàng, hỗ trợ đầy đủ phím tắt macOS và Windows.",
-                "4.8", 44, false);
+                false);
 
         Product mxMaster = ensureProduct("logitech-mx-master-3s", "LOGI-MX3S", "Chuột Logitech MX Master 3S",
                 catGear, logitech, 2290000L, 2490000L, "Bán chạy",
@@ -181,7 +181,7 @@ public class CommerceDataSeeder {
                 "Cảm biến Darkfield 8000 DPI", "Con lăn điện từ MagSpeed 1000 dòng/s",
                 "Quiet Clicks giảm 90% tiếng ồn", "Pin 70 ngày · Sạc USB-C · Kết nối 3 máy",
                 "Chuột công thái học chuẩn mực cho lập trình viên, thiết kế và xử lý bảng tính lớn.",
-                "4.9", 78, false);
+                false);
 
         Product ssdT7 = ensureProduct("samsung-t7-shield-1tb", "SAM-T7S-1TB", "Samsung T7 Shield 1TB",
                 catParts, samsung, 2590000L, 2990000L, "Sẵn hàng 15'",
@@ -189,7 +189,7 @@ public class CommerceDataSeeder {
                 "Chuẩn USB 3.2 Gen 2 (10Gbps)", "Đọc 1.050 MB/s · Ghi 1.000 MB/s",
                 "Chống nước bụi IP65 · Chống rơi 3m", "Mã hóa AES 256-bit · Kèm cáp C-to-C",
                 "Ổ cứng SSD di động bọc cao su siêu bền, ghi trực tiếp Apple ProRes từ iPhone 16 Pro.",
-                "4.8", 29, false);
+                false);
 
         // Seed multi-SKU product variants with structured JSON specs (idempotent)
         ensureVariant(mbp14, "MBP14-M4-SB-512", "Space Black", "16GB / 512GB", 34990000L, mbp14.getImageUrl(),
@@ -228,10 +228,10 @@ public class CommerceDataSeeder {
         ensureInventory(hn, ssdT7, 15, 0); ensureInventory(hcm, ssdT7, 18, 0); ensureInventory(dn, ssdT7, 9, 0);
 
         // Vouchers
-        ensureVoucher("TECH500K", "Giảm trực tiếp 500.000₫ cho đơn Laptop & Màn hình", "FIXED", 500000L, 500000L, 15000000L, 300, 142, "31/12/2026", true);
-        ensureVoucher("PICKUP15", "Ưu đãi nhận máy tại quầy sau 15 phút", "FIXED", 200000L, 200000L, 5000000L, 200, 89, "31/12/2026", true);
-        ensureVoucher("VNPAY5", "Giảm 5% (tối đa 1.000.000₫) khi thanh toán VNPay QR", "PERCENT", 5L, 1000000L, 10000000L, 150, 64, "31/12/2026", true);
-        ensureVoucher("OPENINGDN", "Mừng khai trương chi nhánh Đà Nẵng", "FIXED", 300000L, 300000L, 8000000L, 100, 100, "15/11/2026", false);
+        ensureVoucher("TECH500K", "Giảm trực tiếp 500.000₫ cho đơn Laptop & Màn hình", "FIXED", 500000L, 500000L, 15000000L, 300, 142, "31/12/2026", true, null, null, "laptop,man-hinh");
+        ensureVoucher("PICKUP15", "Ưu đãi nhận máy tại quầy sau 15 phút", "FIXED", 200000L, 200000L, 5000000L, 200, 89, "31/12/2026", true, null, "PICKUP", null);
+        ensureVoucher("VNPAY5", "Giảm 5% (tối đa 1.000.000₫) khi thanh toán VNPay QR", "PERCENT", 5L, 1000000L, 10000000L, 150, 64, "31/12/2026", true, "VNPAY", null, null);
+        ensureVoucher("OPENINGDN", "Mừng khai trương chi nhánh Đà Nẵng", "FIXED", 300000L, 300000L, 8000000L, 100, 100, "15/11/2026", false, null, null, null);
 
         User customer = userRepository.findByEmailIgnoreCase("customer@techcommerce.store").orElse(null);
         Long customerId = customer != null ? customer.getId() : null;
@@ -331,7 +331,7 @@ public class CommerceDataSeeder {
             String slug, String sku, String name, Category cat, Brand brand,
             long price, long originalPrice, String badge, String img, String gallery,
             String cpu, String ram, String display, String extra, String desc,
-            String rating, int reviews, boolean featured
+            boolean featured
     ) {
         return productRepository.findBySlug(slug).orElseGet(() -> {
             Product p = new Product();
@@ -350,8 +350,6 @@ public class CommerceDataSeeder {
             p.setSpecDisplay(display);
             p.setSpecExtra(extra);
             p.setDescription(desc);
-            p.setRating(rating);
-            p.setReviewCount(reviews);
             p.setFeatured(featured);
             p.setActive(true);
             return productRepository.save(p);
@@ -368,7 +366,8 @@ public class CommerceDataSeeder {
         inventoryRepository.save(inv);
     }
 
-    private void ensureVoucher(String code, String desc, String type, long val, long max, long min, int limit, int used, String validUntil, boolean active) {
+    private void ensureVoucher(String code, String desc, String type, long val, long max, long min, int limit, int used, String validUntil, boolean active,
+                               String paymentMethod, String fulfillmentType, String categorySlugs) {
         if (voucherRepository.findByCodeIgnoreCase(code).isPresent()) return;
         Voucher v = new Voucher();
         v.setCode(code);
@@ -381,6 +380,9 @@ public class CommerceDataSeeder {
         v.setUsedCount(used);
         v.setValidUntil(validUntil);
         v.setActive(active);
+        v.setPaymentMethod(paymentMethod);
+        v.setFulfillmentType(fulfillmentType);
+        v.setCategorySlugs(categorySlugs);
         voucherRepository.save(v);
     }
 

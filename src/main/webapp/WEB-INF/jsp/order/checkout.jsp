@@ -133,6 +133,7 @@
                     <dd class="font-mono font-bold text-primary mb-0"><c:out value="${totalFormatted}"/></dd>
                 </div>
             </dl>
+            <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
             <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
             <div class="ux u438" data-busy-text="Đang tạo đơn hàng…">
                 <button type="submit" ${empty cartLines ? 'disabled' : ''} class="u438-b" data-s="idle">
