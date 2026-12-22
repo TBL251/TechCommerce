@@ -67,6 +67,7 @@
                         <div class="min-w-0">
                             <div class="font-semibold text-on-surface truncate"><c:out value="${item.productName}"/></div>
                             <div class="font-mono text-[11px] text-on-surface-variant"><c:out value="${item.sku}"/> × ${item.quantity}</div>
+                            <c:if test="${not empty item.variantLabel}"><div class="text-[11px] text-on-surface-variant"><c:out value="${item.variantLabel}"/></div></c:if>
                         </div>
                         <span class="font-mono font-bold text-primary shrink-0"><c:out value="${item.lineTotalFormatted}"/></span>
                     </div>

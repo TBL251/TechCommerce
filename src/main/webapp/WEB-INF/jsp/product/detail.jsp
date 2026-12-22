@@ -35,9 +35,10 @@
                         <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
                             <span class="px-2.5 py-0.5 rounded-full tc-mint-pill font-semibold"><c:out value="${product.badgeText}"/></span>
                             <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
-                            <div class="ux u008 is-sm" data-copy-value="<c:out value='${product.sku}'/>" data-copied-label="Đã sao chép SKU">
+                            <c:set var="shownSku" value="${not empty variants ? variants[0].sku : product.sku}"/>
+                            <div id="detail-sku-copy" class="ux u008 is-sm" data-copy-value="<c:out value='${shownSku}'/>" data-copied-label="Đã sao chép SKU">
                                 <div class="u008-box">
-                                    <code class="u008-code"><em>SKU</em><span class="u008-cmd"><c:out value="${product.sku}"/></span></code>
+                                    <code class="u008-code"><em>SKU</em><span class="u008-cmd"><c:out value="${shownSku}"/></span></code>
                                     <button class="u008-btn" type="button" aria-label="Sao chép mã SKU">
                                         <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
                                         <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
@@ -72,8 +73,8 @@
                             </span>
                             <span class="inline-flex items-center gap-1 text-xs font-mono text-on-surface">
                                 <span class="material-symbols-outlined text-[16px] text-amber-500">star</span>
-                                <strong><c:out value="${product.rating}"/></strong>
-                                <span class="text-on-surface-variant">(<c:out value="${product.reviewCount}"/> đánh giá)</span>
+                                <c:if test="${product.reviewCount > 0}"><strong><c:out value="${product.rating}"/></strong></c:if>
+                                <span class="text-on-surface-variant"><c:out value="${product.reviewCount > 0 ? '('.concat(product.reviewCount).concat(' đánh giá)') : 'Chưa có đánh giá'}"/></span>
                             </span>
                         </div>
                         <h1 class="text-2xl font-headline font-bold text-on-surface leading-tight mb-0"><c:out value="${product.name}"/></h1>
@@ -82,7 +83,7 @@
 
                     <div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-baseline justify-between gap-3">
                         <div class="flex items-baseline gap-3">
-                            <span id="detail-price-display" class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${product.priceFormatted}"/></span>
+                            <span id="detail-price-display" class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${not empty variants ? variants[0].priceFormatted : product.priceFormatted}"/></span>
                             <span class="font-mono text-sm text-on-surface-variant line-through"><c:out value="${product.originalPriceFormatted}"/></span>
                         </div>
                         <span class="text-xs font-semibold text-secondary">Hỗ trợ VNPay QR · COD · VAT</span>
@@ -96,6 +97,7 @@
                                 <c:forEach var="v" items="${variants}" varStatus="vst">
                                     <button type="button"
                                             class="variant-pill text-left rounded-xl border p-3 transition-colors bg-surface ${vst.first ? 'border-primary bg-primary-fixed/30' : 'border-outline-variant hover:border-primary'}"
+                                            data-id="${v.id}"
                                             data-sku="<c:out value='${v.sku}'/>"
                                             data-price="<c:out value='${v.priceFormatted}'/>"
                                             data-image="<c:out value='${v.imageUrl}'/>"
@@ -164,6 +166,7 @@
                         <form action="${ctx}/cart/add" method="post" class="m-0">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
+                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
                             <input type="hidden" name="buyNow" value="true"/>
                             <button type="submit" class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 shadow-sm transition-colors">
                                 <span class="material-symbols-outlined text-[18px]">bolt</span>
@@ -173,6 +176,7 @@
                         <form action="${ctx}/cart/add" method="post" class="m-0">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
+                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
                             <button type="submit" class="w-full h-11 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 transition-colors">
                                 <span class="material-symbols-outlined text-[18px] text-primary">add_shopping_cart</span>
                                 <span>Thêm vào giỏ hàng</span>
@@ -189,8 +193,8 @@
                             </button>
                         </form>
                         <!-- Lucian UX/UI Prompt #022 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#022 -->
-                        <div class="ux u022" data-count="${product.reviewCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
-                            <button class="u022-btn" type="button" aria-pressed="false" aria-label="Lưu vào danh sách yêu thích">
+                        <div class="ux u022 ${wishlisted ? 'is-on' : ''}" data-count="${wishlistCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
+                            <button class="u022-btn" type="button" aria-pressed="${wishlisted}" aria-label="Lưu vào danh sách yêu thích">
                                 <span class="u022-ring" aria-hidden="true"></span>
                                 <span class="u022-dot" style="--a:0deg;--c:#FF4D6D;--c2:#FFB26B" aria-hidden="true"><i></i><i></i></span>
                                 <span class="u022-dot" style="--a:51deg;--c:#3B82F6;--c2:#FF7A93" aria-hidden="true"><i></i><i></i></span>
@@ -207,7 +211,7 @@
                                     </svg>
                                 </span>
                             </button>
-                            <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${product.reviewCount}"/></span><span></span></span> yêu thích</p>
+                            <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${wishlistCount}"/></span><span></span></span> yêu thích</p>
                         </div>
                     </div>
                 </div>
@@ -219,7 +223,7 @@
                 <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-6">
                     <h2 class="text-base font-headline font-bold text-on-surface mb-4">Thông số kỹ thuật</h2>
                     <dl class="divide-y divide-outline-variant/40 text-xs mb-0">
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd id="detail-spec-sku" class="font-mono font-semibold text-on-surface mb-0"><c:out value="${product.sku}"/></dd></div>
+                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd id="detail-spec-sku" class="font-mono font-semibold text-on-surface mb-0"><c:out value="${shownSku}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Vi xử lý / Cảm biến</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specCpu}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Bộ nhớ / Lưu trữ</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specRamStorage}"/></dd></div>
                         <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Hiển thị / Thiết kế</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specDisplay}"/></dd></div>
@@ -483,6 +487,7 @@
                     });
                     btn.classList.remove('border-outline-variant');
                     btn.classList.add('border-primary', 'bg-primary-fixed/30');
+                    document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = btn.getAttribute('data-id'); });
                     var sku = btn.getAttribute('data-sku');
                     var price = btn.getAttribute('data-price');
                     var img = btn.getAttribute('data-image');
@@ -491,6 +496,11 @@
                     if (priceEl && price) priceEl.textContent = price;
                     var skuEl = document.getElementById('detail-spec-sku');
                     if (skuEl && sku) skuEl.textContent = sku;
+                    var skuCopy = document.getElementById('detail-sku-copy');
+                    if (skuCopy && sku) {
+                        skuCopy.setAttribute('data-copy-value', sku);
+                        skuCopy.querySelector('.u008-cmd').textContent = sku;
+                    }
                     var imgEl = document.getElementById('detail-main-img');
                     if (imgEl && img) imgEl.src = img;
                     var specsBox = document.getElementById('variant-extra-specs');

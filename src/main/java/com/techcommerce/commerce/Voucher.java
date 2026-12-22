@@ -14,6 +14,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "vouchers")
@@ -58,6 +60,17 @@ public class Voucher {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    // Conditions below: null means no restriction.
+    @Column(name = "payment_method", length = 20)
+    private String paymentMethod;
+
+    @Column(name = "fulfillment_type", length = 20)
+    private String fulfillmentType;
+
+    /** Comma-separated category slugs. */
+    @Column(name = "category_slugs", length = 500)
+    private String categorySlugs;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
@@ -125,6 +138,32 @@ public class Voucher {
         return Math.min(cappedFixed, subtotal);
     }
 
+    public boolean coversCategory(String slug) {
+        return categorySlugs == null || List.of(categorySlugs.split(",")).contains(slug);
+    }
+
+    /** Explains why this voucher cannot be used with the chosen payment and delivery, or null when it can. */
+    public String conditionError(String chosenPayment, String chosenFulfillment) {
+        if (paymentMethod != null && !paymentMethod.equals(chosenPayment)) {
+            return "Mã " + code + " chỉ áp dụng khi thanh toán " + paymentLabel() + ".";
+        }
+        if (fulfillmentType != null && !fulfillmentType.equals(chosenFulfillment)) {
+            return "Mã " + code + " chỉ áp dụng khi " + fulfillmentLabel() + ".";
+        }
+        return null;
+    }
+
+    public String getConditionLabel() {
+        List<String> parts = new ArrayList<>();
+        if (paymentMethod != null) parts.add("thanh toán " + paymentLabel());
+        if (fulfillmentType != null) parts.add(fulfillmentLabel());
+        if (categorySlugs != null) parts.add("sản phẩm thuộc danh mục của ưu đãi");
+        return parts.isEmpty() ? "" : "Điều kiện: " + String.join(", ", parts) + ".";
+    }
+
+    private String paymentLabel() { return "VNPAY".equals(paymentMethod) ? "VNPay" : "tiền mặt (COD)"; }
+    private String fulfillmentLabel() { return "PICKUP".equals(fulfillmentType) ? "nhận tại quầy" : "giao tận nơi"; }
+
     public String getDiscountLabel() {
         if ("PERCENT".equalsIgnoreCase(discountType)) {
             return "-" + discountValue + "%" + (maxDiscount > 0 ? " (tối đa " + Product.formatVnd(maxDiscount) + ")" : "");
@@ -157,6 +196,12 @@ public class Voucher {
     public void setValidUntil(String validUntil) { this.validUntil = validUntil; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public String getFulfillmentType() { return fulfillmentType; }
+    public void setFulfillmentType(String fulfillmentType) { this.fulfillmentType = fulfillmentType; }
+    public String getCategorySlugs() { return categorySlugs; }
+    public void setCategorySlugs(String categorySlugs) { this.categorySlugs = categorySlugs; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

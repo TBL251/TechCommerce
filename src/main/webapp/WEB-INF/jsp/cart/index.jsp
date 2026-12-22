@@ -63,13 +63,14 @@
                             <c:forEach var="line" items="${cartLines}">
                                 <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div class="flex items-center gap-4 min-w-0">
-                                        <img src="<c:out value='${line.product().imageUrl}'/>" alt="<c:out value='${line.product().name}'/>"
+                                        <img src="<c:out value='${line.imageUrl}'/>" alt="<c:out value='${line.product().name}'/>"
                                              class="w-20 h-20 object-cover rounded-xl bg-white border border-outline-variant/60 shrink-0"/>
                                         <div class="min-w-0 space-y-1">
                                             <a href="${ctx}/products/${line.product().slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
                                                 <c:out value="${line.product().name}"/>
                                             </a>
-                                            <div class="font-mono text-[11px] text-on-surface-variant">SKU: <c:out value="${line.product().sku}"/></div>
+                                            <div class="font-mono text-[11px] text-on-surface-variant">SKU: <c:out value="${line.sku}"/></div>
+                                            <c:if test="${not empty line.variantLabel}"><div class="text-[11px] text-on-surface-variant"><c:out value="${line.variantLabel}"/></div></c:if>
                                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                                                 Còn ${line.branchStock()} máy
@@ -77,12 +78,12 @@
                                         </div>
                                     </div>
 
-                                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
-                                        <div id="cart-line-total-${line.product().id}" class="font-mono text-base font-bold text-primary"><c:out value="${line.lineTotalFormatted}"/></div>
+                                    <div class="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
+                                        <div id="cart-line-total-${line.product().id}-${line.variantId}" class="font-mono text-base font-bold text-primary"><c:out value="${line.lineTotalFormatted}"/></div>
                                         <!-- Lucian UX/UI Prompt #018 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#018 -->
-                                        <div class="ux u018" data-product-id="${line.product().id}" data-qty="${line.quantity()}" data-unit-price="${line.product().price}"
+                                        <div class="ux u018" data-product-id="${line.product().id}" data-variant-id="${line.variantId}" data-qty="${line.quantity()}" data-unit-price="${line.unitPrice}"
                                              data-max="${line.branchStock() > 0 ? line.branchStock() : 12}" data-update-url="${ctx}/cart/update"
-                                             data-total-target="#cart-line-total-${line.product().id}">
+                                             data-total-target="#cart-line-total-${line.product().id}-${line.variantId}">
                                             <div class="u018-step" role="group" aria-label="Số lượng sản phẩm">
                                                 <button class="u018-b mi" type="button" aria-label="Giảm 1"><svg viewBox="0 0 20 20"><path d="M5 10h10"/></svg></button>
                                                 <span class="u018-num" aria-live="polite" aria-atomic="true"><span class="u018-sr"></span><span class="u018-col" aria-hidden="true"></span><span class="u018-col" aria-hidden="true"></span></span>
@@ -93,12 +94,14 @@
                                             <form action="${ctx}/cart/save-later" method="post" class="m-0">
                                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                                 <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <input type="hidden" name="variantId" value="${line.variantId}"/>
                                                 <button type="submit" class="min-h-[28px] px-2 rounded-lg inline-flex items-center justify-center border-0 bg-transparent text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors">Lưu mua sau</button>
                                             </form>
                                             <span aria-hidden="true">·</span>
                                             <form action="${ctx}/cart/remove" method="post" class="m-0">
                                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                                 <input type="hidden" name="productId" value="${line.product().id}"/>
+                                                <input type="hidden" name="variantId" value="${line.variantId}"/>
                                                 <button type="submit" aria-label="Xóa <c:out value='${line.product().name}'/> khỏi giỏ hàng" class="min-h-[28px] min-w-[28px] px-2 rounded-lg inline-flex items-center justify-center border-0 bg-transparent text-on-surface-variant hover:text-error hover:bg-error-container transition-colors">Xóa</button>
                                             </form>
                                         </div>
@@ -118,15 +121,17 @@
                         <c:forEach var="sv" items="${savedItems}">
                             <div class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 first:border-0 first:pt-0">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="<c:out value='${sv.imageUrl}'/>" alt="<c:out value='${sv.name}'/>" class="w-12 h-12 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
+                                    <img src="<c:out value='${sv.imageUrl}'/>" alt="<c:out value='${sv.product().name}'/>" class="w-12 h-12 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
                                     <div class="min-w-0">
-                                        <div class="text-xs font-semibold text-on-surface truncate"><c:out value="${sv.name}"/></div>
-                                        <div class="font-mono text-xs font-bold text-primary"><c:out value="${sv.priceFormatted}"/></div>
+                                        <div class="text-xs font-semibold text-on-surface truncate"><c:out value="${sv.product().name}"/></div>
+                                        <c:if test="${not empty sv.variantLabel}"><div class="text-[11px] text-on-surface-variant"><c:out value="${sv.variantLabel}"/></div></c:if>
+                                        <div class="font-mono text-xs font-bold text-primary"><c:out value="${sv.unitPriceFormatted}"/></div>
                                     </div>
                                 </div>
                                 <form action="${ctx}/cart/add" method="post" class="m-0 shrink-0">
                                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                    <input type="hidden" name="productId" value="${sv.id}"/>
+                                    <input type="hidden" name="productId" value="${sv.product().id}"/>
+                                    <input type="hidden" name="variantId" value="${sv.variantId}"/>
                                     <button type="submit" class="px-3 py-1.5 rounded-xl tc-mint-pill text-xs font-semibold border-0">Chuyển lại giỏ hàng</button>
                                 </form>
                             </div>
@@ -148,6 +153,7 @@
                            class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary">
                     <button type="submit" class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0">Áp dụng</button>
                 </div>
+                <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
                 <c:if test="${not empty availableVouchers}">
                     <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
                     <div class="flex flex-wrap gap-2 pt-1">

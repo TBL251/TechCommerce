@@ -254,6 +254,8 @@ public class ReviewService {
             long sum = all.stream().mapToLong(Review::getRating).sum();
             double avg = Math.round((sum * 10.0) / all.size()) / 10.0;
             product.setRating(String.format(Locale.US, "%.1f", avg));
+        } else {
+            product.setRating("0.0");
         }
         productRepository.save(product);
     }

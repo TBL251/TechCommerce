@@ -24,7 +24,7 @@ class EmailServiceTest {
         EmailService service = new EmailService(mockSender, "no-reply@techcommerce.store");
         service.sendRegistrationOtpEmail("u1@techcommerce.store", "<script>alert(\"xss\")</script>", "123456");
         service.sendPasswordResetEmail("u2@techcommerce.store", "https://techcommerce.store/auth/reset-password?token=abc");
-        service.sendOrderConfirmationEmail("u3@techcommerce.store", "TC-1001", "TechCommerce Hà Nội", "25.990.000đ");
+        service.sendOrderConfirmationEmail("u3@techcommerce.store", "TC-1001", "TechCommerce Hà Nội", "25.990.000đ", false);
         service.sendReturnStatusEmail("u4@techcommerce.store", "TC-1001", "APPROVED", "Máy đủ điều kiện đổi mới");
         service.sendStockRestockedEmail("u5@techcommerce.store", "MacBook Pro M4", "TechCommerce TP.HCM", "https://techcommerce.store/products/1");
 

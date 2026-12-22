@@ -67,11 +67,11 @@ public class CommerceGuestCartMerger implements GuestCartMerger {
         if (session == null) {
             return null;
         }
-        Map<Long, Integer> cart = session.getAttribute(CommerceService.SESSION_CART) instanceof Map<?, ?> m
-                ? new LinkedHashMap<>((Map<Long, Integer>) m)
+        Map<CartKey, Integer> cart = session.getAttribute(CommerceService.SESSION_CART) instanceof Map<?, ?> m
+                ? new LinkedHashMap<>((Map<CartKey, Integer>) m)
                 : Map.of();
-        Set<Long> saved = session.getAttribute(CommerceService.SESSION_SAVED) instanceof Set<?> s
-                ? new LinkedHashSet<>((Set<Long>) s)
+        Set<CartKey> saved = session.getAttribute(CommerceService.SESSION_SAVED) instanceof Set<?> s
+                ? new LinkedHashSet<>((Set<CartKey>) s)
                 : Set.of();
         Set<Long> compare = session.getAttribute(CommerceService.SESSION_COMPARE) instanceof Set<?> c
                 ? new LinkedHashSet<>((Set<Long>) c)
