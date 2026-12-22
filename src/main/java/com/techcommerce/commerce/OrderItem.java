@@ -24,6 +24,12 @@ public class OrderItem {
     @Column(name = "product_id")
     private Long productId;
 
+    @Column(name = "variant_id")
+    private Long variantId;
+
+    @Column(name = "variant_label", nullable = false, length = 130)
+    private String variantLabel = "";
+
     @Column(nullable = false, length = 64)
     private String sku;
 
@@ -48,6 +54,10 @@ public class OrderItem {
     public void setOrder(ShopOrder order) { this.order = order; }
     public Long getProductId() { return productId; }
     public void setProductId(Long productId) { this.productId = productId; }
+    public Long getVariantId() { return variantId; }
+    public void setVariantId(Long variantId) { this.variantId = variantId; }
+    public String getVariantLabel() { return variantLabel; }
+    public void setVariantLabel(String variantLabel) { this.variantLabel = variantLabel; }
     public String getSku() { return sku; }
     public void setSku(String sku) { this.sku = sku; }
     public String getProductName() { return productName; }

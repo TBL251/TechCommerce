@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/admin")
 public class AdminUiController {
@@ -89,7 +91,7 @@ public class AdminUiController {
     ) {
         try {
             commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile);
-            ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + " và khởi tạo tồn kho tại các chi nhánh.");
+            ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + ". Tồn kho ban đầu bằng 0, hãy nhập số thật ở mục Tồn kho.");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
@@ -211,6 +213,7 @@ public class AdminUiController {
     @GetMapping("/vouchers")
     public String vouchers(Model model) {
         model.addAttribute("vouchers", commerceService.listVouchers());
+        model.addAttribute("categories", commerceService.listCategories());
         return "admin/vouchers/list";
     }
 
@@ -223,10 +226,14 @@ public class AdminUiController {
             @RequestParam(defaultValue = "0") long minOrderAmount,
             @RequestParam(defaultValue = "100") int usageLimit,
             @RequestParam(required = false) String validUntil,
+            @RequestParam(required = false) String paymentMethod,
+            @RequestParam(required = false) String fulfillmentType,
+            @RequestParam(required = false) List<String> categorySlugs,
             RedirectAttributes ra
     ) {
         try {
-            var v = commerceService.createVoucher(code, description, discountType, discountValue, minOrderAmount, usageLimit, validUntil);
+            var v = commerceService.createVoucher(code, description, discountType, discountValue, minOrderAmount, usageLimit, validUntil,
+                    paymentMethod, fulfillmentType, categorySlugs);
             ra.addFlashAttribute("message", "Đã phát hành mã giảm giá " + v.getCode() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
@@ -277,6 +284,21 @@ public class AdminUiController {
         try {
             var o = commerceService.updateOrderStatus(currentUser, id, status, serialNote, confirmCodPaid);
             ra.addFlashAttribute("message", "Đã cập nhật đơn " + o.getOrderCode() + " sang trạng thái: " + o.getStatusLabel() + ".");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/orders?selectedId=" + id;
+    }
+
+    @PostMapping("/orders/{id}/refunded")
+    public String markOrderRefunded(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @PathVariable Long id,
+            RedirectAttributes ra
+    ) {
+        try {
+            var o = commerceService.markRefunded(currentUser, id);
+            ra.addFlashAttribute("message", "Đã ghi nhận hoàn tiền đơn " + o.getOrderCode() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }

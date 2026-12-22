@@ -7,4 +7,5 @@ import java.util.Optional;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findAllByOrderByDisplayOrderAscIdAsc();
     Optional<Category> findBySlug(String slug);
+    boolean existsByNameIgnoreCase(String name);
 }

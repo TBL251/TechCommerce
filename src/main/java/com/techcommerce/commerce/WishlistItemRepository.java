@@ -7,5 +7,6 @@ import java.util.Optional;
 public interface WishlistItemRepository extends JpaRepository<WishlistItem, Long> {
     List<WishlistItem> findByUserIdOrderByCreatedAtDesc(Long userId);
     Optional<WishlistItem> findByUserIdAndProductId(Long userId, Long productId);
+    long countByProductId(Long productId);
     void deleteByUserIdAndProductId(Long userId, Long productId);
 }

@@ -17,17 +17,20 @@ public class UserService {
     private final StoreRepository storeRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final PasswordResetTokenRepository resetTokenRepository;
 
     public UserService(
             UserRepository userRepository,
             StoreRepository storeRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            PasswordResetTokenRepository resetTokenRepository
     ) {
         this.userRepository = userRepository;
         this.storeRepository = storeRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.resetTokenRepository = resetTokenRepository;
     }
 
     @Transactional(readOnly = true)
@@ -57,19 +60,23 @@ public class UserService {
 
     @Transactional
     public User changePassword(Long userId, String currentPassword, String newPassword) {
-        if (newPassword == null || newPassword.length() < 8) {
-            throw new IllegalArgumentException("Mật khẩu mới phải từ 8 ký tự trở lên.");
+        if (!ValidationUtils.isValidPassword(newPassword)) {
+            throw new IllegalArgumentException(ValidationUtils.PASSWORD_RULE);
         }
         User user = getById(userId);
         if (StringUtils.hasText(user.getPasswordHash())) {
             if (!StringUtils.hasText(currentPassword) || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
                 throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
             }
+            if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+                throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+            }
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.incrementTokenVersion();
         User saved = userRepository.save(user);
         jwtService.revokeAllUserTokens(userId);
+        resetTokenRepository.invalidateAll(userId);
         return saved;
     }
 
@@ -90,8 +97,8 @@ public class UserService {
         if (StringUtils.hasText(phone)) {
             cleanPhone = ValidationUtils.requireMaxLength(phone, 20, "Số điện thoại nhân viên");
         }
-        if (password == null || password.length() < 8) {
-            throw new IllegalArgumentException("Mật khẩu nhân viên phải từ 8 ký tự trở lên.");
+        if (!ValidationUtils.isValidPassword(password)) {
+            throw new IllegalArgumentException(ValidationUtils.PASSWORD_RULE);
         }
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("Email này đã tồn tại trong hệ thống.");

@@ -29,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class UserControllerTest {
 
+    @Autowired private PasswordResetTokenRepository passwordResetTokenRepository;
     @Autowired
     private MockMvc mockMvc;
 
@@ -77,6 +78,9 @@ class UserControllerTest {
                 .andExpect(view().name("auth/forgot-password"))
                 .andExpect(model().attributeExists("message"));
 
+        // The page above already sent a link, so another one is refused for 60 seconds (V5-15)
+        assertThat(passwordResetService.requestPasswordReset("profileuser@techcommerce.store")).isEmpty();
+        passwordResetTokenRepository.deleteAll();
         String rawToken = passwordResetService.requestPasswordReset("profileuser@techcommerce.store").orElseThrow();
 
         mockMvc.perform(get("/auth/reset-password").param("token", rawToken))

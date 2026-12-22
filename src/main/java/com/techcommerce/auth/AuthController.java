@@ -176,9 +176,10 @@ public class AuthController {
             }
             normalizedPhone = ValidationUtils.normalizePhone(phone);
         }
-        if (password == null || password.length() < 8 || !password.equals(confirmPassword)) {
+        if (!ValidationUtils.isValidPassword(password) || !password.equals(confirmPassword)) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
-            model.addAttribute("error", "Mật khẩu phải từ 8 ký tự trở lên và khớp xác nhận.");
+            model.addAttribute("error", ValidationUtils.isValidPassword(password)
+                    ? "Mật khẩu xác nhận không khớp." : ValidationUtils.PASSWORD_RULE);
             return "auth/register";
         }
 
@@ -189,6 +190,11 @@ public class AuthController {
         if (result == RegistrationService.SendOtpResult.EMAIL_TAKEN) {
             response.setStatus(HttpStatus.CONFLICT.value());
             model.addAttribute("error", "Email này đã được đăng ký trong hệ thống.");
+            return "auth/register";
+        }
+        if (result == RegistrationService.SendOtpResult.TOO_SOON) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            model.addAttribute("error", "Mã xác nhận vừa được gửi tới email này. Vui lòng đợi 60 giây rồi thử lại.");
             return "auth/register";
         }
 

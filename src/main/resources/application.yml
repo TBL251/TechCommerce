@@ -36,6 +36,10 @@ server:
       charset: UTF-8
       enabled: true
       force: true
+    jsp:
+      init-parameters:
+        # Jasper trả thẻ JSTL về pool rồi mới release(), nên request khác có thể nhận thẻ đang bị xóa trạng thái (lỗi 500 ngẫu nhiên).
+        enablePooling: false
 
 app:
   public-url: ${APP_PUBLIC_URL:http://localhost:8080}
