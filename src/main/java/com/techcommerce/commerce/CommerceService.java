@@ -132,6 +132,8 @@ public class CommerceService {
         }
     }
 
+    private static final long MAX_PRICE = 10_000_000_000L;
+    private static final int MAX_STOCK = 100_000;
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
     public record DashboardStats(
@@ -1216,6 +1218,7 @@ public class CommerceService {
         if (!StringUtils.hasText(reason)) {
             throw new IllegalArgumentException("Vui lòng nhập lý do đổi trả.");
         }
+        String cleanReason = ValidationUtils.requireMaxLength(reason, 1000, "Lý do đổi trả");
 
         ShopOrder order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
@@ -1253,7 +1256,7 @@ public class CommerceService {
         req.setStoreCode(order.getStoreCode());
         req.setCustomerName(order.getCustomerName());
         req.setProductName(order.getFirstItemSummary());
-        req.setReason(reason.trim());
+        req.setReason(cleanReason);
         req.setRefundAmount("PAID".equalsIgnoreCase(order.getPaymentStatus()) ? order.getTotalAmount() : 0L);
         req.setStatus("PENDING");
         req.setTechnicianNote("Chờ tiếp nhận kiểm định tại chi nhánh " + order.getStoreCode());
@@ -1473,6 +1476,7 @@ public class CommerceService {
         if (!StringUtils.hasText(sku) || !StringUtils.hasText(name) || price <= 0) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ SKU, tên sản phẩm và giá bán hợp lệ.");
         }
+        requireSanePrice(price);
         String cleanSku = ValidationUtils.requireMaxLength(sku, 64, "Mã SKU").toUpperCase(Locale.ROOT);
         String cleanName = ValidationUtils.requireMaxLength(name, 200, "Tên sản phẩm");
         String cleanSpecCpu = StringUtils.hasText(specCpu)
@@ -1537,6 +1541,7 @@ public class CommerceService {
         if (productId == null || !StringUtils.hasText(sku) || price <= 0) {
             throw new IllegalArgumentException("Vui lòng chọn sản phẩm, nhập mã SKU biến thể và giá bán lớn hơn 0.");
         }
+        requireSanePrice(price);
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm gốc."));
         String cleanSku = ValidationUtils.requireMaxLength(sku, 64, "Mã SKU biến thể").toUpperCase(Locale.ROOT);
@@ -1626,6 +1631,9 @@ public class CommerceService {
     public Category createCategory(String name, String subtitle, String icon) {
         if (!StringUtils.hasText(name)) throw new IllegalArgumentException("Tên danh mục không được trống.");
         String cleanName = ValidationUtils.requireMaxLength(name, 120, "Tên danh mục");
+        if (categoryRepository.existsByNameIgnoreCase(cleanName)) {
+            throw new IllegalArgumentException("Danh mục " + cleanName + " đã tồn tại.");
+        }
         String cleanSubtitle = StringUtils.hasText(subtitle)
                 ? ValidationUtils.requireMaxLength(subtitle, 180, "Mô tả danh mục")
                 : "Thiết bị chính hãng";
@@ -1654,6 +1662,9 @@ public class CommerceService {
     public Brand createBrand(String name, String description) {
         if (!StringUtils.hasText(name)) throw new IllegalArgumentException("Tên thương hiệu không được trống.");
         String cleanName = ValidationUtils.requireMaxLength(name, 120, "Tên thương hiệu");
+        if (brandRepository.existsByNameIgnoreCase(cleanName)) {
+            throw new IllegalArgumentException("Thương hiệu " + cleanName + " đã tồn tại.");
+        }
         String cleanDesc = StringUtils.hasText(description)
                 ? ValidationUtils.requireMaxLength(description, 255, "Mô tả thương hiệu")
                 : "Đại lý ủy quyền chính hãng";
@@ -1691,11 +1702,14 @@ public class CommerceService {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản ghi tồn kho."));
 
         int prevAvailable = inv.getAvailable();
-        int next = exactQty != null ? exactQty : inv.getQuantity() + delta;
+        long next = exactQty != null ? exactQty : (long) inv.getQuantity() + delta;
+        if (next > MAX_STOCK) {
+            throw new IllegalArgumentException("Tồn kho mỗi sản phẩm tại một chi nhánh tối đa " + MAX_STOCK + " máy.");
+        }
         if (next < inv.getReservedQuantity()) {
             throw new IllegalArgumentException("Tồn kho không thể nhỏ hơn số lượng đang giữ đơn (" + inv.getReservedQuantity() + ").");
         }
-        inv.setQuantity(Math.max(0, next));
+        inv.setQuantity((int) Math.max(0, next));
         inv.setUpdatedAt(Instant.now());
         BranchInventory saved = inventoryRepository.save(inv);
         if (prevAvailable <= 0 && saved.getAvailable() > 0) {
@@ -1789,6 +1803,12 @@ public class CommerceService {
         v.setCategorySlugs(cleanCategories);
         v.setActive(true);
         return voucherRepository.save(v);
+    }
+
+    private static void requireSanePrice(long price) {
+        if (price > MAX_PRICE) {
+            throw new IllegalArgumentException("Giá bán không được vượt quá " + Product.formatVnd(MAX_PRICE) + ".");
+        }
     }
 
     private static String oneOf(String value, Set<String> allowed, String label) {

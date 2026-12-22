@@ -32,6 +32,13 @@ import org.springframework.web.util.ServletRequestPathUtils;
 @Configuration
 public class SecurityConfig {
 
+    private static final String[] PUBLIC_PAGES = {
+            "/api/payments/vnpay/ipn", "/api/health", "/api/products/suggest", "/api/reviews/**",
+            "/", "/health-jsp", "/stores", "/stores/select",
+            "/products", "/products/**", "/compare", "/wishlist", "/cart",
+            "/payments/vnpay/return", "/assets/**", "/favicon.ico"
+    };
+
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
@@ -78,13 +85,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/products/*/reviews/*/delete").hasRole("ADMIN")
                         .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**",
                                 "/api/notifications/**", "/api/chat/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/ipn", "/api/health", "/api/products/suggest", "/api/reviews/**").permitAll()
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/", "/health-jsp", "/stores", "/stores/select",
-                                "/products", "/products/**", "/compare", "/wishlist", "/cart",
-                                "/payments/vnpay/return", "/assets/**", "/favicon.ico"
-                        ).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_PAGES).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, PUBLIC_PAGES).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/products/*/questions", "/products/*/stock-alert", "/compare/toggle", "/wishlist/toggle",
@@ -95,7 +97,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/**").denyAll()
                         .requestMatchers(HttpMethod.DELETE, "/**").denyAll()
                         .requestMatchers(HttpMethod.PATCH, "/**").denyAll()
-                        .requestMatchers(req -> HttpMethod.GET.matches(req.getMethod()) && !hasControllerHandler(handlerMapping, req)).permitAll()
+                        .requestMatchers(req -> (HttpMethod.GET.matches(req.getMethod()) || HttpMethod.HEAD.matches(req.getMethod()))
+                                && !hasControllerHandler(handlerMapping, req)).permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
