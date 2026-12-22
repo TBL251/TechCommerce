@@ -209,8 +209,14 @@ public class ShopOrder {
 
     public boolean isReturnEligible() {
         return "COMPLETED".equalsIgnoreCase(status)
-                && createdAt != null
-                && !createdAt.isBefore(Instant.now().minus(7, ChronoUnit.DAYS));
+                && !getCompletedAt().isBefore(Instant.now().minus(7, ChronoUnit.DAYS));
+    }
+
+    /** First hand-over time. Orders completed before status history existed fall back to the order date. */
+    private Instant getCompletedAt() {
+        return getTimeline().stream()
+                .filter(m -> "COMPLETED".equalsIgnoreCase(m.status()) && m.at() != null)
+                .findFirst().map(m -> Instant.parse(m.at())).orElse(createdAt);
     }
 
     public Long getId() { return id; }

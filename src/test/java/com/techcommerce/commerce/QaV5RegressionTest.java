@@ -30,13 +30,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -133,7 +136,7 @@ class QaV5RegressionTest {
     void v5_02_quickAddAsksForVariantAndRejectsForeignVariant() throws Exception {
         MockHttpSession session = new MockHttpSession();
         mockMvc.perform(post("/cart/add").with(csrf()).session(session).param("productId", macbook.getId().toString()))
-                .andExpect(redirectedUrl("/products/macbook-pro-14-m4")).andExpect(flash().attributeExists("error"));
+                .andExpect(redirectedUrl("/products/macbook-pro-14-m4?chooseVariant=true"));
         assertThat(commerceService.addToCart(session, keyboard.getId(), silver.getId(), 1)).isFalse();
         assertThat(commerceService.getCartCount(session)).isZero();
     }
@@ -288,5 +291,107 @@ class QaV5RegressionTest {
         assertThat(passwordResetService.resetPassword(link, blank)).isFalse();
         assertThatThrownBy(() -> userService.changePassword(customer.id(), "OldPass#123", blank)).hasMessageContaining("dấu cách");
         assertThatThrownBy(() -> userService.changePassword(customer.id(), "OldPass#123", "OldPass#123")).hasMessageContaining("phải khác");
+    }
+
+    @Test
+    void v5_10_searchIgnoresAccentsAndWordOrder() {
+        assertThat(search("tai nghe")).isNotEmpty().isEqualTo(search("TAI NGHE"));
+        assertThat(search("ban phim")).contains(keyboard.getId()).isEqualTo(search("bàn phím"));
+        assertThat(search("m4 macbook")).contains(macbook.getId());
+        assertThat(search("!!!")).isEmpty();
+        assertThat(search("macbook khongcotu")).isEmpty();
+    }
+
+    private List<Long> search(String keyword) {
+        return commerceService.filterProducts(keyword, null, null, null, false, null, null).stream().map(Product::getId).toList();
+    }
+
+    @Test
+    void v5_11_voucherConditionsAreEnforced() {
+        commerceService.createVoucher("QAVNPAY", "", "FIXED", 100_000, 0, 5, null, "VNPAY", null, null);
+        commerceService.createVoucher("QAPICKUP", "", "FIXED", 100_000, 0, 5, null, null, "PICKUP", null);
+        commerceService.createVoucher("QALAPTOP", "", "PERCENT", 10, 0, 5, null, null, null, List.of("laptop"));
+        MockHttpSession session = new MockHttpSession();
+        commerceService.addToCart(session, keyboard.getId(), 1);
+        assertThatThrownBy(() -> checkout(session, "PICKUP", "COD", "QAVNPAY")).hasMessageContaining("VNPay");
+        assertThatThrownBy(() -> checkout(session, "DELIVERY", "COD", "QAPICKUP")).hasMessageContaining("nhận tại quầy");
+        assertThatThrownBy(() -> checkout(session, "PICKUP", "COD", "QALAPTOP")).hasMessageContaining("không hợp lệ");
+        assertThatThrownBy(() -> commerceService.createVoucher("QABAD", "", "FIXED", 1, 0, 1, null, null, null, List.of("khong-co")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(checkout(session, "PICKUP", "VNPAY", "QAVNPAY").getDiscountAmount()).isEqualTo(100_000);
+
+        Voucher laptopOnly = voucherRepository.findByCodeIgnoreCase("QALAPTOP").orElseThrow();
+        laptopOnly.setMaxDiscount(0);
+        voucherRepository.saveAndFlush(laptopOnly);
+        commerceService.addToCart(session, keyboard.getId(), 1);
+        commerceService.addToCart(session, macbook.getId(), silver.getId(), 1);
+        assertThat(checkout(session, "PICKUP", "COD", "QALAPTOP").getDiscountAmount()).isEqualTo(4_299_000);
+    }
+
+    @Test
+    void v5_17_and_25_ratingsAndLikesComeFromRealData() throws Exception {
+        Product created = commerceService.createProduct("QA-RATE-1", "Sản phẩm chưa đánh giá", macbook.getCategory().getId(),
+                macbook.getBrand().getId(), 1_000_000L, null, null);
+        assertThat(created.getRating()).isEqualTo("0.0");
+        long before = commerceService.countWishlisted(new MockHttpSession(), null, created.getId());
+        commerceService.toggleWishlist(new MockHttpSession(), customer, created.getId());
+        mockMvc.perform(get("/products/" + created.getSlug()))
+                .andExpect(model().attribute("wishlistCount", before + 1)).andExpect(model().attribute("wishlisted", false));
+    }
+
+    @Test
+    void v5_19_soldOutProductsCannotBeAddedAtTheSelectedStore() throws Exception {
+        BranchInventory stock = inventoryRepository.findByStoreIdAndProductId(hn.getId(), keyboard.getId()).orElseThrow();
+        stock.setQuantity(0);
+        inventoryRepository.saveAndFlush(stock);
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/cart/add").with(csrf()).session(session).param("productId", keyboard.getId().toString())
+                .cookie(new Cookie("SELECTED_STORE_ID", hn.getId().toString()))).andExpect(flash().attributeExists("error"));
+        assertThat(commerceService.getCartCount(session)).isZero();
+    }
+
+    @Test
+    void v5_20_closedOrUnknownStoreIsRejectedInsteadOfSwitchingBranch() {
+        MockHttpSession session = new MockHttpSession();
+        commerceService.addToCart(session, keyboard.getId(), 1);
+        assertThatThrownBy(() -> commerceService.placeOrder(session, customer, 999_999L, "Khách QA", "0903444555",
+                customer.email(), "", "PICKUP", "COD", null)).hasMessageContaining("Chi nhánh không tồn tại");
+        assertThat(commerceService.getCartCount(session)).isOne();
+    }
+
+    @Test
+    void v5_22_and_23_togglesReportWhatReallyHappened() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        List<Product> products = commerceService.listActiveProducts();
+        for (Product p : products.subList(0, 4)) {
+            assertThat(commerceService.toggleCompare(session, p.getId())).isEqualTo(CommerceService.ToggleResult.ADDED);
+        }
+        assertThat(commerceService.toggleCompare(session, products.get(4).getId())).isEqualTo(CommerceService.ToggleResult.FULL);
+        assertThat(commerceService.toggleCompare(session, products.get(0).getId())).isEqualTo(CommerceService.ToggleResult.REMOVED);
+        for (String path : List.of("/compare/toggle", "/wishlist/toggle")) {
+            mockMvc.perform(post(path).with(csrf()).session(session).param("productId", "999999"))
+                    .andExpect(flash().attributeExists("error"));
+        }
+    }
+
+    @Test
+    void v5_34_returnWindowStartsWhenTheOrderIsCompleted() {
+        ShopOrder late = order(keyboard, "PICKUP", "COD");
+        late.setCreatedAt(Instant.now().minus(9, ChronoUnit.DAYS));
+        assertThat(commerceService.updateOrderStatus(admin, late.getId(), "COMPLETED", null, true).isReturnEligible()).isTrue();
+        assertThat(commerceService.createReturnRequest(late.getId(), customer, "Lỗi phím").getStatus()).isEqualTo("PENDING");
+
+        ShopOrder legacy = new ShopOrder();
+        legacy.setStatus("COMPLETED");
+        legacy.setCreatedAt(Instant.now().minus(9, ChronoUnit.DAYS));
+        assertThat(legacy.isReturnEligible()).isFalse();
+    }
+
+    @Test
+    void v5_35_reorderWithoutASelectedStoreUsesAllBranches() {
+        ShopOrder placed = order(keyboard, "PICKUP", "COD");
+        MockHttpSession session = new MockHttpSession();
+        commerceService.reorder(placed.getId(), customer, null, session);
+        assertThat(commerceService.getCartCount(session)).isOne();
     }
 }

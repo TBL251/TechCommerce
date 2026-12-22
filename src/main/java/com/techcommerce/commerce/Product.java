@@ -74,7 +74,7 @@ public class Product {
     private String description = "";
 
     @Column(nullable = false, length = 10)
-    private String rating = "4.9";
+    private String rating = "0.0";
 
     @Column(name = "review_count", nullable = false)
     private int reviewCount;

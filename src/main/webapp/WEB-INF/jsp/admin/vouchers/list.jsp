@@ -35,6 +35,32 @@
                     <div><label for="vch-limit" class="block font-semibold mb-1">Giới hạn lượt</label><input id="vch-limit" name="usageLimit" type="number" min="1" value="200" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 </div>
                 <div><label for="vch-valid-until" class="block font-semibold mb-1">Hạn sử dụng</label><input id="vch-valid-until" name="validUntil" type="text" value="31/12/2027" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="vch-payment" class="block font-semibold mb-1">Cách thanh toán</label>
+                        <select id="vch-payment" name="paymentMethod" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                            <option value="">Tất cả</option>
+                            <option value="VNPAY">Chỉ VNPay</option>
+                            <option value="COD">Chỉ tiền mặt (COD)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="vch-fulfillment" class="block font-semibold mb-1">Hình thức nhận</label>
+                        <select id="vch-fulfillment" name="fulfillmentType" class="w-full h-9 px-2.5 rounded-xl border border-outline-variant bg-surface text-on-surface">
+                            <option value="">Tất cả</option>
+                            <option value="PICKUP">Chỉ nhận tại quầy</option>
+                            <option value="DELIVERY">Chỉ giao tận nơi</option>
+                        </select>
+                    </div>
+                </div>
+                <fieldset class="border-0 p-0 m-0">
+                    <legend class="block text-xs font-semibold mb-1">Danh mục áp dụng (bỏ trống là tất cả)</legend>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                        <c:forEach var="cat" items="${categories}">
+                            <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="categorySlugs" value="<c:out value='${cat.slug}'/>"> <c:out value="${cat.name}"/></label>
+                        </c:forEach>
+                    </div>
+                </fieldset>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Phát hành voucher</button>
             </form>
         </aside>
@@ -70,6 +96,7 @@
                             <td class="py-3.5 px-4">
                                 <div class="font-semibold text-on-surface"><c:out value="${v.discountLabel}"/> · Từ <c:out value="${v.minOrderFormatted}"/></div>
                                 <div class="text-[11px] text-on-surface-variant mt-0.5"><c:out value="${v.description}"/></div>
+                                <c:if test="${not empty v.conditionLabel}"><div class="text-[11px] text-on-surface-variant mt-0.5"><c:out value="${v.conditionLabel}"/><c:if test="${not empty v.categorySlugs}"> (<c:out value="${v.categorySlugs}"/>)</c:if></div></c:if>
                             </td>
                             <td class="py-3.5 px-4 font-mono text-on-surface">${v.usedCount} / ${v.usageLimit}</td>
                             <td class="py-3.5 px-4 font-mono text-on-surface-variant"><c:out value="${v.validUntil}"/></td>

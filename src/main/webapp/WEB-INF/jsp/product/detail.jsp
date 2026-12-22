@@ -73,8 +73,8 @@
                             </span>
                             <span class="inline-flex items-center gap-1 text-xs font-mono text-on-surface">
                                 <span class="material-symbols-outlined text-[16px] text-amber-500">star</span>
-                                <strong><c:out value="${product.rating}"/></strong>
-                                <span class="text-on-surface-variant">(<c:out value="${product.reviewCount}"/> đánh giá)</span>
+                                <c:if test="${product.reviewCount > 0}"><strong><c:out value="${product.rating}"/></strong></c:if>
+                                <span class="text-on-surface-variant"><c:out value="${product.reviewCount > 0 ? '('.concat(product.reviewCount).concat(' đánh giá)') : 'Chưa có đánh giá'}"/></span>
                             </span>
                         </div>
                         <h1 class="text-2xl font-headline font-bold text-on-surface leading-tight mb-0"><c:out value="${product.name}"/></h1>
@@ -193,8 +193,8 @@
                             </button>
                         </form>
                         <!-- Lucian UX/UI Prompt #022 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#022 -->
-                        <div class="ux u022" data-count="${product.reviewCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
-                            <button class="u022-btn" type="button" aria-pressed="false" aria-label="Lưu vào danh sách yêu thích">
+                        <div class="ux u022 ${wishlisted ? 'is-on' : ''}" data-count="${wishlistCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
+                            <button class="u022-btn" type="button" aria-pressed="${wishlisted}" aria-label="Lưu vào danh sách yêu thích">
                                 <span class="u022-ring" aria-hidden="true"></span>
                                 <span class="u022-dot" style="--a:0deg;--c:#FF4D6D;--c2:#FFB26B" aria-hidden="true"><i></i><i></i></span>
                                 <span class="u022-dot" style="--a:51deg;--c:#3B82F6;--c2:#FF7A93" aria-hidden="true"><i></i><i></i></span>
@@ -211,7 +211,7 @@
                                     </svg>
                                 </span>
                             </button>
-                            <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${product.reviewCount}"/></span><span></span></span> yêu thích</p>
+                            <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${wishlistCount}"/></span><span></span></span> yêu thích</p>
                         </div>
                     </div>
                 </div>

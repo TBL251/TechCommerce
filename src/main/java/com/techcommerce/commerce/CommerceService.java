@@ -327,7 +327,8 @@ public class CommerceService {
             String q, String categorySlug, String brandSlug, String priceRange,
             boolean inStockOnly, String sort, Map<Long, Integer> stockMap
     ) {
-        String kw = StringUtils.hasText(q) ? q.trim().toLowerCase(Locale.ROOT) : "";
+        // Accent-insensitive: every word must appear somewhere. A keyword without letters or digits matches nothing.
+        List<String> words = StringUtils.hasText(q) ? List.of(ValidationUtils.slugify(q).split("-")) : List.of();
         Map<Long, Integer> resolvedStock = stockMap != null ? stockMap : Map.of();
 
         List<Product> result = new ArrayList<>(listActiveProducts().stream()
@@ -339,11 +340,7 @@ public class CommerceService {
                         || p.getBrand().getName().equalsIgnoreCase(brandSlug))
                 .filter(p -> matchesPriceRange(p.getPrice(), priceRange))
                 .filter(p -> !inStockOnly || resolvedStock.getOrDefault(p.getId(), 0) > 0)
-                .filter(p -> kw.isEmpty()
-                        || p.getName().toLowerCase(Locale.ROOT).contains(kw)
-                        || p.getSku().toLowerCase(Locale.ROOT).contains(kw)
-                        || p.getCategory().getName().toLowerCase(Locale.ROOT).contains(kw)
-                        || p.getBrand().getName().toLowerCase(Locale.ROOT).contains(kw))
+                .filter(p -> words.isEmpty() || matchesAllWords(p, words))
                 .toList());
 
         if ("price_asc".equalsIgnoreCase(sort)) {
@@ -352,6 +349,12 @@ public class CommerceService {
             result.sort(Comparator.comparingLong(Product::getPrice).reversed());
         }
         return result;
+    }
+
+    private static boolean matchesAllWords(Product p, List<String> words) {
+        String text = ValidationUtils.slugify(String.join(" ", p.getName(), p.getSku(), p.getCategory().getName(),
+                p.getBrand().getName(), p.getDescription()));
+        return words.stream().allMatch(w -> !w.isEmpty() && text.contains(w));
     }
 
     private boolean matchesPriceRange(long price, String range) {
@@ -581,17 +584,22 @@ public class CommerceService {
         revalidateSessionVoucher(session);
     }
 
+    /** Category vouchers count only the matching lines, both for the discount and the minimum order value. */
+    public long calculateDiscount(Voucher voucher, List<CartLine> lines) {
+        return voucher.calculateDiscount(lines.stream()
+                .filter(l -> voucher.coversCategory(l.product().getCategory().getSlug()))
+                .mapToLong(CartLine::lineTotal).sum());
+    }
+
     private void revalidateSessionVoucher(HttpSession session) {
         String code = getAppliedVoucherCode(session);
         if (!StringUtils.hasText(code)) {
             return;
         }
-        long subtotal = getCartLines(session, null).stream().mapToLong(CartLine::lineTotal).sum();
-        long finalSubtotal = subtotal;
-        boolean stillValid = finalSubtotal > 0
-                && voucherRepository.findByCodeIgnoreCase(code.trim())
-                        .filter(v -> v.calculateDiscount(finalSubtotal) > 0)
-                        .isPresent();
+        List<CartLine> lines = getCartLines(session, null);
+        boolean stillValid = voucherRepository.findByCodeIgnoreCase(code.trim())
+                .filter(v -> calculateDiscount(v, lines) > 0)
+                .isPresent();
         if (!stillValid) {
             session.removeAttribute(SESSION_VOUCHER);
         }
@@ -602,26 +610,26 @@ public class CommerceService {
         return code instanceof String s ? s : "";
     }
 
-    public Optional<Voucher> previewAppliedVoucher(HttpSession session, long subtotal) {
+    public Optional<Voucher> previewAppliedVoucher(HttpSession session, List<CartLine> lines) {
         String code = getAppliedVoucherCode(session);
         if (!StringUtils.hasText(code)) {
             return Optional.empty();
         }
         Optional<Voucher> valid = voucherRepository.findByCodeIgnoreCase(code.trim())
-                .filter(v -> v.calculateDiscount(subtotal) > 0);
+                .filter(v -> calculateDiscount(v, lines) > 0);
         if (valid.isEmpty()) {
             session.removeAttribute(SESSION_VOUCHER);
         }
         return valid;
     }
 
-    public Optional<Voucher> applyVoucherToSession(HttpSession session, String code, long subtotal) {
+    public Optional<Voucher> applyVoucherToSession(HttpSession session, String code, List<CartLine> lines) {
         if (!StringUtils.hasText(code)) {
             session.removeAttribute(SESSION_VOUCHER);
             return Optional.empty();
         }
         Optional<Voucher> opt = voucherRepository.findByCodeIgnoreCase(code.trim());
-        if (opt.isPresent() && opt.get().calculateDiscount(subtotal) > 0) {
+        if (opt.isPresent() && calculateDiscount(opt.get(), lines) > 0) {
             session.setAttribute(SESSION_VOUCHER, opt.get().getCode());
             return opt;
         }
@@ -636,14 +644,29 @@ public class CommerceService {
         return list;
     }
 
-    public void toggleCompare(HttpSession session, Long productId) {
-        if (productId == null) return;
+    public enum ToggleResult { ADDED, REMOVED, FULL, NOT_FOUND }
+
+    public ToggleResult toggleCompare(HttpSession session, Long productId) {
         Set<Long> set = getOrInitSet(session, SESSION_COMPARE);
-        if (set.contains(productId)) {
-            set.remove(productId);
-        } else if (set.size() < 4 && productRepository.findById(productId).filter(Product::isActive).isPresent()) {
-            set.add(productId);
-        }
+        if (set.remove(productId)) return ToggleResult.REMOVED;
+        if (findActiveProduct(productId).isEmpty()) return ToggleResult.NOT_FOUND;
+        // Products no longer sold are hidden from the page, so they must not use up a slot.
+        set.removeIf(id -> findActiveProduct(id).isEmpty());
+        if (set.size() >= 4) return ToggleResult.FULL;
+        set.add(productId);
+        return ToggleResult.ADDED;
+    }
+
+    public boolean isWishlisted(HttpSession session, UserPrincipal user, Long productId) {
+        return user != null && user.id() != null
+                ? wishlistItemRepository.findByUserIdAndProductId(user.id(), productId).isPresent()
+                : getOrInitSet(session, SESSION_GUEST_WISHLIST).contains(productId);
+    }
+
+    /** Saved likes of all accounts, plus the current guest's own, which lives only in the session. */
+    public long countWishlisted(HttpSession session, UserPrincipal user, Long productId) {
+        boolean guestLike = (user == null || user.id() == null) && isWishlisted(session, user, productId);
+        return wishlistItemRepository.countByProductId(productId) + (guestLike ? 1 : 0);
     }
 
     @Transactional(readOnly = true)
@@ -659,29 +682,28 @@ public class CommerceService {
     }
 
     @Transactional
-    public boolean toggleWishlist(HttpSession session, UserPrincipal user, Long productId) {
-        if (productId == null) return false;
+    public ToggleResult toggleWishlist(HttpSession session, UserPrincipal user, Long productId) {
         Optional<Product> pOpt = productRepository.findById(productId).filter(Product::isActive);
-        if (pOpt.isEmpty()) return false;
+        if (pOpt.isEmpty()) return ToggleResult.NOT_FOUND;
         if (user != null && user.id() != null) {
             Optional<WishlistItem> existing = wishlistItemRepository.findByUserIdAndProductId(user.id(), productId);
             if (existing.isPresent()) {
                 wishlistItemRepository.delete(existing.get());
-                return false;
+                return ToggleResult.REMOVED;
             }
             WishlistItem w = new WishlistItem();
             w.setUserId(user.id());
             w.setProduct(pOpt.get());
             wishlistItemRepository.save(w);
-            return true;
+            return ToggleResult.ADDED;
         }
         Set<Long> guest = getOrInitSet(session, SESSION_GUEST_WISHLIST);
         if (guest.contains(productId)) {
             guest.remove(productId);
-            return false;
+            return ToggleResult.REMOVED;
         }
         guest.add(productId);
-        return true;
+        return ToggleResult.ADDED;
     }
 
     // --- Real Checkout, Stock Locking, Atomic Voucher & VNPay Verification ---
@@ -767,6 +789,7 @@ public class CommerceService {
                 throw new IllegalArgumentException("Địa chỉ email nhận thông báo đơn hàng không hợp lệ.");
             }
 
+            String normPayment = "COD".equalsIgnoreCase(paymentMethod) ? "COD" : "VNPAY";
             String normFulfillment = "DELIVERY".equalsIgnoreCase(fulfillmentType) ? "DELIVERY" : "PICKUP";
             if ("DELIVERY".equals(normFulfillment) && !StringUtils.hasText(shippingAddress)) {
                 throw new IllegalArgumentException("Vui lòng nhập địa chỉ giao hàng tận nơi.");
@@ -775,9 +798,11 @@ public class CommerceService {
                     ? ValidationUtils.requireMaxLength(shippingAddress, 255, "Địa chỉ giao hàng")
                     : "";
 
-            Store store = (storeId != null ? storeRepository.findById(storeId).filter(Store::isActive) : Optional.<Store>empty())
-                    .or(() -> storeRepository.findByActiveTrueOrderByIdAsc().stream().findFirst())
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chi nhánh phục vụ đang hoạt động."));
+            Store store = (storeId != null
+                    ? storeRepository.findById(storeId).filter(Store::isActive)
+                    : storeRepository.findByActiveTrueOrderByIdAsc().stream().findFirst())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Chi nhánh không tồn tại hoặc đã đóng cửa. Vui lòng chọn chi nhánh khác."));
 
             // Sort lines by product ID to prevent deadlocks when updating multiple BranchInventory rows
             List<CartLine> lines = new ArrayList<>(rawLines);
@@ -818,10 +843,14 @@ public class CommerceService {
                     session.removeAttribute(SESSION_VOUCHER);
                 } else {
                     Voucher v = vOpt.get();
-                    long calc = v.calculateDiscount(subtotal);
+                    String conditionError = v.conditionError(normPayment, normFulfillment);
+                    if (conditionError != null) {
+                        throw new IllegalArgumentException(conditionError + " Hãy đổi lựa chọn hoặc gỡ mã ở giỏ hàng.");
+                    }
+                    long calc = calculateDiscount(v, lines);
                     if (calc <= 0) {
                         if (explicitVoucherSubmitted) {
-                            throw new IllegalArgumentException("Mã giảm giá không hợp lệ, đã hết hạn hoặc chưa đủ giá trị đơn tối thiểu.");
+                            throw new IllegalArgumentException("Mã giảm giá không hợp lệ, đã hết hạn hoặc chưa đủ giá trị sản phẩm tối thiểu.");
                         }
                         session.removeAttribute(SESSION_VOUCHER);
                     } else {
@@ -855,7 +884,6 @@ public class CommerceService {
             order.setShippingAddress("PICKUP".equals(normFulfillment)
                     ? (pickupAddr.length() > 255 ? pickupAddr.substring(0, 255) : pickupAddr)
                     : cleanShippingAddr);
-            String normPayment = "COD".equalsIgnoreCase(paymentMethod) ? "COD" : "VNPAY";
             order.setPaymentMethod(normPayment);
             order.setPaymentStatus("UNPAID");
             order.setStatus("PICKUP".equals(normFulfillment) ? "READY_PICKUP" : "PENDING");
@@ -924,9 +952,10 @@ public class CommerceService {
     @Transactional(readOnly = true)
     public String reorder(Long id, UserPrincipal user, Long storeId, HttpSession session) {
         ShopOrder order = requireOwner(orderRepository.findById(id), user);
-        if (storeId == null || storeRepository.findById(storeId).filter(Store::isActive).isEmpty()) {
-            throw new IllegalArgumentException("Hãy chọn chi nhánh trước khi mua lại.");
+        if (storeId != null && storeRepository.findById(storeId).filter(Store::isActive).isEmpty()) {
+            throw new IllegalArgumentException("Chi nhánh đã chọn không còn hoạt động. Hãy chọn chi nhánh khác.");
         }
+        Map<Long, Integer> stockByProduct = getStockByProduct(storeId); // null means every branch
         Map<CartKey, Integer> cart = getOrInitCart(session);
         List<String> limited = new ArrayList<>();
         int added = 0;
@@ -937,9 +966,7 @@ public class CommerceService {
                 limited.add(item.getProductName() + " (hãy chọn lại phiên bản)");
                 continue;
             }
-            int available = productId == null ? 0 : inventoryRepository
-                    .findByStoreIdAndProductId(storeId, productId)
-                    .map(BranchInventory::getAvailable).orElse(0);
+            int available = stockByProduct.getOrDefault(productId, 0);
             // Variants share the product's stock, so every line of this product counts.
             int inCart = cart.entrySet().stream().filter(e -> e.getKey().productId().equals(productId))
                     .mapToInt(Map.Entry::getValue).sum();
@@ -1213,7 +1240,7 @@ public class CommerceService {
         if (!"COMPLETED".equalsIgnoreCase(order.getStatus())) {
             throw new IllegalArgumentException("Chỉ đơn hàng đã hoàn tất bàn giao mới đủ điều kiện đổi trả.");
         }
-        if (order.getCreatedAt() == null || order.getCreatedAt().isBefore(Instant.now().minus(7, ChronoUnit.DAYS))) {
+        if (!order.isReturnEligible()) {
             throw new IllegalArgumentException("Đơn hàng đã vượt quá thời hạn đổi trả 7 ngày.");
         }
 
@@ -1695,6 +1722,25 @@ public class CommerceService {
             String code, String description, String discountType,
             long discountValue, long minOrder, int usageLimit, String validUntil
     ) {
+        return createVoucher(code, description, discountType, discountValue, minOrder, usageLimit, validUntil, null, null, null);
+    }
+
+
+    @Transactional
+    public Voucher createVoucher(
+            String code, String description, String discountType,
+            long discountValue, long minOrder, int usageLimit, String validUntil,
+            String paymentMethod, String fulfillmentType, List<String> categorySlugs
+    ) {
+        String cleanPayment = oneOf(paymentMethod, Set.of("VNPAY", "COD"), "Cách thanh toán");
+        String cleanFulfillment = oneOf(fulfillmentType, Set.of("PICKUP", "DELIVERY"), "Hình thức nhận hàng");
+        for (String slug : categorySlugs == null ? List.<String>of() : categorySlugs) {
+            if (categoryRepository.findBySlug(slug).isEmpty()) {
+                throw new IllegalArgumentException("Danh mục áp dụng không hợp lệ.");
+            }
+        }
+        String cleanCategories = categorySlugs == null || categorySlugs.isEmpty() ? null
+                : ValidationUtils.requireMaxLength(String.join(",", categorySlugs), 500, "Danh sách danh mục");
         if (!StringUtils.hasText(code)) {
             throw new IllegalArgumentException("Vui lòng nhập mã giảm giá.");
         }
@@ -1738,8 +1784,17 @@ public class CommerceService {
         v.setMinOrderAmount(minOrder);
         v.setUsageLimit(usageLimit);
         v.setValidUntil(Voucher.formatExpiryDate(expiryDate));
+        v.setPaymentMethod(cleanPayment);
+        v.setFulfillmentType(cleanFulfillment);
+        v.setCategorySlugs(cleanCategories);
         v.setActive(true);
         return voucherRepository.save(v);
+    }
+
+    private static String oneOf(String value, Set<String> allowed, String label) {
+        if (!StringUtils.hasText(value)) return null;
+        if (!allowed.contains(value)) throw new IllegalArgumentException(label + " không hợp lệ.");
+        return value;
     }
 
     @Transactional
