@@ -86,11 +86,11 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label for="store-hours" class="block font-semibold text-on-surface mb-1">Giờ mở cửa</label>
-                        <input id="store-hours" name="openingHours" type="text" value="08:30 - 21:30" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
+                        <input id="store-hours" name="openingHours" type="text" placeholder="08:30 - 21:30" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                     </div>
                     <div>
                         <label for="store-phone" class="block font-semibold text-on-surface mb-1">Hotline</label>
-                        <input id="store-phone" name="phone" type="text" value="02923888999" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
+                        <input id="store-phone" name="phone" type="text" placeholder="02923888999" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
                     </div>
                 </div>
                 <div>

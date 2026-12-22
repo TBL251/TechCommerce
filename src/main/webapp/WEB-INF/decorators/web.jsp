@@ -336,7 +336,7 @@
 
 <!-- Unified 1-Line Stitch Storefront Footer -->
 <footer class="w-full tc-shell-bar border-t py-5 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pr-20 sm:pr-24 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
         <div class="flex items-center gap-2">
             <span class="font-headline font-bold text-on-surface" translate="no">TechCommerce<span class="tc-brand-dot">.</span></span>
             <span>© 2026 TechCommerce</span>
@@ -345,7 +345,7 @@
             <a href="${ctx}/products" class="text-on-surface-variant hover:text-primary text-decoration-none">Sản phẩm</a>
             <a href="${ctx}/stores" class="text-on-surface-variant hover:text-primary text-decoration-none">Hệ thống chi nhánh</a>
             <a href="${ctx}/orders" class="text-on-surface-variant hover:text-primary text-decoration-none">Đổi trả 7 ngày</a>
-            <a href="${ctx}/profile" class="text-on-surface-variant hover:text-primary text-decoration-none">Hỗ trợ</a>
+            <a href="${ctx}/support" class="text-on-surface-variant hover:text-primary text-decoration-none">Hỗ trợ</a>
         </div>
     </div>
 </footer>

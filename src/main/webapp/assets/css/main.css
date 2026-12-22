@@ -272,6 +272,13 @@ textarea:focus-visible {
     outline-offset: 2px !important;
 }
 
+select {
+    line-height: normal;
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+}
+
 h1, h2, h3, h4, h5, h6 {
     color: var(--tc-ink);
     letter-spacing: -0.02em;
