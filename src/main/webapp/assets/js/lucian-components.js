@@ -127,7 +127,7 @@
             o.style.animation = 'none'; void o.offsetWidth; o.style.animation = '';
           });
         }
-        act = list.length ? 0 : -1;
+        act = -1;
         paint(true);
         if (live) live.textContent = list.length ? list.length + ' gợi ý' : 'Không có gợi ý nhanh';
       }
@@ -249,6 +249,8 @@
           }
         });
         if (countEl) countEl.textContent = String(visible);
+        var emptyEl = root.dataset.emptyTarget ? document.querySelector(root.dataset.emptyTarget) : null;
+        if (emptyEl) emptyEl.hidden = visible > 0;
       }
       function select(i, focus) {
         var dir = i >= cur ? 1 : -1;
@@ -272,6 +274,9 @@
       movePill(false);
       applyFilter(1, false);
       window.addEventListener('resize', function () { movePill(false); });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { movePill(false); });
+      }
     });
   }
 
@@ -902,6 +907,9 @@
         if (root.classList.contains('is-open')) close();
         else open();
       });
+      if (new URLSearchParams(window.location.search).get('support') === 'open') {
+        open();
+      }
       if (x) x.addEventListener('click', close);
       document.addEventListener('keydown', function (e) {
         if (!root.classList.contains('is-open')) return;

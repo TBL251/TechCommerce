@@ -13,7 +13,14 @@
 <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Filter Sidebar (Stitch 07) -->
-        <aside class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-2xl p-5 space-y-5">
+        <aside class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 sm:p-5 space-y-4">
+            <button type="button" id="mobile-filter-toggle" aria-expanded="false" aria-controls="catalog-filter-body"
+                    onclick="var b=document.getElementById('catalog-filter-body');var open=b.classList.toggle('hidden');this.setAttribute('aria-expanded',String(!open));"
+                    class="lg:hidden w-full flex items-center justify-between gap-2 text-xs font-headline font-bold text-on-surface bg-transparent border-0 p-0">
+                <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-primary">tune</span><span>Bộ lọc sản phẩm</span></span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+            </button>
+            <div id="catalog-filter-body" class="hidden lg:block">
             <form action="${ctx}/products" method="get" class="space-y-5 m-0">
                 <c:if test="${not empty query}">
                     <input type="hidden" name="q" value="<c:out value='${query}'/>"/>
@@ -91,6 +98,7 @@
 
                 <a href="${ctx}/products" class="block text-xs font-semibold text-on-surface-variant hover:text-primary text-decoration-none">Xóa bộ lọc</a>
             </form>
+            </div>
         </aside>
 
         <!-- Right Product Catalog Grid (Stitch 07) -->
@@ -113,7 +121,7 @@
                     <c:if test="${not empty selectedPriceRange}"><input type="hidden" name="priceRange" value="<c:out value='${selectedPriceRange}'/>"/></c:if>
                     <c:if test="${inStockOnly}"><input type="hidden" name="inStock" value="true"/></c:if>
                     <select name="sort" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" aria-label="Sắp xếp sản phẩm"
-                            class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
+                            class="h-9 min-w-[190px] px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
                         <option value="" ${empty selectedSort ? 'selected' : ''}>Sắp xếp: Phổ biến nhất</option>
                         <option value="price_asc" ${selectedSort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
                         <option value="price_desc" ${selectedSort == 'price_desc' ? 'selected' : ''}>Giá giảm dần</option>

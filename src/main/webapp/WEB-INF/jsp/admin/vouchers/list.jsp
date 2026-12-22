@@ -57,7 +57,7 @@
                     <legend class="block text-xs font-semibold mb-1">Danh mục áp dụng (bỏ trống là tất cả)</legend>
                     <div class="flex flex-wrap gap-x-4 gap-y-1.5">
                         <c:forEach var="cat" items="${categories}">
-                            <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="categorySlugs" value="<c:out value='${cat.slug}'/>"> <c:out value="${cat.name}"/></label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="categorySlugs" value="<c:out value='${cat.slug}'/>" class="mr-1"><span><c:out value="${cat.name}"/></span></label>
                         </c:forEach>
                     </div>
                 </fieldset>
