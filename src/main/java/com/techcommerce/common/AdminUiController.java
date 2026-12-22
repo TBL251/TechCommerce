@@ -89,7 +89,7 @@ public class AdminUiController {
     ) {
         try {
             commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile);
-            ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + " và khởi tạo tồn kho tại các chi nhánh.");
+            ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + ". Tồn kho ban đầu bằng 0, hãy nhập số thật ở mục Tồn kho.");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }

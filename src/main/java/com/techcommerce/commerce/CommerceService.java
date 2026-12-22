@@ -28,6 +28,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.WebUtils;
 
+import java.time.DayOfWeek;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -95,9 +99,44 @@ public class CommerceService {
         public String getRevenueFormatted() { return Product.formatVnd(revenue); }
     }
 
+    /** Paid revenue per day of this week, week of this month and month of this year (Vietnam time), plus previous totals. */
+    public record RevenueSeries(
+            LocalDate today, long[] week, long[] month, long[] year, long previousWeek, long previousMonth, long previousYear
+    ) {
+        static RevenueSeries of(List<ShopOrder> orders, LocalDate today) {
+            LocalDate monday = today.with(DayOfWeek.MONDAY);
+            LocalDate firstOfMonth = today.withDayOfMonth(1);
+            long[] week = new long[7];
+            long[] month = new long[(today.lengthOfMonth() + 6) / 7];
+            long[] year = new long[12];
+            long previousWeek = 0, previousMonth = 0, previousYear = 0;
+            for (ShopOrder o : orders) {
+                LocalDate day = LocalDate.ofInstant(o.getCreatedAt(), VIETNAM);
+                long amount = o.getTotalAmount();
+                LocalDate orderMonday = day.with(DayOfWeek.MONDAY);
+                LocalDate orderMonth = day.withDayOfMonth(1);
+                if (orderMonday.equals(monday)) week[day.getDayOfWeek().getValue() - 1] += amount;
+                else if (orderMonday.equals(monday.minusWeeks(1))) previousWeek += amount;
+                if (orderMonth.equals(firstOfMonth)) month[(day.getDayOfMonth() - 1) / 7] += amount;
+                else if (orderMonth.equals(firstOfMonth.minusMonths(1))) previousMonth += amount;
+                if (day.getYear() == today.getYear()) year[day.getMonthValue() - 1] += amount;
+                else if (day.getYear() == today.getYear() - 1) previousYear += amount;
+            }
+            return new RevenueSeries(today, week, month, year, previousWeek, previousMonth, previousYear);
+        }
+        public String getWeekCsv() { return csv(week); }
+        public String getMonthCsv() { return csv(month); }
+        public String getYearCsv() { return csv(year); }
+        private static String csv(long[] values) {
+            return Arrays.stream(values).mapToObj(Long::toString).collect(Collectors.joining(","));
+        }
+    }
+
+    private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+
     public record DashboardStats(
             long netRevenue, int completedOrders, int pendingOrders, int pendingReturns,
-            int lowStockCount, List<TopProductStat> topProducts
+            int lowStockCount, List<TopProductStat> topProducts, RevenueSeries series
     ) {
         public String getNetRevenueFormatted() { return Product.formatVnd(netRevenue); }
     }
@@ -1236,11 +1275,12 @@ public class CommerceService {
                 ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
                 : inventoryRepository.findAllWithStoreAndProduct();
 
-        long revenue = allOrders.stream()
+        List<ShopOrder> revenueOrders = allOrders.stream()
                 .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus())
                         && !"RETURNED".equalsIgnoreCase(o.getStatus())
                         && "PAID".equalsIgnoreCase(o.getPaymentStatus()))
-                .mapToLong(ShopOrder::getTotalAmount).sum();
+                .toList();
+        long revenue = revenueOrders.stream().mapToLong(ShopOrder::getTotalAmount).sum();
         int completed = (int) allOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count();
         int pending = (int) allOrders.stream()
                 .filter(o -> List.of("PENDING", "PREPARING", "READY_PICKUP", "SHIPPING").contains(o.getStatus())).count();
@@ -1249,10 +1289,7 @@ public class CommerceService {
         int lowStock = (int) allInventories.stream().filter(i -> i.getAvailable() <= 5).count();
 
         Map<String, long[]> agg = new LinkedHashMap<>();
-        for (ShopOrder o : allOrders) {
-            if ("CANCELLED".equalsIgnoreCase(o.getStatus())
-                    || "RETURNED".equalsIgnoreCase(o.getStatus())
-                    || !"PAID".equalsIgnoreCase(o.getPaymentStatus())) continue;
+        for (ShopOrder o : revenueOrders) {
             for (OrderItem it : o.getItems()) {
                 agg.computeIfAbsent(it.getProductName(), k -> new long[]{0L, 0L});
                 agg.get(it.getProductName())[0] += it.getUnitPrice() * it.getQuantity();
@@ -1264,7 +1301,8 @@ public class CommerceService {
                 .sorted(Comparator.comparingLong(TopProductStat::revenue).reversed())
                 .limit(5).toList();
 
-        return new DashboardStats(revenue, completed, pending, pendingReturns, lowStock, top);
+        return new DashboardStats(revenue, completed, pending, pendingReturns, lowStock, top,
+                RevenueSeries.of(revenueOrders, LocalDate.now(VIETNAM)));
     }
 
     @Transactional(readOnly = true)
@@ -1380,7 +1418,7 @@ public class CommerceService {
                 BranchInventory inv = new BranchInventory();
                 inv.setStore(saved);
                 inv.setProduct(p);
-                inv.setQuantity(5);
+                inv.setQuantity(0);
                 inventoryRepository.save(inv);
             }
         }
@@ -1458,7 +1496,7 @@ public class CommerceService {
             BranchInventory inv = new BranchInventory();
             inv.setStore(st);
             inv.setProduct(saved);
-            inv.setQuantity(10);
+            inv.setQuantity(0);
             inventoryRepository.save(inv);
         }
         return saved;
