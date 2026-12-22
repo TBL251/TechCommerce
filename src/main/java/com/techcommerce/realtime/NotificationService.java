@@ -5,7 +5,10 @@ import com.techcommerce.auth.UserRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,7 +31,8 @@ public class NotificationService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    @Transactional
+    // Called from AFTER_COMMIT listeners, where joining the finished transaction would silently save nothing.
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public NotificationDto notifyUser(Long userId, Long storeId, String type, String title, String message, String link) {
         Notification notification = new Notification();
         notification.setRecipientUserId(userId);
@@ -39,11 +43,21 @@ public class NotificationService {
         notification.setLink(link);
         Notification saved = notificationRepository.save(notification);
         NotificationDto dto = NotificationDto.from(saved);
-        messagingTemplate.convertAndSendToUser(String.valueOf(userId), "/queue/notifications", dto);
+        pushAfterCommit(() -> messagingTemplate.convertAndSendToUser(String.valueOf(userId), "/queue/notifications", dto));
         return dto;
     }
 
-    @Transactional
+    /** Browsers refetch the list as soon as they get the push, so the rows must already be committed. */
+    private static void pushAfterCommit(Runnable push) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                push.run();
+            }
+        });
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void notifyStoreStaffAndAdmins(Long storeId, String type, String title, String message, String link) {
         Set<Long> recipientIds = new LinkedHashSet<>();
         if (storeId != null) {
@@ -61,7 +75,8 @@ public class NotificationService {
         }
 
         if (storeId != null && sampleDto != null) {
-            messagingTemplate.convertAndSend("/topic/store/" + storeId + "/orders", sampleDto);
+            Object payload = sampleDto;
+            pushAfterCommit(() -> messagingTemplate.convertAndSend("/topic/store/" + storeId + "/orders", payload));
         }
     }
 

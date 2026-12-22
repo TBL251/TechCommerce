@@ -1313,13 +1313,12 @@
       var grid = root.querySelector('.u095-grid'), bars = root.querySelector('.u095-bars'), avg = root.querySelector('.u095-avg');
       var tip = root.querySelector('.u095-tip'), ch = root.querySelector('.u095-ch');
       if (!bars || !grid || !avg || !tip || !big) return;
-      var baseVnd = parseInt(root.dataset.revenue || '284500000', 10) || 284500000;
-      var baseTr = Math.max(45, Math.round(baseVnd / 1000000));
-      var wWeights = [0.11, 0.13, 0.12, 0.15, 0.21, 0.16, 0.12];
+      function nums(s) { return (s || '').split(',').map(function (x) { return (Number(x) || 0) / 1000000; }); }
+      var prev = nums(root.dataset.prev), week = nums(root.dataset.week), month = nums(root.dataset.month), year = nums(root.dataset.year);
       var D = [
-        { t: 'Tuần này', p: 'so với tuần trước', d: 0.14, l: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], f: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6 (Cao điểm)', 'Thứ 7', 'Chủ nhật'], v: wWeights.map(function (w) { return Math.max(5, Math.round(baseTr * w)); }) },
-        { t: 'Tháng 12', p: 'so với tháng trước', d: 0.09, l: ['T1', 'T2', 'T3', 'T4'], f: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần hiện tại'], v: [Math.round(baseTr * 0.78), Math.round(baseTr * 0.92), Math.round(baseTr * 0.86), baseTr] },
-        { t: 'Năm 2026', p: 'so với năm trước', d: 0.18, l: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], f: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'], v: [0.55, 0.62, 0.58, 0.71, 0.78, 0.74, 0.84, 0.91, 0.88, 1.05, 0.96, 1.18].map(function (m) { return Math.round(baseTr * 3.1 * m); }) }
+        { t: 'Tuần này', p: 'so với cả tuần trước', b: prev[0], v: week, l: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], f: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'] },
+        { t: root.dataset.monthLabel, p: 'so với cả tháng trước', b: prev[1], v: month, l: month.map(function (_, i) { return 'T' + (i + 1); }), f: month.map(function (_, i) { return 'Tuần ' + (i + 1); }) },
+        { t: root.dataset.yearLabel, p: 'so với cả năm trước', b: prev[2], v: year, l: year.map(function (_, i) { return String(i + 1); }), f: year.map(function (_, i) { return 'Tháng ' + (i + 1); }) }
       ];
       bars.innerHTML = ''; grid.innerHTML = '';
       var B = [];
@@ -1331,8 +1330,8 @@
       }
       var G = [0, 1, 2, 3].map(function (k) { var g = document.createElement('div'); g.className = 'u095-gl'; g.style.bottom = (k / 3 * 100).toFixed(3) + '%'; g.innerHTML = '<span></span>'; grid.appendChild(g); return g; });
       var set = 0, act = -1, pin = -1, shown = 0, tw = 0;
-      function fmt(v) { return v >= 1000 ? (v / 1000).toFixed(2).replace('.', ',') + ' Tỷ' : Math.round(v) + ' Tr₫'; }
-      function axis(v) { return !v ? '0' : v >= 1000 ? (v / 1000).toFixed(1) + 'T' : Math.round(v) + 'Tr'; }
+      function fmt(v) { return v >= 1000 ? (v / 1000).toFixed(2).replace('.', ',') + ' Tỷ' : String(+v.toFixed(v < 10 ? 2 : 1)).replace('.', ',') + ' Tr₫'; }
+      function axis(v) { return !v ? '0' : v >= 1000 ? (v / 1000).toFixed(1) + 'T' : +v.toFixed(1) + 'Tr'; }
       function nice(m) { var p = Math.pow(10, Math.floor(Math.log10(Math.max(1, m / 3)))), s = [1, 2, 2.5, 5, 10].map(function (k) { return k * p; }).filter(function (k) { return k * 3 >= m; })[0] || p * 10; return s * 3; }
       function roll(to) {
         cancelAnimationFrame(tw);
@@ -1344,19 +1343,21 @@
           if (k < 1) tw = requestAnimationFrame(f);
         })(t0);
       }
-      function pct(a, b) { var r = (a - b) / Math.max(1, b); return (r >= 0 ? '+' : '−') + Math.abs(Math.round(r * 100)) + '%'; }
+      function pct(a, b) { if (!a || !b) return ''; var r = (a - b) / b; return (r >= 0 ? '+' : '−') + Math.abs(Math.round(r * 100)) + '%'; }
       function header() {
         var d = D[set], idx = act >= 0 ? act : pin;
         if (idx >= 0) {
           lab.textContent = d.f[idx];
           roll(d.v[idx]);
-          dl.textContent = idx ? pct(d.v[idx], d.v[idx - 1]) + ' so với kỳ trước' : '';
+          var step = idx ? pct(d.v[idx], d.v[idx - 1]) : '';
+          dl.textContent = step && step + ' so với kỳ trước';
           dl.classList.toggle('dn', idx > 0 && d.v[idx] < d.v[idx - 1]);
         } else {
           var sum = d.v.reduce(function (a, b) { return a + b; }, 0);
           lab.textContent = d.t; roll(sum);
-          dl.textContent = (d.d >= 0 ? '+' : '−') + Math.abs(Math.round(d.d * 100)) + '% ' + d.p;
-          dl.classList.toggle('dn', d.d < 0);
+          var change = pct(sum, d.b);
+          dl.textContent = change && change + ' ' + d.p;
+          dl.classList.toggle('dn', sum < d.b);
         }
       }
       function draw(k, first) {

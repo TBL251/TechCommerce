@@ -22,6 +22,8 @@ import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -198,5 +200,36 @@ class QaV5RegressionTest {
         cod.setStatus("COMPLETED");
         orderRepository.saveAndFlush(cod);
         assertThat(commerceService.createReturnRequest(cod.getId(), customer, "Lỗi phím").getRefundAmount()).isZero();
+    }
+
+    @Test
+    void v5_04_revenueSeriesUsesRealOrdersInVietnamTime() {
+        // Tuesday 2026-12-22; 17:30Z on the 21st is already the 22nd in Vietnam.
+        var series = CommerceService.RevenueSeries.of(List.of(
+                paidOn("2026-12-21T17:30:00Z", 100), paidOn("2026-12-20T05:00:00Z", 20),
+                paidOn("2026-11-30T05:00:00Z", 3), paidOn("2025-12-22T05:00:00Z", 7)), LocalDate.of(2026, 12, 22));
+        assertThat(series.getWeekCsv()).isEqualTo("0,100,0,0,0,0,0");
+        assertThat(series.previousWeek()).isEqualTo(20);
+        assertThat(series.getMonthCsv()).isEqualTo("0,0,20,100,0");
+        assertThat(series.previousMonth()).isEqualTo(3);
+        assertThat(series.getYearCsv()).isEqualTo("0,0,0,0,0,0,0,0,0,0,3,120");
+        assertThat(series.previousYear()).isEqualTo(7);
+    }
+
+    private static ShopOrder paidOn(String instant, long amount) {
+        ShopOrder order = new ShopOrder();
+        order.setCreatedAt(Instant.parse(instant));
+        order.setTotalAmount(amount);
+        return order;
+    }
+
+    @Test
+    void v5_08_newProductsAndStoresStartWithoutStock() {
+        Product created = commerceService.createProduct("QA-ZERO-1", "Sản phẩm QA tồn kho", macbook.getCategory().getId(),
+                macbook.getBrand().getId(), 1_000_000L, null, null);
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hn.getId(), created.getId()).orElseThrow().getQuantity()).isZero();
+        Store store = commerceService.saveStore("QA-ZERO", "Chi nhánh QA", "Hà Nội", "1 Phố QA", "0901234567", "08:00 - 21:00");
+        assertThat(inventoryRepository.findByStoreIdOrderByProductIdAsc(store.getId())).isNotEmpty()
+                .allMatch(i -> i.getQuantity() == 0);
     }
 }

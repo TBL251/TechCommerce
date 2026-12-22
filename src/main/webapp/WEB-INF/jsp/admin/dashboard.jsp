@@ -107,7 +107,9 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-6 flex flex-col justify-between shadow-sm">
             <!-- Lucian UX/UI Prompt #095 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#095 -->
-            <div class="ux u095" data-revenue="${not empty stats ? stats.netRevenue() : 284500000}">
+            <div class="ux u095" data-week="${stats.series().weekCsv}" data-month="${stats.series().monthCsv}" data-year="${stats.series().yearCsv}"
+                 data-prev="${stats.series().previousWeek()},${stats.series().previousMonth()},${stats.series().previousYear()}"
+                 data-month-label="Tháng ${stats.series().today().monthValue}" data-year-label="Năm ${stats.series().today().year}">
                 <div class="u095-h">
                     <div>
                         <div class="u095-top"><small class="u095-lab">Tuần này</small><span class="u095-dl"></span></div>
