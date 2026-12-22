@@ -13,7 +13,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +44,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void authenticateRequest(HttpServletRequest request, HttpServletResponse response) {
-        Instant now = Instant.now();
         Optional<String> tokenOpt = JwtService.readCookie(request, JwtService.ACCESS_COOKIE_NAME);
         if (tokenOpt.isEmpty()) {
             String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
@@ -61,7 +59,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Optional<User> userOpt = userRepository.findById(tokenPrincipal.id());
                 if (userOpt.isPresent()
                         && userOpt.get().isEnabled()
-                        && !userOpt.get().isCurrentlyLocked(now)
                         && userOpt.get().getTokenVersion() == tokenPrincipal.tokenVersion()) {
                     setSecurityContext(userOpt.get(), request);
                     return;

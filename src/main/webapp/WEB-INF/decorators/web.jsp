@@ -111,7 +111,7 @@
                             <c:when test="${not empty currentStore}">
                                 <c:out value="${currentStore.city}"/>
                             </c:when>
-                            <c:otherwise>Hà Nội</c:otherwise>
+                            <c:otherwise>Toàn hệ thống</c:otherwise>
                         </c:choose>
                     </span>
                     <span class="hidden sm:inline material-symbols-outlined text-[15px] text-on-surface-variant">expand_more</span>

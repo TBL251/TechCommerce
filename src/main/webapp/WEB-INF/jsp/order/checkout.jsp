@@ -118,7 +118,8 @@
                     <div class="py-2.5 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="font-semibold text-on-surface truncate"><c:out value="${line.product().name}"/></div>
-                            <div class="font-mono text-[11px] text-on-surface-variant"><c:out value="${line.product().sku}"/> × ${line.quantity()}</div>
+                            <div class="font-mono text-[11px] text-on-surface-variant"><c:out value="${line.sku}"/> × ${line.quantity()}</div>
+                            <c:if test="${not empty line.variantLabel}"><div class="text-[11px] text-on-surface-variant"><c:out value="${line.variantLabel}"/></div></c:if>
                         </div>
                         <span class="font-mono font-semibold text-on-surface shrink-0"><c:out value="${line.lineTotalFormatted}"/></span>
                     </div>
@@ -132,6 +133,7 @@
                     <dd class="font-mono font-bold text-primary mb-0"><c:out value="${totalFormatted}"/></dd>
                 </div>
             </dl>
+            <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
             <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
             <div class="ux u438" data-busy-text="Đang tạo đơn hàng…">
                 <button type="submit" ${empty cartLines ? 'disabled' : ''} class="u438-b" data-s="idle">

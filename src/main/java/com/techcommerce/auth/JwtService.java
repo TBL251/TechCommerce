@@ -128,7 +128,7 @@ public class JwtService {
             return Optional.empty();
         }
         User user = userOpt.get();
-        if (!user.isEnabled() || user.isCurrentlyLocked(now)) {
+        if (!user.isEnabled()) {
             return Optional.empty();
         }
 

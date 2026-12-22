@@ -62,15 +62,25 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void authenticatesViaAuthorizationBearerHeaderAndRejectsLockedUser() throws Exception {
+    void loginLockKeepsOpenSessionsButDisabledAccountsAreRejected() throws Exception {
         String accessToken = jwtService.generateAccessToken(customer);
 
         mockMvc.perform(get("/profile")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
                 .andExpect(status().isOk());
 
-        // Lock the user and verify existing access token is rejected at the filter
+        // Failed logins by a stranger lock new logins only, not the owner's open session (V5-14)
         customer.setLockedUntil(Instant.now().plusSeconds(600));
+        userRepository.saveAndFlush(customer);
+        mockMvc.perform(get("/profile")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/profile")
+                        .cookie(new Cookie(JwtService.REFRESH_COOKIE_NAME, jwtService.issueRefreshToken(customer.getId()))))
+                .andExpect(status().isOk());
+
+        // An admin disabling the account still takes effect immediately
+        customer.setEnabled(false);
         userRepository.saveAndFlush(customer);
 
         mockMvc.perform(get("/profile")
