@@ -81,7 +81,7 @@ public class EmailService {
     // ── 3. Xác nhận đơn hàng ──────────────────────────────────────────────────
 
     public void sendOrderConfirmationEmail(String toEmail, String orderCode,
-                                           String storeName, String totalFormatted) {
+                                           String storeName, String totalFormatted, boolean delivery) {
         String subject = "Đơn hàng #" + orderCode + " đã được xác nhận – TechCommerce";
         String html = wrap(
             heading("Đặt hàng thành công!")
@@ -90,7 +90,7 @@ public class EmailService {
                 infoRow("Mã đơn hàng", "#" + orderCode),
                 infoRow("Chi nhánh xử lý", storeName),
                 infoRow("Tổng thanh toán", totalFormatted),
-                infoRow("Nhận tại quầy", "Sau 15 phút")
+                delivery ? infoRow("Hình thức nhận", "Giao tận nơi") : infoRow("Nhận tại quầy", "Sau 15 phút")
               )
             + paragraph("Bạn có thể theo dõi trạng thái đơn hàng trong mục <strong>Đơn hàng & Đổi trả</strong> trên tài khoản."),
             "Đơn hàng #" + orderCode + " đã được xác nhận"
