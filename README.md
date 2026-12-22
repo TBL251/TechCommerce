@@ -67,7 +67,7 @@
 
 > [!IMPORTANT]
 >
-> **Kiểm thử nhanh trên trang đăng nhập**: Truy cập [`/auth/login`](https://techcommerce.store/auth/login) và nhấn các nút **Điền nhanh tài khoản mẫu (Demo)** (`Admin chuỗi`, `Staff Hà Nội`, `Staff TP.HCM`, `Khách hàng`) với mật khẩu chung `Password123!`.
+> **Tài khoản mẫu**: danh sách email và vai trò nằm ở [mục Tài khoản mẫu](#3-tài-khoản-mẫu-phục-vụ-chấm-điểm--kiểm-thử). Đăng nhập tại [`/auth/login`](https://techcommerce.store/auth/login). Mật khẩu không ghi trong tài liệu; liên hệ trưởng nhóm để nhận.
 
 <div align="right">
 
@@ -225,7 +225,7 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 | `/products`, `/products/{slug}` | Công khai | Danh sách sản phẩm, tìm kiếm, lọc theo danh mục/thương hiệu/giá, gợi ý nhanh `/api/products/suggest`, chi tiết sản phẩm và hỏi đáp Q&A |
 | `/compare`, `/wishlist` | Công khai / Đăng nhập | So sánh tối đa 4 sản phẩm cạnh nhau và danh sách yêu thích (đồng bộ session/DB) |
 | `/cart`, `/checkout`, `/orders` | Công khai / Đăng nhập | Giỏ hàng vãng lai (tự gộp khi đăng nhập), Lưu mua sau, Mua ngay, đặt hàng COD/VNPay Sandbox, tự hủy đơn quá hạn và đổi trả 7 ngày |
-| `/auth/login` | Công khai | Đăng nhập Email/Mật khẩu, Google OAuth2 (`prompt=select_account consent`) và hộp **Điền nhanh tài khoản mẫu** |
+| `/auth/login` | Công khai | Đăng nhập Email/Mật khẩu, Google OAuth2 (`prompt=select_account consent`) |
 | `/auth/register` | Công khai | Bước 1 đăng ký tài khoản khách hàng (`CUSTOMER`) và gửi mã OTP 6 số qua email |
 | `/auth/register/verify-otp` | Công khai | Bước 2 xác thực mã OTP 6 chữ số để kích hoạt tài khoản `CUSTOMER` |
 | `/auth/forgot-password` | Công khai | Yêu cầu gửi liên kết đặt lại mật khẩu dùng 1 lần (hiệu lực 15 phút) |
@@ -242,7 +242,7 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 
 ### 3. Tài khoản mẫu phục vụ chấm điểm & kiểm thử
 
-Mật khẩu dùng chung cho cả 5 tài khoản mẫu: **`Password123!`**
+Mật khẩu không ghi trong tài liệu công khai. Liên hệ trưởng nhóm để nhận.
 
 | Email đăng nhập | Vai trò | Chi nhánh gắn kèm | Quyền hạn chính |
 | :--- | :--- | :--- | :--- |
@@ -301,7 +301,7 @@ cp .env.example .env
 # 3. Khởi động PostgreSQL 16 local (cổng 5432) và Mailpit SMTP test (cổng 1025 / giao diện web 8025)
 docker compose up -d
 
-# 4. Chạy bộ kiểm thử tự động (78 tests trên H2 in-memory, bao gồm kiểm tra đồng bộ .env.example)
+# 4. Chạy bộ kiểm thử tự động (125 tests trên H2 in-memory, bao gồm kiểm tra đồng bộ .env.example)
 ./mvnw test
 
 # 5. Khởi động ứng dụng ở cổng 8080 (tự động cảnh báo nếu .env thiếu biến mới và hỗ trợ hot-reload JSP)
@@ -322,7 +322,7 @@ docker compose up -d
 > [!TIP]
 >
 > Trước khi dùng công cụ AI để sinh mã hoặc mở Pull Request mới, hãy đọc kỹ **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
-> Mọi thay đổi bắt buộc vượt qua `./mvnw test` (**78/78 xanh**), dùng gói `jakarta.*` (không dùng `javax.*`), đính kèm CSRF token trong mọi biểu mẫu `POST` và tuyệt đối không sửa nội dung các tệp Flyway migration cũ (`V1`..`V5`).
+> Mọi thay đổi bắt buộc vượt qua `./mvnw test` (**125/125 xanh**), dùng gói `jakarta.*` (không dùng `javax.*`), đính kèm CSRF token trong mọi biểu mẫu `POST` và tuyệt đối không sửa nội dung các tệp Flyway migration cũ (`V1`..`V9`).
 
 ### 1. Bảng phân công và tiến độ 4 thành viên (cập nhật 07/12/2026)
 
