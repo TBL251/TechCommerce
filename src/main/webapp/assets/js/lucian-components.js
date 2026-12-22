@@ -1525,6 +1525,15 @@
       }
     }
 
+    // Block oversized photos before upload, so the rest of the form is not lost
+    document.addEventListener('change', function (e) {
+      var input = e.target;
+      if (!input || input.type !== 'file') return;
+      var tooBig = Array.prototype.some.call(input.files, function (f) { return f.size > 5 * 1024 * 1024; });
+      input.setCustomValidity(tooBig ? 'Ảnh vượt quá 5MB. Vui lòng chọn ảnh nhỏ hơn.' : '');
+      if (tooBig) input.reportValidity();
+    });
+
     document.addEventListener('submit', async function (e) {
       var form = e.target;
       if (e.defaultPrevented || !form || form.hasAttribute('data-no-ajax') || form.target === '_blank') return;

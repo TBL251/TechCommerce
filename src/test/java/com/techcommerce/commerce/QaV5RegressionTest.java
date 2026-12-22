@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -393,5 +394,46 @@ class QaV5RegressionTest {
         MockHttpSession session = new MockHttpSession();
         commerceService.reorder(placed.getId(), customer, null, session);
         assertThat(commerceService.getCartCount(session)).isOne();
+    }
+
+    @Test
+    void v5_26_and_30_absurdPricesAndStockAreRejected() {
+        Long cat = macbook.getCategory().getId();
+        Long brand = macbook.getBrand().getId();
+        assertThatThrownBy(() -> commerceService.createProduct("QA-PRICE", "Giá quá lớn", cat, brand, 10_000_000_001L, null, null))
+                .hasMessageContaining("Giá bán không được vượt quá");
+        assertThatThrownBy(() -> commerceService.createProductVariant(macbook.getId(), "QA-PRICE-V", null, null, Long.MAX_VALUE, null, null, null))
+                .hasMessageContaining("Giá bán không được vượt quá");
+        Long row = inventoryRepository.findByStoreIdAndProductId(hn.getId(), keyboard.getId()).orElseThrow().getId();
+        assertThatThrownBy(() -> commerceService.adjustInventory(admin, row, Integer.MAX_VALUE, null)).hasMessageContaining("tối đa");
+        assertThatThrownBy(() -> commerceService.adjustInventory(admin, row, 0, 100_001)).hasMessageContaining("tối đa");
+        assertThat(commerceService.adjustInventory(admin, row, 0, 100_000).getQuantity()).isEqualTo(100_000);
+    }
+
+    @Test
+    void v5_27_duplicateCategoryAndBrandNamesAreRejected() {
+        assertThatThrownBy(() -> commerceService.createCategory(" lAPTOP ", null, null)).hasMessageContaining("đã tồn tại");
+        assertThatThrownBy(() -> commerceService.createBrand(macbook.getBrand().getName().toUpperCase(), null)).hasMessageContaining("đã tồn tại");
+    }
+
+    @Test
+    void v5_28_returnReasonIsLimited() {
+        ShopOrder cod = order(keyboard, "PICKUP", "COD");
+        commerceService.updateOrderStatus(admin, cod.getId(), "COMPLETED", null, true);
+        assertThatThrownBy(() -> commerceService.createReturnRequest(cod.getId(), customer, "x".repeat(1001)))
+                .hasMessageContaining("Lý do đổi trả");
+        assertThat(commerceService.createReturnRequest(cod.getId(), customer, "x".repeat(1000)).getReason()).hasSize(1000);
+    }
+
+    @Test
+    void v5_32_and_33_malformedJsonIsBadRequestAndHeadMatchesGet() throws Exception {
+        mockMvc.perform(post("/api/chat/send").with(csrf()).cookie(adminCookie)
+                .contentType("application/json").content("{bad")).andExpect(status().isBadRequest());
+        for (String path : List.of("/", "/products", "/products/macbook-pro-14-m4", "/api/health")) {
+            mockMvc.perform(head(path)).andExpect(status().isOk());
+        }
+        for (String path : List.of("/admin/orders", "/orders", "/profile")) {
+            mockMvc.perform(head(path)).andExpect(redirectedUrl("/auth/login"));
+        }
     }
 }
