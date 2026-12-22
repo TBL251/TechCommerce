@@ -44,9 +44,17 @@
             if (msg.id) renderedIds.add(msg.id);
 
             const p = document.createElement('p');
-            const isCustomer = (msg.senderRole || '').toUpperCase() === 'CUSTOMER';
-            p.className = 'u450-bb' + (isCustomer ? ' is-me' : '');
-            p.textContent = msg.message || '';
+            const role = (msg.senderRole || '').toUpperCase();
+            const isCustomer = role === 'CUSTOMER';
+            const isAi = role === 'AI';
+            p.className = 'u450-bb' + (isCustomer ? ' is-me' : (isAi ? ' is-ai' : ''));
+            if (!isCustomer) {
+                const badge = document.createElement('span');
+                badge.className = 'u450-role';
+                badge.textContent = isAi ? 'Trợ lý AI' : 'Nhân viên chi nhánh';
+                p.appendChild(badge);
+            }
+            p.appendChild(document.createTextNode(msg.message || ''));
             msgsEl.appendChild(p);
             msgsEl.scrollTop = msgsEl.scrollHeight;
         }
@@ -136,6 +144,35 @@
                         appendWidgetBubble(saved);
                     }
                 } catch (_) {}
+            }
+
+            const typing = document.createElement('p');
+            typing.className = 'u450-bb is-ai u450-typing';
+            typing.textContent = 'Trợ lý AI đang trả lời…';
+            msgsEl.appendChild(typing);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+
+            try {
+                const aiRes = await fetch(ctx + '/api/chat/ai', {
+                    method: 'POST',
+                    headers: getCsrfHeaders(),
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+                if (typing.isConnected) typing.remove();
+                const aiData = await aiRes.json().catch(function () { return null; });
+                if (aiRes.ok && aiData) {
+                    if (aiData.message) {
+                        activeThreadCode = aiData.message.threadCode || activeThreadCode;
+                        appendWidgetBubble(aiData.message);
+                    } else if (aiData.reply) {
+                        appendWidgetBubble({ senderRole: 'AI', message: aiData.reply });
+                    }
+                } else if (aiData && aiData.error) {
+                    appendWidgetBubble({ senderRole: 'AI', message: aiData.error });
+                }
+            } catch (_) {
+                if (typing.isConnected) typing.remove();
             }
         });
     }

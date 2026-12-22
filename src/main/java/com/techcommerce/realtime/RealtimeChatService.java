@@ -136,6 +136,41 @@ public class RealtimeChatService {
     }
 
     @Transactional
+    public ChatMessagePayload saveAiReply(
+            UserPrincipal customer,
+            Long requestedStoreId,
+            String productRef,
+            String aiText
+    ) {
+        if (customer == null || customer.id() == null) {
+            throw new AccessDeniedException("Vui lòng đăng nhập để lưu phản hồi AI.");
+        }
+        String cleanMsg = validateMessage(aiText);
+        Store store = resolveActiveStore(requestedStoreId);
+        String threadCode = buildCustomerThreadCode(customer.id(), store.getId());
+        String cleanProductRef = StringUtils.hasText(productRef)
+                ? ValidationUtils.requireMaxLength(productRef, 200, "Sản phẩm tham chiếu")
+                : "Tư vấn trực tuyến";
+
+        SupportMessage reply = new SupportMessage();
+        reply.setThreadCode(threadCode);
+        reply.setStoreId(store.getId());
+        reply.setStoreCode(store.getCode());
+        reply.setCustomerUserId(customer.id());
+        reply.setCustomerName(customer.fullName());
+        reply.setProductRef(cleanProductRef);
+        reply.setSenderRole("AI");
+        reply.setMessage(cleanMsg);
+        reply.setRead(true);
+        reply.setCreatedAt(Instant.now());
+
+        SupportMessage saved = supportMessageRepository.save(reply);
+        ChatMessagePayload payload = ChatMessagePayload.from(saved);
+        broadcast(payload);
+        return payload;
+    }
+
+    @Transactional
     public ChatMessagePayload sendStaffReply(UserPrincipal actor, String threadCode, String rawMessage) {
         if (actor == null || (!"ADMIN".equals(actor.role()) && !"STAFF".equals(actor.role()))) {
             throw new AccessDeniedException("Không có quyền phản hồi hội thoại chi nhánh.");
