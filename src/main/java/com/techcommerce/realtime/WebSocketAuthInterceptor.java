@@ -37,7 +37,8 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor, ChannelIn
 
     public static final String ATTR_USER_PRINCIPAL = "wsUserPrincipal";
 
-    private static final Pattern STORE_TOPIC_PATTERN = Pattern.compile("^/topic/store/(\\d+)(?:/.*)?$");
+    private static final String USER_NOTIFICATIONS = "/user/queue/notifications";
+    private static final Pattern STORE_TOPIC_PATTERN = Pattern.compile("^/topic/store/(\\d{1,18})/(?:chat|orders)$");
     private static final Pattern CHAT_THREAD_TOPIC_PATTERN = Pattern.compile("^/topic/chat/thread/([A-Za-z0-9_-]{3,40})$");
     private static final Pattern DETERMINISTIC_THREAD_PATTERN = Pattern.compile("^USR-(\\d+)-ST-(\\d+)$");
 
@@ -128,6 +129,10 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor, ChannelIn
             if (principal == null) {
                 throw new AccessDeniedException("Chưa xác thực phiên WebSocket");
             }
+            // Only the server may publish to broker topics.
+            if (accessor.getDestination() == null || !accessor.getDestination().startsWith("/app/")) {
+                throw new AccessDeniedException("Đích gửi không hợp lệ");
+            }
         }
         return message;
     }
@@ -135,6 +140,9 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor, ChannelIn
     private void authorizeSubscription(UserPrincipal principal, String destination) {
         if (!StringUtils.hasText(destination)) {
             throw new AccessDeniedException("Đích đăng ký không hợp lệ");
+        }
+        if (USER_NOTIFICATIONS.equals(destination)) {
+            return;
         }
 
         Matcher storeMatcher = STORE_TOPIC_PATTERN.matcher(destination);
@@ -177,7 +185,9 @@ public class WebSocketAuthInterceptor implements HandshakeInterceptor, ChannelIn
             if (!allowed) {
                 throw new AccessDeniedException("Không có quyền truy cập hội thoại này");
             }
+            return;
         }
+        throw new AccessDeniedException("Đích đăng ký không được phép");
     }
 
     private UserPrincipal extractPrincipal(StompHeaderAccessor accessor) {

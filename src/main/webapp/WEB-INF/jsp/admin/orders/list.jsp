@@ -71,9 +71,27 @@
                     <dl class="space-y-2 border-t border-b border-outline-variant/50 py-3 mb-0">
                         <div class="flex justify-between gap-3"><dt class="text-on-surface-variant font-normal">Khách hàng</dt><dd class="font-semibold text-on-surface text-right mb-0"><c:out value="${selectedOrder.customerName}"/> · <span class="font-mono"><c:out value="${selectedOrder.customerPhone}"/></span></dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-on-surface-variant font-normal">Thanh toán</dt><dd class="font-semibold text-secondary text-right mb-0"><c:out value="${selectedOrder.paymentLabel}"/></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-on-surface-variant font-normal">Sản phẩm</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${selectedOrder.firstItemSummary}"/></dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-on-surface-variant font-normal">Sản phẩm</dt><dd class="font-medium text-on-surface text-right mb-0">
+                            <c:forEach var="it" items="${selectedOrder.items}">
+                                <div><c:out value="${it.productName}"/><c:if test="${not empty it.variantLabel}"> (<c:out value="${it.variantLabel}"/>)</c:if> × ${it.quantity}<span class="block font-mono text-[11px] text-on-surface-variant"><c:out value="${it.sku}"/></span></div>
+                            </c:forEach>
+                        </dd></div>
                         <div class="flex justify-between gap-3"><dt class="text-on-surface-variant font-normal">Tổng thu</dt><dd class="font-mono font-bold text-primary mb-0"><c:out value="${selectedOrder.totalFormatted}"/></dd></div>
                     </dl>
+
+                    <c:if test="${selectedOrder.paymentStatus == 'REFUND_PENDING'}">
+                        <div class="rounded-xl bg-error-container text-on-error-container p-3 space-y-2">
+                            <p class="font-semibold mb-0">Đơn đã hủy nhưng khách đã thanh toán. Cần hoàn <c:out value="${selectedOrder.totalFormatted}"/> trên cổng VNPay.</p>
+                            <p class="font-mono mb-0">Mã giao dịch: <c:out value="${selectedOrder.paymentTxnRef}"/></p>
+                            <c:if test="${currentUser.role == 'ADMIN'}">
+                                <form action="${ctx}/admin/orders/${selectedOrder.id}/refunded" method="post" class="m-0"
+                                      onsubmit="return confirm('Xác nhận đã hoàn tiền cho khách trên cổng VNPay?')">
+                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                    <button type="submit" class="h-9 px-4 rounded-xl bg-primary text-white font-semibold border-0">Đã hoàn tiền</button>
+                                </form>
+                            </c:if>
+                        </div>
+                    </c:if>
 
                     <form action="${ctx}/admin/orders/${selectedOrder.id}/status" method="post" class="space-y-3 m-0">
                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>

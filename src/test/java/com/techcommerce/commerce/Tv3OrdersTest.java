@@ -9,6 +9,7 @@ import com.techcommerce.auth.JwtService;
 import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.auth.UserRepository;
+import com.techcommerce.common.event.DomainEvents;
 import com.techcommerce.config.DemoDataSeeder;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
@@ -129,7 +130,7 @@ class Tv3OrdersTest {
     }
 
     @Test
-    void cancellationRestoresOnceAndBlocksLatePayment() throws Exception {
+    void cancellationRestoresOnceAndQueuesRefundForLatePayment() throws Exception {
         ShopOrder order = pendingOrder();
         Voucher voucher = voucherRepository.findAll().get(0);
         voucher.setUsedCount(1);
@@ -139,7 +140,14 @@ class Tv3OrdersTest {
         String path = "/orders/" + order.getId() + "/cancel";
         mockMvc.perform(post(path).cookie(customerCookie).with(csrf())).andExpect(redirectedUrl("/orders"));
         mockMvc.perform(post(path).cookie(customerCookie).with(csrf())).andExpect(flash().attributeExists("error"));
-        ipn(callback(order), "02");
+        var late = callback(order);
+        ipn(late, "00");
+        ipn(late, "02");
+        ShopOrder refundable = orderRepository.findById(order.getId()).orElseThrow();
+        assertThat(refundable.getPaymentStatus()).isEqualTo("REFUND_PENDING");
+        assertThat(refundable.getPaymentTxnRef()).isEqualTo("123456");
+        assertThat(events.stream(DomainEvents.RefundRequiredEvent.class).count()).isOne();
+        assertThat(events.stream(CommerceService.PaymentConfirmed.class)).isEmpty();
         Long productId = order.getItems().get(0).getProductId();
         assertThat(inventoryRepository.findByStoreIdAndProductId(hnStore.getId(), productId).orElseThrow().getQuantity()).isEqualTo(5);
         assertThat(voucherRepository.findById(voucher.getId()).orElseThrow().getUsedCount()).isZero();

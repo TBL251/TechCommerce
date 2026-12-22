@@ -1,6 +1,7 @@
 package com.techcommerce.realtime;
 
 import com.techcommerce.common.event.DomainEvents.OrderCreatedEvent;
+import com.techcommerce.common.event.DomainEvents.RefundRequiredEvent;
 import com.techcommerce.common.event.DomainEvents.OrderStatusChangedEvent;
 import com.techcommerce.common.event.DomainEvents.ReturnRequestEvent;
 import org.springframework.stereotype.Component;
@@ -57,6 +58,15 @@ public class OrderNotificationListener {
             String message = "Yêu cầu đổi trả đơn #" + event.orderCode() + " đã được cập nhật: " + formatReturnStatus(event.status()) + ".";
             notificationService.notifyUser(event.userId(), event.storeId(), "RETURN_UPDATED", title, message, "/orders");
         }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onRefundRequired(RefundRequiredEvent event) {
+        notificationService.notifyStoreStaffAndAdmins(
+                event.storeId(), "REFUND_REQUIRED",
+                "Cần hoàn tiền đơn #" + event.orderCode(),
+                "Đơn đã hủy nhưng khách đã thanh toán " + event.amountFormatted() + ". Hãy hoàn tiền trên cổng VNPay.",
+                "/admin/orders?selectedId=" + event.orderId());
     }
 
     private String formatOrderStatus(String status) {

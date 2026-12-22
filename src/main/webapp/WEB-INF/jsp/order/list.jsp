@@ -84,7 +84,7 @@
                                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     <button class="rounded-lg px-3 py-2 text-xs font-semibold bg-primary-fixed text-primary">Mua lại</button>
                                 </form>
-                                <c:if test="${ord.status == 'PENDING' && ord.paymentStatus == 'UNPAID'}">
+                                <c:if test="${ord.customerCancellable}">
                                     <form method="post" action="${ctx}/orders/${ord.id}/cancel" class="m-0"
                                           onsubmit="return confirm('Bạn muốn hủy đơn hàng này?')">
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
