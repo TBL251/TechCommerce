@@ -1,6 +1,7 @@
 package com.techcommerce.auth;
 
 import com.techcommerce.common.mail.EmailService;
+import com.techcommerce.common.validation.ValidationUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import java.util.Optional;
 @Service
 public class PasswordResetService {
 
+    private static final long RESEND_COOLDOWN_SECONDS = 60;
     private static final long RESET_TTL_SECONDS = 900; // 15 minutes
 
     private final UserRepository userRepository;
@@ -52,6 +54,10 @@ public class PasswordResetService {
         }
 
         User user = userOpt.get();
+        if (tokenRepository.existsByUserIdAndUsedAtIsNullAndCreatedAtAfter(user.getId(),
+                Instant.now().minusSeconds(RESEND_COOLDOWN_SECONDS))) {
+            return Optional.empty();
+        }
         byte[] bytes = new byte[32];
         secureRandom.nextBytes(bytes);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -83,7 +89,7 @@ public class PasswordResetService {
 
     @Transactional
     public boolean resetPassword(String rawToken, String newPassword) {
-        if (!StringUtils.hasText(rawToken) || newPassword == null || newPassword.length() < 8) {
+        if (!StringUtils.hasText(rawToken) || !ValidationUtils.isValidPassword(newPassword)) {
             return false;
         }
         Instant now = Instant.now();
@@ -109,6 +115,7 @@ public class PasswordResetService {
         user.incrementTokenVersion();
         userRepository.save(user);
 
+        tokenRepository.invalidateAll(user.getId());
         jwtService.revokeAllUserTokens(user.getId());
         return true;
     }

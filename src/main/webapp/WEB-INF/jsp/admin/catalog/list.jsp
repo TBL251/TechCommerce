@@ -12,7 +12,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Danh mục, Thương hiệu &amp; Sản phẩm SKU</h1>
-            <p class="text-xs text-on-surface-variant mb-0">Thêm sản phẩm mới tự động khởi tạo tồn kho trên tất cả chi nhánh.</p>
+            <p class="text-xs text-on-surface-variant mb-0">Sản phẩm mới có tồn kho bằng 0 tại mọi chi nhánh. Nhập số thật ở mục Tồn kho.</p>
         </div>
         <div class="ux u039" data-filter-target=".cat-admin-pane" data-filter-attr="pane">
             <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">

@@ -35,6 +35,14 @@ public final class DomainEvents {
     ) {
     }
 
+    public record RefundRequiredEvent(
+            Long orderId,
+            String orderCode,
+            Long storeId,
+            String amountFormatted
+    ) {
+    }
+
     public record StockRestockedEvent(
             Long storeId,
             Long variantId,
