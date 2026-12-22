@@ -30,36 +30,6 @@
         </div>
     </section>
 
-    <!-- Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072 -->
-    <c:if test="${not empty error || not empty message}">
-        <div class="ux u072">
-            <ul class="u072-list">
-                <c:if test="${not empty error}">
-                    <li class="u072-it">
-                        <div>
-                            <div class="u072-a" role="alert" style="--c:var(--ux-danger)">
-                                <span class="u072-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 4.5v4M8 11.2h.01"/></svg></span>
-                                <div class="u072-tx"><b>Không thể cập nhật</b><p><c:out value="${error}"/></p></div>
-                                <button class="u072-x" type="button" aria-label="Đóng thông báo lỗi"><svg viewBox="0 0 13 13"><path d="M3 3l7 7M10 3l-7 7"/></svg></button>
-                            </div>
-                        </div>
-                    </li>
-                </c:if>
-                <c:if test="${not empty message}">
-                    <li class="u072-it">
-                        <div>
-                            <div class="u072-a" role="status" style="--c:var(--ux-mint)">
-                                <span class="u072-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4l2.6 2.6L12 5.5"/></svg></span>
-                                <div class="u072-tx"><b>Đã lưu thay đổi</b><p><c:out value="${message}"/></p></div>
-                                <button class="u072-x" type="button" aria-label="Đóng thông báo"><svg viewBox="0 0 13 13"><path d="M3 3l7 7M10 3l-7 7"/></svg></button>
-                            </div>
-                        </div>
-                    </li>
-                </c:if>
-            </ul>
-        </div>
-    </c:if>
-
     <!-- 12-Column Two-Panel Workspace -->
     <div class="grid grid-cols-12 gap-6">
         <!-- LEFT COLUMN (5 cols) -->

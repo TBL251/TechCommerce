@@ -95,7 +95,7 @@ public class CommerceDataSeeder {
         Brand keychron = ensureBrand("keychron", "Keychron", "Bàn phím cơ không dây QMK/VIA");
         Brand samsung = ensureBrand("samsung", "Samsung", "Ổ cứng di động & bộ nhớ tốc độ cao");
 
-        Product mbp14 = ensureProduct("macbook-pro-14-m4", "MBP14-M4-16-512", "MacBook Pro 14 M4 16GB/512GB",
+        Product mbp14 = ensureProduct("macbook-pro-14-m4", "MBP14-M4-16-512", "MacBook Pro 14 M4",
                 catLaptop, apple, 34990000L, 39990000L, "Sẵn hàng 15'",
                 MBP_GALLERY.split("\\|")[0], MBP_GALLERY,
                 "Apple M4 10-Core CPU / 10-Core GPU", "RAM 16GB Unified · SSD 512GB",

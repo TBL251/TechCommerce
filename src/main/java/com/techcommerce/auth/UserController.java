@@ -39,6 +39,7 @@ public class UserController {
     @PostMapping("/auth/forgot-password")
     public String requestForgotPassword(@RequestParam String email, Model model) {
         passwordResetService.requestPasswordReset(email);
+        model.addAttribute("email", email != null ? email.trim() : "");
         model.addAttribute("message", "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi.");
         return "auth/forgot-password";
     }
