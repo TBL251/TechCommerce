@@ -284,8 +284,16 @@ public class StorefrontUiController {
         return safeRedirectBack(req, "/wishlist");
     }
 
+    private boolean warnAboutRemovedItems(HttpSession session, RedirectAttributes ra) {
+        List<String> removed = commerceService.pruneCart(session);
+        if (removed.isEmpty()) return false;
+        ra.addFlashAttribute("error", "Đã gỡ khỏi giỏ vì ngừng bán: " + String.join(", ", removed) + ".");
+        return true;
+    }
+
     @GetMapping("/cart")
-    public String cart(HttpSession session, @ModelAttribute("currentStore") Store currentStore, Model model) {
+    public String cart(HttpSession session, @ModelAttribute("currentStore") Store currentStore, Model model, RedirectAttributes ra) {
+        if (warnAboutRemovedItems(session, ra)) return "redirect:/cart";
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();
@@ -305,10 +313,18 @@ public class StorefrontUiController {
     }
 
     @PostMapping("/cart/add")
-    public String addToCart(@RequestParam Long productId, @RequestParam(defaultValue = "1") int quantity,
+    public String addToCart(@RequestParam Long productId, @RequestParam(required = false) Long variantId,
+                            @RequestParam(defaultValue = "1") int quantity,
                             @RequestParam(defaultValue = "false") boolean buyNow,
                             HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
-        boolean added = commerceService.addToCart(session, productId, quantity);
+        if (variantId == null && !commerceService.listActiveProductVariants(productId).isEmpty()) {
+            Optional<Product> product = commerceService.findActiveProduct(productId);
+            if (product.isPresent()) {
+                ra.addFlashAttribute("error", "Hãy chọn phiên bản trước khi thêm vào giỏ hàng.");
+                return "redirect:/products/" + product.get().getSlug();
+            }
+        }
+        boolean added = commerceService.addToCart(session, productId, variantId, quantity);
         if (!added) {
             ra.addFlashAttribute("error", "Không thể thêm sản phẩm (sản phẩm không tồn tại, đã ngừng kinh doanh hoặc số lượng không hợp lệ).");
             return safeRedirectBack(req, "/cart");
@@ -319,20 +335,22 @@ public class StorefrontUiController {
     }
 
     @PostMapping("/cart/update")
-    public String updateCart(@RequestParam Long productId, @RequestParam int quantity, HttpSession session) {
-        commerceService.updateCartQty(session, productId, quantity);
+    public String updateCart(@RequestParam Long productId, @RequestParam(required = false) Long variantId,
+                             @RequestParam int quantity, HttpSession session) {
+        commerceService.updateCartQty(session, productId, variantId, quantity);
         return "redirect:/cart";
     }
 
     @PostMapping("/cart/remove")
-    public String removeFromCart(@RequestParam Long productId, HttpSession session) {
-        commerceService.removeFromCart(session, productId);
+    public String removeFromCart(@RequestParam Long productId, @RequestParam(required = false) Long variantId, HttpSession session) {
+        commerceService.removeFromCart(session, productId, variantId);
         return "redirect:/cart";
     }
 
     @PostMapping("/cart/save-later")
-    public String saveForLater(@RequestParam Long productId, HttpSession session, RedirectAttributes ra) {
-        commerceService.saveCartItemForLater(session, productId);
+    public String saveForLater(@RequestParam Long productId, @RequestParam(required = false) Long variantId,
+                               HttpSession session, RedirectAttributes ra) {
+        commerceService.saveCartItemForLater(session, productId, variantId);
         ra.addFlashAttribute("message", "Đã chuyển sản phẩm sang mục Để dành mua sau.");
         return "redirect:/cart";
     }
@@ -361,8 +379,10 @@ public class StorefrontUiController {
             HttpSession session,
             @ModelAttribute("currentStore") Store currentStore,
             @ModelAttribute("currentUser") UserPrincipal currentUser,
-            Model model
+            Model model,
+            RedirectAttributes ra
     ) {
+        if (warnAboutRemovedItems(session, ra)) return "redirect:/cart";
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, storeId);
         long subtotal = lines.stream().mapToLong(CommerceService.CartLine::lineTotal).sum();

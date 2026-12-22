@@ -283,6 +283,21 @@ public class AdminUiController {
         return "redirect:/admin/orders?selectedId=" + id;
     }
 
+    @PostMapping("/orders/{id}/refunded")
+    public String markOrderRefunded(
+            @ModelAttribute("currentUser") UserPrincipal currentUser,
+            @PathVariable Long id,
+            RedirectAttributes ra
+    ) {
+        try {
+            var o = commerceService.markRefunded(currentUser, id);
+            ra.addFlashAttribute("message", "Đã ghi nhận hoàn tiền đơn " + o.getOrderCode() + ".");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/orders?selectedId=" + id;
+    }
+
     @GetMapping("/returns")
     public String returns(
             @ModelAttribute("currentUser") UserPrincipal currentUser,
