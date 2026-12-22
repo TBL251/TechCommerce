@@ -1,16 +1,21 @@
 package com.techcommerce.commerce;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserRepository;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class CommerceDataSeeder {
@@ -226,6 +231,31 @@ public class CommerceDataSeeder {
         ensureInventory(hn, keychronK2, 12, 0); ensureInventory(hcm, keychronK2, 15, 0); ensureInventory(dn, keychronK2, 6, 0);
         ensureInventory(hn, mxMaster, 24, 1); ensureInventory(hcm, mxMaster, 28, 0); ensureInventory(dn, mxMaster, 10, 0);
         ensureInventory(hn, ssdT7, 15, 0); ensureInventory(hcm, ssdT7, 18, 0); ensureInventory(dn, ssdT7, 9, 0);
+
+        // Ensure extra real hardware catalog (24 products) and stock across all 8 active stores
+        Map<String, Category> catMap = Map.of(
+                "laptop", catLaptop,
+                "dien-thoai", catPhone,
+                "linh-kien-pc", catParts,
+                "man-hinh", catMonitor,
+                "phu-kien", catGear
+        );
+        Map<String, String> fallbackImages = Map.of(
+                "laptop", xps13.getImageUrl(),
+                "dien-thoai", iphone16.getImageUrl(),
+                "linh-kien-pc", rtx4070s.getImageUrl(),
+                "man-hinh", dellMon.getImageUrl(),
+                "phu-kien", mxMaster.getImageUrl()
+        );
+        seedExtraCatalog(stores, catMap, fallbackImages);
+        List<Product> allProducts = productRepository.findAllByOrderByIdAsc();
+        for (int sIdx = 0; sIdx < stores.size(); sIdx++) {
+            Store st = stores.get(sIdx);
+            for (int pIdx = 0; pIdx < allProducts.size(); pIdx++) {
+                int qty = 4 + ((sIdx * 3 + pIdx * 5) % 14);
+                ensureInventory(st, allProducts.get(pIdx), qty, 0);
+            }
+        }
 
         // Vouchers
         ensureVoucher("TECH500K", "Giảm trực tiếp 500.000₫ cho đơn Laptop & Màn hình", "FIXED", 500000L, 500000L, 15000000L, 300, 142, "31/12/2026", true, null, null, "laptop,man-hinh");
@@ -473,6 +503,51 @@ public class CommerceDataSeeder {
         w.setUserId(userId);
         w.setProduct(p);
         wishlistItemRepository.save(w);
+    }
+
+    private void seedExtraCatalog(List<Store> stores, Map<String, Category> catMap, Map<String, String> fallbackImages) {
+        try (InputStream is = new ClassPathResource("data/catalog-extra.json").getInputStream()) {
+            JsonNode root = new ObjectMapper().readTree(is);
+            for (JsonNode b : root.path("brands")) {
+                ensureBrand(b.path("slug").asText(), b.path("name").asText(), b.path("description").asText());
+            }
+            for (JsonNode p : root.path("products")) {
+                String catSlug = p.path("category").asText();
+                Category cat = catMap.get(catSlug);
+                Brand brand = brandRepository.findBySlug(p.path("brand").asText()).orElse(null);
+                if (cat == null || brand == null) continue;
+                String img = fallbackImages.getOrDefault(catSlug, HERO_IMAGE_URL);
+                Product prod = ensureProduct(
+                        p.path("slug").asText(),
+                        p.path("sku").asText(),
+                        p.path("name").asText(),
+                        cat, brand,
+                        p.path("price").asLong(),
+                        p.path("originalPrice").asLong(),
+                        p.path("badge").asText("Sẵn hàng 15'"),
+                        img, "",
+                        p.path("cpu").asText(),
+                        p.path("ram").asText(),
+                        p.path("display").asText(),
+                        p.path("extra").asText(),
+                        p.path("description").asText(),
+                        p.path("featured").asBoolean(false)
+                );
+                for (JsonNode v : p.path("variants")) {
+                    ensureVariant(
+                            prod,
+                            v.path("sku").asText(),
+                            v.path("color").asText(),
+                            v.path("storage").asText(),
+                            v.path("price").asLong(),
+                            img,
+                            "{}"
+                    );
+                }
+            }
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to seed data/catalog-extra.json", ex);
+        }
     }
 
     private void ensureVariant(Product product, String sku, String color, String storage, long price,
