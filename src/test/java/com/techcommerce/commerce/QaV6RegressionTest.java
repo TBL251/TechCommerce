@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -35,6 +36,7 @@ class QaV6RegressionTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private DemoDataSeeder demoDataSeeder;
     @Autowired private UserRepository userRepository;
+    @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtService jwtService;
 
     @BeforeEach
@@ -65,7 +67,11 @@ class QaV6RegressionTest {
     }
 
     @Test
-    void changePasswordAcceptsSeededCurrentPassword() throws Exception {
+    void changePasswordAcceptsValidCurrentPassword() throws Exception {
+        User customer = userRepository.findByEmailIgnoreCase("customer@techcommerce.store").orElseThrow();
+        customer.setPasswordHash(passwordEncoder.encode("Password123!"));
+        userRepository.saveAndFlush(customer);
+
         mockMvc.perform(post("/profile/change-password")
                         .cookie(authCookie("customer@techcommerce.store"))
                         .with(csrf())
