@@ -77,8 +77,8 @@
                                value="<c:out value='${checkoutPhone}'/>" placeholder="09xxxxxxxx"
                                class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs text-on-surface">
                     </div>
-                    <div>
-                        <label for="checkout-address" class="block text-xs font-semibold text-on-surface mb-1">Địa chỉ giao (bắt buộc nếu giao tận nơi)</label>
+                    <div id="checkout-address-group" hidden>
+                        <label for="checkout-address" class="block text-xs font-semibold text-on-surface mb-1">Địa chỉ giao hàng <span class="text-error">*</span></label>
                         <input id="checkout-address" name="shippingAddress" type="text"
                                value="<c:out value='${checkoutAddress}'/>" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành"
                                class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface">
@@ -147,5 +147,21 @@
         </aside>
     </form>
 </div>
+<script>
+    (function () {
+        var group = document.getElementById('checkout-address-group');
+        var input = document.getElementById('checkout-address');
+        var radios = document.querySelectorAll('input[name="fulfillmentType"]');
+        if (!group || !input || !radios.length) return;
+        function syncFulfillment() {
+            var checked = document.querySelector('input[name="fulfillmentType"]:checked');
+            var isDelivery = checked && checked.value === 'DELIVERY';
+            group.hidden = !isDelivery;
+            input.required = isDelivery;
+        }
+        radios.forEach(function (r) { r.addEventListener('change', syncFulfillment); });
+        syncFulfillment();
+    })();
+</script>
 </body>
 </html>

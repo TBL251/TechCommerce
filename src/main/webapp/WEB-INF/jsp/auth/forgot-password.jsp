@@ -89,7 +89,7 @@
                             <span class="u405-to"><span class="u405-em"></span><button type="button" class="u405-chg" aria-label="Đổi địa chỉ email">Đổi email</button></span>
                             <button type="button" class="u405-re" disabled>
                                 <span class="u405-ring" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="tr" cx="13" cy="13" r="10"/><circle class="pr" cx="13" cy="13" r="10"/></svg><em></em><i></i></span>
-                                <span class="u405-rl">Gửi lại mã</span>
+                                <span class="u405-rl">Gửi lại liên kết</span>
                             </button>
                         </div>
                         <span class="u405-plane" aria-hidden="true"><svg viewBox="0 0 30 30"><path class="p1" d="M3 14.2 27 4l-7.6 21.6-5.4-6.2z"/><path class="p2" d="M14 19.4 27 4 11.2 17.6l1.6 6.4z"/></svg></span>
