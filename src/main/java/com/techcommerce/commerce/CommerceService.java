@@ -1031,6 +1031,7 @@ public class CommerceService {
 
     public Optional<String> buildVnpayUrlForOrder(ShopOrder order, String clientIp) {
         if (!isVnpayPaymentPending(order)
+                || order.getTotalAmount() <= 0
                 || !StringUtils.hasText(vnpayTmnCode)
                 || !StringUtils.hasText(vnpayHashSecret)
                 || !StringUtils.hasText(vnpayPayUrl)
