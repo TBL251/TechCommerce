@@ -67,3 +67,7 @@ app:
     vnpay-expire-minutes: ${ORDER_VNPAY_EXPIRE_MINUTES:15}
     pickup-hold-expire-hours: ${ORDER_PICKUP_HOLD_EXPIRE_HOURS:24}
     expire-check-ms: ${ORDER_EXPIRE_CHECK_MS:60000}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    enabled: ${AI_CHAT_ENABLED:true}

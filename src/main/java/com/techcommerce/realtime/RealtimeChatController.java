@@ -22,9 +22,11 @@ import java.util.Map;
 public class RealtimeChatController {
 
     private final RealtimeChatService chatService;
+    private final SupportAiService supportAiService;
 
-    public RealtimeChatController(RealtimeChatService chatService) {
+    public RealtimeChatController(RealtimeChatService chatService, SupportAiService supportAiService) {
         this.chatService = chatService;
+        this.supportAiService = supportAiService;
     }
 
     @MessageMapping("/chat.send")
@@ -66,6 +68,57 @@ public class RealtimeChatController {
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
         }
+    }
+
+    @PostMapping("/api/chat/ai")
+    public ResponseEntity<?> askAiAssistant(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody InboundChatRequest body,
+            HttpServletRequest request
+    ) {
+        if (body == null || body.message() == null || body.message().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Nội dung câu hỏi không được để trống."));
+        }
+        if (body.message().trim().length() > SupportAiService.MAX_QUESTION_LENGTH) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Câu hỏi tối đa " + SupportAiService.MAX_QUESTION_LENGTH + " ký tự. Bạn vui lòng rút gọn lại nhé."
+            ));
+        }
+        String rateKey = principal != null
+                ? "u:" + principal.id()
+                : "ip:" + (request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown");
+        if (!supportAiService.tryAcquireRateLimit(rateKey)) {
+            return ResponseEntity.status(429).body(Map.of(
+                    "error", "Bạn đang gửi quá nhanh. Vui lòng chờ khoảng 1 phút rồi thử lại nhé."
+            ));
+        }
+        Long resolvedStoreId = body.storeId() != null ? body.storeId() : readSelectedStoreCookie(request);
+        java.util.List<String> recentHistory = java.util.List.of();
+        if (principal != null) {
+            try {
+                var thread = chatService.getCustomerThread(principal, resolvedStoreId);
+                var msgs = thread.messages();
+                int from = Math.max(0, msgs.size() - 4);
+                recentHistory = msgs.subList(from, msgs.size()).stream()
+                        .map(m -> m.senderRole() + ": " + m.message())
+                        .toList();
+            } catch (Exception ignored) {}
+        }
+        SupportAiService.AiReply aiReply = supportAiService.generateReply(
+                body.message(), resolvedStoreId, body.productRef(), recentHistory
+        );
+        if (principal != null) {
+            ChatMessagePayload saved = chatService.saveAiReply(principal, resolvedStoreId, body.productRef(), aiReply.text());
+            return ResponseEntity.ok(Map.of(
+                    "reply", aiReply.text(),
+                    "provider", aiReply.provider(),
+                    "message", saved
+            ));
+        }
+        return ResponseEntity.ok(Map.of(
+                "reply", aiReply.text(),
+                "provider", aiReply.provider()
+        ));
     }
 
     private Long readSelectedStoreCookie(HttpServletRequest request) {
