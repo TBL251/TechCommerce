@@ -1068,6 +1068,7 @@
         syncTimer = setTimeout(function () {
           var body = new URLSearchParams();
           body.append('productId', pid);
+          if (root.dataset.variantId) body.append('variantId', root.dataset.variantId);
           body.append('quantity', String(q));
           var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
           var csrfMeta = document.querySelector('meta[name="_csrf"]');

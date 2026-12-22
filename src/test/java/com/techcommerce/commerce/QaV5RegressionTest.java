@@ -1,0 +1,202 @@
+package com.techcommerce.commerce;
+
+import com.techcommerce.auth.JwtService;
+import com.techcommerce.auth.User;
+import com.techcommerce.auth.UserPrincipal;
+import com.techcommerce.auth.UserRepository;
+import com.techcommerce.common.event.DomainEvents;
+import com.techcommerce.config.DemoDataSeeder;
+import com.techcommerce.store.Store;
+import com.techcommerce.store.StoreRepository;
+import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Regression tests for docs/qa/FULL-WEBSITE-QA-REPORT-V5-2026-12-22.md. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+@RecordApplicationEvents
+class QaV5RegressionTest {
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ApplicationEvents events;
+    @Autowired private DemoDataSeeder demoDataSeeder;
+    @Autowired private CommerceService commerceService;
+    @Autowired private ProductRepository productRepository;
+    @Autowired private ProductVariantRepository variantRepository;
+    @Autowired private BranchInventoryRepository inventoryRepository;
+    @Autowired private VoucherRepository voucherRepository;
+    @Autowired private ShopOrderRepository orderRepository;
+    @Autowired private StoreRepository storeRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private JwtService jwtService;
+
+    private UserPrincipal admin;
+    private UserPrincipal customer;
+    private Cookie adminCookie;
+    private Store hn;
+    private Product macbook;
+    private ProductVariant silver;
+    private Product keyboard;
+
+    @BeforeEach
+    void setUp() {
+        demoDataSeeder.seedIfEmpty();
+        User adminUser = userRepository.findByEmailIgnoreCase("admin@techcommerce.store").orElseThrow();
+        admin = UserPrincipal.from(adminUser);
+        adminCookie = new Cookie(JwtService.ACCESS_COOKIE_NAME, jwtService.generateAccessToken(adminUser));
+        customer = UserPrincipal.from(userRepository.findByEmailIgnoreCase("customer@techcommerce.store").orElseThrow());
+        hn = storeRepository.findByCode("HN-01").orElseThrow();
+        macbook = productRepository.findBySlug("macbook-pro-14-m4").orElseThrow();
+        silver = variantRepository.findBySkuIgnoreCase("MBP14-M4-SL-1TB").orElseThrow();
+        keyboard = productRepository.findBySlug("keychron-k2-pro-qmk").orElseThrow();
+        for (Product p : List.of(macbook, keyboard)) {
+            BranchInventory stock = inventoryRepository.findByStoreIdAndProductId(hn.getId(), p.getId()).orElseThrow();
+            stock.setQuantity(10);
+            stock.setReservedQuantity(0);
+            inventoryRepository.saveAndFlush(stock);
+        }
+    }
+
+    private ShopOrder checkout(MockHttpSession session, String fulfillment, String payment, String voucher) {
+        return commerceService.placeOrder(session, customer, hn.getId(), "Khách QA", "0903444555", customer.email(),
+                "1 Võ Văn Ngân", fulfillment, payment, voucher);
+    }
+
+    private ShopOrder order(Product product, String fulfillment, String payment) {
+        MockHttpSession session = new MockHttpSession();
+        commerceService.addToCart(session, product.getId(), 1);
+        return checkout(session, fulfillment, payment, null);
+    }
+
+    @Test
+    void v5_02_chosenVariantKeepsItsPriceAndSkuFromCartToOrderAndReorder() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/cart/add").with(csrf()).session(session)
+                .param("productId", macbook.getId().toString()).param("variantId", silver.getId().toString()));
+        commerceService.addToCart(session, macbook.getId(), 1);
+        assertThat(commerceService.getCartLines(session, hn.getId()))
+                .extracting(CommerceService.CartLine::getSku, CommerceService.CartLine::lineTotal)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("MBP14-M4-SL-1TB", 42_990_000L),
+                        org.assertj.core.groups.Tuple.tuple(macbook.getSku(), macbook.getPrice()));
+        commerceService.removeFromCart(session, macbook.getId(), null);
+
+        ShopOrder placed = checkout(session, "PICKUP", "COD", null);
+        OrderItem item = placed.getItems().get(0);
+        assertThat(placed.getTotalAmount()).isEqualTo(42_990_000L);
+        assertThat(item.getSku()).isEqualTo("MBP14-M4-SL-1TB");
+        assertThat(item.getVariantId()).isEqualTo(silver.getId());
+        assertThat(item.getVariantLabel()).isEqualTo(silver.getVariantLabel());
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hn.getId(), macbook.getId()).orElseThrow().getQuantity()).isEqualTo(9);
+
+        MockHttpSession again = new MockHttpSession();
+        commerceService.reorder(placed.getId(), customer, hn.getId(), again);
+        assertThat(commerceService.getCartLines(again, hn.getId()).get(0).getVariantId()).isEqualTo(silver.getId());
+    }
+
+    @Test
+    void v5_02_quickAddAsksForVariantAndRejectsForeignVariant() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/cart/add").with(csrf()).session(session).param("productId", macbook.getId().toString()))
+                .andExpect(redirectedUrl("/products/macbook-pro-14-m4")).andExpect(flash().attributeExists("error"));
+        assertThat(commerceService.addToCart(session, keyboard.getId(), silver.getId(), 1)).isFalse();
+        assertThat(commerceService.getCartCount(session)).isZero();
+    }
+
+    @Test
+    void v5_24_itemsNoLongerSoldLeaveTheCartWithANotice() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        commerceService.addToCart(session, macbook.getId(), silver.getId(), 1);
+        commerceService.addToCart(session, keyboard.getId(), 1);
+        silver.setActive(false);
+        variantRepository.saveAndFlush(silver);
+        assertThatThrownBy(() -> checkout(session, "PICKUP", "COD", null)).hasMessageContaining("ngừng bán");
+        assertThat(commerceService.getCartCount(session)).isOne();
+    }
+
+    @Test
+    void v5_05_unpaidOrdersCannotBeCompleted() {
+        ShopOrder vnpay = order(keyboard, "PICKUP", "VNPAY");
+        assertThatThrownBy(() -> commerceService.updateOrderStatus(admin, vnpay.getId(), "COMPLETED", null))
+                .hasMessageContaining("chưa thanh toán");
+        ShopOrder delivery = order(keyboard, "DELIVERY", "VNPAY");
+        assertThatThrownBy(() -> commerceService.updateOrderStatus(admin, delivery.getId(), "SHIPPING", null))
+                .hasMessageContaining("chưa thanh toán");
+        ShopOrder cod = order(keyboard, "PICKUP", "COD");
+        assertThatThrownBy(() -> commerceService.updateOrderStatus(admin, cod.getId(), "COMPLETED", null))
+                .hasMessageContaining("đã thu đủ tiền");
+        assertThat(commerceService.updateOrderStatus(admin, cod.getId(), "COMPLETED", null, true).getPaymentStatus()).isEqualTo("PAID");
+    }
+
+    @Test
+    void v5_06_cancellingPaidOrderQueuesRefundThatOnlyAdminCanClose() throws Exception {
+        ShopOrder paid = order(keyboard, "DELIVERY", "VNPAY");
+        paid.setPaymentStatus("PAID");
+        orderRepository.saveAndFlush(paid);
+        commerceService.updateOrderStatus(admin, paid.getId(), "CANCELLED", null);
+        assertThat(paid.getPaymentStatus()).isEqualTo("REFUND_PENDING");
+        assertThat(paid.getPaymentLabel()).contains("Chờ hoàn tiền");
+        assertThat(events.stream(DomainEvents.RefundRequiredEvent.class).count()).isOne();
+
+        UserPrincipal staff = UserPrincipal.from(userRepository.findByEmailIgnoreCase("staff.hn@techcommerce.store").orElseThrow());
+        assertThatThrownBy(() -> commerceService.markRefunded(staff, paid.getId())).isInstanceOf(AccessDeniedException.class);
+        mockMvc.perform(post("/admin/orders/" + paid.getId() + "/refunded").with(csrf()).cookie(adminCookie))
+                .andExpect(status().is3xxRedirection()).andExpect(flash().attributeExists("message"));
+        assertThat(orderRepository.findById(paid.getId()).orElseThrow().getPaymentStatus()).isEqualTo("REFUNDED");
+        assertThatThrownBy(() -> commerceService.markRefunded(admin, paid.getId())).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void v5_07_zeroTotalOrderIsSettledAndCancelsWithoutRefund() {
+        Voucher free = commerceService.createVoucher("QAFREE100", "", "PERCENT", 100, 0, 5, null);
+        MockHttpSession session = new MockHttpSession();
+        commerceService.addToCart(session, keyboard.getId(), 1);
+        ShopOrder placed = checkout(session, "PICKUP", "VNPAY", free.getCode());
+        assertThat(placed.getTotalAmount()).isZero();
+        assertThat(placed.getPaymentStatus()).isEqualTo("PAID");
+        assertThat(commerceService.isVnpayPaymentPending(placed)).isFalse();
+        commerceService.cancelMyOrder(placed.getId(), customer);
+        assertThat(events.stream(DomainEvents.RefundRequiredEvent.class)).isEmpty();
+    }
+
+    @Test
+    void v5_09_customerCanCancelPickupOrderAndStockReturns() {
+        ShopOrder pickup = order(keyboard, "PICKUP", "COD");
+        assertThat(pickup.getStatus()).isEqualTo("READY_PICKUP");
+        commerceService.cancelMyOrder(pickup.getId(), customer);
+        assertThat(pickup.getStatus()).isEqualTo("CANCELLED");
+        assertThat(inventoryRepository.findByStoreIdAndProductId(hn.getId(), keyboard.getId()).orElseThrow().getQuantity()).isEqualTo(10);
+        assertThat(events.stream(DomainEvents.OrderStatusChangedEvent.class))
+                .extracting(DomainEvents.OrderStatusChangedEvent::oldStatus).containsExactly("READY_PICKUP");
+    }
+
+    @Test
+    void v5_18_returnOfUncollectedOrderRefundsNothing() {
+        ShopOrder cod = order(keyboard, "PICKUP", "COD");
+        cod.setStatus("COMPLETED");
+        orderRepository.saveAndFlush(cod);
+        assertThat(commerceService.createReturnRequest(cod.getId(), customer, "Lỗi phím").getRefundAmount()).isZero();
+    }
+}

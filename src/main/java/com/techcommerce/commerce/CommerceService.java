@@ -70,15 +70,25 @@ public class CommerceService {
     );
 
     public record GuestSessionSnapshot(
-            Map<Long, Integer> cart,
-            Set<Long> saved,
+            Map<CartKey, Integer> cart,
+            Set<CartKey> saved,
             Set<Long> compare,
             Set<Long> guestWishlist,
             String voucherCode
     ) {}
 
-    public record CartLine(Product product, int quantity, long lineTotal, int branchStock) {
-        public String getLineTotalFormatted() { return Product.formatVnd(lineTotal); }
+    public record CartLine(Product product, ProductVariant variant, int quantity, int branchStock) {
+        public CartKey key() { return new CartKey(product.getId(), getVariantId()); }
+        public Long getVariantId() { return variant != null ? variant.getId() : null; }
+        public String getVariantLabel() { return variant != null ? variant.getVariantLabel() : ""; }
+        public String getSku() { return variant != null ? variant.getSku() : product.getSku(); }
+        public long getUnitPrice() { return variant != null ? variant.getPrice() : product.getPrice(); }
+        public String getUnitPriceFormatted() { return Product.formatVnd(getUnitPrice()); }
+        public String getImageUrl() {
+            return variant != null && StringUtils.hasText(variant.getImageUrl()) ? variant.getImageUrl() : product.getImageUrl();
+        }
+        public long lineTotal() { return getUnitPrice() * quantity; }
+        public String getLineTotalFormatted() { return Product.formatVnd(lineTotal()); }
     }
 
     public record TopProductStat(String productName, long revenue, int units) {
@@ -315,6 +325,10 @@ public class CommerceService {
         };
     }
 
+    public Optional<Product> findActiveProduct(Long productId) {
+        return productRepository.findById(productId).filter(Product::isActive);
+    }
+
     public Optional<Product> findProductBySlug(String slug) {
         if (!StringUtils.hasText(slug)) {
             return Optional.empty();
@@ -411,13 +425,34 @@ public class CommerceService {
     // --- Session Cart, Save-for-later, Compare, Wishlist (BUG-08: Empty by Default) ---
 
     @SuppressWarnings("unchecked")
-    private Map<Long, Integer> getOrInitCart(HttpSession session) {
-        Map<Long, Integer> cart = (Map<Long, Integer>) session.getAttribute(SESSION_CART);
+    private Map<CartKey, Integer> getOrInitCart(HttpSession session) {
+        Map<CartKey, Integer> cart = (Map<CartKey, Integer>) session.getAttribute(SESSION_CART);
         if (cart == null) {
             cart = new LinkedHashMap<>();
             session.setAttribute(SESSION_CART, cart);
         }
         return cart;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Set<CartKey> getOrInitSaved(HttpSession session) {
+        Set<CartKey> saved = (Set<CartKey>) session.getAttribute(SESSION_SAVED);
+        if (saved == null) {
+            saved = new LinkedHashSet<>();
+            session.setAttribute(SESSION_SAVED, saved);
+        }
+        return saved;
+    }
+
+    /** Resolves a cart key to what is on sale now; empty when the product or the chosen variant is gone. */
+    private Optional<CartLine> resolveLine(CartKey key, int quantity, int stock) {
+        if (key == null || key.productId() == null) return Optional.empty();
+        Optional<Product> product = productRepository.findById(key.productId()).filter(Product::isActive);
+        if (product.isEmpty()) return Optional.empty();
+        if (key.variantId() == null) return Optional.of(new CartLine(product.get(), null, quantity, stock));
+        return variantRepository.findById(key.variantId())
+                .filter(v -> v.isActive() && v.getProduct().getId().equals(key.productId()))
+                .map(v -> new CartLine(product.get(), v, quantity, stock));
     }
 
     @SuppressWarnings("unchecked")
@@ -433,67 +468,76 @@ public class CommerceService {
     public int getCartCount(HttpSession session) {
         if (session == null) return 0;
         @SuppressWarnings("unchecked")
-        Map<Long, Integer> cart = (Map<Long, Integer>) session.getAttribute(SESSION_CART);
+        Map<CartKey, Integer> cart = (Map<CartKey, Integer>) session.getAttribute(SESSION_CART);
         if (cart == null) return 0;
         return cart.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     public List<CartLine> getCartLines(HttpSession session, Long storeId) {
-        Map<Long, Integer> cart = getOrInitCart(session);
+        Map<CartKey, Integer> cart = getOrInitCart(session);
         if (cart.isEmpty()) {
             return List.of();
         }
         Map<Long, Integer> stockMap = getStockByProduct(storeId);
         List<CartLine> lines = new ArrayList<>();
-        for (Map.Entry<Long, Integer> e : cart.entrySet()) {
-            productRepository.findById(e.getKey()).filter(Product::isActive).ifPresent(p -> {
-                int qty = Math.max(1, e.getValue());
-                lines.add(new CartLine(p, qty, p.getPrice() * qty, stockMap.getOrDefault(p.getId(), 0)));
-            });
+        for (Map.Entry<CartKey, Integer> e : cart.entrySet()) {
+            resolveLine(e.getKey(), Math.max(1, e.getValue()), stockMap.getOrDefault(e.getKey().productId(), 0))
+                    .ifPresent(lines::add);
         }
         return lines;
     }
 
-    public List<Product> getSavedForLater(HttpSession session) {
-        Set<Long> saved = getOrInitSet(session, SESSION_SAVED);
-        List<Product> list = new ArrayList<>();
-        for (Long id : saved) productRepository.findById(id).filter(Product::isActive).ifPresent(list::add);
+    /** Drops lines that are no longer on sale and returns their names, so the customer can be told. */
+    public List<String> pruneCart(HttpSession session) {
+        List<String> removed = new ArrayList<>();
+        getOrInitCart(session).keySet().removeIf(key -> {
+            if (resolveLine(key, 1, 0).isPresent()) return false;
+            removed.add(productRepository.findById(key.productId()).map(Product::getName).orElse("Sản phẩm đã xóa"));
+            return true;
+        });
+        return removed;
+    }
+
+    public List<CartLine> getSavedForLater(HttpSession session) {
+        List<CartLine> list = new ArrayList<>();
+        for (CartKey key : getOrInitSaved(session)) resolveLine(key, 1, 0).ifPresent(list::add);
         return list;
     }
 
     public boolean addToCart(HttpSession session, Long productId, int delta) {
-        if (productId == null || delta <= 0) return false;
-        Optional<Product> productOpt = productRepository.findById(productId).filter(Product::isActive);
-        if (productOpt.isEmpty()) return false;
-        Map<Long, Integer> cart = getOrInitCart(session);
-        int next = Math.max(1, Math.min(20, cart.getOrDefault(productId, 0) + delta));
-        cart.put(productId, next);
-        getOrInitSet(session, SESSION_SAVED).remove(productId);
+        return addToCart(session, productId, null, delta);
+    }
+
+    public boolean addToCart(HttpSession session, Long productId, Long variantId, int delta) {
+        CartKey key = new CartKey(productId, variantId);
+        if (delta <= 0 || resolveLine(key, 1, 0).isEmpty()) return false;
+        Map<CartKey, Integer> cart = getOrInitCart(session);
+        cart.put(key, (int) Math.min(20L, (long) cart.getOrDefault(key, 0) + delta));
+        getOrInitSaved(session).remove(key);
         return true;
     }
 
-    public void updateCartQty(HttpSession session, Long productId, int qty) {
-        if (productId == null) return;
-        Map<Long, Integer> cart = getOrInitCart(session);
+    public void updateCartQty(HttpSession session, Long productId, Long variantId, int qty) {
+        CartKey key = new CartKey(productId, variantId);
+        Map<CartKey, Integer> cart = getOrInitCart(session);
         if (qty <= 0) {
-            cart.remove(productId);
-        } else if (productRepository.findById(productId).filter(Product::isActive).isPresent()) {
-            cart.put(productId, Math.min(20, qty));
+            cart.remove(key);
+        } else if (resolveLine(key, 1, 0).isPresent()) {
+            cart.put(key, Math.min(20, qty));
         }
         revalidateSessionVoucher(session);
     }
 
-    public void removeFromCart(HttpSession session, Long productId) {
-        if (productId == null) return;
-        getOrInitCart(session).remove(productId);
+    public void removeFromCart(HttpSession session, Long productId, Long variantId) {
+        getOrInitCart(session).remove(new CartKey(productId, variantId));
         revalidateSessionVoucher(session);
     }
 
-    public void saveCartItemForLater(HttpSession session, Long productId) {
-        if (productId == null) return;
-        getOrInitCart(session).remove(productId);
-        if (productRepository.findById(productId).filter(Product::isActive).isPresent()) {
-            getOrInitSet(session, SESSION_SAVED).add(productId);
+    public void saveCartItemForLater(HttpSession session, Long productId, Long variantId) {
+        CartKey key = new CartKey(productId, variantId);
+        getOrInitCart(session).remove(key);
+        if (resolveLine(key, 1, 0).isPresent()) {
+            getOrInitSaved(session).add(key);
         }
         revalidateSessionVoucher(session);
     }
@@ -503,14 +547,7 @@ public class CommerceService {
         if (!StringUtils.hasText(code)) {
             return;
         }
-        Map<Long, Integer> cart = getOrInitCart(session);
-        long subtotal = 0L;
-        for (Map.Entry<Long, Integer> entry : cart.entrySet()) {
-            Optional<Product> pOpt = productRepository.findById(entry.getKey()).filter(Product::isActive);
-            if (pOpt.isPresent()) {
-                subtotal += pOpt.get().getPrice() * Math.max(1, entry.getValue());
-            }
-        }
+        long subtotal = getCartLines(session, null).stream().mapToLong(CartLine::lineTotal).sum();
         long finalSubtotal = subtotal;
         boolean stillValid = finalSubtotal > 0
                 && voucherRepository.findByCodeIgnoreCase(code.trim())
@@ -667,6 +704,11 @@ public class CommerceService {
                 }
             }
 
+            List<String> removed = pruneCart(session);
+            if (!removed.isEmpty()) {
+                throw new IllegalArgumentException("Đã gỡ khỏi giỏ vì ngừng bán: " + String.join(", ", removed)
+                        + ". Vui lòng kiểm tra lại đơn hàng.");
+            }
             List<CartLine> rawLines = getCartLines(session, storeId);
             if (rawLines.isEmpty()) {
                 throw new IllegalArgumentException("Giỏ hàng đang trống.");
@@ -721,7 +763,7 @@ public class CommerceService {
                     throw new IllegalArgumentException("Sản phẩm " + prod.getName() + " tại chi nhánh " + store.getCode()
                             + " chỉ còn " + remaining + " máy khả dụng.");
                 }
-                subtotal += prod.getPrice() * line.quantity();
+                subtotal += line.lineTotal();
             }
 
             boolean explicitVoucherSubmitted = StringUtils.hasText(voucherCodeInput);
@@ -782,21 +824,26 @@ public class CommerceService {
             order.setDiscountAmount(discount);
             order.setVoucherCode(appliedCode);
             order.setTotalAmount(Math.max(0L, subtotal - discount));
+            if (order.getTotalAmount() == 0L) {
+                order.setPaymentStatus("PAID"); // nothing to collect, and VNPay rejects a zero amount
+            }
 
             for (CartLine line : lines) {
                 OrderItem item = new OrderItem();
                 item.setOrder(order);
                 item.setProductId(line.product().getId());
-                item.setSku(line.product().getSku());
+                item.setVariantId(line.getVariantId());
+                item.setVariantLabel(line.getVariantLabel());
+                item.setSku(line.getSku());
                 item.setProductName(line.product().getName());
-                item.setImageUrl(line.product().getImageUrl());
-                item.setUnitPrice(line.product().getPrice());
+                item.setImageUrl(line.getImageUrl());
+                item.setUnitPrice(line.getUnitPrice());
                 item.setQuantity(line.quantity());
                 order.getItems().add(item);
             }
 
             ShopOrder saved = orderRepository.saveAndFlush(order);
-            session.setAttribute(SESSION_CART, new LinkedHashMap<Long, Integer>());
+            session.setAttribute(SESSION_CART, new LinkedHashMap<CartKey, Integer>());
             session.removeAttribute(SESSION_VOUCHER);
             if (trimmedToken != null) {
                 @SuppressWarnings("unchecked")
@@ -823,15 +870,16 @@ public class CommerceService {
     @Transactional
     public void cancelMyOrder(Long id, UserPrincipal user) {
         ShopOrder order = requireOwner(orderRepository.findByIdForUpdate(id), user);
-        if (!"PENDING".equals(order.getStatus()) || !"UNPAID".equals(order.getPaymentStatus())) {
-            throw new IllegalArgumentException("Chỉ có thể hủy đơn chờ xác nhận và chưa thanh toán.");
+        if (!order.isCustomerCancellable()) {
+            throw new IllegalArgumentException("Chỉ có thể hủy đơn chờ xác nhận hoặc chờ nhận tại quầy và chưa thanh toán.");
         }
+        String previousStatus = order.getStatus();
         restoreOrderStockAndVoucherOnce(order);
         order.setStatus("CANCELLED");
         order.setPaymentStatus("FAILED");
         orderRepository.save(order);
         eventPublisher.publishEvent(new OrderStatusChangedEvent(id, order.getOrderCode(),
-                order.getStoreId(), user.id(), "PENDING", "CANCELLED"));
+                order.getStoreId(), user.id(), previousStatus, "CANCELLED"));
     }
 
     @Transactional(readOnly = true)
@@ -840,17 +888,25 @@ public class CommerceService {
         if (storeId == null || storeRepository.findById(storeId).filter(Store::isActive).isEmpty()) {
             throw new IllegalArgumentException("Hãy chọn chi nhánh trước khi mua lại.");
         }
-        Map<Long, Integer> cart = getOrInitCart(session);
+        Map<CartKey, Integer> cart = getOrInitCart(session);
         List<String> limited = new ArrayList<>();
         int added = 0;
         for (OrderItem item : order.getItems()) {
             Long productId = item.getProductId();
+            if (item.getVariantId() == null && productId != null
+                    && (StringUtils.hasText(item.getVariantLabel()) || !listActiveProductVariants(productId).isEmpty())) {
+                limited.add(item.getProductName() + " (hãy chọn lại phiên bản)");
+                continue;
+            }
             int available = productId == null ? 0 : inventoryRepository
                     .findByStoreIdAndProductId(storeId, productId)
                     .map(BranchInventory::getAvailable).orElse(0);
-            int room = Math.min(20, available) - cart.getOrDefault(productId, 0);
+            // Variants share the product's stock, so every line of this product counts.
+            int inCart = cart.entrySet().stream().filter(e -> e.getKey().productId().equals(productId))
+                    .mapToInt(Map.Entry::getValue).sum();
+            int room = Math.min(20 - cart.getOrDefault(new CartKey(productId, item.getVariantId()), 0), available - inCart);
             int qty = Math.min(room, item.getQuantity());
-            if (qty <= 0 || !addToCart(session, productId, qty)) {
+            if (qty <= 0 || !addToCart(session, productId, item.getVariantId(), qty)) {
                 limited.add(item.getProductName() + (available == 0 ? " (hết hàng)" : " (không thể thêm)"));
                 continue;
             }
@@ -937,6 +993,46 @@ public class CommerceService {
         }
     }
 
+    private static boolean isVnpaySuccess(Map<String, String> params) {
+        String response = params.get("vnp_ResponseCode");
+        return "00".equals(response) && "00".equals(params.getOrDefault("vnp_TransactionStatus", response));
+    }
+
+    /** Money arrived for an order that was already cancelled: keep the transaction and queue a manual refund. */
+    private boolean recordLateVnpayPayment(ShopOrder order, Map<String, String> params) {
+        if (!"CANCELLED".equalsIgnoreCase(order.getStatus())
+                || !Set.of("UNPAID", "FAILED").contains(order.getPaymentStatus())
+                || !isVnpaySuccess(params)) {
+            return false;
+        }
+        order.setPaymentTxnRef(params.getOrDefault("vnp_TransactionNo", order.getOrderCode()));
+        requireRefund(order);
+        orderRepository.save(order);
+        return true;
+    }
+
+    private void requireRefund(ShopOrder order) {
+        order.setPaymentStatus("REFUND_PENDING");
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new DomainEvents.RefundRequiredEvent(
+                    order.getId(), order.getOrderCode(), order.getStoreId(), order.getTotalFormatted()));
+        }
+    }
+
+    @Transactional
+    public ShopOrder markRefunded(UserPrincipal actor, Long orderId) {
+        if (actor == null || !"ADMIN".equals(actor.role())) {
+            throw new AccessDeniedException("Chỉ quản trị viên được xác nhận đã hoàn tiền.");
+        }
+        ShopOrder order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng."));
+        if (!"REFUND_PENDING".equals(order.getPaymentStatus())) {
+            throw new IllegalArgumentException("Đơn hàng này không chờ hoàn tiền.");
+        }
+        order.setPaymentStatus("REFUNDED");
+        return orderRepository.save(order);
+    }
+
     @Transactional
     public String processVnpayIpn(Map<String, String> params) {
         if (!VnpaySignatureVerifier.verify(params, vnpayHashSecret)
@@ -948,6 +1044,7 @@ public class CommerceService {
         if (order == null || !"VNPAY".equals(order.getPaymentMethod())) return "01";
         if (!Long.toString(Math.multiplyExact(order.getTotalAmount(), 100L))
                 .equals(params.get("vnp_Amount"))) return "04";
+        if (recordLateVnpayPayment(order, params)) return "00";
         if (!isVnpayPaymentPending(order)) return "02";
         String response = params.getOrDefault("vnp_ResponseCode", "");
         String status = params.getOrDefault("vnp_TransactionStatus", "");
@@ -989,9 +1086,6 @@ public class CommerceService {
         if (!"VNPAY".equalsIgnoreCase(order.getPaymentMethod())) {
             return new VnpayReturnResult(false, false, false, "Đơn hàng COD không áp dụng callback thanh toán VNPay.", null);
         }
-        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
-            return new VnpayReturnResult(false, false, false, "Đơn hàng đã bị hủy, không thể ghi nhận thanh toán.", null);
-        }
 
         String rawAmount = params.get("vnp_Amount");
         long expectedVnpAmount = order.getTotalAmount() * 100L;
@@ -1006,6 +1100,16 @@ public class CommerceService {
         }
 
         ShopOrder visibleOrder = canViewOrderOnReturn(order, currentUser) ? order : null;
+
+        if (recordLateVnpayPayment(order, params) || (isVnpaySuccess(params)
+                && Set.of("REFUND_PENDING", "REFUNDED").contains(order.getPaymentStatus()))) {
+            return new VnpayReturnResult(true, false, true,
+                    "Đơn hàng đã bị hủy trước khi thanh toán hoàn tất. TechCommerce đã ghi nhận giao dịch và sẽ hoàn tiền cho bạn.",
+                    visibleOrder);
+        }
+        if ("CANCELLED".equalsIgnoreCase(order.getStatus())) {
+            return new VnpayReturnResult(false, false, false, "Đơn hàng đã bị hủy, không thể ghi nhận thanh toán.", null);
+        }
 
         if ("PAID".equalsIgnoreCase(order.getPaymentStatus())) {
             return new VnpayReturnResult(true, true, true, "Đơn hàng đã được xác nhận thanh toán trước đó.", visibleOrder);
@@ -1084,7 +1188,7 @@ public class CommerceService {
         req.setCustomerName(order.getCustomerName());
         req.setProductName(order.getFirstItemSummary());
         req.setReason(reason.trim());
-        req.setRefundAmount(order.getTotalAmount());
+        req.setRefundAmount("PAID".equalsIgnoreCase(order.getPaymentStatus()) ? order.getTotalAmount() : 0L);
         req.setStatus("PENDING");
         req.setTechnicianNote("Chờ tiếp nhận kiểm định tại chi nhánh " + order.getStoreCode());
         order.setStatus("RETURN_REQUESTED");
@@ -1685,8 +1789,19 @@ public class CommerceService {
             throw new IllegalArgumentException("Không thể chuyển trạng thái đơn hàng từ " + current + " sang " + target + ".");
         }
 
+        boolean paid = "PAID".equalsIgnoreCase(o.getPaymentStatus());
+        if (!paid && "VNPAY".equalsIgnoreCase(o.getPaymentMethod()) && Set.of("SHIPPING", "COMPLETED").contains(target)) {
+            throw new IllegalArgumentException("Đơn VNPay chưa thanh toán, không thể giao hàng hoặc hoàn tất.");
+        }
+        if (!paid && !confirmCodPaid && "COMPLETED".equals(target)) {
+            throw new IllegalArgumentException("Vui lòng xác nhận đã thu đủ tiền trước khi hoàn tất đơn COD.");
+        }
+
         if ("CANCELLED".equals(target)) {
             restoreOrderStockAndVoucherOnce(o);
+            if (paid && o.getTotalAmount() > 0) {
+                requireRefund(o);
+            }
         }
 
         if ("COMPLETED".equals(target) && confirmCodPaid) {

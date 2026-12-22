@@ -147,8 +147,33 @@ class WebSocketAuthTest {
                 .isInstanceOf(AccessDeniedException.class);
     }
 
+    @Test
+    void stompRejectsWildcardAndUnknownDestinationsForEveryRole() {
+        for (User user : new User[]{customer, staffHn, admin}) {
+            for (String destination : new String[]{"/topic/**", "/topic/store/*/chat", "/topic/store/*/orders",
+                    "/topic/chat/thread/*", "/topic/store/" + hnStore.getId() + "/**", "/user/queue/**", "/queue/x"}) {
+                assertThatThrownBy(() -> interceptor.preSend(buildSubscribe(user, destination), mock(MessageChannel.class)))
+                        .as(user.getRole() + " " + destination).isInstanceOf(AccessDeniedException.class);
+            }
+            assertThat(interceptor.preSend(buildSubscribe(user, "/user/queue/notifications"), mock(MessageChannel.class))).isNotNull();
+        }
+    }
+
+    @Test
+    void stompSendIsLimitedToApplicationDestinations() {
+        for (String destination : new String[]{"/topic/chat/thread/CH-102", "/user/1/queue/notifications", "/queue/x"}) {
+            assertThatThrownBy(() -> interceptor.preSend(build(StompCommand.SEND, staffHn, destination), mock(MessageChannel.class)))
+                    .as(destination).isInstanceOf(AccessDeniedException.class);
+        }
+        assertThat(interceptor.preSend(build(StompCommand.SEND, customer, "/app/chat.send"), mock(MessageChannel.class))).isNotNull();
+    }
+
     private Message<byte[]> buildSubscribe(User user, String destination) {
-        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        return build(StompCommand.SUBSCRIBE, user, destination);
+    }
+
+    private Message<byte[]> build(StompCommand command, User user, String destination) {
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(command);
         accessor.setDestination(destination);
         accessor.setUser(new WebSocketAuthInterceptor.WsUserPrincipal(UserPrincipal.from(user)));
         return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());

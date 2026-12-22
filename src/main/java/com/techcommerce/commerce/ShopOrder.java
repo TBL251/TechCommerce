@@ -182,6 +182,8 @@ public class ShopOrder {
             state = "Đã thanh toán";
         } else if ("REFUNDED".equalsIgnoreCase(paymentStatus)) {
             state = "Đã hoàn tiền";
+        } else if ("REFUND_PENDING".equalsIgnoreCase(paymentStatus)) {
+            state = "Chờ hoàn tiền";
         } else if ("VNPAY".equalsIgnoreCase(paymentMethod)) {
             state = "Chờ thanh toán";
         } else {
@@ -193,8 +195,16 @@ public class ShopOrder {
     public String getFirstItemSummary() {
         if (items == null || items.isEmpty()) return "Đơn hàng công nghệ";
         OrderItem first = items.get(0);
-        if (items.size() == 1) return first.getProductName() + " × " + first.getQuantity();
+        if (items.size() == 1) {
+            String variant = first.getVariantLabel().isEmpty() ? "" : " (" + first.getVariantLabel() + ")";
+            return first.getProductName() + variant + " × " + first.getQuantity();
+        }
         return first.getProductName() + " và " + (items.size() - 1) + " sản phẩm khác";
+    }
+
+    public boolean isCustomerCancellable() {
+        return ("PENDING".equals(status) || "READY_PICKUP".equals(status))
+                && ("UNPAID".equals(paymentStatus) || totalAmount == 0);
     }
 
     public boolean isReturnEligible() {
