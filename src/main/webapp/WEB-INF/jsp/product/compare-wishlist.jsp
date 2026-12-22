@@ -41,10 +41,10 @@
             </c:when>
             <c:otherwise>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[640px] text-xs">
+                    <table class="w-full text-left border-collapse ${fn:length(compareItems) > 1 ? 'min-w-[640px]' : ''} text-xs">
                         <thead>
                         <tr class="border-b border-outline-variant/60 bg-surface-container-low/60">
-                            <th class="py-3 px-4 font-semibold text-on-surface-variant w-44">Tiêu chí</th>
+                            <th class="py-3 px-4 font-semibold text-on-surface-variant ${fn:length(compareItems) > 1 ? 'w-44' : 'w-28 sm:w-44'}">Tiêu chí</th>
                             <c:forEach var="item" items="${compareItems}">
                                 <th class="py-3 px-4">
                                     <div class="flex items-start justify-between gap-2">
@@ -58,7 +58,7 @@
                                                     class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container border-0 bg-transparent transition-colors">×</button>
                                         </form>
                                     </div>
-                                    <div class="font-mono text-[11px] font-normal text-on-surface-variant mt-0.5"><c:out value="${item.sku}"/></div>
+                                    <div class="font-mono text-[11px] font-normal text-on-surface-variant mt-0.5"><c:out value="${not empty skuByProduct[item.id] ? skuByProduct[item.id] : item.sku}"/></div>
                                 </th>
                             </c:forEach>
                         </tr>

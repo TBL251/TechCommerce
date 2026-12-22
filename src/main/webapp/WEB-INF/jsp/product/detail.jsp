@@ -83,8 +83,11 @@
 
                     <div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-baseline justify-between gap-3">
                         <div class="flex items-baseline gap-3">
+                            <c:set var="initialPrice" value="${not empty variants ? variants[0].price : product.price}"/>
                             <span id="detail-price-display" class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${not empty variants ? variants[0].priceFormatted : product.priceFormatted}"/></span>
-                            <span class="font-mono text-sm text-on-surface-variant line-through"><c:out value="${product.originalPriceFormatted}"/></span>
+                            <span id="detail-original-price" data-original-price="${product.originalPrice}"
+                                  class="font-mono text-sm text-on-surface-variant line-through"
+                                  ${empty product.originalPrice || initialPrice >= product.originalPrice ? 'hidden' : ''}><c:out value="${product.originalPriceFormatted}"/></span>
                         </div>
                         <span class="text-xs font-semibold text-secondary">Hỗ trợ VNPay QR · COD · VAT</span>
                     </div>
@@ -100,6 +103,7 @@
                                             data-id="${v.id}"
                                             data-sku="<c:out value='${v.sku}'/>"
                                             data-price="<c:out value='${v.priceFormatted}'/>"
+                                            data-price-raw="${v.price}"
                                             data-image="<c:out value='${v.imageUrl}'/>"
                                             data-specs="<c:out value='${v.specsJson}'/>"
                                             onclick="window.tcSelectVariant && window.tcSelectVariant(this)">
@@ -213,6 +217,10 @@
                             </button>
                             <p class="u022-meta"><span class="u022-roll" aria-live="polite"><span><c:out value="${wishlistCount}"/></span><span></span></span> yêu thích</p>
                         </div>
+                        <div class="ml-auto flex items-center gap-3">
+                            <a href="${ctx}/compare" class="text-xs font-semibold text-primary hover:underline text-decoration-none">Bảng so sánh</a>
+                            <a href="${ctx}/wishlist" class="text-xs font-semibold text-primary hover:underline text-decoration-none">Yêu thích</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -250,9 +258,16 @@
                                 <span class="text-3xl font-bold text-on-surface font-mono tc-mono">
                                     <c:out value="${reviewSummary.averageFormatted()}"/>
                                 </span>
-                                <div class="flex items-center gap-0.5 mt-1" style="color: #FBBF24;" aria-label="Điểm trung bình ${reviewSummary.averageFormatted()} trên 5 sao">
-                                    <c:forEach begin="1" end="5">
-                                        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                <div class="flex items-center gap-0.5 mt-1" aria-label="Điểm trung bình ${reviewSummary.averageFormatted()} trên 5 sao">
+                                    <c:forEach begin="1" end="5" var="starIdx">
+                                        <c:choose>
+                                            <c:when test="${reviewSummary.totalCount() > 0 && reviewSummary.average() >= starIdx}">
+                                                <span class="material-symbols-outlined text-[16px]" style="color: #FBBF24; font-variation-settings: 'FILL' 1;">star</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="material-symbols-outlined text-[16px] text-outline-variant" style="font-variation-settings: 'FILL' 0;">star</span>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </c:forEach>
                                 </div>
                             </div>
@@ -444,14 +459,14 @@
                                         data-product-ref="<c:out value='${product.name}'/>"
                                         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-secondary hover:opacity-95 text-white text-xs font-semibold border-0 shadow-sm transition-all">
                                     <span class="material-symbols-outlined text-[17px]">chat</span>
-                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'HN-01'}"/></span>
+                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'hỗ trợ'}"/></span>
                                 </button>
                             </c:when>
                             <c:otherwise>
                                 <a href="${ctx}/auth/login"
                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-secondary hover:opacity-95 text-white text-xs font-semibold text-decoration-none shadow-sm transition-all">
                                     <span class="material-symbols-outlined text-[17px]">chat</span>
-                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'HN-01'}"/></span>
+                                    <span>Chat với <c:out value="${not empty currentStore ? currentStore.code : 'hỗ trợ'}"/></span>
                                 </a>
                             </c:otherwise>
                         </c:choose>
@@ -490,10 +505,16 @@
                     document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = btn.getAttribute('data-id'); });
                     var sku = btn.getAttribute('data-sku');
                     var price = btn.getAttribute('data-price');
+                    var priceRaw = Number(btn.getAttribute('data-price-raw') || 0);
                     var img = btn.getAttribute('data-image');
                     var specsRaw = btn.getAttribute('data-specs');
                     var priceEl = document.getElementById('detail-price-display');
                     if (priceEl && price) priceEl.textContent = price;
+                    var origEl = document.getElementById('detail-original-price');
+                    if (origEl) {
+                        var origRaw = Number(origEl.getAttribute('data-original-price') || 0);
+                        origEl.hidden = !origRaw || (priceRaw > 0 && priceRaw >= origRaw);
+                    }
                     var skuEl = document.getElementById('detail-spec-sku');
                     if (skuEl && sku) skuEl.textContent = sku;
                     var skuCopy = document.getElementById('detail-sku-copy');

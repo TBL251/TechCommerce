@@ -456,11 +456,11 @@
 .u004-ok svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .u004-ok path{stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .45s var(--ux-ease) .25s}
 .u004-ok span{font-size:12.5px;font-weight:700;white-space:nowrap;max-width:0;overflow:hidden;opacity:0;transition:max-width .6s var(--ux-ease),opacity .4s var(--ux-ease)}
-.u004[data-state="run"] .u004-idle{opacity:0;transform:translateY(-10px)}
+.u004[data-state="run"] .u004-idle{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px)}
 .u004[data-state="run"] .u004-arw .u004-a{transform:translateY(22px)}
 .u004[data-state="run"] .u004-track{opacity:1}
 .u004[data-state="run"] .u004-run{opacity:1;transform:none}
-.u004[data-state="fold"] .u004-idle,.u004[data-state="done"] .u004-idle{opacity:0}
+.u004[data-state="fold"] .u004-idle,.u004[data-state="done"] .u004-idle{opacity:0;visibility:hidden;pointer-events:none}
 .u004[data-state="fold"] .u004-btn{width:42px;background:var(--ux-mint)}
 .u004[data-state="fold"] .u004-bar{opacity:0}
 .u004[data-state="fold"] .u004-ok,.u004[data-state="done"] .u004-ok{opacity:1;transform:none}
@@ -605,7 +605,7 @@
 .u018-b.pl:hover{background:var(--ux-accent-2)}
 .u018-num{display:flex;justify-content:center;width:36px;height:24px;overflow:hidden;font-family:var(--tc-font-mono);font-size:15px;font-weight:700;line-height:24px;font-variant-numeric:tabular-nums;color:var(--ux-ink)}
 .u018-col{display:flex;flex-direction:column;transition:transform .55s var(--ux-spring),width .4s var(--ux-ease),opacity .3s var(--ux-ease)}
-.u018-col span{height:24px;text-align:center}
+.u018-col span{height:24px;line-height:24px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center}
 .u018-col.is-hide{width:0!important;opacity:0}
 .u018-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 

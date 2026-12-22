@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_PAGES = {
             "/api/payments/vnpay/ipn", "/api/health", "/api/products/suggest", "/api/reviews/**",
-            "/", "/health-jsp", "/stores", "/stores/select",
+            "/", "/health-jsp", "/stores", "/stores/select", "/support",
             "/products", "/products/**", "/compare", "/wishlist", "/cart",
             "/payments/vnpay/return", "/assets/**", "/favicon.ico"
     };
