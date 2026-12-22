@@ -1,5 +1,7 @@
 package com.techcommerce.commerce;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,12 +15,17 @@ import jakarta.persistence.Table;
 import java.text.NumberFormat;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 @Entity
 @Table(name = "products")
 public class Product {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    public record SpecItem(String label, String value) {}
+    public record SpecGroup(String group, List<SpecItem> items) {}
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -69,6 +76,9 @@ public class Product {
 
     @Column(name = "spec_extra", nullable = false, length = 180)
     private String specExtra = "";
+
+    @Column(name = "specs_json", nullable = false, columnDefinition = "TEXT")
+    private String specsJson = "[]";
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description = "";
@@ -133,8 +143,29 @@ public class Product {
     public void setSpecRamStorage(String specRamStorage) { this.specRamStorage = specRamStorage; }
     public String getSpecDisplay() { return specDisplay; }
     public void setSpecDisplay(String specDisplay) { this.specDisplay = specDisplay; }
+    public List<SpecGroup> getDetailedSpecs() {
+        if (specsJson == null || specsJson.isBlank()) {
+            return Collections.emptyList();
+        }
+        try {
+            List<SpecGroup> parsed = JSON.readValue(specsJson, new TypeReference<>() {});
+            if (parsed == null) return Collections.emptyList();
+            return parsed.stream()
+                    .filter(g -> g != null && g.group() != null && g.items() != null && !g.items().isEmpty())
+                    .toList();
+        } catch (Exception ex) {
+            return Collections.emptyList();
+        }
+    }
+
+    public int getDetailedSpecCount() {
+        return getDetailedSpecs().stream().mapToInt(g -> g.items().size()).sum();
+    }
+
     public String getSpecExtra() { return specExtra; }
     public void setSpecExtra(String specExtra) { this.specExtra = specExtra; }
+    public String getSpecsJson() { return specsJson; }
+    public void setSpecsJson(String specsJson) { this.specsJson = specsJson; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public String getRating() { return rating; }
