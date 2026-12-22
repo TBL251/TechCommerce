@@ -368,18 +368,23 @@
         <div class="u450-p" role="dialog" aria-label="Hỗ trợ TechCommerce">
             <div class="u450-hd" style="--i:0">
                 <span class="u450-av" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 11V9.5a6 6 0 0 1 12 0V11"/><rect x="2.6" y="10.2" width="3.4" height="5" rx="1.4"/><rect x="14" y="10.2" width="3.4" height="5" rx="1.4"/><path d="M15.7 15.2c0 1.6-1.6 2.6-4.2 2.6"/></svg></span>
-                <div><b>Hỗ trợ TechCommerce</b><span>Phản hồi trong 5 phút</span></div>
+                <div><b>Trợ lý AI TechCommerce</b><span>Trả lời tự động 24/7 · Hỗ trợ chi nhánh</span></div>
                 <button type="button" class="u450-x" aria-label="Đóng hộp hỗ trợ"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
             </div>
             <div class="u450-msgs" style="--i:1">
-                <p class="u450-bb">Xin chào! Bạn cần kiểm tra tồn kho chi nhánh hay hỗ trợ đơn hàng?</p>
+                <p class="u450-bb is-ai"><span class="u450-role">Trợ lý AI</span>Xin chào! Bạn cần kiểm tra giá bán, tồn kho chi nhánh, mã giảm giá hay chính sách đổi trả? Nhắn câu hỏi ngay bên dưới để mình trả lời tức thì.</p>
+                <div class="u450-chips">
+                    <button type="button" class="u450-chip" data-prompt="MacBook Pro 14 M4 còn hàng không?">MacBook Pro 14 M4 còn hàng?</button>
+                    <button type="button" class="u450-chip" data-prompt="Hiện có mã giảm giá nào?">Mã giảm giá hiện có</button>
+                    <button type="button" class="u450-chip" data-prompt="Chính sách đổi trả 7 ngày như thế nào?">Đổi trả 7 ngày</button>
+                </div>
                 <div class="u450-links">
                     <a href="${ctx}/stores">Chi nhánh gần nhất</a>
-                    <a href="${ctx}/orders">Đổi trả 7 ngày</a>
+                    <a href="${ctx}/orders">Theo dõi đơn hàng</a>
                 </div>
             </div>
             <form class="u450-f" style="--i:2">
-                <input class="u450-in" type="text" aria-label="Nội dung cần hỗ trợ" placeholder="Nhập câu hỏi nhanh…" autocomplete="off">
+                <input class="u450-in" type="text" aria-label="Nội dung cần hỗ trợ" placeholder="Hỏi AI về sản phẩm, tồn kho, đơn hàng…" autocomplete="off">
                 <button type="submit" class="u450-sd" aria-label="Gửi"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.8 7.4 8 3.2l4.2 4.2"/></svg></button>
             </form>
         </div>
@@ -403,7 +408,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.2"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.3"></script>
 <c:if test="${not empty currentUser}">
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>

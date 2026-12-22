@@ -932,20 +932,71 @@
           }
         }
       });
+      root.querySelectorAll('.u450-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          if (!inp || !form) return;
+          inp.value = chip.dataset.prompt || chip.textContent.trim();
+          if (form.requestSubmit) form.requestSubmit();
+          else form.dispatchEvent(new Event('submit', { cancelable: true }));
+        });
+      });
       if (form && inp && msgs && root.dataset.authenticated !== 'true') {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var v = inp.value.trim(); if (!v) return;
           var m = document.createElement('p'); m.className = 'u450-bb is-me'; m.textContent = v; msgs.appendChild(m);
           inp.value = '';
-          setTimeout(function () {
-            if (!root.isConnected) return;
-            var r = document.createElement('p'); r.className = 'u450-bb';
-            r.textContent = 'Kỹ thuật viên chi nhánh đã ghi nhận yêu cầu. Bạn có thể gọi hotline 1900 6868 hoặc đặt câu hỏi ngay tại trang sản phẩm.';
-            msgs.appendChild(r);
-            msgs.scrollTop = msgs.scrollHeight;
-          }, rm ? 50 : 420);
+          var typing = document.createElement('p');
+          typing.className = 'u450-bb is-ai u450-typing';
+          typing.textContent = 'Trợ lý AI đang trả lời…';
+          msgs.appendChild(typing);
           msgs.scrollTop = msgs.scrollHeight;
+
+          var ctx = root.dataset.ctx || '';
+          var storeId = root.dataset.storeId ? Number(root.dataset.storeId) : null;
+          var headers = { 'Content-Type': 'application/json' };
+          var csrfMeta = document.querySelector('meta[name="_csrf"]');
+          var csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+          if (csrfMeta && csrfHeader) headers[csrfHeader.content] = csrfMeta.content;
+
+          fetch(ctx + '/api/chat/ai', {
+            method: 'POST',
+            headers: headers,
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              storeId: storeId,
+              productRef: root.dataset.productRef || document.title.replace(' - TechCommerce', ''),
+              message: v
+            })
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return null; }).then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (result) {
+              if (typing.isConnected) typing.remove();
+              var r = document.createElement('p');
+              r.className = 'u450-bb is-ai';
+              var badge = document.createElement('span');
+              badge.className = 'u450-role';
+              badge.textContent = 'Trợ lý AI';
+              r.appendChild(badge);
+              var text = result.ok
+                ? ((result.data && result.data.reply) || 'Xin lỗi, trợ lý đang bận. Bạn vui lòng thử lại hoặc gọi hotline 1900 6868.')
+                : ((result.data && result.data.error) || 'Không thể xử lý câu hỏi lúc này. Vui lòng thử lại sau giây lát.');
+              r.appendChild(document.createTextNode(text));
+              msgs.appendChild(r);
+              msgs.scrollTop = msgs.scrollHeight;
+            })
+            .catch(function () {
+              if (typing.isConnected) typing.remove();
+              var r = document.createElement('p');
+              r.className = 'u450-bb is-ai';
+              r.textContent = 'Không thể kết nối máy chủ hỗ trợ lúc này. Vui lòng thử lại sau giây lát.';
+              msgs.appendChild(r);
+              msgs.scrollTop = msgs.scrollHeight;
+            });
         });
       }
     });

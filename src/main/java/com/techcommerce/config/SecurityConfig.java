@@ -84,11 +84,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/reviews/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/products/*/reviews/*/delete").hasRole("ADMIN")
                         .requestMatchers("/profile/**", "/checkout/**", "/orders/**", "/order/success", "/returns/**", "/chat/**",
-                                "/api/notifications/**", "/api/chat/**").authenticated()
+                                "/api/notifications/**", "/api/chat/thread", "/api/chat/send").authenticated()
                         .requestMatchers(HttpMethod.GET, PUBLIC_PAGES).permitAll()
                         .requestMatchers(HttpMethod.HEAD, PUBLIC_PAGES).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
+                                "/api/chat/ai",
                                 "/products/*/questions", "/products/*/stock-alert", "/compare/toggle", "/wishlist/toggle",
                                 "/cart/add", "/cart/update", "/cart/remove", "/cart/save-later", "/cart/voucher"
                         ).permitAll()
