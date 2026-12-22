@@ -66,11 +66,16 @@ class DevOpsAndSeederTest {
 
         demoDataSeeder.seedIfEmpty();
         Instant now = Instant.now();
-        assertThat(storeRepository.count()).isEqualTo(3);
+        assertThat(storeRepository.count()).isEqualTo(8);
         assertThat(userRepository.findByEmailIgnoreCase("admin@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("staff.hn@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("staff.hcm@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("staff.dn@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.hp@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.hue@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.nt@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.bd@techcommerce.store")).isPresent();
+        assertThat(userRepository.findByEmailIgnoreCase("staff.ct@techcommerce.store")).isPresent();
         assertThat(userRepository.findByEmailIgnoreCase("customer@techcommerce.store")).isPresent();
         assertThat(userAddressRepository.count()).isGreaterThanOrEqualTo(3);
         assertThat(passwordResetTokenRepository.count()).isGreaterThanOrEqualTo(1);
@@ -80,9 +85,9 @@ class DevOpsAndSeederTest {
         assertThat(emailVerificationOtpRepository.count()).isGreaterThanOrEqualTo(1);
         assertThat(emailVerificationOtpRepository.findAll()).noneMatch(o -> o.isValid(now));
         assertThat(categoryRepository.count()).isGreaterThanOrEqualTo(5);
-        assertThat(brandRepository.count()).isGreaterThanOrEqualTo(8);
-        assertThat(productRepository.count()).isGreaterThanOrEqualTo(12);
-        assertThat(branchInventoryRepository.count()).isGreaterThanOrEqualTo(36);
+        assertThat(brandRepository.count()).isGreaterThanOrEqualTo(18);
+        assertThat(productRepository.count()).isGreaterThanOrEqualTo(36);
+        assertThat(branchInventoryRepository.count()).isGreaterThanOrEqualTo(288);
         assertThat(voucherRepository.count()).isGreaterThanOrEqualTo(4);
         assertThat(shopOrderRepository.count()).isGreaterThanOrEqualTo(5);
         assertThat(returnRequestRepository.count()).isGreaterThanOrEqualTo(3);
@@ -97,7 +102,7 @@ class DevOpsAndSeederTest {
 
         // Calling a second time is strictly idempotent across all tables
         demoDataSeeder.seedIfEmpty();
-        assertThat(storeRepository.count()).isEqualTo(3);
+        assertThat(storeRepository.count()).isEqualTo(8);
         assertThat(userAddressRepository.count()).isEqualTo(addressCount);
         assertThat(passwordResetTokenRepository.count()).isEqualTo(resetCount);
         assertThat(refreshTokenRepository.count()).isEqualTo(refreshCount);

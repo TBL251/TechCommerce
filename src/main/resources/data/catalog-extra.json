@@ -1,0 +1,224 @@
+{
+  "brands": [
+    { "slug": "hp", "name": "HP", "description": "Laptop doanh nghiệp EliteBook, Envy & Spectre" },
+    { "slug": "acer", "name": "Acer", "description": "Laptop Swift & gaming Predator chính hãng" },
+    { "slug": "lg", "name": "LG", "description": "Màn hình UltraGear, UltraFine & Gram siêu nhẹ" },
+    { "slug": "msi", "name": "MSI", "description": "Laptop gaming & card đồ họa hiệu năng cao" },
+    { "slug": "amd", "name": "AMD", "description": "Bộ vi xử lý Ryzen & đồ họa Radeon" },
+    { "slug": "intel", "name": "Intel", "description": "Bộ vi xử lý Core & Core Ultra thế hệ mới" },
+    { "slug": "kingston", "name": "Kingston", "description": "RAM DDR5 & ổ cứng SSD NVMe PCIe 4.0" },
+    { "slug": "corsair", "name": "Corsair", "description": "Bộ nhớ, nguồn chuẩn 80+ & thiết bị PC cao cấp" },
+    { "slug": "xiaomi", "name": "Xiaomi", "description": "Điện thoại flagship Leica & phụ kiện thông minh" },
+    { "slug": "anker", "name": "Anker", "description": "Sạc nhanh GaN, cáp Thunderbolt & pin dự phòng" }
+  ],
+  "products": [
+    {
+      "slug": "macbook-air-15-m3", "sku": "MBA15-M3-16-512", "name": "MacBook Air 15\" M3",
+      "category": "laptop", "brand": "apple", "price": 34990000, "originalPrice": 37990000, "badge": "Mới về",
+      "cpu": "Apple M3 8-Core CPU / 10-Core GPU", "ram": "RAM 16GB Unified · SSD 512GB",
+      "display": "15.3\" Liquid Retina 500 nit", "extra": "Pin 18 giờ · Mỏng 11.5mm · 1.51 kg",
+      "description": "Phiên bản màn hình lớn 15.3 inch không quạt tản nhiệt, loa 6 driver Spatial Audio, chính hãng VN/A.",
+      "featured": false,
+      "variants": [
+        { "sku": "MBA15-M3-MD-512", "color": "Midnight", "storage": "16GB / 512GB", "price": 34990000 },
+        { "sku": "MBA15-M3-SL-1TB", "color": "Starlight", "storage": "24GB / 1TB", "price": 41990000 }
+      ]
+    },
+    {
+      "slug": "hp-spectre-x360-14", "sku": "HP-SPX360-14-U7", "name": "HP Spectre x360 14 OLED",
+      "category": "laptop", "brand": "hp", "price": 36990000, "originalPrice": 39990000, "badge": "Xoay gập 360°",
+      "cpu": "Intel Core Ultra 7 155H", "ram": "RAM 16GB LPDDR5x · SSD 1TB",
+      "display": "14\" 2.8K OLED cảm ứng 120Hz", "extra": "Kèm bút HP Tilt Pen · 1.44 kg",
+      "description": "Laptop 2-trong-1 cao cấp khung nhôm cắt CNC, webcam 9MP AI hỗ trợ làm việc linh hoạt.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "hp-envy-16-creator", "sku": "HP-ENVY16-U7-16", "name": "HP Envy 16 Core Ultra 7",
+      "category": "laptop", "brand": "hp", "price": 31490000, "originalPrice": 33990000, "badge": "Sẵn hàng 15'",
+      "cpu": "Intel Core Ultra 7 155H", "ram": "RAM 16GB · SSD 1TB PCIe 4.0",
+      "display": "16\" 2.5K IPS 120Hz 100% sRGB", "extra": "Pin 83Wh · Thunderbolt 4 · 1.88 kg",
+      "description": "Laptop màn hình rộng dành cho sáng tạo nội dung, chỉnh ảnh và lập trình đa cửa sổ.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "acer-swift-go-14-oled", "sku": "ACER-SFG14-73", "name": "Acer Swift Go 14 OLED",
+      "category": "laptop", "brand": "acer", "price": 21990000, "originalPrice": 24490000, "badge": "Bán chạy",
+      "cpu": "Intel Core Ultra 5 125H", "ram": "RAM 16GB LPDDR5x · SSD 512GB",
+      "display": "14\" 2.8K OLED 90Hz 100% DCI-P3", "extra": "Pin 65Wh · 1.32 kg · Wi-Fi 6E",
+      "description": "Laptop mỏng nhẹ tầm giá tốt với màn hình OLED sắc nét và hiệu năng Intel Core Ultra.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "msi-stealth-14-ai-studio", "sku": "MSI-ST14-U7-4060", "name": "MSI Stealth 14 AI Studio",
+      "category": "laptop", "brand": "msi", "price": 38990000, "originalPrice": 42990000, "badge": "Gaming mỏng nhẹ",
+      "cpu": "Intel Core Ultra 7 155H · RTX 4060 8GB", "ram": "RAM 16GB DDR5 · SSD 1TB",
+      "display": "14\" QHD+ 240Hz 100% DCI-P3", "extra": "Tản nhiệt buồng hơi · 1.7 kg",
+      "description": "Laptop gaming & đồ họa vỏ hợp kim Magie-Nhôm nhỏ gọn, đạt chuẩn NVIDIA Studio.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "lg-gram-16-2024", "sku": "LG-GRAM16-U5", "name": "LG Gram 16 Core Ultra 5",
+      "category": "laptop", "brand": "lg", "price": 29990000, "originalPrice": 32990000, "badge": "Siêu nhẹ 1.19kg",
+      "cpu": "Intel Core Ultra 5 125H", "ram": "RAM 16GB · SSD 512GB PCIe 4.0",
+      "display": "16\" WQXGA IPS chống chói 99% DCI-P3", "extra": "Pin 77Wh · Chuẩn MIL-STD-810H",
+      "description": "Laptop 16 inch nhẹ nhất phân khúc với thời lượng pin cả ngày làm việc.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "lenovo-yoga-slim-7i-aura", "sku": "LEN-YOGA7I-U7", "name": "Lenovo Yoga Slim 7i OLED",
+      "category": "laptop", "brand": "lenovo", "price": 26990000, "originalPrice": 29490000, "badge": "Sẵn hàng 15'",
+      "cpu": "Intel Core Ultra 7 155H", "ram": "RAM 16GB · SSD 512GB",
+      "display": "14\" WUXGA OLED 400 nit", "extra": "Pin 65Wh · 1.39 kg · 2x Thunderbolt 4",
+      "description": "Ultrabook khung nhôm mỏng nhẹ tối ưu cho sinh viên và nhân viên văn phòng.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "iphone-16-128gb", "sku": "IP16-128-ULT", "name": "iPhone 16 128GB",
+      "category": "dien-thoai", "brand": "apple", "price": 21490000, "originalPrice": 22990000, "badge": "Bán chạy",
+      "cpu": "Apple A18 3nm", "ram": "Bộ nhớ 128GB",
+      "display": "6.1\" Super Retina XDR OLED", "extra": "Camera 48MP Fusion · USB-C",
+      "description": "Thiết kế nhôm bền bỉ với nút Camera Control và Action Button, chính hãng VN/A.",
+      "featured": false,
+      "variants": [
+        { "sku": "IP16-128-BK", "color": "Đen", "storage": "128GB", "price": 21490000 },
+        { "sku": "IP16-256-TL", "color": "Xanh Mòng Két", "storage": "256GB", "price": 24490000 }
+      ]
+    },
+    {
+      "slug": "iphone-15-pro-max-256", "sku": "IP15PM-256-NT", "name": "iPhone 15 Pro Max 256GB",
+      "category": "dien-thoai", "brand": "apple", "price": 27490000, "originalPrice": 30990000, "badge": "Giảm 11%",
+      "cpu": "Apple A17 Pro 3nm", "ram": "Bộ nhớ 256GB",
+      "display": "6.7\" Super Retina XDR 120Hz", "extra": "Khung Titan · Zoom quang 5x",
+      "description": "Flagship màn hình lớn khung Titan siêu nhẹ, cổng USB-C chuẩn USB 3 tốc độ 10Gbps.",
+      "featured": false,
+      "variants": [
+        { "sku": "IP15PM-256-TI", "color": "Titan Tự nhiên", "storage": "256GB", "price": 27490000 },
+        { "sku": "IP15PM-512-BK", "color": "Titan Đen", "storage": "512GB", "price": 32490000 }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-s24-ultra", "sku": "SS-S24U-256-TI", "name": "Samsung Galaxy S24 Ultra 5G",
+      "category": "dien-thoai", "brand": "samsung", "price": 26990000, "originalPrice": 31990000, "badge": "Bán chạy",
+      "cpu": "Snapdragon 8 Gen 3 for Galaxy", "ram": "RAM 12GB · Bộ nhớ 256GB",
+      "display": "6.8\" Dynamic AMOLED 2X 120Hz", "extra": "Kèm bút S Pen · Camera 200MP",
+      "description": "Flagship Android hàng đầu với khung viền Titan phẳng, kính Gorilla Armor chống phản chiếu.",
+      "featured": false,
+      "variants": [
+        { "sku": "SS-S24U-256-GR", "color": "Xám Titan", "storage": "12GB / 256GB", "price": 26990000 },
+        { "sku": "SS-S24U-512-BK", "color": "Đen Titan", "storage": "12GB / 512GB", "price": 30490000 }
+      ]
+    },
+    {
+      "slug": "xiaomi-14-ultra-5g", "sku": "XM-14U-512-BK", "name": "Xiaomi 14 Ultra 5G Leica",
+      "category": "dien-thoai", "brand": "xiaomi", "price": 25990000, "originalPrice": 29990000, "badge": "Camera Leica",
+      "cpu": "Snapdragon 8 Gen 3", "ram": "RAM 16GB · Bộ nhớ 512GB",
+      "display": "6.73\" LTPO AMOLED 120Hz", "extra": "4 camera 50MP Leica · Sạc nhanh 90W",
+      "description": "Cảm biến chính 1 inch khẩu độ biến thiên hợp tác quang học cùng Leica.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "lg-ultragear-27gr95qe", "sku": "LG-27GR95QE-OLED", "name": "LG UltraGear 27\" QHD OLED 240Hz",
+      "category": "man-hinh", "brand": "lg", "price": 17990000, "originalPrice": 21990000, "badge": "OLED 240Hz",
+      "cpu": "Tấm nền WOLED 0.03ms GtG", "ram": "Độ phân giải 2K QHD (2560×1440)",
+      "display": "98.5% DCI-P3 · G-Sync Compatible", "extra": "HDMI 2.1 · DisplayPort 1.4 · HDR10",
+      "description": "Màn hình gaming OLED độ phản hồi siêu tốc 0.03ms với độ tương phản vô cực.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "dell-u3223qe-32-4k", "sku": "DELL-U3223QE", "name": "Dell UltraSharp U3223QE 32\" 4K",
+      "category": "man-hinh", "brand": "dell", "price": 18490000, "originalPrice": 20990000, "badge": "Chuẩn đồ họa",
+      "cpu": "Tấm nền IPS Black 2000:1", "ram": "Độ phân giải 4K UHD (3840×2160)",
+      "display": "98% DCI-P3 · 100% sRGB · Delta E < 2", "extra": "USB-C 90W PD · RJ45 LAN · KVM",
+      "description": "Màn hình 32 inch 4K không gian hiển thị rộng cho thiết kế, dựng video và lập trình.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "asus-proart-pa279crv", "sku": "ASUS-PA279CRV", "name": "ASUS ProArt PA279CRV 27\" 4K",
+      "category": "man-hinh", "brand": "asus", "price": 11990000, "originalPrice": 13490000, "badge": "Sẵn hàng 15'",
+      "cpu": "Tấm nền IPS 4K Calman Verified", "ram": "99% DCI-P3 · 99% Adobe RGB",
+      "display": "Độ lệch màu Delta E < 2", "extra": "USB-C 96W PD · DisplayPort Daisy Chain",
+      "description": "Màn hình chuyên nghiệp cân chỉnh màu sẵn từ nhà máy cho nhiếp ảnh gia và designer.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "amd-ryzen-7-7800x3d", "sku": "AMD-R7-7800X3D", "name": "CPU AMD Ryzen 7 7800X3D",
+      "category": "linh-kien-pc", "brand": "amd", "price": 10490000, "originalPrice": 11590000, "badge": "Bán chạy",
+      "cpu": "8 nhân / 16 luồng · Boost 5.0GHz", "ram": "Bộ nhớ đệm 3D V-Cache 104MB",
+      "display": "Socket AM5 · Hỗ trợ DDR5 / PCIe 5.0", "extra": "TDP 120W · Tối ưu gaming FPS cao",
+      "description": "Vi xử lý AM5 chuyên game hàng đầu nhờ công nghệ AMD 3D V-Cache thế hệ 2.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "intel-core-i7-14700k", "sku": "INT-I7-14700K", "name": "CPU Intel Core i7-14700K",
+      "category": "linh-kien-pc", "brand": "intel", "price": 10890000, "originalPrice": 11990000, "badge": "Sẵn hàng 15'",
+      "cpu": "20 nhân (8P + 12E) / 28 luồng", "ram": "Xung nhịp tối đa 5.6GHz · Cache 33MB",
+      "display": "Socket LGA 1700 · DDR4/DDR5", "extra": "Hỗ trợ PCIe 5.0 · Đồ họa UHD 770",
+      "description": "Lựa chọn cân bằng mạnh mẽ cho render video, giả lập máy ảo và chơi game.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "msi-rtx-4070-ti-super-16g", "sku": "MSI-4070TIS-16G", "name": "MSI Ventus RTX 4070 Ti SUPER 16GB",
+      "category": "linh-kien-pc", "brand": "msi", "price": 23490000, "originalPrice": 25490000, "badge": "VRAM 16GB",
+      "cpu": "NVIDIA Ada Lovelace · 8448 CUDA", "ram": "16GB GDDR6X · 256-bit",
+      "display": "3 quạt Torx Fan 4.0", "extra": "DLSS 3.5 · Nguồn khuyến nghị 700W",
+      "description": "Card đồ họa VRAM 16GB lý tưởng cho game 4K, dựng hình 3D và chạy mô hình AI cục bộ.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "kingston-fury-beast-32gb-ddr5", "sku": "KGS-DDR5-32G-6000", "name": "RAM Kingston Fury Beast 32GB DDR5",
+      "category": "linh-kien-pc", "brand": "kingston", "price": 2890000, "originalPrice": 3290000, "badge": "Sẵn hàng 15'",
+      "cpu": "Kit 2×16GB DDR5-6000MT/s", "ram": "Độ trễ CL30 · Intel XMP 3.0 & EXPO",
+      "display": "Tản nhiệt nhôm đen low-profile", "extra": "Điện áp 1.35V · Bảo hành trọn đời",
+      "description": "Bộ nhớ DDR5 tốc độ cao tương thích tốt cả nền tảng Intel và AMD AM5.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "samsung-990-pro-2tb-nvme", "sku": "SAM-990P-2TB", "name": "SSD Samsung 990 PRO 2TB NVMe",
+      "category": "linh-kien-pc", "brand": "samsung", "price": 4690000, "originalPrice": 5290000, "badge": "Bán chạy",
+      "cpu": "Chuẩn PCIe Gen 4.0 x4 M.2 2280", "ram": "Đọc 7.450 MB/s · Ghi 6.900 MB/s",
+      "display": "DRAM LPDDR4 2GB · Controller Pascal", "extra": "Độ bền 1.200 TBW · Tương thích PS5/PC",
+      "description": "Ổ cứng NVMe tốc độ đầu bảng cho workstation dựng phim 4K và gaming.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "corsair-rm850e-850w-gold", "sku": "COR-RM850E-ATX3", "name": "Nguồn Corsair RM850e 850W 80+ Gold",
+      "category": "linh-kien-pc", "brand": "corsair", "price": 3190000, "originalPrice": 3590000, "badge": "Chuẩn ATX 3.0",
+      "cpu": "Công suất thực 850W · Full Modular", "ram": "Chứng nhận 80 PLUS Gold",
+      "display": "Sẵn cáp 12VHPWR PCIe 5.0", "extra": "Quạt 120mm Rifle Bearing siêu êm",
+      "description": "Nguồn PC cao cấp tương thích trực tiếp RTX 4070 / 4080 không cần dây chuyển.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "anker-prime-100w-gan", "sku": "ANK-A2688-100W", "name": "Sạc nhanh Anker Prime 100W GaN",
+      "category": "phu-kien", "brand": "anker", "price": 1790000, "originalPrice": 2090000, "badge": "Nhỏ gọn GaN",
+      "cpu": "Công suất tổng 100W (2 USB-C + 1 USB-A)", "ram": "Công nghệ GaNPrime · ActiveShield 2.0",
+      "display": "Chân gập gọn nhẹ mang đi công tác", "extra": "Sạc nhanh MacBook, iPhone & iPad",
+      "description": "Củ sạc 3 cổng nhỏ hơn 43% so với sạc 96W tiêu chuẩn, phân phối điện thông minh.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "anker-737-powerbank-24000", "sku": "ANK-A1289-24K", "name": "Pin dự phòng Anker 737 24.000mAh 140W",
+      "category": "phu-kien", "brand": "anker", "price": 2690000, "originalPrice": 3190000, "badge": "Sạc Laptop 140W",
+      "cpu": "Dung lượng 24.000mAh (86.4Wh)", "ram": "Power Delivery 3.1 hai chiều 140W",
+      "display": "Màn hình TFT hiển thị công suất thực", "extra": "Mang lên máy bay · 2 USB-C + 1 USB-A",
+      "description": "Pin sạc dự phòng công suất lớn đủ sạc đầy MacBook Pro 14 và điện thoại khi di chuyển.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "logitech-mx-keys-s", "sku": "LOGI-MXKEYS-S", "name": "Bàn phím Logitech MX Keys S",
+      "category": "phu-kien", "brand": "logitech", "price": 2590000, "originalPrice": 2890000, "badge": "Văn phòng cao cấp",
+      "cpu": "Phím cắt kéo lõm Perfect Stroke", "ram": "Đèn nền cảm biến tiệm cận tự động",
+      "display": "Kết nối 3 thiết bị Easy-Switch", "extra": "Logi Bolt & Bluetooth · Sạc USB-C",
+      "description": "Bàn phím không dây gõ êm, hỗ trợ Smart Actions tự động hóa thao tác trên Windows/macOS.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "keychron-q1-pro-wireless", "sku": "KEY-Q1P-75", "name": "Keychron Q1 Pro CNC Wireless",
+      "category": "phu-kien", "brand": "keychron", "price": 4290000, "originalPrice": 4690000, "badge": "Khung nhôm CNC",
+      "cpu": "Layout 75% · Gasket Mount", "ram": "Khung nhôm nguyên khối CNC 6063",
+      "display": "Hot-swap 5-pin · Keycap KSA PBT", "extra": "QMK/VIA · Bluetooth 5.1 & USB-C",
+      "description": "Bàn phím cơ custom không dây hoàn thiện cao cấp dành cho người dùng chuyên nghiệp.",
+      "featured": false, "variants": []
+    }
+  ]
+}

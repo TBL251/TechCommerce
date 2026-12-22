@@ -111,18 +111,28 @@ public class DemoDataSeeder implements ApplicationRunner {
         Store hn = ensureStore("HN-01", "TechCommerce Hà Nội", "120 Cầu Giấy, Quận Cầu Giấy", "Hà Nội", "02438889999");
         Store hcm = ensureStore("HCM-01", "TechCommerce TP.HCM", "245 Nguyễn Thị Minh Khai, Quận 1", "TP.HCM", "02838889999");
         Store dn = ensureStore("DN-01", "TechCommerce Đà Nẵng", "88 Nguyễn Văn Linh, Quận Hải Châu", "Đà Nẵng", "02363888999");
+        Store hp = ensureStore("HP-01", "TechCommerce Hải Phòng", "45 Lạch Tray, Quận Ngô Quyền", "Hải Phòng", "02253888999");
+        Store hue = ensureStore("HUE-01", "TechCommerce Huế", "26 Hùng Vương, TP. Huế", "Thừa Thiên Huế", "02343888999");
+        Store nt = ensureStore("NT-01", "TechCommerce Nha Trang", "102 Lê Thánh Tôn, TP. Nha Trang", "Khánh Hòa", "02583888999");
+        Store bd = ensureStore("BD-01", "TechCommerce Bình Dương", "210 Đại lộ Bình Dương, Thủ Dầu Một", "Bình Dương", "02743888999");
+        Store ct = ensureStore("CT-01", "TechCommerce Cần Thơ", "88 Đường 30/4, Quận Ninh Kiều", "Cần Thơ", "02923888999");
 
         String defaultHash = passwordEncoder.encode("Password123!");
         ensureUser("admin@techcommerce.store", "Quản Trị Tổng", "0901000001", defaultHash, "ADMIN", null);
-        User staffHn = ensureUser("staff.hn@techcommerce.store", "Nhân Viên Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
-        ensureUser("staff.hcm@techcommerce.store", "Nhân Viên Chi Nhánh TP.HCM", "0901000003", defaultHash, "STAFF", hcm.getId());
-        ensureUser("staff.dn@techcommerce.store", "Nhân Viên Chi Nhánh Đà Nẵng", "0901000005", defaultHash, "STAFF", dn.getId());
+        User staffHn = ensureUser("staff.hn@techcommerce.store", "Quản Lý Chi Nhánh Hà Nội", "0901000002", defaultHash, "STAFF", hn.getId());
+        ensureUser("staff.hcm@techcommerce.store", "Quản Lý Chi Nhánh TP.HCM", "0901000003", defaultHash, "STAFF", hcm.getId());
+        ensureUser("staff.dn@techcommerce.store", "Quản Lý Chi Nhánh Đà Nẵng", "0901000005", defaultHash, "STAFF", dn.getId());
+        ensureUser("staff.hp@techcommerce.store", "Quản Lý Chi Nhánh Hải Phòng", "0901000006", defaultHash, "STAFF", hp.getId());
+        ensureUser("staff.hue@techcommerce.store", "Quản Lý Chi Nhánh Huế", "0901000007", defaultHash, "STAFF", hue.getId());
+        ensureUser("staff.nt@techcommerce.store", "Quản Lý Chi Nhánh Nha Trang", "0901000008", defaultHash, "STAFF", nt.getId());
+        ensureUser("staff.bd@techcommerce.store", "Quản Lý Chi Nhánh Bình Dương", "0901000009", defaultHash, "STAFF", bd.getId());
+        ensureUser("staff.ct@techcommerce.store", "Quản Lý Chi Nhánh Cần Thơ", "0901000010", defaultHash, "STAFF", ct.getId());
         User customer = ensureUser("customer@techcommerce.store", "Khách Hàng Mẫu", "0901000004", defaultHash, "CUSTOMER", null);
 
         seedUserAddresses(customer, staffHn);
         seedHistoricalAuthRecords(customer, defaultHash);
         commerceDataSeeder.seedIfEmpty();
-        log.info("Ensured demo stores (HN-01, HCM-01, DN-01), accounts, addresses, historical auth records, and full commerce demo data are seeded.");
+        log.info("Ensured 8 demo stores (HN-01, HCM-01, DN-01, HP-01, HUE-01, NT-01, BD-01, CT-01), branch managers, and catalog data are seeded.");
     }
 
     private void seedUserAddresses(User customer, User staffHn) {
