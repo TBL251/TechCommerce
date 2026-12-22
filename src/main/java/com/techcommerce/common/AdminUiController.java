@@ -68,7 +68,10 @@ public class AdminUiController {
     }
 
     @GetMapping("/catalog")
-    public String catalog(Model model) {
+    public String catalog(@RequestParam(required = false, defaultValue = "SKU") String tab, Model model) {
+        String safeTab = java.util.Set.of("SKU", "VARIANT", "CATEGORY", "BRAND").contains(tab.toUpperCase())
+                ? tab.toUpperCase() : "SKU";
+        model.addAttribute("activeTab", safeTab);
         model.addAttribute("products", commerceService.listAllProducts());
         model.addAttribute("variants", commerceService.listAllProductVariants());
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(null));
@@ -116,7 +119,7 @@ public class AdminUiController {
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?tab=VARIANT";
     }
 
     @PostMapping("/catalog/variants/{id}/toggle")
@@ -127,7 +130,7 @@ public class AdminUiController {
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?tab=VARIANT";
     }
 
     @PostMapping("/catalog/variants/{id}/delete")
@@ -138,7 +141,7 @@ public class AdminUiController {
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?tab=VARIANT";
     }
 
     @PostMapping("/catalog/products/{id}/toggle")
@@ -161,7 +164,7 @@ public class AdminUiController {
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?tab=CATEGORY";
     }
 
     @PostMapping("/catalog/brands")
@@ -172,7 +175,7 @@ public class AdminUiController {
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?tab=BRAND";
     }
 
     @GetMapping("/inventory")
@@ -256,10 +259,19 @@ public class AdminUiController {
     public String orders(
             @ModelAttribute("currentUser") UserPrincipal currentUser,
             @RequestParam(required = false) Long selectedId,
+            @RequestParam(required = false) String storeCode,
             HttpServletResponse response,
             Model model
     ) {
         var scopedOrders = commerceService.listManageableOrders(currentUser);
+        String activeStoreCode = "";
+        if (currentUser != null && "ADMIN".equals(currentUser.role()) && storeCode != null && !storeCode.isBlank() && !"ALL".equalsIgnoreCase(storeCode.trim())) {
+            activeStoreCode = storeCode.trim().toUpperCase();
+            String filterCode = activeStoreCode;
+            scopedOrders = scopedOrders.stream()
+                    .filter(o -> filterCode.equalsIgnoreCase(o.getStoreCode()))
+                    .toList();
+        }
         var active = commerceService.selectManageableOrder(currentUser, scopedOrders, selectedId);
         if (selectedId != null && active == null) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -268,6 +280,7 @@ public class AdminUiController {
         }
         model.addAttribute("orders", scopedOrders);
         model.addAttribute("selectedOrder", active);
+        model.addAttribute("selectedStoreCode", activeStoreCode);
         model.addAttribute("stores", commerceService.listManageableStores(currentUser));
         return "admin/orders/list";
     }

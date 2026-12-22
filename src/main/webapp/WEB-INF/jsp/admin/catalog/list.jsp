@@ -14,19 +14,21 @@
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Danh mục, Thương hiệu &amp; Sản phẩm SKU</h1>
             <p class="text-xs text-on-surface-variant mb-0">Sản phẩm mới có tồn kho bằng 0 tại mọi chi nhánh. Nhập số thật ở mục Tồn kho.</p>
         </div>
-        <div class="ux u039" data-filter-target=".cat-admin-pane" data-filter-attr="pane">
-            <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">
-                <span class="u039-pill" aria-hidden="true"></span>
-                <button class="u039-tab" type="button" role="tab" aria-selected="true" data-filter-value="SKU">Sản phẩm (${fn:length(products)})</button>
-                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="VARIANT">Biến thể SKU (${fn:length(variants)})</button>
-                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="CATEGORY">Danh mục (${fn:length(categories)})</button>
-                <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="BRAND">Thương hiệu (${fn:length(brands)})</button>
+        <div class="max-w-full overflow-x-auto pb-0.5">
+            <div class="ux u039" data-filter-target=".cat-admin-pane" data-filter-attr="pane">
+                <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">
+                    <span class="u039-pill" aria-hidden="true"></span>
+                    <button class="u039-tab" type="button" role="tab" aria-selected="${empty activeTab || activeTab == 'SKU'}" data-filter-value="SKU">Sản phẩm (${fn:length(products)})</button>
+                    <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'VARIANT'}" data-filter-value="VARIANT">Biến thể SKU (${fn:length(variants)})</button>
+                    <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'CATEGORY'}" data-filter-value="CATEGORY">Danh mục (${fn:length(categories)})</button>
+                    <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'BRAND'}" data-filter-value="BRAND">Thương hiệu (${fn:length(brands)})</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Pane 1: Products + Create Product -->
-    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="SKU">
+    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="SKU" ${not empty activeTab && activeTab != 'SKU' ? 'hidden' : ''}>
         <div class="xl:col-span-8 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[660px] text-xs">
@@ -89,7 +91,7 @@
                         </select>
                     </div>
                 </div>
-                <div><label for="cat-prod-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="cat-prod-price" name="price" type="number" required min="100000" step="10000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div><label for="cat-prod-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="cat-prod-price" name="price" type="number" required min="100000" max="10000000000" step="1000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 <div><label for="cat-prod-spec" class="block font-semibold mb-1">Thông số nổi bật</label><input id="cat-prod-spec" name="specCpu" type="text" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                 <div>
                     <label for="cat-prod-image-file" class="block font-semibold mb-1">Tải ảnh sản phẩm (JPG/PNG/WEBP ≤ 5MB)</label>
@@ -101,7 +103,7 @@
     </div>
 
     <!-- Pane 1B: Product Variants (Multi-SKU + JSON specs) -->
-    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="VARIANT" hidden>
+    <div class="cat-admin-pane grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" data-pane="VARIANT" ${activeTab != 'VARIANT' ? 'hidden' : ''}>
         <div class="xl:col-span-8 rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[680px] text-xs">
@@ -165,7 +167,7 @@
                     <div><label for="var-color" class="block font-semibold mb-1">Màu sắc</label><input id="var-color" name="color" type="text" required placeholder="Space Black" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                     <div><label for="var-storage" class="block font-semibold mb-1">Cấu hình / Dung lượng</label><input id="var-storage" name="storage" type="text" required placeholder="24GB / 1TB" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
                 </div>
-                <div><label for="var-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="var-price" name="price" type="number" required min="100000" step="10000" value="38990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
+                <div><label for="var-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="var-price" name="price" type="number" required min="100000" max="10000000000" step="1000" value="38990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 <div>
                     <label for="var-specs" class="block font-semibold mb-1">Thông số kỹ thuật (JSON)</label>
                     <input id="var-specs" name="specsJson" type="text" placeholder='{"ram":"24GB","ssd":"1TB"}' class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface">
@@ -180,7 +182,7 @@
     </div>
 
     <!-- Pane 2: Categories -->
-    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="CATEGORY" hidden>
+    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="CATEGORY" ${activeTab != 'CATEGORY' ? 'hidden' : ''}>
         <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <c:forEach var="cat" items="${categories}">
                 <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3">
@@ -201,7 +203,7 @@
     </div>
 
     <!-- Pane 3: Brands -->
-    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="BRAND" hidden>
+    <div class="cat-admin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" data-pane="BRAND" ${activeTab != 'BRAND' ? 'hidden' : ''}>
         <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
             <c:forEach var="b" items="${brands}">
                 <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 space-y-1">

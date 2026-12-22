@@ -41,9 +41,17 @@
 
 <c:set var="reqUri" value="${not empty requestScope['jakarta.servlet.forward.request_uri'] ? requestScope['jakarta.servlet.forward.request_uri'] : pageContext.request.requestURI}"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="isAdminOrStaff" value="${not empty currentUser && (currentUser.role == 'ADMIN' || currentUser.role == 'STAFF')}"/>
+<c:set var="staffStoreCode" value=""/>
+<c:if test="${not empty currentUser && currentUser.role == 'STAFF' && not empty currentUser.storeId}">
+    <c:forEach var="st" items="${activeStores}">
+        <c:if test="${st.id == currentUser.storeId}"><c:set var="staffStoreCode" value="${st.code}"/></c:if>
+    </c:forEach>
+</c:if>
 <c:set var="navActive" value="bg-primary-fixed text-primary font-semibold"/>
 <c:set var="navIdle" value="text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"/>
 
+<c:if test="${isAdminOrStaff}">
 <!-- Mobile Backdrop -->
 <div id="admin-backdrop" onclick="toggleAdminSidebar(false)" class="fixed inset-0 bg-slate-900/35 z-40 hidden lg:hidden"></div>
 
@@ -129,25 +137,33 @@
         </form>
     </div>
 </aside>
+</c:if>
 
-<div class="lg:pl-[256px] min-h-screen flex flex-col">
+<div class="${isAdminOrStaff ? 'lg:pl-[256px]' : ''} min-h-screen flex flex-col min-w-0">
     <!-- Unified Light Top Workspace Bar -->
     <header class="sticky top-0 h-16 tc-shell-bar border-b z-30 px-4 sm:px-6 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-            <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Mở menu quản trị"
-                    class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low text-on-surface border-0 shrink-0">
-                <span class="material-symbols-outlined text-[20px]">menu</span>
-            </button>
-            <span class="text-sm font-headline font-semibold text-on-surface truncate">Trung tâm quản trị</span>
+            <c:if test="${isAdminOrStaff}">
+                <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Mở menu quản trị"
+                        class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low text-on-surface border-0 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">menu</span>
+                </button>
+                <span class="text-sm font-headline font-semibold text-on-surface whitespace-nowrap"><span class="sm:hidden">Quản trị</span><span class="hidden sm:inline">Trung tâm quản trị</span></span>
+            </c:if>
+            <c:if test="${!isAdminOrStaff}">
+                <a href="${ctx}/" class="font-headline font-bold tracking-tight text-base text-on-surface text-decoration-none" translate="no">TechCommerce<span class="tc-brand-dot">.</span></a>
+            </c:if>
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
-            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${currentUser.role == 'ADMIN' ? 'tc-branch-chip' : 'tc-mint-pill'}">
-                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                <span><c:out value="${currentUser.role == 'ADMIN' ? 'Toàn chuỗi' : 'Chi nhánh'}"/></span>
-            </span>
+            <c:if test="${isAdminOrStaff}">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${currentUser.role == 'ADMIN' ? 'tc-branch-chip' : 'tc-mint-pill'}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span><c:out value="${currentUser.role == 'ADMIN' ? 'Toàn chuỗi' : (not empty staffStoreCode ? staffStoreCode : 'Chi nhánh')}"/></span>
+                </span>
+            </c:if>
 
-            <c:if test="${not empty currentUser}">
+            <c:if test="${isAdminOrStaff}">
                 <div id="tc-notification-root"
                      data-ctx="${ctx}"
                      data-user-id="${currentUser.id}"
@@ -206,7 +222,7 @@
         </div>
     </header>
 
-    <main id="admin-main-content" class="flex-1 bg-surface p-4 sm:p-6 md:p-8 max-w-[1400px] w-full mx-auto">
+    <main id="admin-main-content" class="flex-1 bg-surface p-4 sm:p-6 md:p-8 max-w-[1400px] w-full mx-auto min-w-0 overflow-x-hidden">
         <c:if test="${not empty message || not empty error}">
             <div class="mb-5">
                 <div class="ux u072">

@@ -254,6 +254,11 @@ public class StorefrontUiController {
         return "redirect:/products/" + slug;
     }
 
+    @GetMapping("/support")
+    public String support() {
+        return "redirect:/stores?support=open";
+    }
+
     @GetMapping("/compare")
     public String compare(HttpSession session, @ModelAttribute("currentUser") UserPrincipal user,
                           @ModelAttribute("currentStore") Store currentStore, Model model) {
@@ -270,8 +275,15 @@ public class StorefrontUiController {
 
     private void populateCompareWishlist(HttpSession session, UserPrincipal user, Store currentStore, Model model, String tab) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
+        List<Product> compareItems = commerceService.getCompareProducts(session);
+        Map<Long, String> skuByProduct = new java.util.HashMap<>();
+        for (Product p : compareItems) {
+            var vs = commerceService.listActiveProductVariants(p.getId());
+            skuByProduct.put(p.getId(), vs.isEmpty() ? p.getSku() : vs.get(0).getSku());
+        }
         model.addAttribute("activeTab", tab);
-        model.addAttribute("compareItems", commerceService.getCompareProducts(session));
+        model.addAttribute("compareItems", compareItems);
+        model.addAttribute("skuByProduct", skuByProduct);
         model.addAttribute("wishlistItems", commerceService.getWishlistProducts(session, user));
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
     }
