@@ -22,6 +22,9 @@ import java.util.Set;
 public class CloudinaryService {
 
     public static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5MB
+    public static final int MAX_IMAGE_DIMENSION = 6000;
+    public static final double MIN_ASPECT_RATIO = 0.4;
+    public static final double MAX_ASPECT_RATIO = 2.5;
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
     private static final Logger log = LoggerFactory.getLogger(CloudinaryService.class);
@@ -64,7 +67,10 @@ public class CloudinaryService {
                     bytes,
                     ObjectUtils.asMap(
                             "folder", targetFolder,
-                            "resource_type", "image"
+                            "resource_type", "image",
+                            "crop", "limit",
+                            "width", 1600,
+                            "height", 1600
                     )
             );
             String secureUrl = asString(result.get("secure_url"));
@@ -151,23 +157,40 @@ public class CloudinaryService {
         }
 
         if ("webp".equals(extension)) {
-            if (!isValidWebp(bytes) && !isReadableRasterImage(bytes)) {
+            BufferedImage webpImg = tryReadRasterImage(bytes);
+            if (webpImg != null) {
+                validateImageDimensions(webpImg);
+            } else if (!isValidWebp(bytes)) {
                 throw new IllegalArgumentException("Tệp ảnh WEBP không hợp lệ hoặc bị giả mạo định dạng.");
             }
         } else {
-            if (!isReadableRasterImage(bytes)) {
+            BufferedImage img = tryReadRasterImage(bytes);
+            if (img == null) {
                 throw new IllegalArgumentException("Nội dung tệp không phải là ảnh hợp lệ (bị chặn bởi kiểm tra ImageIO).");
             }
+            validateImageDimensions(img);
         }
         return bytes;
     }
 
-    private static boolean isReadableRasterImage(byte[] bytes) {
+    private static BufferedImage tryReadRasterImage(byte[] bytes) {
         try {
             BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
-            return img != null && img.getWidth() > 0 && img.getHeight() > 0;
+            return (img != null && img.getWidth() > 0 && img.getHeight() > 0) ? img : null;
         } catch (IOException ex) {
-            return false;
+            return null;
+        }
+    }
+
+    private static void validateImageDimensions(BufferedImage img) {
+        int w = img.getWidth();
+        int h = img.getHeight();
+        if (w > MAX_IMAGE_DIMENSION || h > MAX_IMAGE_DIMENSION) {
+            throw new IllegalArgumentException("Kích thước ảnh vượt quá giới hạn tối đa " + MAX_IMAGE_DIMENSION + "×" + MAX_IMAGE_DIMENSION + "px.");
+        }
+        double ratio = (double) w / (double) h;
+        if (ratio < MIN_ASPECT_RATIO || ratio > MAX_ASPECT_RATIO) {
+            throw new IllegalArgumentException("Tỷ lệ khung hình ảnh không hợp lệ (chấp nhận từ 2:5 đến 5:2 để hiển thị đầy đủ sản phẩm, khuyến nghị 1:1 hoặc 4:3).");
         }
     }
 

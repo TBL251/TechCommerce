@@ -116,6 +116,15 @@ class CloudinaryServiceTest {
         MockMultipartFile empty = new MockMultipartFile("imageFile", "empty.png", "image/png", new byte[0]);
         assertThatThrownBy(() -> service.uploadImage(empty, "techcommerce/products"))
                 .isInstanceOf(IllegalArgumentException.class);
+
+        // Extreme aspect ratio (1000x100 -> ratio 10:1) rejected to prevent distorted product framing
+        BufferedImage stretched = new BufferedImage(1000, 100, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream stretchedOut = new ByteArrayOutputStream();
+        ImageIO.write(stretched, "png", stretchedOut);
+        MockMultipartFile stretchedFile = new MockMultipartFile("imageFile", "banner-thin.png", "image/png", stretchedOut.toByteArray());
+        assertThatThrownBy(() -> service.uploadImage(stretchedFile, "techcommerce/products"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Tỷ lệ khung hình");
     }
 
     @Test
