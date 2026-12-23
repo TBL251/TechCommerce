@@ -157,6 +157,8 @@ public class CommerceService {
 
     public record LowStockAlertStat(Long storeId, String sku, String productName, String storeCode, int quantity, int reserved, int available) {}
 
+    public record DashboardBundle(DashboardStats stats, DashboardReport report) {}
+
     public record DashboardReport(
             int totalOrders,
             int paidOrders,
@@ -1327,6 +1329,24 @@ public class CommerceService {
     // --- Admin & Staff Operations (Scoped by Branch + Safe CSV + State Machine) ---
 
     @Transactional(readOnly = true)
+    public DashboardBundle computeDashboardBundle(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        List<ShopOrder> allOrders = scopedStoreId != null
+                ? orderRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+        List<ReturnRequest> allReturns = scopedStoreId != null
+                ? returnRequestRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : returnRequestRepository.findAllByOrderByCreatedAtDescIdDesc();
+        List<BranchInventory> allInventories = scopedStoreId != null
+                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
+                : inventoryRepository.findAllWithStoreAndProduct();
+        return new DashboardBundle(
+                buildDashboardStats(allOrders, allReturns, allInventories),
+                buildDashboardReport(allOrders, allInventories)
+        );
+    }
+
+    @Transactional(readOnly = true)
     public DashboardStats computeDashboardStats(UserPrincipal actor) {
         Long scopedStoreId = resolveScopedStoreId(actor, null);
         List<ShopOrder> allOrders = scopedStoreId != null
@@ -1338,6 +1358,10 @@ public class CommerceService {
         List<BranchInventory> allInventories = scopedStoreId != null
                 ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
                 : inventoryRepository.findAllWithStoreAndProduct();
+        return buildDashboardStats(allOrders, allReturns, allInventories);
+    }
+
+    private DashboardStats buildDashboardStats(List<ShopOrder> allOrders, List<ReturnRequest> allReturns, List<BranchInventory> allInventories) {
 
         List<ShopOrder> revenueOrders = allOrders.stream()
                 .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus())
@@ -1378,6 +1402,10 @@ public class CommerceService {
         List<BranchInventory> allInventories = scopedStoreId != null
                 ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
                 : inventoryRepository.findAllWithStoreAndProduct();
+        return buildDashboardReport(allOrders, allInventories);
+    }
+
+    private DashboardReport buildDashboardReport(List<ShopOrder> allOrders, List<BranchInventory> allInventories) {
 
         List<ShopOrder> revenueOrders = allOrders.stream()
                 .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus())

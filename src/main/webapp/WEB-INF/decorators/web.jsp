@@ -22,12 +22,13 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&icon_names=account_circle,add_circle,add_location_alt,add_shopping_cart,admin_panel_settings,arrow_back,arrow_forward,assignment_return,badge,bar_chart,bolt,call,category,chat,chat_bubble,check_circle,close,compare_arrows,confirmation_number,delete,desktop_windows,devices,error,expand_more,favorite,forum,grid_view,group,headphones,hourglass_top,image,info,inventory_2,keyboard,laptop_mac,location_on,lock,lock_reset,logout,mail,mark_email_unread,memory,menu,mouse,notifications,open_in_new,package_2,payments,person,person_add,photo_camera,qr_code_2,receipt_long,refresh,schedule,shield_lock,shopping_cart,smartphone,star,storefront,tune,verified_user,warning&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=6.0" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.4" rel="stylesheet">
     <c:if test="${not empty _csrf}">
@@ -424,14 +425,14 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.7"></script>
-<script src="${ctx}/assets/js/tc-motion.js?v=1.0"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
+<script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
 <c:if test="${not empty currentUser}">
-    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
-    <script src="${ctx}/assets/js/notifications.js?v=1.0"></script>
-    <script src="${ctx}/assets/js/chat-realtime.js?v=1.2"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script defer src="${ctx}/assets/js/notifications.js?v=1.0"></script>
+    <script defer src="${ctx}/assets/js/chat-realtime.js?v=1.3"></script>
 </c:if>
 </body>
 </html>
