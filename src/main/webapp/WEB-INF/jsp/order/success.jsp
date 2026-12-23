@@ -18,10 +18,19 @@
         </div>
     </div>
 
-    <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 sm:p-8 space-y-6 shadow-sm">
+    <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 sm:p-8 space-y-6 shadow-sm" data-reveal>
         <div class="text-center space-y-3">
-            <div class="w-14 h-14 mx-auto rounded-2xl ${paymentFailed ? 'bg-error-container text-on-error-container' : 'tc-mint-pill'} inline-flex items-center justify-center">
-                <span class="material-symbols-outlined text-[32px]">${paymentFailed ? 'error' : 'check_circle'}</span>
+            <div class="w-16 h-16 mx-auto rounded-2xl ${paymentFailed ? 'bg-error-container text-on-error-container' : 'tc-mint-pill'} inline-flex items-center justify-center">
+                <c:choose>
+                    <c:when test="${paymentFailed}">
+                        <span class="material-symbols-outlined text-[32px]">error</span>
+                    </c:when>
+                    <c:otherwise>
+                        <svg class="tc-check-draw w-9 h-9" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8 18.5l7 7 13-14"/>
+                        </svg>
+                    </c:otherwise>
+                </c:choose>
             </div>
             <div class="space-y-2 flex flex-col items-center">
                 <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->

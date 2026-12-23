@@ -14,7 +14,7 @@
 <section class="w-full py-6 sm:py-8 px-4 sm:px-6 bg-surface">
     <div class="max-w-7xl mx-auto space-y-10">
         <!-- Trust & Service Strip (Dribbble Voltix pattern) -->
-        <div class="tc-trust-strip" aria-label="Cam kết dịch vụ">
+        <div class="tc-trust-strip" aria-label="Cam kết dịch vụ" data-reveal>
             <div class="tc-trust-item">
                 <span class="w-8 h-8 rounded-lg bg-primary-fixed text-primary inline-flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
@@ -54,7 +54,7 @@
         </div>
 
         <!-- Hero Banner (Dribbble Nuvio + NORTH TECH spec-callout pattern) -->
-        <div class="tc-hero-dribbble p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="tc-hero-dribbble p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" data-reveal data-reveal-delay="40">
             <div class="lg:col-span-7 space-y-5">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold">
                     <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
@@ -168,7 +168,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <c:forEach var="fp" items="${featuredProducts}">
                         <c:set var="stCount" value="${not empty stockByProduct[fp.id] ? stockByProduct[fp.id] : 0}"/>
-                        <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-primary transition-colors">
+                        <article class="tc-product-card bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-primary">
                             <div class="space-y-3">
                                 <a href="${ctx}/products/${fp.slug}" class="tc-card-media-wrap border border-outline-variant/40 text-decoration-none">
                                     <c:if test="${fp.discountPercent > 0}">
@@ -197,7 +197,7 @@
                                     <form action="${ctx}/cart/add" method="post" class="m-0">
                                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                         <input type="hidden" name="productId" value="${fp.id}"/>
-                                        <button type="submit" aria-label="Thêm vào giỏ" title="Thêm vào giỏ"
+                                        <button type="submit" aria-label="Thêm vào giỏ" title="Thêm vào giỏ" data-spring-tap
                                                 class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
                                             <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                                         </button>
