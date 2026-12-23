@@ -61,8 +61,36 @@
       phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
       monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
       category: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
-      store: '<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'
+      store: '<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>',
+      recent: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3 1.8"/>'
     };
+    var RECENT_KEY = 'tc_recent_searches';
+    var HOT_QUERIES = [
+      'MacBook Pro M4',
+      'iPhone 16 Pro',
+      'RTX 4070',
+      'Màn hình 4K',
+      'Sony WH-1000XM5',
+      'Keychron Q1'
+    ];
+    function getRecent() {
+      try {
+        var raw = localStorage.getItem(RECENT_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter(Boolean).slice(0, 6) : [];
+      } catch (_) { return []; }
+    }
+    function saveRecent(term) {
+      var clean = String(term || '').trim();
+      if (!clean) return;
+      try {
+        var next = [clean].concat(getRecent().filter(function (x) { return x.toLowerCase() !== clean.toLowerCase(); })).slice(0, 6);
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch (_) {}
+    }
+    function clearRecent() {
+      try { localStorage.removeItem(RECENT_KEY); } catch (_) {}
+    }
     function iconForCategory(cat, meta) {
       var s = ((cat || '') + ' ' + (meta || '')).toLowerCase();
       if (/linh-kien|linh kiện|gpu|rtx|cpu|nguồn|ram|ssd|pc/.test(s)) return 'component';
@@ -141,10 +169,33 @@
         paint(true);
         if (live) live.textContent = list.length ? list.length + ' gợi ý' : 'Không có gợi ý nhanh';
       }
+      function drawDiscovery() {
+        var recents = getRecent();
+        list = recents.map(function (term) {
+          return ['recent', term, 'Gần đây', '/products?q=' + encodeURIComponent(term)];
+        });
+        var html = '';
+        if (recents.length) {
+          html += '<div class="u429-sec-hd"><span>Tìm kiếm gần đây</span><button type="button" class="u429-clear-btn" data-clear-recent="1">Xóa</button></div>';
+          html += list.map(function (d, i) {
+            var ic = '<span class="u429-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P.recent + '</svg></span>';
+            return '<div class="u429-o" role="option" id="' + uid + i + '" aria-selected="false" data-opt-idx="' + i + '" style="--i:' + i + '">' +
+              ic + '<span class="u429-t">' + esc(d[1]) + '</span><span class="u429-m">Gần đây</span><span class="u429-en" aria-hidden="true">↵</span></div>';
+          }).join('');
+        }
+        html += '<div class="u429-sec-hd"><span>Tìm kiếm đang hot</span></div>';
+        html += '<div class="u429-hot-chips">' + HOT_QUERIES.map(function (term) {
+          return '<button type="button" class="u429-hot-chip" data-hot-query="' + esc(term) + '">🔥 ' + esc(term) + '</button>';
+        }).join('') + '</div>';
+        lb.innerHTML = html;
+        setOpen(true);
+        act = -1;
+        paint(true);
+      }
       function render() {
         var raw = input.value.trim();
         var t = raw.toLowerCase();
-        if (!t) { list = []; setOpen(false); return; }
+        if (!t) { drawDiscovery(); return; }
         list = DATA.filter(function (d) {
           return d[1].toLowerCase().indexOf(t) >= 0 || d[2].toLowerCase().indexOf(t) >= 0;
         }).slice(0, 4);
@@ -164,13 +215,19 @@
       function choose(i) {
         var d = list[i];
         if (!d) return;
+        saveRecent(d[1]);
         input.value = d[1];
         setOpen(false);
         if (d[3]) window.location.assign(ctx + d[3]);
         else if (form) form.submit();
       }
+      if (form) {
+        form.addEventListener('submit', function () {
+          if (input.value.trim()) saveRecent(input.value.trim());
+        });
+      }
       input.addEventListener('input', render);
-      input.addEventListener('focus', function () { if (input.value.trim()) render(); });
+      input.addEventListener('focus', function () { render(); });
       input.addEventListener('keydown', function (e) {
         var open = root.classList.contains('is-open');
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && list.length) {
@@ -191,12 +248,32 @@
       lb.addEventListener('pointermove', function (e) {
         var o = e.target.closest('.u429-o');
         if (!o) return;
-        var i = Array.prototype.indexOf.call(lb.children, o);
+        var opts = lb.querySelectorAll('.u429-o');
+        var i = Array.prototype.indexOf.call(opts, o);
         if (i !== act) { act = i; paint(false); }
       });
       lb.addEventListener('click', function (e) {
+        if (e.target.closest('[data-clear-recent]')) {
+          e.preventDefault();
+          clearRecent();
+          drawDiscovery();
+          return;
+        }
+        var hot = e.target.closest('[data-hot-query]');
+        if (hot) {
+          e.preventDefault();
+          var term = hot.getAttribute('data-hot-query');
+          saveRecent(term);
+          input.value = term;
+          setOpen(false);
+          window.location.assign(ctx + '/products?q=' + encodeURIComponent(term));
+          return;
+        }
         var o = e.target.closest('.u429-o');
-        if (o) choose(Array.prototype.indexOf.call(lb.children, o));
+        if (o) {
+          var opts = lb.querySelectorAll('.u429-o');
+          choose(Array.prototype.indexOf.call(opts, o));
+        }
       });
       root.addEventListener('focusout', function (e) {
         if (!e.relatedTarget || !root.contains(e.relatedTarget)) setOpen(false);
