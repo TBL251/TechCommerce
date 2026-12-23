@@ -21,97 +21,59 @@
      data-all-store-ids="${allStoreIdsCsv}"
      class="space-y-6">
 
-    <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">
                 Chat hỗ trợ &amp; Hỏi đáp Q&amp;A
             </h1>
             <p class="text-xs text-on-surface-variant mb-0">
-                Hội thoại trực tuyến theo chi nhánh và phản hồi câu hỏi công khai lên trang sản phẩm.
+                Bấm vào từng khách hàng để mở khung chat nổi kiểu Messenger ở góc dưới màn hình.
             </p>
         </div>
+        <span class="text-xs font-mono text-on-surface-variant"><c:out value="${fn:length(threads)}"/> phiên hội thoại</span>
     </div>
 
-    <!-- SECTION 1: LIVE BRANCH CHAT CARD -->
-    <section class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm" style="min-height: 460px;">
-
-        <!-- Left Thread List (4 cols) -->
-        <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-outline-variant/60 flex flex-col">
-            <div class="h-14 px-5 border-b border-outline-variant/60 flex items-center justify-between shrink-0">
-                <span class="text-xs font-headline font-bold text-on-surface">Hội thoại trực tuyến</span>
-                <span class="text-xs text-on-surface-variant font-mono"><c:out value="${fn:length(threads)}"/> phiên</span>
-            </div>
-
-            <div id="tc-thread-list" class="divide-y divide-outline-variant/40 flex-1 overflow-y-auto max-h-[380px] lg:max-h-[420px]">
-                <c:forEach var="th" items="${threads}" varStatus="thSt">
-                    <button type="button"
-                            data-thread-btn="<c:out value='${th.threadCode()}'/>"
-                            data-thread-title="<c:out value='${th.customerName()}'/> · <c:out value='${th.storeCode()}'/> · <c:out value='${th.productRef()}'/>"
-                            class="w-full text-left px-5 py-3.5 hover:bg-surface-container-low transition-colors block border-0 bg-transparent ${thSt.first ? 'tc-thread-active' : ''}">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
-                                <span class="text-xs font-semibold text-on-surface truncate"><c:out value="${th.customerName()}"/></span>
-                            </div>
-                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tc-branch-chip shrink-0">
-                                <c:out value="${th.storeCode()}"/>
-                            </span>
-                        </div>
-                        <p class="text-xs text-on-surface-variant truncate mb-0 tc-thread-preview">
-                            <c:out value="${not empty th.productRef() ? th.productRef() : th.threadCode()}"/>
-                        </p>
-                    </button>
-                </c:forEach>
-                <c:if test="${empty threads}">
-                    <div class="p-6 text-center text-xs text-on-surface-variant">
-                        Chưa có phiên hội thoại nào tại chi nhánh này.
-                    </div>
-                </c:if>
-            </div>
+    <!-- SECTION 1: CLEAN CONVERSATION LIST -->
+    <section class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+        <div class="h-12 px-5 border-b border-outline-variant/60 flex items-center justify-between">
+            <span class="text-xs font-headline font-bold text-on-surface">Danh sách hội thoại khách hàng</span>
+            <span class="text-[11px] text-on-surface-variant">Bấm để chat</span>
         </div>
 
-        <!-- Right Active Chat Window (8 cols) -->
-        <div class="lg:col-span-8 flex flex-col justify-between">
-            <div class="h-14 px-6 border-b border-outline-variant/60 flex items-center justify-between gap-4 shrink-0">
-                <div id="tc-active-thread-title" class="text-xs sm:text-sm font-semibold text-on-surface truncate">
-                    <c:choose>
-                        <c:when test="${not empty firstThread}">
-                            <c:out value="${firstThread.customerName()}"/> · <c:out value="${firstThread.storeCode()}"/> · <c:out value="${firstThread.productRef()}"/>
-                        </c:when>
-                        <c:otherwise>Chờ hội thoại mới từ khách hàng</c:otherwise>
-                    </c:choose>
-                </div>
-                <button type="button" id="open-chat-reply-modal-btn"
-                        class="h-8 px-3.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0 transition-colors"
+        <div id="tc-thread-list" class="divide-y divide-outline-variant/40">
+            <c:forEach var="th" items="${threads}">
+                <button type="button"
+                        data-thread-btn="<c:out value='${th.threadCode()}'/>"
+                        data-thread-title="<c:out value='${th.customerName()}'/> · <c:out value='${th.storeCode()}'/>"
+                        class="w-full text-left px-5 py-3.5 hover:bg-surface-container-low transition-colors flex items-center justify-between gap-3 border-0 bg-transparent"
                         style="cursor:pointer;">
-                    Trả lời khách
-                </button>
-            </div>
-
-            <!-- Chat Bubbles Stream -->
-            <div id="tc-chat-stream" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[380px]">
-                <c:if test="${not empty messages}">
-                    <c:set var="msgCount" value="${fn:length(messages)}"/>
-                    <c:forEach var="idx" begin="1" end="${msgCount}">
-                        <c:set var="msg" value="${messages[msgCount - idx]}"/>
-                        <div data-msg-thread="<c:out value='${msg.threadCode}'/>"
-                             data-msg-id="${msg.id}"
-                             class="flex ${msg.senderRole == 'STAFF' ? 'justify-end' : 'justify-start'} ${not empty firstThread && msg.threadCode != firstThread.threadCode() ? 'hidden' : ''}">
-                            <div class="max-w-[78%] px-4 py-2.5 text-xs space-y-1 ${msg.senderRole == 'STAFF' ? 'tc-chat-bubble-out' : 'tc-chat-bubble-in'}">
-                                <div class="text-[10px] opacity-80 font-semibold">
-                                    <c:out value="${msg.senderRole == 'STAFF' ? 'Nhân viên hỗ trợ' : msg.customerName}"/>
-                                    · <c:out value="${msg.createdAtFormatted}"/>
-                                </div>
-                                <div><c:out value="${msg.message}"/></div>
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-full bg-primary-fixed text-primary font-bold text-xs inline-flex items-center justify-center shrink-0">
+                            <c:out value="${fn:toUpperCase(fn:substring(th.customerName(), 0, 1))}"/>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-on-surface truncate"><c:out value="${th.customerName()}"/></span>
+                                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full tc-branch-chip shrink-0">
+                                    <c:out value="${th.storeCode()}"/>
+                                </span>
                             </div>
+                            <p class="text-[11px] text-on-surface-variant truncate mb-0 mt-0.5 tc-thread-preview">
+                                <c:out value="${not empty th.productRef() ? th.productRef() : th.threadCode()}"/>
+                            </p>
                         </div>
-                    </c:forEach>
-                </c:if>
-                <div id="tc-stream-empty" class="${not empty messages ? 'hidden' : ''} py-10 text-center text-xs text-on-surface-variant">
-                    Chưa có tin nhắn hỗ trợ nào trong phạm vi chi nhánh này.
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-primary-fixed text-primary text-[11px] font-semibold shrink-0 inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat</span>
+                        <span>Nhắn tin</span>
+                    </span>
+                </button>
+            </c:forEach>
+            <c:if test="${empty threads}">
+                <div class="p-8 text-center text-xs text-on-surface-variant">
+                    Chưa có phiên hội thoại nào tại chi nhánh này.
                 </div>
-            </div>
+            </c:if>
         </div>
     </section>
 
@@ -187,53 +149,63 @@
     </section>
 </div>
 
-<!-- Modal: Chat Reply -->
-<div id="admin-chat-reply-modal" role="dialog" aria-modal="true" aria-labelledby="admin-chat-reply-title"
-     class="tc-admin-modal-overlay">
-    <div class="tc-admin-modal-dialog border border-outline-variant" style="max-width:520px;">
-        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
-            <h2 id="admin-chat-reply-title" class="text-sm font-headline font-bold text-on-surface mb-0">Trả lời khách hàng</h2>
-            <button type="button" data-close-modal="admin-chat-reply-modal" aria-label="Đóng"
-                    class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
-                    style="cursor:pointer;">×</button>
+<!-- Messenger-style floating chat popup -->
+<div id="tc-messenger-popup" class="tc-messenger-popup" role="dialog" aria-label="Khung chat khách hàng" hidden>
+    <div class="tc-messenger-head">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shrink-0" aria-hidden="true"></span>
+            <div id="tc-active-thread-title" class="text-xs font-semibold truncate">Chọn hội thoại</div>
         </div>
-        <form id="tc-admin-reply-form" action="${ctx}/admin/chat/reply" method="post" class="p-5 space-y-3 text-xs m-0">
-            <c:if test="${not empty _csrf}">
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-            </c:if>
-            <div>
-                <label for="tc-reply-thread-code" class="block font-semibold text-on-surface mb-1">Hội thoại</label>
-                <select id="tc-reply-thread-code" name="threadCode" aria-label="Chọn hội thoại khách hàng"
-                        class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface font-mono">
-                    <c:forEach var="th" items="${threads}">
-                        <option value="<c:out value='${th.threadCode()}'/>">
-                            <c:out value="${th.threadCode()}"/> · <c:out value="${th.customerName()}"/>
-                        </option>
-                    </c:forEach>
-                </select>
-            </div>
-            <div>
-                <label for="chat-reply-message" class="block font-semibold text-on-surface mb-1">Nội dung phản hồi</label>
-                <textarea id="chat-reply-message" name="message" rows="3" required
-                          aria-label="Nội dung phản hồi khách hàng"
-                          placeholder="Nhập tin nhắn trả lời khách hàng..."
-                          class="w-full p-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"></textarea>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-                <button type="button" data-close-modal="admin-chat-reply-modal"
-                        class="h-10 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
-                <button type="submit"
-                        class="h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0 transition-colors">
-                    Gửi
-                </button>
-            </div>
-        </form>
+        <button type="button" id="tc-messenger-close-btn" aria-label="Đóng khung chat"
+                class="w-7 h-7 rounded-full inline-flex items-center justify-center text-white border-0 text-lg leading-none shrink-0"
+                style="background:rgba(255,255,255,0.18); cursor:pointer;">×</button>
     </div>
+
+    <div id="tc-chat-stream" class="flex-1 p-4 space-y-2.5 overflow-y-auto bg-surface">
+        <c:if test="${not empty messages}">
+            <c:set var="msgCount" value="${fn:length(messages)}"/>
+            <c:forEach var="idx" begin="1" end="${msgCount}">
+                <c:set var="msg" value="${messages[msgCount - idx]}"/>
+                <div data-msg-thread="<c:out value='${msg.threadCode}'/>"
+                     data-msg-id="${msg.id}"
+                     class="flex ${msg.senderRole == 'STAFF' ? 'justify-end' : 'justify-start'} ${not empty firstThread && msg.threadCode != firstThread.threadCode() ? 'hidden' : ''}">
+                    <div class="max-w-[82%] px-3.5 py-2 text-xs space-y-0.5 ${msg.senderRole == 'STAFF' ? 'tc-chat-bubble-out' : 'tc-chat-bubble-in'}">
+                        <div class="text-[10px] opacity-80 font-semibold">
+                            <c:out value="${msg.senderRole == 'STAFF' ? 'Nhân viên hỗ trợ' : msg.customerName}"/>
+                            · <c:out value="${msg.createdAtFormatted}"/>
+                        </div>
+                        <div><c:out value="${msg.message}"/></div>
+                    </div>
+                </div>
+            </c:forEach>
+        </c:if>
+        <div id="tc-stream-empty" class="${not empty messages ? 'hidden' : ''} py-8 text-center text-xs text-on-surface-variant">
+            Chưa có tin nhắn trong cuộc trò chuyện này.
+        </div>
+    </div>
+
+    <form id="tc-admin-reply-form" action="${ctx}/admin/chat/reply" method="post"
+          class="p-2.5 border-t border-outline-variant/60 bg-surface-container-low flex items-center gap-2 m-0 shrink-0">
+        <c:if test="${not empty _csrf}">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        </c:if>
+        <input id="tc-reply-thread-code" name="threadCode" type="hidden" value="<c:out value='${not empty firstThread ? firstThread.threadCode() : ""}'/>"/>
+        <label for="chat-reply-message" class="sr-only">Nội dung phản hồi khách hàng</label>
+        <input id="chat-reply-message" name="message" type="text" required autocomplete="off"
+               aria-label="Nội dung phản hồi khách hàng"
+               placeholder="Nhập tin nhắn..."
+               class="flex-1 h-9 px-3.5 rounded-full border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"/>
+        <button type="submit"
+                class="h-9 px-4 rounded-full bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0"
+                style="cursor:pointer;">
+            Gửi
+        </button>
+    </form>
 </div>
 
 <!-- Modal: Q&A Answer -->
 <div id="admin-qa-answer-modal" role="dialog" aria-modal="true" aria-labelledby="admin-qa-answer-title"
-     class="tc-admin-modal-overlay">
+     class="tc-admin-modal-overlay" hidden>
     <div class="tc-admin-modal-dialog border border-outline-variant" style="max-width:520px;">
         <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
             <h2 id="admin-qa-answer-title" class="text-sm font-headline font-bold text-on-surface mb-0">Trả lời câu hỏi Q&amp;A</h2>
@@ -270,9 +242,10 @@
 <script>
 (function () {
     var ctx = '${ctx}';
-    var chatModal = document.getElementById('admin-chat-reply-modal');
-    var openChatBtn = document.getElementById('open-chat-reply-modal-btn');
-    var chatForm = document.getElementById('tc-admin-reply-form');
+    var threadList = document.getElementById('tc-thread-list');
+    var popup = document.getElementById('tc-messenger-popup');
+    var popupClose = document.getElementById('tc-messenger-close-btn');
+    var stream = document.getElementById('tc-chat-stream');
     var chatInput = document.getElementById('chat-reply-message');
 
     var qaModal = document.getElementById('admin-qa-answer-modal');
@@ -281,45 +254,40 @@
     var qaQuestion = document.getElementById('admin-qa-modal-question');
     var qaAnswer = document.getElementById('admin-qa-modal-answer');
 
-    function closeModal(m) { if (m) m.classList.remove('is-open'); }
-    function wireBackdrop(m, id) {
-        if (!m) return;
-        m.addEventListener('click', function (e) {
-            if (e.target === m || e.target.closest('[data-close-modal="' + id + '"]')) closeModal(m);
+    if (threadList && popup) {
+        threadList.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-thread-btn]')) return;
+            popup.hidden = false;
+            setTimeout(function () {
+                if (stream) stream.scrollTop = stream.scrollHeight;
+                if (chatInput) chatInput.focus();
+            }, 30);
         });
     }
-    wireBackdrop(chatModal, 'admin-chat-reply-modal');
-    wireBackdrop(qaModal, 'admin-qa-answer-modal');
-
-    if (openChatBtn && chatModal) {
-        openChatBtn.addEventListener('click', function () {
-            chatModal.classList.add('is-open');
-            if (chatInput) chatInput.focus();
+    if (popupClose && popup) {
+        popupClose.addEventListener('click', function () {
+            popup.hidden = true;
         });
     }
-    if (chatForm && chatModal) {
-        chatForm.addEventListener('submit', function () {
-            setTimeout(function () { closeModal(chatModal); }, 50);
-        });
-    }
-
-    document.querySelectorAll('.js-open-qa-answer-modal').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-qa-id');
-            if (qaForm) qaForm.action = ctx + '/admin/questions/' + id + '/answer';
-            if (qaProduct) qaProduct.textContent = btn.getAttribute('data-qa-product') || '';
-            if (qaQuestion) qaQuestion.textContent = btn.getAttribute('data-qa-question') || '';
-            if (qaAnswer) qaAnswer.value = '';
-            if (qaModal) qaModal.classList.add('is-open');
-            if (qaAnswer) qaAnswer.focus();
-        });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && popup && !popup.hidden) popup.hidden = true;
     });
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeModal(chatModal);
-            closeModal(qaModal);
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-open-qa-answer-modal');
+        if (!btn) return;
+        var id = btn.getAttribute('data-qa-id');
+        if (qaForm) qaForm.action = ctx + '/admin/questions/' + id + '/answer';
+        if (qaProduct) qaProduct.textContent = btn.getAttribute('data-qa-product') || '';
+        if (qaQuestion) qaQuestion.textContent = btn.getAttribute('data-qa-question') || '';
+        if (qaAnswer) qaAnswer.value = '';
+        if (window.tcOpenAdminModal) {
+            window.tcOpenAdminModal(qaModal);
+        } else if (qaModal) {
+            qaModal.hidden = false;
+            qaModal.classList.add('is-open');
         }
+        if (qaAnswer) qaAnswer.focus();
     });
 })();
 </script>
