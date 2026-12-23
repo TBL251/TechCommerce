@@ -14,7 +14,7 @@
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Quản trị hệ thống chi nhánh</h1>
             <p class="text-xs text-on-surface-variant mb-0">Quản lý <strong class="font-mono text-on-surface">${fn:length(stores)}</strong> showroom thực tế trong DB (thêm mới, chỉnh sửa, bật/tắt chi nhánh).</p>
         </div>
-        <button type="button" id="open-create-store-btn"
+        <button type="button" id="open-create-store-btn" data-open-modal="admin-create-store-modal"
                 class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center gap-1.5 border-0 shadow-sm shrink-0 self-start sm:self-auto"
                 style="cursor:pointer;">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_location_alt</span>
@@ -121,21 +121,5 @@
     </div>
 </div>
 
-<script>
-(function () {
-    var modal = document.getElementById('admin-create-store-modal');
-    var openBtn = document.getElementById('open-create-store-btn');
-    if (!modal || !openBtn) return;
-    function open() { modal.classList.add('is-open'); }
-    function close() { modal.classList.remove('is-open'); }
-    openBtn.addEventListener('click', open);
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal || e.target.closest('[data-close-modal="admin-create-store-modal"]')) close();
-    });
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
-    });
-})();
-</script>
 </body>
 </html>
