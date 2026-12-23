@@ -376,8 +376,9 @@ public class AdminUiController {
 
     @GetMapping({"/chat", "/questions"})
     public String support(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
-        model.addAttribute("messages", commerceService.listManageableSupportMessages(currentUser));
-        model.addAttribute("threads", commerceService.listManageableSupportThreads(currentUser));
+        var messages = commerceService.listManageableSupportMessages(currentUser);
+        model.addAttribute("messages", messages);
+        model.addAttribute("threads", commerceService.buildSupportThreads(messages));
         model.addAttribute("questions", commerceService.listAllQuestions());
         return "admin/support/chat";
     }

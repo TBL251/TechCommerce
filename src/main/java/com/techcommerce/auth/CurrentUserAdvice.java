@@ -59,28 +59,40 @@ public class CurrentUserAdvice {
 
     @ModelAttribute("activeStores")
     public List<Store> activeStores(HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return List.of();
+        }
         @SuppressWarnings("unchecked")
         List<Store> cached = (List<Store>) request.getAttribute("tc.activeStores");
         if (cached == null) {
-            cached = storeRepository.findByActiveTrueOrderByIdAsc();
+            cached = commerceService.listActiveStores();
             request.setAttribute("tc.activeStores", cached);
         }
         return cached;
     }
 
     @ModelAttribute("navCategories")
-    public List<Category> navCategories() {
+    public List<Category> navCategories(HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return List.of();
+        }
         return commerceService.listCategories();
     }
 
     @ModelAttribute("cartCount")
     public int cartCount(HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return 0;
+        }
         HttpSession session = request.getSession(false);
         return commerceService.getCartCount(session);
     }
 
     @ModelAttribute("currentStore")
     public Store currentStore(HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return null;
+        }
         String storeId = readCookie(request, "SELECTED_STORE_ID");
         if (storeId == null) return null;
         try {
@@ -92,6 +104,16 @@ public class CurrentUserAdvice {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    private static boolean isApiRequest(HttpServletRequest request) {
+        if (request == null) return false;
+        String uri = request.getRequestURI();
+        String ctx = request.getContextPath();
+        String path = (ctx != null && !ctx.isEmpty() && uri != null && uri.startsWith(ctx))
+                ? uri.substring(ctx.length())
+                : uri;
+        return path != null && path.startsWith("/api/");
     }
 
     private static String readCookie(HttpServletRequest request, String name) {

@@ -4,6 +4,7 @@ import com.techcommerce.auth.User;
 import com.techcommerce.auth.UserPrincipal;
 import com.techcommerce.auth.UserRepository;
 import com.techcommerce.common.validation.ValidationUtils;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,6 +88,7 @@ public class ReviewService {
     }
 
     @Transactional
+    @CacheEvict(value = "activeProducts", allEntries = true)
     public ReviewDto createReview(
             UserPrincipal actor,
             Long productId,
@@ -232,6 +234,7 @@ public class ReviewService {
     }
 
     @Transactional
+    @CacheEvict(value = "activeProducts", allEntries = true)
     public void deleteReview(Long reviewId, UserPrincipal requester) {
         if (requester == null || !"ADMIN".equals(requester.role())) {
             throw new AccessDeniedException("Chỉ quản trị viên mới có quyền xóa đánh giá vi phạm.");
