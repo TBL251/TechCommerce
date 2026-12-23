@@ -47,7 +47,7 @@
                             <td class="py-3 px-4 font-mono font-bold text-primary"><c:out value="${p.sku}"/></td>
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-2.5">
-                                    <img src="<c:out value='${p.imageUrl}'/>" alt="" class="w-9 h-9 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
+                                    <img src="<c:out value='${p.imageUrl}'/>" alt="" class="w-9 h-9 rounded-lg object-contain p-0.5 bg-white border border-outline-variant/50 shrink-0"/>
                                     <span class="font-semibold text-on-surface"><c:out value="${p.name}"/></span>
                                 </div>
                             </td>
