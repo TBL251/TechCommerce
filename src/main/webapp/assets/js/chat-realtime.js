@@ -26,7 +26,6 @@
         if (!widget) return;
 
         const ctx = widget.dataset.ctx || '';
-        const storeId = widget.dataset.storeId ? Number(widget.dataset.storeId) : null;
         const msgsEl = widget.querySelector('.u450-msgs');
         const formEl = widget.querySelector('.u450-f');
         const inputEl = widget.querySelector('.u450-in');
@@ -34,15 +33,37 @@
         const titleEl = widget.querySelector('.u450-title') || widget.querySelector('.u450-hd b');
         const subTitleEl = widget.querySelector('.u450-sub') || widget.querySelector('.u450-hd span:last-child');
         const modeBtns = widget.querySelectorAll('.u450-mode[data-chat-mode]');
+        const branchBarEl = widget.querySelector('.u450-branch-bar');
+        const branchSelectEl = widget.querySelector('.u450-branch-select');
         if (!msgsEl || !formEl || !inputEl) return;
 
-        const storeCode = widget.dataset.storeCode || 'HN-01';
+        function readSelectedOption() {
+            if (!branchSelectEl || branchSelectEl.selectedIndex < 0) return null;
+            const opt = branchSelectEl.options[branchSelectEl.selectedIndex];
+            return opt ? { id: Number(opt.value) || null, code: opt.dataset.code || '' } : null;
+        }
+
+        const initialOpt = readSelectedOption();
+        let currentStoreId = widget.dataset.storeId ? Number(widget.dataset.storeId) : (initialOpt ? initialOpt.id : null);
+        let currentStoreCode = widget.dataset.storeCode || (initialOpt && initialOpt.code ? initialOpt.code : 'HN-01');
         let chatMode = 'ai';
         let activeThreadCode = null;
         let historyLoaded = false;
         let subscribedCode = null;
-        let staffNoticeShown = false;
+        let activeSubscription = null;
         const renderedIds = new Set();
+
+        function appendStaffNotice(code) {
+            const note = document.createElement('p');
+            note.className = 'u450-bb';
+            const badge = document.createElement('span');
+            badge.className = 'u450-role';
+            badge.textContent = 'Nhân viên chi nhánh ' + code;
+            note.appendChild(badge);
+            note.appendChild(document.createTextNode('Bạn đang kết nối trực tiếp với nhân viên chi nhánh ' + code + '. Hãy gửi câu hỏi bên dưới, nhân viên sẽ phản hồi ngay.'));
+            msgsEl.appendChild(note);
+            msgsEl.scrollTop = msgsEl.scrollHeight;
+        }
 
         function setChatMode(nextMode, announce) {
             chatMode = nextMode === 'staff' ? 'staff' : 'ai';
@@ -52,23 +73,18 @@
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', String(active));
             });
+            if (branchBarEl) {
+                branchBarEl.hidden = chatMode !== 'staff';
+            }
             if (chatMode === 'staff') {
-                if (titleEl) titleEl.textContent = 'Nhân viên chi nhánh ' + storeCode;
-                if (subTitleEl) subTitleEl.textContent = 'Trực tuyến · Chuyển trực tiếp tới nhân viên';
-                inputEl.placeholder = 'Nhắn trực tiếp nhân viên chi nhánh ' + storeCode + '…';
-                loadHistory();
-                if (announce && !staffNoticeShown) {
-                    staffNoticeShown = true;
-                    const note = document.createElement('p');
-                    note.className = 'u450-bb';
-                    const badge = document.createElement('span');
-                    badge.className = 'u450-role';
-                    badge.textContent = 'Nhân viên chi nhánh';
-                    note.appendChild(badge);
-                    note.appendChild(document.createTextNode('Bạn đang kết nối trực tiếp với nhân viên chi nhánh ' + storeCode + '. Hãy gửi câu hỏi bên dưới, nhân viên sẽ phản hồi ngay.'));
-                    msgsEl.appendChild(note);
-                    msgsEl.scrollTop = msgsEl.scrollHeight;
-                }
+                if (titleEl) titleEl.textContent = 'Nhân viên chi nhánh ' + currentStoreCode;
+                if (subTitleEl) subTitleEl.textContent = 'Trực tuyến · ' + currentStoreCode;
+                inputEl.placeholder = 'Nhắn trực tiếp nhân viên chi nhánh ' + currentStoreCode + '…';
+                loadHistory(false).then(function () {
+                    if (announce && msgsEl.querySelectorAll('.u450-bb').length === 0) {
+                        appendStaffNotice(currentStoreCode);
+                    }
+                });
                 inputEl.focus({ preventScroll: true });
             } else {
                 if (titleEl) titleEl.textContent = 'Trợ lý AI TechCommerce';
@@ -77,10 +93,65 @@
             }
         }
 
+        async function switchStore(nextStoreId, nextStoreCode) {
+            const parsedId = nextStoreId ? Number(nextStoreId) : null;
+            if (!parsedId) return;
+            const changed = parsedId !== currentStoreId;
+            currentStoreId = parsedId;
+            if (nextStoreCode) {
+                currentStoreCode = nextStoreCode;
+            } else if (branchSelectEl) {
+                const matchOpt = Array.from(branchSelectEl.options).find(function (o) { return Number(o.value) === parsedId; });
+                if (matchOpt && matchOpt.dataset.code) currentStoreCode = matchOpt.dataset.code;
+            }
+            widget.dataset.storeId = String(currentStoreId);
+            widget.dataset.storeCode = currentStoreCode;
+            if (branchSelectEl && String(branchSelectEl.value) !== String(currentStoreId)) {
+                branchSelectEl.value = String(currentStoreId);
+            }
+            if (!changed && historyLoaded) return;
+
+            if (activeSubscription) {
+                try { activeSubscription.unsubscribe(); } catch (_) {}
+                activeSubscription = null;
+            }
+            subscribedCode = null;
+            activeThreadCode = null;
+            historyLoaded = false;
+            renderedIds.clear();
+            msgsEl.innerHTML = '';
+
+            if (chatMode === 'staff') {
+                if (titleEl) titleEl.textContent = 'Nhân viên chi nhánh ' + currentStoreCode;
+                if (subTitleEl) subTitleEl.textContent = 'Trực tuyến · ' + currentStoreCode;
+                inputEl.placeholder = 'Nhắn trực tiếp nhân viên chi nhánh ' + currentStoreCode + '…';
+            }
+            await loadHistory(true);
+            if (chatMode === 'staff' && msgsEl.querySelectorAll('.u450-bb').length === 0) {
+                appendStaffNotice(currentStoreCode);
+            }
+        }
+
         modeBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 setChatMode(btn.dataset.chatMode, true);
             });
+        });
+
+        if (branchSelectEl) {
+            branchSelectEl.addEventListener('change', function () {
+                const sel = readSelectedOption();
+                if (sel && sel.id) {
+                    switchStore(sel.id, sel.code);
+                }
+            });
+        }
+
+        document.addEventListener('tc:store-changed', function (e) {
+            const detail = e.detail || {};
+            if (detail.storeId) {
+                switchStore(detail.storeId, detail.storeCode || '');
+            }
         });
 
         function appendWidgetBubble(msg) {
@@ -105,29 +176,50 @@
 
         function subscribeThread(client) {
             if (!client || !activeThreadCode || subscribedCode === activeThreadCode) return;
-            subscribedCode = activeThreadCode;
-            if (subTitleEl) {
-                subTitleEl.textContent = 'Trực tuyến · ' + (widget.dataset.storeCode || 'HN-01');
+            if (activeSubscription) {
+                try { activeSubscription.unsubscribe(); } catch (_) {}
+                activeSubscription = null;
             }
-            client.subscribe('/topic/chat/thread/' + activeThreadCode, function (frame) {
+            subscribedCode = activeThreadCode;
+            if (subTitleEl && chatMode === 'staff') {
+                subTitleEl.textContent = 'Trực tuyến · ' + currentStoreCode;
+            }
+            const subThreadCode = activeThreadCode;
+            activeSubscription = client.subscribe('/topic/chat/thread/' + subThreadCode, function (frame) {
+                if (subThreadCode !== activeThreadCode) return;
                 try {
                     appendWidgetBubble(JSON.parse(frame.body));
                 } catch (_) {}
             });
         }
 
-        async function loadHistory() {
-            if (historyLoaded) return;
+        async function loadHistory(force) {
+            if (historyLoaded && !force) return;
             historyLoaded = true;
             try {
-                const q = storeId ? ('?storeId=' + encodeURIComponent(storeId)) : '';
+                const q = currentStoreId ? ('?storeId=' + encodeURIComponent(currentStoreId)) : '';
                 const res = await fetch(ctx + '/api/chat/thread' + q, { credentials: 'same-origin' });
                 if (!res.ok) return;
                 const data = await res.json();
                 activeThreadCode = data.threadCode;
+                if (data.storeId) {
+                    currentStoreId = Number(data.storeId);
+                    widget.dataset.storeId = String(currentStoreId);
+                }
+                if (data.storeCode) {
+                    currentStoreCode = data.storeCode;
+                    widget.dataset.storeCode = currentStoreCode;
+                }
+                if (branchSelectEl && currentStoreId) {
+                    branchSelectEl.value = String(currentStoreId);
+                }
                 if (Array.isArray(data.messages) && data.messages.length > 0) {
                     msgsEl.innerHTML = '';
+                    renderedIds.clear();
                     data.messages.forEach(appendWidgetBubble);
+                } else if (force) {
+                    msgsEl.innerHTML = '';
+                    renderedIds.clear();
                 }
                 if (window._tcStompConnected && window._tcStompClient) {
                     subscribeThread(window._tcStompClient);
@@ -136,7 +228,7 @@
         }
 
         if (openBtn) {
-            openBtn.addEventListener('click', loadHistory);
+            openBtn.addEventListener('click', function () { loadHistory(false); });
         }
 
         document.querySelectorAll('[data-open-branch-chat]').forEach(function (trigger) {
@@ -168,7 +260,7 @@
             inputEl.value = '';
             const payload = {
                 threadCode: activeThreadCode,
-                storeId: storeId,
+                storeId: currentStoreId,
                 productRef: widget.dataset.productRef || document.title.replace(' - TechCommerce', ''),
                 message: text
             };

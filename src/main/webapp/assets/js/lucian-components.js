@@ -951,24 +951,45 @@
         });
       });
       if (form && inp && msgs && root.dataset.authenticated !== 'true') {
-        root.querySelectorAll('.u450-mode[data-chat-mode="staff"]').forEach(function (staffBtn) {
-          staffBtn.addEventListener('click', function () {
-            var ctx = root.dataset.ctx || '';
-            var storeCode = root.dataset.storeCode || 'HN-01';
-            var notice = document.createElement('p');
-            notice.className = 'u450-bb';
-            var badge = document.createElement('span');
-            badge.className = 'u450-role';
-            badge.textContent = 'Nhân viên chi nhánh ' + storeCode;
-            notice.appendChild(badge);
-            notice.appendChild(document.createTextNode('Vui lòng đăng nhập để trò chuyện trực tiếp với nhân viên chi nhánh. '));
-            var link = document.createElement('a');
-            link.href = ctx + '/auth/login';
-            link.textContent = 'Đăng nhập ngay →';
-            link.style.cssText = 'color:var(--ux-accent);font-weight:600;text-decoration:underline';
-            notice.appendChild(link);
-            msgs.appendChild(notice);
-            msgs.scrollTop = msgs.scrollHeight;
+        var guestBranchBar = root.querySelector('.u450-branch-bar');
+        var guestBranchSel = root.querySelector('.u450-branch-select');
+        var guestModeBtns = root.querySelectorAll('.u450-mode[data-chat-mode]');
+        if (guestBranchSel) {
+          guestBranchSel.addEventListener('change', function () {
+            var opt = guestBranchSel.options[guestBranchSel.selectedIndex];
+            if (opt) {
+              root.dataset.storeId = opt.value;
+              root.dataset.storeCode = opt.dataset.code || 'HN-01';
+            }
+          });
+        }
+        guestModeBtns.forEach(function (mBtn) {
+          mBtn.addEventListener('click', function () {
+            var mode = mBtn.dataset.chatMode === 'staff' ? 'staff' : 'ai';
+            guestModeBtns.forEach(function (b) {
+              var on = b.dataset.chatMode === mode;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-selected', String(on));
+            });
+            if (guestBranchBar) guestBranchBar.hidden = mode !== 'staff';
+            if (mode === 'staff') {
+              var ctx = root.dataset.ctx || '';
+              var storeCode = root.dataset.storeCode || 'HN-01';
+              var notice = document.createElement('p');
+              notice.className = 'u450-bb';
+              var badge = document.createElement('span');
+              badge.className = 'u450-role';
+              badge.textContent = 'Nhân viên chi nhánh ' + storeCode;
+              notice.appendChild(badge);
+              notice.appendChild(document.createTextNode('Vui lòng đăng nhập để trò chuyện trực tiếp với nhân viên chi nhánh. '));
+              var link = document.createElement('a');
+              link.href = ctx + '/auth/login';
+              link.textContent = 'Đăng nhập ngay →';
+              link.style.cssText = 'color:var(--ux-accent);font-weight:600;text-decoration:underline';
+              notice.appendChild(link);
+              msgs.appendChild(notice);
+              msgs.scrollTop = msgs.scrollHeight;
+            }
           });
         });
         form.addEventListener('submit', function (e) {
@@ -1583,6 +1604,22 @@
       var newCsrf = doc.querySelector('meta[name="_csrf"]');
       var curCsrf = document.querySelector('meta[name="_csrf"]');
       if (newCsrf && curCsrf) curCsrf.content = newCsrf.content;
+
+      var newSupport = doc.querySelector('.u450');
+      var curSupport = document.querySelector('.u450');
+      if (newSupport && curSupport) {
+        var nextSid = newSupport.dataset.storeId || '';
+        var nextCode = newSupport.dataset.storeCode || 'HN-01';
+        if (curSupport.dataset.storeId !== nextSid || curSupport.dataset.storeCode !== nextCode) {
+          curSupport.dataset.storeId = nextSid;
+          curSupport.dataset.storeCode = nextCode;
+          var sel = curSupport.querySelector('.u450-branch-select');
+          if (sel && nextSid) sel.value = nextSid;
+          document.dispatchEvent(new CustomEvent('tc:store-changed', {
+            detail: { storeId: nextSid ? Number(nextSid) : null, storeCode: nextCode }
+          }));
+        }
+      }
 
       if (doc.title) document.title = doc.title;
       closeOpenDropdowns();
