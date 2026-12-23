@@ -193,13 +193,13 @@
                         <td class="py-3.5 px-4">
                             <c:choose>
                                 <c:when test="${u.enabled}">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium tc-mint-pill">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium tc-mint-pill whitespace-nowrap">
                                         <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                                         Hoạt động
                                     </span>
                                 </c:when>
                                 <c:otherwise>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-error-container text-on-error-container">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-error-container text-on-error-container whitespace-nowrap">
                                         <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
                                         Đã khóa
                                     </span>
@@ -209,7 +209,7 @@
                         <td class="py-3.5 px-4 pr-6 text-right">
                             <c:choose>
                                 <c:when test="${not empty currentUser && currentUser.id == u.id}">
-                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-surface-container-low text-on-surface-variant">Đang đăng nhập</span>
+                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-surface-container-low text-on-surface-variant whitespace-nowrap">Đang đăng nhập</span>
                                 </c:when>
                                 <c:when test="${empty currentUser || currentUser.role == 'ADMIN'}">
                                     <form action="${pageContext.request.contextPath}/admin/users/${u.id}/toggle-status" method="post" class="inline"
@@ -218,7 +218,7 @@
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                         </c:if>
                                         <button type="submit"
-                                                class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors border-0 ${u.enabled ? 'bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-on-surface-variant' : 'tc-mint-pill hover:bg-secondary hover:text-white'}">
+                                                class="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors border-0 whitespace-nowrap ${u.enabled ? 'bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-on-surface-variant' : 'tc-mint-pill hover:bg-secondary hover:text-white'}">
                                             <c:out value="${u.enabled ? 'Khóa tài khoản' : 'Mở khóa'}"/>
                                         </button>
                                     </form>

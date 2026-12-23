@@ -62,7 +62,7 @@
                             <c:forEach var="line" items="${cartLines}">
                                 <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div class="flex items-center gap-4 min-w-0">
-                                        <img src="<c:out value='${line.imageUrl}'/>" alt="<c:out value='${line.product().name}'/>"
+                                        <img src="<c:out value='${line.imageUrl}'/>" alt="<c:out value='${line.product().name}'/>" width="80" height="80"
                                              class="w-20 h-20 object-cover rounded-xl bg-white border border-outline-variant/60 shrink-0"/>
                                         <div class="min-w-0 space-y-1">
                                             <a href="${ctx}/products/${line.product().slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
@@ -148,12 +148,12 @@
                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                 <div class="flex gap-2">
                     <label for="voucher-code-input" class="sr-only">Mã giảm giá</label>
-                    <input id="voucher-code-input" name="code" type="text" aria-label="Mã giảm giá" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..." ${empty cartLines ? 'disabled' : ''}
+                    <input id="voucher-code-input" name="code" type="text" required aria-label="Mã giảm giá" value="<c:out value='${appliedVoucher}'/>" placeholder="Nhập mã giảm giá..." ${empty cartLines ? 'disabled' : ''}
                            class="flex-1 min-w-0 h-10 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-xs uppercase text-on-surface focus:outline-none focus:border-primary disabled:opacity-50 disabled:cursor-not-allowed">
                     <button type="submit" ${empty cartLines ? 'disabled' : ''} class="h-10 px-4 rounded-xl border border-primary text-primary hover:bg-primary-fixed text-xs font-semibold bg-transparent whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">Áp dụng</button>
                 </div>
                 <c:if test="${not empty voucherCondition}"><p class="text-[11px] text-on-surface-variant mb-0"><c:out value="${voucherCondition}"/></p></c:if>
-                <c:if test="${not empty availableVouchers}">
+                <c:if test="${not empty availableVouchers && not empty cartLines}">
                     <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
                     <div class="flex flex-wrap gap-2 pt-1">
                         <c:forEach var="av" items="${availableVouchers}">
@@ -175,6 +175,7 @@
                 <form action="${ctx}/cart/voucher" method="post" class="flex items-center justify-between gap-2 rounded-xl bg-primary-fixed/40 px-3 py-2 text-xs m-0">
                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                     <input type="hidden" name="code" value=""/>
+                    <input type="hidden" name="remove" value="true"/>
                     <span class="font-mono font-semibold text-primary">Đang áp dụng: <c:out value="${appliedVoucher}"/></span>
                     <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-error hover:bg-error-container border-0 bg-transparent">Gỡ mã</button>
                 </form>
