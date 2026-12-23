@@ -28,6 +28,12 @@ spring:
 
 server:
   forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
 
 app:
   public-url: ${APP_PUBLIC_URL:https://techcommerce.store}
