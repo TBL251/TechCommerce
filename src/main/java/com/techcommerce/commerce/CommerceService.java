@@ -845,7 +845,7 @@ public class CommerceService {
                     session.removeAttribute(SESSION_VOUCHER);
                 } else {
                     Voucher v = vOpt.get();
-                    String conditionError = v.conditionError(normPayment, normFulfillment);
+                    String conditionError = v.conditionError(normPayment, normFulfillment, store);
                     if (conditionError != null) {
                         throw new IllegalArgumentException(conditionError + " Hãy đổi lựa chọn hoặc gỡ mã ở giỏ hàng.");
                     }
@@ -1798,8 +1798,28 @@ public class CommerceService {
             long discountValue, long minOrder, int usageLimit, String validUntil,
             String paymentMethod, String fulfillmentType, List<String> categorySlugs
     ) {
+        return createVoucher(code, description, discountType, discountValue, minOrder, usageLimit, validUntil,
+                paymentMethod, fulfillmentType, categorySlugs, null, null);
+    }
+
+    @Transactional
+    public Voucher createVoucher(
+            String code, String description, String discountType,
+            long discountValue, long minOrder, int usageLimit, String validUntil,
+            String paymentMethod, String fulfillmentType, List<String> categorySlugs,
+            String region, String storeCode
+    ) {
         String cleanPayment = oneOf(paymentMethod, Set.of("VNPAY", "COD"), "Cách thanh toán");
         String cleanFulfillment = oneOf(fulfillmentType, Set.of("PICKUP", "DELIVERY"), "Hình thức nhận hàng");
+        String cleanRegion = oneOf(StringUtils.hasText(region) ? region.trim().toUpperCase(Locale.ROOT) : null,
+                Set.of("NORTH", "CENTRAL", "SOUTH"), "Khu vực áp dụng");
+        String cleanStoreCode = null;
+        if (StringUtils.hasText(storeCode)) {
+            String normalizedCode = storeCode.trim().toUpperCase(Locale.ROOT);
+            Store matchedStore = storeRepository.findByCode(normalizedCode)
+                    .orElseThrow(() -> new IllegalArgumentException("Chi nhánh áp dụng không tồn tại."));
+            cleanStoreCode = matchedStore.getCode();
+        }
         for (String slug : categorySlugs == null ? List.<String>of() : categorySlugs) {
             if (categoryRepository.findBySlug(slug).isEmpty()) {
                 throw new IllegalArgumentException("Danh mục áp dụng không hợp lệ.");
@@ -1853,6 +1873,8 @@ public class CommerceService {
         v.setPaymentMethod(cleanPayment);
         v.setFulfillmentType(cleanFulfillment);
         v.setCategorySlugs(cleanCategories);
+        v.setRegion(cleanRegion);
+        v.setStoreCode(cleanStoreCode);
         v.setActive(true);
         return voucherRepository.save(v);
     }

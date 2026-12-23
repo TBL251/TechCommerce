@@ -11,7 +11,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Quản lý tồn kho SKU theo chi nhánh</h1>
-            <p class="text-xs text-on-surface-variant mb-0">Cập nhật trực tiếp số lượng thực tế tại từng showroom, đồng bộ ngay lên Storefront.</p>
+            <p class="text-xs text-on-surface-variant mb-0">Nhập số lượng mới rồi bấm <strong>Cập nhật</strong> để lưu và đồng bộ ngay lên Storefront.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <c:forEach var="st" items="${stores}">
@@ -33,7 +33,7 @@
                     <th class="py-3 px-4 font-semibold text-center">Tổng tồn</th>
                     <th class="py-3 px-4 font-semibold text-center">Đang giữ đơn</th>
                     <th class="py-3 px-4 font-semibold text-center">Khả dụng</th>
-                    <th class="py-3 px-4 font-semibold text-right">Điều chỉnh trực tiếp</th>
+                    <th class="py-3 px-4 font-semibold text-right">Cập nhật số lượng</th>
                 </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant/40">
@@ -52,26 +52,19 @@
                             </span>
                         </td>
                         <td class="py-3 px-4 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <form action="${ctx}/admin/inventory/${inv.id}/adjust" method="post" class="inline m-0">
-                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                    <input type="hidden" name="storeId" value="${selectedStoreId}"/>
-                                    <input type="hidden" name="delta" value="-1"/>
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-error-container text-on-surface hover:text-error font-mono font-bold border-0">−1</button>
-                                </form>
-                                <form action="${ctx}/admin/inventory/${inv.id}/adjust" method="post" class="inline m-0">
-                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                    <input type="hidden" name="storeId" value="${selectedStoreId}"/>
-                                    <input type="hidden" name="delta" value="1"/>
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white font-mono font-bold border-0">+1</button>
-                                </form>
-                                <form action="${ctx}/admin/inventory/${inv.id}/adjust" method="post" class="inline m-0">
-                                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                    <input type="hidden" name="storeId" value="${selectedStoreId}"/>
-                                    <input type="hidden" name="delta" value="5"/>
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg tc-mint-pill font-mono font-bold border-0">+5 nhập</button>
-                                </form>
-                            </div>
+                            <form action="${ctx}/admin/inventory/${inv.id}/adjust" method="post" class="inline-flex items-center justify-end gap-1.5 m-0">
+                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                <input type="hidden" name="storeId" value="${selectedStoreId}"/>
+                                <label for="inv-qty-${inv.id}" class="sr-only">Số lượng tồn mới cho <c:out value="${inv.product.sku}"/></label>
+                                <input id="inv-qty-${inv.id}" name="exactQty" type="number" min="0" max="100000" required
+                                       value="${inv.quantity}"
+                                       class="w-20 h-8 px-2 rounded-lg border border-outline-variant bg-surface font-mono text-center font-bold text-on-surface focus:outline-none focus:border-primary"/>
+                                <button type="submit"
+                                        class="h-8 px-3 rounded-lg bg-primary hover:bg-primary-container text-white font-semibold border-0 transition-colors shrink-0"
+                                        style="cursor:pointer;">
+                                    Cập nhật
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 </c:forEach>
