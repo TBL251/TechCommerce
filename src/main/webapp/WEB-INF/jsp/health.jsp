@@ -204,7 +204,7 @@
             <h2 class="text-lg font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
             <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none">Xem danh mục</a>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <c:forEach var="rv" items="${recentlyViewedProducts}">
                 <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
                     <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
