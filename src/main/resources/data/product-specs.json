@@ -948,5 +948,341 @@
         { "label": "Kích thước / Trọng lượng", "value": "155.7 x 54.6 x 49.5 mm / 630 g" }
       ]
     }
+  ],
+  "ipad-pro-m4-11-256": [
+    {
+      "group": "Hiệu năng & màn hình",
+      "items": [
+        { "label": "Chip xử lý", "value": "Apple M4 (CPU 9 lõi, GPU 10 lõi, Neural Engine 16 lõi)" },
+        { "label": "RAM / Bộ nhớ", "value": "8GB RAM / 256GB bộ nhớ trong" },
+        { "label": "Màn hình", "value": "11 inch Ultra Retina XDR Tandem OLED, ProMotion 120Hz, 1600 nit HDR" },
+        { "label": "Camera", "value": "Sau 12MP Wide + LiDAR, trước 12MP Ultra Wide đặt ngang Center Stage" },
+        { "label": "Kết nối & thiết kế", "value": "Thunderbolt / USB 4, Wi-Fi 6E, mỏng 5.3 mm, nặng 444 g, hỗ trợ Apple Pencil Pro" }
+      ]
+    }
+  ],
+  "ipad-air-m2-11-128": [
+    {
+      "group": "Hiệu năng & màn hình",
+      "items": [
+        { "label": "Chip xử lý", "value": "Apple M2 (CPU 8 lõi, GPU 9 lõi, Neural Engine 16 lõi)" },
+        { "label": "RAM / Bộ nhớ", "value": "8GB RAM / 128GB bộ nhớ trong" },
+        { "label": "Màn hình", "value": "11 inch Liquid Retina IPS, 2360 x 1640, dải màu P3, 500 nit" },
+        { "label": "Camera & bảo mật", "value": "Trước/sau 12MP, Touch ID tích hợp nút nguồn" },
+        { "label": "Kết nối & thiết kế", "value": "USB-C 10Gbps, Wi-Fi 6E, hỗ trợ Apple Pencil Pro, nặng 462 g" }
+      ]
+    }
+  ],
+  "samsung-galaxy-tab-s9-ultra": [
+    {
+      "group": "Hiệu năng & màn hình",
+      "items": [
+        { "label": "Chip xử lý", "value": "Qualcomm Snapdragon 8 Gen 2 for Galaxy" },
+        { "label": "RAM / Bộ nhớ", "value": "12GB RAM / 256GB (hỗ trợ thẻ microSD tối đa 1TB)" },
+        { "label": "Màn hình", "value": "14.6 inch Dynamic AMOLED 2X, 2960 x 1848, 120Hz, HDR10+" },
+        { "label": "Pin & âm thanh", "value": "11.200 mAh, sạc nhanh 45W, 4 loa AKG Dolby Atmos" },
+        { "label": "Tính năng nổi bật", "value": "Kèm bút S Pen, kháng nước bụi IP68, hỗ trợ 5G và Samsung DeX" }
+      ]
+    }
+  ],
+  "xiaomi-pad-6s-pro-12-4": [
+    {
+      "group": "Hiệu năng & màn hình",
+      "items": [
+        { "label": "Chip xử lý", "value": "Qualcomm Snapdragon 8 Gen 2 (4nm)" },
+        { "label": "RAM / Bộ nhớ", "value": "8GB LPDDR5X / 256GB UFS 4.0" },
+        { "label": "Màn hình", "value": "12.4 inch 3K (3048 x 2032), tỉ lệ 3:2, 144Hz, 900 nit" },
+        { "label": "Pin & sạc", "value": "10.000 mAh, sạc siêu nhanh HyperCharge 120W" },
+        { "label": "Kết nối & âm thanh", "value": "Wi-Fi 7, Bluetooth 5.3, 6 loa Dolby Atmos, nặng 590 g" }
+      ]
+    }
+  ],
+  "apple-watch-ultra-2-49mm": [
+    {
+      "group": "Thông số đồng hồ",
+      "items": [
+        { "label": "Kích thước & chất liệu", "value": "49 mm, vỏ Titan cấp hàng không, mặt kính Sapphire phẳng" },
+        { "label": "Chip xử lý", "value": "Apple S9 SiP 64-bit, chip Ultra Wideband thế hệ 2, bộ nhớ 64GB" },
+        { "label": "Màn hình", "value": "Always-On Retina OLED, độ sáng tối đa 3000 nit" },
+        { "label": "Cảm biến & định vị", "value": "GPS băng tần kép L1+L5, đo ECG, SpO2, nhiệt độ cổ tay, đo độ sâu 40m" },
+        { "label": "Pin & kháng nước", "value": "36 giờ tiêu chuẩn (72 giờ chế độ nguồn điện thấp), kháng nước 100m EN13319" }
+      ]
+    }
+  ],
+  "apple-watch-series-10-46mm": [
+    {
+      "group": "Thông số đồng hồ",
+      "items": [
+        { "label": "Kích thước & độ mỏng", "value": "46 mm, vỏ nhôm tái chế, mỏng 9.7 mm" },
+        { "label": "Chip xử lý", "value": "Apple S10 SiP, Neural Engine 4 lõi, bộ nhớ 64GB" },
+        { "label": "Màn hình", "value": "Wide-Angle OLED Always-On 2000 nit, góc nhìn nghiêng sáng hơn 40%" },
+        { "label": "Sức khỏe & tập luyện", "value": "Đo ECG, cảnh báo ngưng thở khi ngủ, cảm biến nhiệt độ nước & độ sâu 6m" },
+        { "label": "Pin & sạc", "value": "18 giờ sử dụng, sạc nhanh đạt 80% trong 30 phút, kháng nước 50m" }
+      ]
+    }
+  ],
+  "samsung-galaxy-watch-ultra": [
+    {
+      "group": "Thông số đồng hồ",
+      "items": [
+        { "label": "Kích thước & chất liệu", "value": "47 mm, vỏ Titan Grade 4, kính Sapphire" },
+        { "label": "Chip & bộ nhớ", "value": "Exynos W1000 (3nm, 5 nhân), RAM 2GB, bộ nhớ 32GB" },
+        { "label": "Màn hình", "value": "1.5 inch Super AMOLED 480 x 480, độ sáng 3000 nit" },
+        { "label": "Độ bền & định vị", "value": "Kháng nước 10ATM + IP68, chuẩn quân đội MIL-STD-810H, GPS kép L1+L5" },
+        { "label": "Pin & hệ điều hành", "value": "590 mAh (tối đa 100 giờ tiết kiệm pin), Wear OS 5 / One UI 6 Watch" }
+      ]
+    }
+  ],
+  "garmin-forerunner-965": [
+    {
+      "group": "Thông số đồng hồ thể thao",
+      "items": [
+        { "label": "Kích thước & trọng lượng", "value": "47.2 mm, viền Titan, kính Gorilla Glass 3 DX, nặng 53 g" },
+        { "label": "Màn hình", "value": "1.4 inch AMOLED cảm ứng (454 x 454)" },
+        { "label": "Định vị & bản đồ", "value": "GNSS đa băng tần công nghệ SatIQ, bản đồ màu toàn cầu cài sẵn, bộ nhớ 32GB" },
+        { "label": "Thời lượng pin", "value": "Tối đa 23 ngày (Smartwatch), 31 giờ (chỉ GPS), 19 giờ (đa băng tần)" },
+        { "label": "Chỉ số luyện tập", "value": "Training Readiness, HRV Status, chạy bộ/đạp xe/bơi lội 3 môn phối hợp, kháng nước 5ATM" }
+      ]
+    }
+  ],
+  "airpods-pro-2-usb-c": [
+    {
+      "group": "Âm thanh & kết nối",
+      "items": [
+        { "label": "Chip xử lý", "value": "Apple H2 trên tai nghe, chip U1 định vị chính xác trên hộp sạc" },
+        { "label": "Chống ồn", "value": "Chống ồn chủ động ANC, Âm thanh thích ứng (Adaptive Audio), Nhận biết cuộc hội thoại" },
+        { "label": "Kết nối", "value": "Bluetooth 5.3, chuyển đổi tự động giữa iPhone/iPad/Mac" },
+        { "label": "Thời lượng pin", "value": "6 giờ nghe liên tục (bật ANC), tổng 30 giờ kèm hộp sạc MagSafe USB-C" },
+        { "label": "Kháng bụi nước", "value": "Chuẩn IP54 cho cả tai nghe và hộp sạc" }
+      ]
+    }
+  ],
+  "sony-wf-1000xm5": [
+    {
+      "group": "Âm thanh & kết nối",
+      "items": [
+        { "label": "Chip & driver", "value": "Bộ xử lý tích hợp V2 + QN2e, màng loa Dynamic Driver X 8.4 mm" },
+        { "label": "Codec hỗ trợ", "value": "LDAC (Hi-Res Audio Wireless), SBC, AAC, LC3" },
+        { "label": "Chống ồn & đàm thoại", "value": "6 micro kết hợp cảm biến dẫn truyền xương lọc gió bằng AI" },
+        { "label": "Pin & sạc", "value": "8 giờ (ANC bật) + 16 giờ từ hộp sạc, hỗ trợ sạc nhanh và sạc không dây Qi" },
+        { "label": "Kết nối & độ bền", "value": "Bluetooth 5.3 đa điểm 2 thiết bị, kháng nước IPX4, trọng lượng 5.9 g/tai" }
+      ]
+    }
+  ],
+  "marshall-stanmore-iii": [
+    {
+      "group": "Thông số loa",
+      "items": [
+        { "label": "Công suất", "value": "80W Class D (1 loa trầm 50W + 2 loa treble 15W)" },
+        { "label": "Dải tần đáp ứng", "value": "45 Hz - 20.000 Hz, áp suất âm tối đa 97 dB SPL" },
+        { "label": "Kết nối", "value": "Bluetooth 5.2, cổng AUX 3.5 mm, cổng RCA (Bông sen)" },
+        { "label": "Điều khiển", "value": "Núm vặn cơ học Volume, Bass, Treble và ứng dụng Marshall Bluetooth" },
+        { "label": "Kích thước / Trọng lượng", "value": "350 x 203 x 188 mm / 4.25 kg (nguồn điện trực tiếp AC)" }
+      ]
+    }
+  ],
+  "jbl-charge-5-wifi": [
+    {
+      "group": "Thông số loa di động",
+      "items": [
+        { "label": "Công suất", "value": "40W RMS (1 Woofer 30W + 1 Tweeter 10W)" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6 (AirPlay 2, Alexa MRM, Chromecast, Spotify Connect) & Bluetooth 5.3" },
+        { "label": "Pin & sạc ngược", "value": "Pin Li-ion 52Wh cho 20 giờ phát nhạc, cổng USB-A sạc dự phòng cho điện thoại" },
+        { "label": "Kháng nước bụi", "value": "Chuẩn IP67 chống nước và bụi toàn diện" },
+        { "label": "Kích thước / Trọng lượng", "value": "223 x 97 x 94 mm / 1.0 kg" }
+      ]
+    }
+  ],
+  "sony-ps5-slim-disc": [
+    {
+      "group": "Phần cứng máy chơi game",
+      "items": [
+        { "label": "CPU / GPU", "value": "AMD Ryzen Zen 2 (8 nhân 3.5GHz) / AMD RDNA 2 (10.3 TFLOPS, Ray Tracing)" },
+        { "label": "RAM / Ổ cứng", "value": "16GB GDDR6 / SSD NVMe 1TB tùy biến (tốc độ đọc 5.5 GB/s)" },
+        { "label": "Xuất hình & âm thanh", "value": "HDMI 2.1 hỗ trợ 4K 120Hz, 8K, VRR, âm thanh 3D Tempest" },
+        { "label": "Ổ đĩa & kết nối", "value": "Ổ đĩa Ultra HD Blu-ray tháo rời, Wi-Fi 6, LAN Gigabit, 2x USB-C, 2x USB-A" },
+        { "label": "Phụ kiện đi kèm", "value": "1 tay cầm không dây DualSense, cáp HDMI 2.1, cáp nguồn, bảo hành 12 tháng" }
+      ]
+    }
+  ],
+  "nintendo-switch-oled": [
+    {
+      "group": "Phần cứng máy chơi game",
+      "items": [
+        { "label": "Màn hình", "value": "7.0 inch OLED cảm ứng đa điểm (1280 x 720)" },
+        { "label": "Bộ nhớ", "value": "64GB bộ nhớ trong, hỗ trợ thẻ microSD/microSDXC tối đa 2TB" },
+        { "label": "Chế độ chơi", "value": "TV Mode (xuất 1080p qua Dock), Tabletop Mode (chân đế rộng), Handheld Mode" },
+        { "label": "Pin & kết nối", "value": "4310 mAh (4.5 - 9 giờ tùy game), Wi-Fi, Bluetooth 4.1, cổng LAN trên Dock" },
+        { "label": "Trọng lượng", "value": "420 g (khi gắn Joy-Con)" }
+      ]
+    }
+  ],
+  "steam-deck-oled-512gb": [
+    {
+      "group": "Phần cứng PC cầm tay",
+      "items": [
+        { "label": "Vi xử lý (APU)", "value": "AMD 6nm tùy biến (CPU Zen 2 4 nhân 8 luồng, GPU RDNA 2 8 CU)" },
+        { "label": "RAM / Ổ cứng", "value": "16GB LPDDR5-6400 / 512GB NVMe SSD + khe thẻ microSD UHS-I" },
+        { "label": "Màn hình", "value": "7.4 inch HDR OLED (1280 x 800), 90Hz, độ sáng đỉnh 1000 nit" },
+        { "label": "Pin & kết nối", "value": "Pin 50Wh (3 - 12 giờ), Wi-Fi 6E, Bluetooth 5.3, USB-C DP 1.4" },
+        { "label": "Hệ điều hành & trọng lượng", "value": "SteamOS 3 (Arch Linux), trọng lượng 640 g" }
+      ]
+    }
+  ],
+  "asus-rog-ally-x": [
+    {
+      "group": "Phần cứng PC cầm tay",
+      "items": [
+        { "label": "Vi xử lý", "value": "AMD Ryzen Z1 Extreme (8 nhân 16 luồng, đồ họa RDNA 3 12 CU)" },
+        { "label": "RAM / Ổ cứng", "value": "24GB LPDDR5X-7500 / 1TB SSD M.2 2280 PCIe 4.0" },
+        { "label": "Màn hình", "value": "7.0 inch IPS Full HD 120Hz, FreeSync Premium, 500 nit, Gorilla Glass Victus" },
+        { "label": "Pin & cổng kết nối", "value": "Pin 80Wh, 1 x USB4 (40Gbps), 1 x USB-C 3.2 Gen 2, khe thẻ UHS-II, Wi-Fi 6E" },
+        { "label": "Hệ điều hành & trọng lượng", "value": "Windows 11 Home bản quyền, trọng lượng 678 g" }
+      ]
+    }
+  ],
+  "apple-mac-mini-m4-16-256": [
+    {
+      "group": "Cấu hình Mini PC",
+      "items": [
+        { "label": "Chip xử lý", "value": "Apple M4 (CPU 10 lõi, GPU 10 lõi, Neural Engine 16 lõi)" },
+        { "label": "RAM / SSD", "value": "16GB bộ nhớ thống nhất (120GB/s) / 256GB SSD NVMe" },
+        { "label": "Cổng kết nối", "value": "Mặt trước: 2 x USB-C 10Gbps + jack 3.5mm; Mặt sau: 3 x Thunderbolt 4, HDMI, LAN Gigabit" },
+        { "label": "Hỗ trợ màn hình", "value": "Tối đa 3 màn hình (2 màn 6K 60Hz + 1 màn 5K 60Hz hoặc 4K 60Hz)" },
+        { "label": "Kích thước / Trọng lượng", "value": "12.7 x 12.7 x 5.0 cm / 0.67 kg, Wi-Fi 6E, Bluetooth 5.3" }
+      ]
+    }
+  ],
+  "apple-mac-studio-m2-max": [
+    {
+      "group": "Cấu hình Workstation",
+      "items": [
+        { "label": "Chip xử lý", "value": "Apple M2 Max (CPU 12 lõi, GPU 30 lõi, Neural Engine 16 lõi)" },
+        { "label": "RAM / SSD", "value": "32GB bộ nhớ thống nhất (băng thông 400GB/s) / 512GB SSD NVMe" },
+        { "label": "Cổng kết nối", "value": "4 x Thunderbolt 4, 2 x USB-C (mặt trước), 2 x USB-A, HDMI 8K, LAN 10Gb, khe SDXC UHS-II" },
+        { "label": "Hỗ trợ màn hình", "value": "Xuất tối đa 5 màn hình đồng thời (4 màn 6K + 1 màn 4K)" },
+        { "label": "Kích thước / Trọng lượng", "value": "19.7 x 19.7 x 9.5 cm / 2.7 kg, Wi-Fi 6E, Bluetooth 5.3" }
+      ]
+    }
+  ],
+  "asus-nuc-14-pro-ultra-7": [
+    {
+      "group": "Cấu hình Mini PC",
+      "items": [
+        { "label": "Vi xử lý", "value": "Intel Core Ultra 7 155H (16 nhân 22 luồng, Intel Arc GPU & NPU AI)" },
+        { "label": "Hỗ trợ RAM & lưu trữ", "value": "2 khe SO-DIMM DDR5-5600 (tối đa 96GB), 2 khe SSD M.2 PCIe Gen4 (2280 + 2242)" },
+        { "label": "Cổng xuất hình & I/O", "value": "2 x Thunderbolt 4, 2 x HDMI 2.1, 3 x USB-A 3.2, 1 x USB-C 3.2, LAN 2.5Gbps" },
+        { "label": "Kết nối không dây", "value": "Intel Wi-Fi 6E AX211 & Bluetooth 5.3" },
+        { "label": "Thiết kế", "value": "Vỏ chuẩn 117 x 112 x 37 mm, kèm ngàm VESA gắn sau màn hình, vận hành 24/7" }
+      ]
+    }
+  ],
+  "asus-rt-be88u-wifi-7": [
+    {
+      "group": "Thông số thiết bị mạng",
+      "items": [
+        { "label": "Chuẩn Wi-Fi", "value": "Wi-Fi 7 (802.11be) Dual-Band BE7200 (2.4GHz 1376Mbps + 5GHz 5764Mbps)" },
+        { "label": "Phần cứng", "value": "CPU 4 nhân 2.6GHz, RAM 2GB DDR4, Flash 256MB, 4 ăng-ten rời" },
+        { "label": "Cổng mạng", "value": "1 x 10G SFP+, 1 x 10G WAN/LAN, 4 x 2.5G, 4 x 1G (tổng dung lượng 34G)" },
+        { "label": "Công nghệ", "value": "Multi-Link Operation (MLO), 4K-QAM, hỗ trợ ASUS AiMesh" },
+        { "label": "Bảo mật & quản lý", "value": "AiProtection Pro (Trend Micro), VPN Fusion, Guest Network Pro" }
+      ]
+    }
+  ],
+  "tp-link-deco-xe75-pro-2pack": [
+    {
+      "group": "Thông số hệ thống Mesh",
+      "items": [
+        { "label": "Chuẩn Wi-Fi", "value": "Wi-Fi 6E 3 băng tần AXE5400 (6GHz 2402Mbps + 5GHz 2402Mbps + 2.4GHz 574Mbps)" },
+        { "label": "Phạm vi phủ sóng", "value": "Lên tới 500 m² cho bộ 2 node, hỗ trợ tối đa 200 thiết bị kết nối" },
+        { "label": "Cổng mạng mỗi node", "value": "1 x 2.5Gbps WAN/LAN + 2 x Gigabit WAN/LAN (tự động nhận diện)" },
+        { "label": "Công nghệ Mesh", "value": "AI-Driven Mesh tự tối ưu băng tần backhaul 6GHz riêng biệt" },
+        { "label": "Bảo mật & cài đặt", "value": "Mã hóa WPA3, TP-Link HomeShield, cài đặt và quản lý qua ứng dụng Deco" }
+      ]
+    }
+  ],
+  "tp-link-archer-be550": [
+    {
+      "group": "Thông số Router Wi-Fi 7",
+      "items": [
+        { "label": "Chuẩn Wi-Fi", "value": "Wi-Fi 7 3 băng tần BE9300 (6GHz 5760Mbps + 5GHz 2880Mbps + 2.4GHz 574Mbps)" },
+        { "label": "Công nghệ Wi-Fi 7", "value": "Băng thông kênh 320MHz, MLO, 4K-QAM, Multi-RU" },
+        { "label": "Cổng mạng", "value": "1 x 2.5Gbps WAN + 4 x 2.5Gbps LAN + 1 x USB 3.0" },
+        { "label": "Ăng-ten", "value": "6 ăng-ten hiệu năng cao bố trí tối ưu kết hợp Beamforming" },
+        { "label": "Tính năng bổ sung", "value": "Tương thích EasyMesh, mạng IoT riêng biệt, VPN Client/Server, HomeShield" }
+      ]
+    }
+  ],
+  "roborock-qrevo-s": [
+    {
+      "group": "Thông số robot hút bụi",
+      "items": [
+        { "label": "Lực hút & lau", "value": "Lực hút 7000Pa HyperForce, chổi chính cao su chống rối, 2 giẻ lau xoay 200 vòng/phút" },
+        { "label": "Điều hướng", "value": "LiDAR PreciSense 3D + công nghệ tránh vật cản Reactive Tech" },
+        { "label": "Trạm sạc đa năng", "value": "Tự đổ rác (túi 2.7L), tự giặt giẻ, sấy khô khí nóng 45°C, tự cấp nước sạch" },
+        { "label": "Cảm biến thảm", "value": "Tự động nâng cụm giẻ lau cao 10 mm khi đi lên thảm" },
+        { "label": "Pin & diện tích", "value": "Pin 5200 mAh, hoạt động tối đa 180 phút (~300 m²), điều khiển qua app Roborock" }
+      ]
+    }
+  ],
+  "xiaomi-smart-air-purifier-4-pro": [
+    {
+      "group": "Thông số máy lọc không khí",
+      "items": [
+        { "label": "Công suất lọc (CADR)", "value": "500 m³/h (hạt), phù hợp diện tích phòng 35 - 60 m²" },
+        { "label": "Hệ thống lọc", "value": "Bộ lọc 3 trong 1 chuẩn HEPA lọc 99.97% hạt 0.3µm, khử mùi bằng than hoạt tính" },
+        { "label": "Cảm biến & hiển thị", "value": "Cảm biến laser PM2.5/PM10, nhiệt độ, độ ẩm; màn hình OLED trực quan" },
+        { "label": "Độ ồn & tiện ích", "value": "33.7 dB ở chế độ ngủ, tích hợp bộ phát ion âm khử tĩnh điện" },
+        { "label": "Kết nối thông minh", "value": "Wi-Fi qua ứng dụng Mi Home, hỗ trợ Google Assistant và Alexa" }
+      ]
+    }
+  ],
+  "tp-link-tapo-c225-2k": [
+    {
+      "group": "Thông số camera an ninh",
+      "items": [
+        { "label": "Độ phân giải", "value": "2K QHD 4MP (2560 x 1440), khẩu độ lớn f/1.6" },
+        { "label": "Góc quan sát", "value": "Xoay ngang 360°, quét dọc 149°, theo dõi chuyển động thông minh" },
+        { "label": "Tầm nhìn ban đêm", "value": "Cảm biến Starlight ghi hình có màu thiếu sáng, hồng ngoại 940nm không chói mắt" },
+        { "label": "AI & bảo mật", "value": "Nhận diện người/thú cưng/âm thanh miễn phí, chế độ ẩn ống kính vật lý (Privacy Mode)" },
+        { "label": "Lưu trữ & kết nối", "value": "Thẻ nhớ microSD tối đa 512GB hoặc Tapo Care Cloud, đàm thoại 2 chiều" }
+      ]
+    }
+  ],
+  "sony-alpha-a6700-body": [
+    {
+      "group": "Thông số máy ảnh Mirrorless",
+      "items": [
+        { "label": "Cảm biến & bộ xử lý", "value": "APS-C Exmor R CMOS BSI 26MP, chip BIONZ XR + bộ xử lý AI chuyên biệt" },
+        { "label": "Lấy nét & chống rung", "value": "759 điểm lấy nét theo pha, chống rung thân máy 5 trục hiệu quả 5 stop" },
+        { "label": "Quay video", "value": "4K 60p (oversample từ 6K), 4K 120p 10-bit 4:2:2, S-Log3, S-Cinetone" },
+        { "label": "Màn hình & kính ngắm", "value": "LCD 3.0\" xoay lật cảm ứng, EVF OLED 2.36 triệu điểm" },
+        { "label": "Pin & trọng lượng", "value": "Pin NP-FZ100, khe thẻ SD UHS-II, USB-C 5Gbps, trọng lượng 493 g" }
+      ]
+    }
+  ],
+  "dji-mini-4-pro-fly-more": [
+    {
+      "group": "Thông số Flycam",
+      "items": [
+        { "label": "Trọng lượng & thiết kế", "value": "Dưới 249 g (với pin tiêu chuẩn), thiết kế gập gọn mang đi du lịch" },
+        { "label": "Camera & gimbal", "value": "Cảm biến CMOS 1/1.3\" 48MP f/1.7, gimbal 3 trục hỗ trợ quay dọc thật (True Vertical)" },
+        { "label": "Chất lượng video", "value": "4K/60fps HDR, 4K/100fps Slow Motion, 10-bit D-Log M & HLG" },
+        { "label": "An toàn bay & truyền sóng", "value": "Cảm biến tránh chướng ngại vật đa hướng 360°, truyền hình ảnh DJI O4 lên tới 20 km" },
+        { "label": "Thời gian bay & bộ phụ kiện", "value": "45 phút/pin Plus, bộ Fly More Combo Plus gồm tay cầm DJI RC 2, 3 pin, hub sạc & túi đeo" }
+      ]
+    }
+  ],
+  "dji-osmo-pocket-3-creator": [
+    {
+      "group": "Thông số Camera Gimbal",
+      "items": [
+        { "label": "Cảm biến & ống kính", "value": "CMOS 1 inch, tiêu cự tương đương 20mm f/2.0, chống rung cơ học 3 trục" },
+        { "label": "Quay video", "value": "4K/60fps (4K/120fps Slow-mo), 10-bit D-Log M & HLG, ActiveTrack 6.0" },
+        { "label": "Màn hình", "value": "Màn hình cảm ứng OLED 2.0 inch xoay ngang/dọc linh hoạt" },
+        { "label": "Pin & sạc", "value": "Pin 1300 mAh quay đến 166 phút (1080p), sạc nhanh 80% trong 16 phút" },
+        { "label": "Bộ Creator Combo", "value": "Gồm DJI Mic 2 Transmitter, tay cầm pin nối dài, ống góc rộng, tripod mini & túi đựng" }
+      ]
+    }
   ]
 }

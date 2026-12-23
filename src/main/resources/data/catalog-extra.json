@@ -9,7 +9,16 @@
     { "slug": "kingston", "name": "Kingston", "description": "RAM DDR5 & ổ cứng SSD NVMe PCIe 4.0" },
     { "slug": "corsair", "name": "Corsair", "description": "Bộ nhớ, nguồn chuẩn 80+ & thiết bị PC cao cấp" },
     { "slug": "xiaomi", "name": "Xiaomi", "description": "Điện thoại flagship Leica & phụ kiện thông minh" },
-    { "slug": "anker", "name": "Anker", "description": "Sạc nhanh GaN, cáp Thunderbolt & pin dự phòng" }
+    { "slug": "anker", "name": "Anker", "description": "Sạc nhanh GaN, cáp Thunderbolt & pin dự phòng" },
+    { "slug": "garmin", "name": "Garmin", "description": "Đồng hồ thể thao GPS & thiết bị định vị chuyên dụng" },
+    { "slug": "jbl", "name": "JBL", "description": "Loa Bluetooth di động & âm thanh tiệc tùng" },
+    { "slug": "marshall", "name": "Marshall", "description": "Loa không dây & tai nghe phong cách cổ điển" },
+    { "slug": "nintendo", "name": "Nintendo", "description": "Máy chơi game cầm tay Switch & hệ sinh thái giải trí" },
+    { "slug": "valve", "name": "Valve", "description": "Máy chơi game PC cầm tay Steam Deck" },
+    { "slug": "tp-link", "name": "TP-Link", "description": "Thiết bị mạng Wi-Fi 6E/7, Mesh Deco & camera Tapo" },
+    { "slug": "roborock", "name": "Roborock", "description": "Robot hút bụi lau nhà thông minh & trạm sạc tự động" },
+    { "slug": "dji", "name": "DJI", "description": "Flycam, gimbal chống rung & camera hành động" },
+    { "slug": "canon", "name": "Canon", "description": "Máy ảnh Mirrorless EOS & ống kính chuyên nghiệp" }
   ],
   "products": [
     {
@@ -218,6 +227,246 @@
       "cpu": "Layout 75% · Gasket Mount", "ram": "Khung nhôm nguyên khối CNC 6063",
       "display": "Hot-swap 5-pin · Keycap KSA PBT", "extra": "QMK/VIA · Bluetooth 5.1 & USB-C",
       "description": "Bàn phím cơ custom không dây hoàn thiện cao cấp dành cho người dùng chuyên nghiệp.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "ipad-pro-m4-11-256", "sku": "IPADP-M4-11-256", "name": "iPad Pro 11\" M4 Wi-Fi 256GB",
+      "category": "may-tinh-bang", "brand": "apple", "price": 28490000, "originalPrice": 29990000, "badge": "Mỏng 5.3mm",
+      "cpu": "Apple M4 9-Core CPU / 10-Core GPU", "ram": "RAM 8GB · Bộ nhớ 256GB",
+      "display": "11\" Ultra Retina XDR Tandem OLED 120Hz", "extra": "Hỗ trợ Apple Pencil Pro · Face ID",
+      "description": "Máy tính bảng mỏng nhất lịch sử Apple với màn hình OLED hai lớp siêu sáng và chip M4 mạnh mẽ.",
+      "featured": false,
+      "variants": [
+        { "sku": "IPADP-M4-11-SB-256", "color": "Đen Không Gian", "storage": "Wi-Fi 256GB", "price": 28490000 },
+        { "sku": "IPADP-M4-11-SL-512", "color": "Bạc", "storage": "Wi-Fi 512GB", "price": 33990000 }
+      ]
+    },
+    {
+      "slug": "ipad-air-m2-11-128", "sku": "IPADA-M2-11-128", "name": "iPad Air 11\" M2 Wi-Fi 128GB",
+      "category": "may-tinh-bang", "brand": "apple", "price": 16490000, "originalPrice": 17990000, "badge": "Bán chạy",
+      "cpu": "Apple M2 8-Core CPU / 9-Core GPU", "ram": "RAM 8GB · Bộ nhớ 128GB",
+      "display": "11\" Liquid Retina P3 True Tone", "extra": "Camera ngang 12MP · Touch ID · Wi-Fi 6E",
+      "description": "Lựa chọn cân bằng cho học tập, ghi chú và thiết kế di động với hiệu năng chip Apple M2.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "samsung-galaxy-tab-s9-ultra", "sku": "SS-TABS9U-256", "name": "Samsung Galaxy Tab S9 Ultra 5G",
+      "category": "may-tinh-bang", "brand": "samsung", "price": 24990000, "originalPrice": 28990000, "badge": "Kèm bút S Pen",
+      "cpu": "Snapdragon 8 Gen 2 for Galaxy", "ram": "RAM 12GB · Bộ nhớ 256GB · khe microSD",
+      "display": "14.6\" Dynamic AMOLED 2X 120Hz", "extra": "Kháng nước IP68 · Samsung DeX · 4 loa AKG",
+      "description": "Máy tính bảng màn hình lớn 14.6 inch kèm sẵn bút S Pen chống nước, thay thế laptop khi di chuyển.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "xiaomi-pad-6s-pro-12-4", "sku": "XM-PAD6SP-256", "name": "Xiaomi Pad 6S Pro 12.4\" 8GB/256GB",
+      "category": "may-tinh-bang", "brand": "xiaomi", "price": 13990000, "originalPrice": 14990000, "badge": "Sạc 120W",
+      "cpu": "Snapdragon 8 Gen 2", "ram": "RAM 8GB LPDDR5X · Bộ nhớ 256GB UFS 4.0",
+      "display": "12.4\" 3K 144Hz tỉ lệ 3:2", "extra": "Pin 10.000mAh · Sạc nhanh 120W · Wi-Fi 7",
+      "description": "Màn hình 3K 144Hz sắc nét tỉ lệ 3:2 tối ưu chia đôi cửa sổ làm việc và giải trí.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "apple-watch-ultra-2-49mm", "sku": "AWU2-49-TI", "name": "Apple Watch Ultra 2 GPS + Cellular 49mm",
+      "category": "dong-ho-thong-minh", "brand": "apple", "price": 21490000, "originalPrice": 22990000, "badge": "Khung Titan",
+      "cpu": "Apple S9 SiP · Double Tap", "ram": "Bộ nhớ 64GB · GPS băng tần kép L1+L5",
+      "display": "49mm OLED 3000 nit kính Sapphire", "extra": "Pin 36 giờ · Chống nước 100m · Lặn 40m",
+      "description": "Đồng hồ thể thao ngoài trời cao cấp nhất của Apple với vỏ Titan cấp hàng không và độ sáng 3000 nit.",
+      "featured": false,
+      "variants": [
+        { "sku": "AWU2-49-TI-NT", "color": "Titan Tự nhiên", "storage": "49mm GPS + LTE", "price": 21490000 },
+        { "sku": "AWU2-49-TI-BK", "color": "Titan Đen", "storage": "49mm GPS + LTE", "price": 22490000 }
+      ]
+    },
+    {
+      "slug": "apple-watch-series-10-46mm", "sku": "AWS10-46-JB", "name": "Apple Watch Series 10 GPS 46mm",
+      "category": "dong-ho-thong-minh", "brand": "apple", "price": 11490000, "originalPrice": 12490000, "badge": "Mỏng 9.7mm",
+      "cpu": "Apple S10 SiP · Neural Engine 4 lõi", "ram": "Bộ nhớ 64GB · watchOS 11",
+      "display": "46mm Wide-Angle OLED 2000 nit", "extra": "Sạc nhanh 80% trong 30 phút · Đo ECG",
+      "description": "Màn hình lớn hơn, thân máy mỏng nhẹ nhất từ trước đến nay kèm cảm biến độ sâu và nhiệt độ nước.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "samsung-galaxy-watch-ultra", "sku": "SS-GWU-47-TI", "name": "Samsung Galaxy Watch Ultra LTE 47mm",
+      "category": "dong-ho-thong-minh", "brand": "samsung", "price": 14990000, "originalPrice": 16990000, "badge": "Chuẩn 10ATM",
+      "cpu": "Exynos W1000 3nm 5 lõi", "ram": "RAM 2GB · Bộ nhớ 32GB · Wear OS",
+      "display": "47mm Super AMOLED 3000 nit Sapphire", "extra": "Pin 590mAh · GPS kép · Vỏ Titan Grade 4",
+      "description": "Đồng hồ bền bỉ cho chạy địa hình và bơi biển, chịu nhiệt độ từ -20°C đến 55°C.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "garmin-forerunner-965", "sku": "GAR-FR965-BK", "name": "Garmin Forerunner 965 AMOLED GPS",
+      "category": "dong-ho-thong-minh", "brand": "garmin", "price": 15290000, "originalPrice": 16490000, "badge": "Pin 23 ngày",
+      "cpu": "Định vị SatIQ đa băng tần · Bản đồ màu", "ram": "Bộ nhớ 32GB lưu nhạc & bản đồ offline",
+      "display": "1.4\" AMOLED viền Titan siêu nhẹ 53g", "extra": "Pin 23 ngày Smartwatch · 31 giờ GPS",
+      "description": "Đồng hồ chạy bộ và 3 môn phối hợp chuyên sâu với chỉ số Training Readiness và bản đồ điều hướng tích hợp.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "airpods-pro-2-usb-c", "sku": "AP-PRO2-USBC", "name": "Apple AirPods Pro 2 USB-C",
+      "category": "am-thanh", "brand": "apple", "price": 5690000, "originalPrice": 6190000, "badge": "Bán chạy",
+      "cpu": "Chip Apple H2 · Chống ồn ANC thế hệ 2", "ram": "Âm thanh thích ứng · Xuyên âm tự nhiên",
+      "display": "Hộp sạc MagSafe USB-C · Loa Tìm (Find My)", "extra": "Kháng bụi nước IP54 · Pin tổng 30 giờ",
+      "description": "Tai nghe true wireless chống ồn chủ động mượt mà nhất trong hệ sinh thái Apple.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "sony-wf-1000xm5", "sku": "SONY-WFXM5-BK", "name": "Tai nghe Sony WF-1000XM5 True Wireless",
+      "category": "am-thanh", "brand": "sony", "price": 5990000, "originalPrice": 6990000, "badge": "Hi-Res LDAC",
+      "cpu": "Bộ xử lý tích hợp V2 & HD QN2e", "ram": "Driver Dynamic Driver X 8.4mm",
+      "display": "Kết nối đa điểm 2 thiết bị · Bluetooth 5.3", "extra": "Pin 8 + 16 giờ · Sạc không dây Qi · IPX4",
+      "description": "Tai nghe nhét tai chống ồn đầu bảng của Sony với kích thước nhỏ gọn hơn 25% so với thế hệ trước.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "marshall-stanmore-iii", "sku": "MAR-STAN3-BK", "name": "Loa Bluetooth Marshall Stanmore III",
+      "category": "am-thanh", "brand": "marshall", "price": 8490000, "originalPrice": 9990000, "badge": "Công suất 80W",
+      "cpu": "Ampli Class D 80W (1 Woofer 50W + 2 Tweeter 15W)", "ram": "Bluetooth 5.2 · Cổng RCA & AUX 3.5mm",
+      "display": "Núm vặn Bass/Treble cơ học bằng đồng", "extra": "Âm trường rộng · Vỏ bọc da tổng hợp cổ điển",
+      "description": "Loa nghe nhạc gia đình mang thiết kế ampli guitar biểu tượng, chất âm ấm áp giàu chi tiết.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "jbl-charge-5-wifi", "sku": "JBL-CHG5-WF", "name": "Loa di động JBL Charge 5 Wi-Fi",
+      "category": "am-thanh", "brand": "jbl", "price": 4590000, "originalPrice": 5290000, "badge": "AirPlay 2 / IP67",
+      "cpu": "Công suất 40W RMS · JBL Original Pro Sound", "ram": "Wi-Fi 6 (AirPlay 2, Chromecast) & Bluetooth 5.3",
+      "display": "Tự cân chỉnh âm học theo không gian", "extra": "Pin 20 giờ · Sạc ngược điện thoại · IP67",
+      "description": "Loa di động hỗ trợ phát nhạc chất lượng cao qua Wi-Fi và chống nước bụi toàn diện cho dã ngoại.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "sony-ps5-slim-disc", "sku": "SONY-PS5S-1TB", "name": "Máy chơi game PlayStation 5 Slim 1TB",
+      "category": "gaming-console", "brand": "sony", "price": 13490000, "originalPrice": 14490000, "badge": "Sẵn hàng 15'",
+      "cpu": "AMD Ryzen Zen 2 8 nhân · GPU RDNA 2 10.3 TFLOPS", "ram": "RAM 16GB GDDR6 · SSD 1TB siêu tốc",
+      "display": "Xuất hình 4K 120Hz · Ray Tracing · HDR10", "extra": "Kèm tay cầm DualSense · Bảo hành Sony VN",
+      "description": "Phiên bản PS5 Slim gọn hơn 30%, dung lượng SSD nâng lên 1TB và hỗ trợ âm thanh 3D Tempest.",
+      "featured": false,
+      "variants": [
+        { "sku": "SONY-PS5S-1TB-DISC", "color": "Trắng", "storage": "Bản Ổ Đĩa 1TB", "price": 13490000 },
+        { "sku": "SONY-PS5S-1TB-DIGI", "color": "Trắng", "storage": "Bản Digital 1TB", "price": 11990000 }
+      ]
+    },
+    {
+      "slug": "nintendo-switch-oled", "sku": "NIN-SWOLED-WH", "name": "Nintendo Switch OLED Model 64GB",
+      "category": "gaming-console", "brand": "nintendo", "price": 7490000, "originalPrice": 8290000, "badge": "Bán chạy",
+      "cpu": "NVIDIA Custom Tegra · 3 chế độ chơi", "ram": "Bộ nhớ trong 64GB · Khe thẻ microSD",
+      "display": "7\" OLED viền mỏng màu sắc rực rỡ", "extra": "Dock có cổng LAN · Chân đế góc rộng · Pin 4.5-9h",
+      "description": "Máy chơi game gia đình và cầm tay đa năng với thư viện game độc quyền Zelda, Mario, Pokémon.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "steam-deck-oled-512gb", "sku": "VLV-SDOLED-512", "name": "Steam Deck OLED 512GB NVMe",
+      "category": "gaming-console", "brand": "valve", "price": 16490000, "originalPrice": 17990000, "badge": "OLED 90Hz HDR",
+      "cpu": "AMD APU 6nm Zen 2 + RDNA 2", "ram": "RAM 16GB LPDDR5 · SSD 512GB NVMe",
+      "display": "7.4\" HDR OLED 90Hz 1000 nit", "extra": "Pin 50Wh · Wi-Fi 6E · SteamOS mượt mà",
+      "description": "Máy chơi game PC cầm tay tối ưu nhất cho kho game Steam với màn hình OLED HDR 90Hz rực rỡ.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "asus-rog-ally-x", "sku": "ASUS-ALLYX-1TB", "name": "Máy chơi game cầm tay ASUS ROG Ally X",
+      "category": "gaming-console", "brand": "asus", "price": 23990000, "originalPrice": 24990000, "badge": "Pin 80Wh",
+      "cpu": "AMD Ryzen Z1 Extreme 8 nhân 16 luồng", "ram": "RAM 24GB LPDDR5X-7500 · SSD 1TB M.2 2280",
+      "display": "7\" FHD 120Hz FreeSync Premium 500 nit", "extra": "Pin 80Wh gấp đôi · 2x USB-C (1 USB4) · Win 11",
+      "description": "PC gaming cầm tay chạy Windows 11 với RAM 24GB và pin 80Wh chơi game AAA liên tục nhiều giờ.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "apple-mac-mini-m4-16-256", "sku": "MACMINI-M4-256", "name": "Apple Mac Mini M4 16GB/256GB",
+      "category": "pc-mini-pc", "brand": "apple", "price": 14990000, "originalPrice": 15990000, "badge": "Siêu gọn 12.7cm",
+      "cpu": "Apple M4 10-Core CPU / 10-Core GPU", "ram": "RAM 16GB Unified · SSD 256GB NVMe",
+      "display": "Hỗ trợ xuất tối đa 3 màn hình 6K/5K", "extra": "3x Thunderbolt 4 · HDMI · LAN Gigabit · 0.67 kg",
+      "description": "Máy tính để bàn siêu nhỏ gọn 12.7 x 12.7 cm với hiệu năng chip M4 vượt trội cho lập trình và sáng tạo.",
+      "featured": false,
+      "variants": [
+        { "sku": "MACMINI-M4-16-256", "color": "Bạc", "storage": "16GB / 256GB", "price": 14990000 },
+        { "sku": "MACMINI-M4-24-512", "color": "Bạc", "storage": "24GB / 512GB", "price": 24990000 }
+      ]
+    },
+    {
+      "slug": "apple-mac-studio-m2-max", "sku": "MACSTU-M2M-512", "name": "Apple Mac Studio M2 Max 32GB/512GB",
+      "category": "pc-mini-pc", "brand": "apple", "price": 48990000, "originalPrice": 52990000, "badge": "Workstation",
+      "cpu": "Apple M2 Max 12-Core CPU / 30-Core GPU", "ram": "RAM 32GB (400GB/s) · SSD 512GB",
+      "display": "Xuất tối đa 5 màn hình · HDMI 8K", "extra": "4x Thunderbolt 4 · LAN 10Gb · Khe thẻ SDXC",
+      "description": "Trạm làm việc nhỏ gọn chuyên dụng cho dựng phim ProRes 8K, thiết kế 3D và phát triển AI.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "asus-nuc-14-pro-ultra-7", "sku": "ASUS-NUC14-U7", "name": "Mini PC ASUS NUC 14 Pro Core Ultra 7",
+      "category": "pc-mini-pc", "brand": "asus", "price": 18490000, "originalPrice": 19990000, "badge": "Sẵn hàng 15'",
+      "cpu": "Intel Core Ultra 7 155H (16 nhân, NPU AI)", "ram": "Hỗ trợ DDR5 96GB · 2 khe SSD M.2 NVMe",
+      "display": "Xuất 4 màn hình 4K (2x HDMI 2.1 + 2x TB4)", "extra": "LAN 2.5Gbps · Wi-Fi 6E · Ngàm VESA gắn sau màn",
+      "description": "Mini PC doanh nghiệp bền bỉ chuẩn hoạt động 24/7, mở lắp nâng cấp RAM/SSD không cần tua-vít.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "asus-rt-be88u-wifi-7", "sku": "ASUS-RTBE88U", "name": "Router Wi-Fi 7 ASUS RT-BE88U Dual-Band 7200Mbps",
+      "category": "thiet-bi-mang", "brand": "asus", "price": 8990000, "originalPrice": 9990000, "badge": "Wi-Fi 7 · 10G",
+      "cpu": "CPU 4 nhân 2.6GHz · RAM 2GB DDR4", "ram": "Băng thông Wi-Fi 7 BE7200 · MLO & 4K-QAM",
+      "display": "2 cổng 10Gbps (SFP+ & RJ45) + 4 cổng 2.5G", "extra": "Hỗ trợ AiMesh · Bảo mật AiProtection Pro trọn đời",
+      "description": "Router Wi-Fi 7 cao cấp với tổng dung lượng cổng mạng lên tới 34G cho gia đình thông minh và văn phòng nhỏ.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "tp-link-deco-xe75-pro-2pack", "sku": "TPL-XE75P-2P", "name": "Hệ thống Mesh Wi-Fi 6E TP-Link Deco XE75 Pro (2-Pack)",
+      "category": "thiet-bi-mang", "brand": "tp-link", "price": 6490000, "originalPrice": 7290000, "badge": "Phủ 500m²",
+      "cpu": "Wi-Fi 6E 3 băng tần AXE5400 (6GHz + 5GHz + 2.4GHz)", "ram": "Kết nối tối đa 200 thiết bị đồng thời",
+      "display": "Mỗi node có 1 cổng 2.5Gbps + 2 cổng Gigabit", "extra": "AI-Driven Mesh · Cài đặt nhanh qua app Deco",
+      "description": "Hệ thống Wi-Fi Mesh 3 băng tần loại bỏ vùng chết sóng cho nhà nhiều tầng và căn hộ rộng.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "tp-link-archer-be550", "sku": "TPL-BE550", "name": "Router Wi-Fi 7 TP-Link Archer BE550 Tri-Band",
+      "category": "thiet-bi-mang", "brand": "tp-link", "price": 5790000, "originalPrice": 6490000, "badge": "Wi-Fi 7 BE9300",
+      "cpu": "3 băng tần BE9300 (6GHz 320MHz + 5GHz + 2.4GHz)", "ram": "6 ăng-ten ngầm tối ưu Beamforming",
+      "display": "5 cổng 2.5Gbps (1 WAN + 4 LAN) · 1 USB 3.0", "extra": "Hỗ trợ EasyMesh · VPN Client/Server · HomeShield",
+      "description": "Router Wi-Fi 7 ba băng tần giá hợp lý với full cổng 2.5Gbps cho gói cước cáp quang tốc độ cao.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "roborock-qrevo-s", "sku": "ROB-QREVOS-WH", "name": "Robot hút bụi lau nhà Roborock Qrevo S",
+      "category": "nha-thong-minh", "brand": "roborock", "price": 14990000, "originalPrice": 16990000, "badge": "Lực hút 7000Pa",
+      "cpu": "Điều hướng LiDAR PreciSense · Tránh vật cản Reactive", "ram": "Lực hút HyperForce 7000Pa · Giẻ xoay kép 200 vòng/p",
+      "display": "Trạm sạc tự giặt giẻ, sấy khí nóng 45°C & đổ rác", "extra": "Tự nâng giẻ 10mm khi gặp thảm · Pin 5200mAh",
+      "description": "Robot hút bụi lau nhà tự động hoàn toàn với trạm đa năng khép kín, vận hành êm ái.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "xiaomi-smart-air-purifier-4-pro", "sku": "XM-AP4PRO", "name": "Máy lọc không khí Xiaomi Smart Air Purifier 4 Pro",
+      "category": "nha-thong-minh", "brand": "xiaomi", "price": 4490000, "originalPrice": 5290000, "badge": "Phòng 60m²",
+      "cpu": "CADR 500 m³/h · Lọc 99.97% bụi mịn 0.3µm", "ram": "Cảm biến laser PM2.5 & PM10 kép",
+      "display": "Màn hình OLED cảm ứng · Ion âm làm tươi không khí", "extra": "Điều khiển Mi Home, Google Assistant, Alexa · 33.7dB",
+      "description": "Máy lọc không khí công suất lớn cho phòng khách, lọc sạch bụi mịn, phấn hoa và mùi hôi.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "tp-link-tapo-c225-2k", "sku": "TPL-TAPOC225", "name": "Camera Wi-Fi 360° AI TP-Link Tapo C225 2K QHD",
+      "category": "nha-thong-minh", "brand": "tp-link", "price": 1090000, "originalPrice": 1290000, "badge": "Chế độ riêng tư",
+      "cpu": "Độ phân giải 2K QHD 4MP (2560×1440)", "ram": "AI nhận diện người, thú cưng, tiếng khóc trẻ em",
+      "display": "Xoay ngang 360° · Cảm biến Starlight màu ban đêm", "extra": "Nút ẩn ống kính vật lý · Thẻ microSD 512GB · Đàm thoại 2 chiều",
+      "description": "Camera an ninh trong nhà sắc nét với chế độ ẩn ống kính vật lý bảo vệ sự riêng tư cho gia đình.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "sony-alpha-a6700-body", "sku": "SONY-ILCE6700", "name": "Máy ảnh Mirrorless Sony Alpha A6700 (Body)",
+      "category": "may-anh-flycam", "brand": "sony", "price": 33990000, "originalPrice": 35990000, "badge": "Chip AI Lấy nét",
+      "cpu": "Cảm biến APS-C Exmor R 26MP · BIONZ XR + AI", "ram": "Quay 4K 120p 10-bit 4:2:2 · S-Log3 & S-Cinetone",
+      "display": "Chống rung 5 trục 5 stop · Màn hình xoay lật cảm ứng", "extra": "Ngàm Sony E · Pin NP-FZ100 · Trọng lượng 493g",
+      "description": "Máy ảnh APS-C đầu bảng của Sony với chip AI nhận diện chủ thể cực nhanh cho cả chụp ảnh và quay phim.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "dji-mini-4-pro-fly-more", "sku": "DJI-M4P-FMC", "name": "Flycam DJI Mini 4 Pro Fly More Combo Plus",
+      "category": "may-anh-flycam", "brand": "dji", "price": 26490000, "originalPrice": 27990000, "badge": "Trọng lượng <249g",
+      "cpu": "Cảm biến CMOS 1/1.3\" 48MP · Khẩu độ f/1.7", "ram": "Quay 4K/60fps HDR · 4K/100fps Slow-mo · Quay dọc",
+      "display": "Cảm biến tránh chướng ngại vật đa hướng 360°", "extra": "Truyền sóng O4 20km · Kèm tay cầm RC 2 & 3 pin Plus",
+      "description": "Flycam siêu nhẹ dưới 249g nhưng tích hợp đầy đủ cảm biến tránh vật cản toàn hướng và quay 4K HDR.",
+      "featured": false, "variants": []
+    },
+    {
+      "slug": "dji-osmo-pocket-3-creator", "sku": "DJI-OP3-CC", "name": "Camera Gimbal DJI Osmo Pocket 3 Creator Combo",
+      "category": "may-anh-flycam", "brand": "dji", "price": 15990000, "originalPrice": 16690000, "badge": "Cảm biến 1 inch",
+      "cpu": "Cảm biến CMOS 1 inch · Gimbal cơ học 3 trục", "ram": "Quay 4K/120fps · 10-bit D-Log M & HLG",
+      "display": "Màn hình OLED 2\" xoay ngang/dọc tức thì", "extra": "Kèm DJI Mic 2 không dây, pin nối dài & tripod mini",
+      "description": "Bộ quay vlog bỏ túi chuyên nghiệp với cảm biến 1 inch quay đêm xuất sắc và micro không dây tích hợp.",
       "featured": false, "variants": []
     }
   ]
