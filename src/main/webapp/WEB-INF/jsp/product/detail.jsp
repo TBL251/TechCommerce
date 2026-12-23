@@ -97,10 +97,13 @@
                     <c:if test="${not empty variants}">
                         <div class="space-y-2">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-0">Phiên bản cấu hình / Màu sắc</h2>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="variant-selector">
+                            <div class="tc-variant-list" id="variant-selector">
                                 <c:forEach var="v" items="${variants}" varStatus="vst">
+                                    <c:set var="vThumb" value="${not empty v.imageUrl ? v.imageUrl : product.imageUrl}"/>
                                     <button type="button"
-                                            class="variant-pill text-left rounded-xl border p-3 transition-colors bg-surface ${vst.first ? 'border-primary bg-primary-fixed/30' : 'border-outline-variant hover:border-primary'}"
+                                            class="variant-pill tc-variant-pill ${vst.first ? 'is-active' : ''}"
+                                            aria-pressed="${vst.first ? 'true' : 'false'}"
+                                            title="<c:out value='${v.color}'/><c:if test='${not empty v.storage}'> · <c:out value='${v.storage}'/></c:if> (<c:out value='${v.sku}'/>)"
                                             data-id="${v.id}"
                                             data-color="<c:out value='${v.color}'/>"
                                             data-storage="<c:out value='${v.storage}'/>"
@@ -110,11 +113,14 @@
                                             data-image="<c:out value='${v.imageUrl}'/>"
                                             data-specs="<c:out value='${v.specsJson}'/>"
                                             onclick="window.tcSelectVariant && window.tcSelectVariant(this)">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-xs font-semibold text-on-surface"><c:out value="${v.color}"/> · <c:out value="${v.storage}"/></span>
-                                            <span class="font-mono text-xs font-bold text-primary"><c:out value="${v.priceFormatted}"/></span>
-                                        </div>
-                                        <div class="font-mono text-[11px] text-on-surface-variant mt-0.5"><c:out value="${v.sku}"/></div>
+                                        <span class="tc-variant-check" aria-hidden="true">
+                                            <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.3 4.8 8.9 9.8 3.2"/></svg>
+                                        </span>
+                                        <img src="<c:out value='${vThumb}'/>" alt="" width="36" height="36" class="tc-variant-thumb" loading="lazy"/>
+                                        <span class="tc-variant-info">
+                                            <span class="tc-variant-label"><c:out value="${v.color}"/><c:if test="${not empty v.storage}"> · <c:out value="${v.storage}"/></c:if></span>
+                                            <span class="tc-variant-price"><c:out value="${v.priceFormatted}"/></span>
+                                        </span>
                                     </button>
                                 </c:forEach>
                             </div>
@@ -247,6 +253,83 @@
 
             <!-- Stitch Screen 08 Bottom 2-Column Section: Specs (Left) + Stacked Reviews & Q&A (Right) -->
             <style>
+                .tc-variant-list {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                }
+                .tc-variant-pill {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 5px 18px 5px 6px;
+                    min-width: 140px;
+                    max-width: 100%;
+                    border-radius: 10px;
+                    border: 1.5px solid var(--tc-border-strong, #CBD5E1);
+                    background: var(--tc-surface, #FFFFFF);
+                    text-align: left;
+                    cursor: pointer;
+                    overflow: hidden;
+                    transition: border-color 150ms ease, background-color 150ms ease;
+                }
+                .tc-variant-pill:hover,
+                .tc-variant-pill.is-active {
+                    border-color: var(--tc-primary, #1D4ED8);
+                }
+                .tc-variant-pill.is-active {
+                    background: var(--tc-primary-soft, #EFF6FF);
+                }
+                .tc-variant-check {
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    width: 15px;
+                    height: 14px;
+                    border-bottom-left-radius: 6px;
+                    background: var(--tc-primary, #1D4ED8);
+                    color: #FFFFFF;
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    pointer-events: none;
+                }
+                .tc-variant-pill.is-active .tc-variant-check {
+                    display: inline-flex;
+                }
+                .tc-variant-thumb {
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 6px;
+                    object-fit: contain;
+                    background: #FFFFFF;
+                    padding: 2px;
+                    flex-shrink: 0;
+                }
+                .tc-variant-info {
+                    display: flex;
+                    flex-direction: column;
+                    line-height: 1.25;
+                    min-width: 0;
+                }
+                .tc-variant-label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: var(--tc-ink, #0F172A);
+                    white-space: nowrap;
+                }
+                .tc-variant-price {
+                    font-family: var(--tc-font-mono, ui-monospace, monospace);
+                    font-size: 11px;
+                    color: var(--tc-ink-secondary, #475569);
+                    margin-top: 2px;
+                    white-space: nowrap;
+                }
+                .tc-variant-pill.is-active .tc-variant-price {
+                    color: var(--tc-primary, #1D4ED8);
+                    font-weight: 600;
+                }
                 .tc-specs-row {
                     display: grid;
                     grid-template-columns: minmax(0, 42%) minmax(0, 58%);
@@ -668,11 +751,11 @@
                 window.tcSelectVariant = function (btn) {
                     if (!btn) return;
                     document.querySelectorAll('#variant-selector .variant-pill').forEach(function (el) {
-                        el.classList.remove('border-primary', 'bg-primary-fixed/30');
-                        el.classList.add('border-outline-variant');
+                        el.classList.remove('is-active');
+                        el.setAttribute('aria-pressed', 'false');
                     });
-                    btn.classList.remove('border-outline-variant');
-                    btn.classList.add('border-primary', 'bg-primary-fixed/30');
+                    btn.classList.add('is-active');
+                    btn.setAttribute('aria-pressed', 'true');
                     document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = btn.getAttribute('data-id'); });
                     var sku = btn.getAttribute('data-sku');
                     var color = (btn.getAttribute('data-color') || '').trim();
