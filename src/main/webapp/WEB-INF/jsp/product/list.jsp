@@ -101,8 +101,22 @@
             </div>
         </aside>
 
-        <!-- Right Product Catalog Grid (Stitch 07) -->
+        <!-- Right Product Catalog Grid (Stitch 07 + Dribbble TECHMART Category Strip) -->
         <div class="lg:col-span-9 space-y-5">
+            <c:if test="${not empty categories}">
+                <div class="tc-cat-strip" aria-label="Chọn nhanh danh mục">
+                    <a href="${ctx}/products" class="tc-cat-pill ${empty selectedCategory ? 'is-active' : ''}">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
+                        <span>Tất cả</span>
+                    </a>
+                    <c:forEach var="cat" items="${categories}">
+                        <a href="${ctx}/products?category=${cat.slug}" class="tc-cat-pill ${selectedCategory == cat.slug ? 'is-active' : ''}">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true"><c:out value="${cat.icon}"/></span>
+                            <span><c:out value="${cat.name}"/></span>
+                        </a>
+                    </c:forEach>
+                </div>
+            </c:if>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 class="text-lg sm:text-xl font-headline font-bold text-on-surface mb-0.5">
