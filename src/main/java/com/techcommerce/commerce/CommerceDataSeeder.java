@@ -90,6 +90,14 @@ public class CommerceDataSeeder {
         Category catParts = ensureCategory("linh-kien-pc", "Linh kiện PC", "VGA, CPU, RAM, SSD", "memory", 3);
         Category catMonitor = ensureCategory("man-hinh", "Màn hình", "4K, Đồ họa, Gaming", "desktop_windows", 4);
         Category catGear = ensureCategory("phu-kien", "Phụ kiện", "Tai nghe, Phím, Chuột", "headphones", 5);
+        Category catTablet = ensureCategory("may-tinh-bang", "Máy tính bảng", "iPad, Galaxy Tab", "tablet_mac", 6);
+        Category catWatch = ensureCategory("dong-ho-thong-minh", "Đồng hồ thông minh", "Apple Watch, Garmin", "watch", 7);
+        Category catAudio = ensureCategory("am-thanh", "Âm thanh", "Loa, Tai nghe Hi-Fi", "speaker", 8);
+        Category catGaming = ensureCategory("gaming-console", "Gaming & Console", "PS5, Switch, Tay cầm", "sports_esports", 9);
+        Category catMiniPc = ensureCategory("pc-mini-pc", "PC & Mini PC", "Mac Mini, PC đồng bộ", "computer", 10);
+        Category catNetwork = ensureCategory("thiet-bi-mang", "Thiết bị mạng", "Wi-Fi 6E/7, Mesh", "router", 11);
+        Category catSmartHome = ensureCategory("nha-thong-minh", "Nhà thông minh", "Camera, Robot hút bụi", "videocam", 12);
+        Category catCamera = ensureCategory("may-anh-flycam", "Máy ảnh & Flycam", "Sony Alpha, DJI", "photo_camera", 13);
 
         Brand apple = ensureBrand("apple", "Apple", "Đại lý ủy quyền chính hãng Apple VN/A");
         Brand dell = ensureBrand("dell", "Dell", "Laptop XPS & màn hình đồ họa UltraSharp");
@@ -232,20 +240,36 @@ public class CommerceDataSeeder {
         ensureInventory(hn, mxMaster, 24, 1); ensureInventory(hcm, mxMaster, 28, 0); ensureInventory(dn, mxMaster, 10, 0);
         ensureInventory(hn, ssdT7, 15, 0); ensureInventory(hcm, ssdT7, 18, 0); ensureInventory(dn, ssdT7, 9, 0);
 
-        // Ensure extra real hardware catalog (24 products) and stock across all 8 active stores
-        Map<String, Category> catMap = Map.of(
-                "laptop", catLaptop,
-                "dien-thoai", catPhone,
-                "linh-kien-pc", catParts,
-                "man-hinh", catMonitor,
-                "phu-kien", catGear
+        // Ensure extra real hardware catalog and stock across all 8 active stores
+        Map<String, Category> catMap = Map.ofEntries(
+                Map.entry("laptop", catLaptop),
+                Map.entry("dien-thoai", catPhone),
+                Map.entry("linh-kien-pc", catParts),
+                Map.entry("man-hinh", catMonitor),
+                Map.entry("phu-kien", catGear),
+                Map.entry("may-tinh-bang", catTablet),
+                Map.entry("dong-ho-thong-minh", catWatch),
+                Map.entry("am-thanh", catAudio),
+                Map.entry("gaming-console", catGaming),
+                Map.entry("pc-mini-pc", catMiniPc),
+                Map.entry("thiet-bi-mang", catNetwork),
+                Map.entry("nha-thong-minh", catSmartHome),
+                Map.entry("may-anh-flycam", catCamera)
         );
-        Map<String, String> fallbackImages = Map.of(
-                "laptop", xps13.getImageUrl(),
-                "dien-thoai", iphone16.getImageUrl(),
-                "linh-kien-pc", rtx4070s.getImageUrl(),
-                "man-hinh", dellMon.getImageUrl(),
-                "phu-kien", mxMaster.getImageUrl()
+        Map<String, String> fallbackImages = Map.ofEntries(
+                Map.entry("laptop", xps13.getImageUrl()),
+                Map.entry("dien-thoai", iphone16.getImageUrl()),
+                Map.entry("linh-kien-pc", rtx4070s.getImageUrl()),
+                Map.entry("man-hinh", dellMon.getImageUrl()),
+                Map.entry("phu-kien", mxMaster.getImageUrl()),
+                Map.entry("may-tinh-bang", mba13.getImageUrl()),
+                Map.entry("dong-ho-thong-minh", iphone16.getImageUrl()),
+                Map.entry("am-thanh", sonyXm5.getImageUrl()),
+                Map.entry("gaming-console", rtx4070s.getImageUrl()),
+                Map.entry("pc-mini-pc", dellMon.getImageUrl()),
+                Map.entry("thiet-bi-mang", ssdT7.getImageUrl()),
+                Map.entry("nha-thong-minh", mxMaster.getImageUrl()),
+                Map.entry("may-anh-flycam", HERO_IMAGE_URL)
         );
         seedExtraCatalog(stores, catMap, fallbackImages);
         seedDetailedSpecs();
