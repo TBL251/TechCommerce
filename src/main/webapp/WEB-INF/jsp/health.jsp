@@ -13,8 +13,48 @@
 <!-- Stitch 01 Homepage Layout (100% Live DB Categories, Featured Products, Branch Stock & Showrooms) -->
 <section class="w-full py-6 sm:py-8 px-4 sm:px-6 bg-surface">
     <div class="max-w-7xl mx-auto space-y-10">
-        <!-- Hero Banner -->
-        <div class="rounded-2xl tc-soft-hero p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Trust & Service Strip (Dribbble Voltix pattern) -->
+        <div class="tc-trust-strip" aria-label="Cam kết dịch vụ">
+            <div class="tc-trust-item">
+                <span class="w-8 h-8 rounded-lg bg-primary-fixed text-primary inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+                </span>
+                <div class="min-w-0">
+                    <div class="font-semibold text-on-surface truncate">Chính hãng VAT</div>
+                    <div class="text-[11px] text-on-surface-variant truncate">Nguyên seal 100%</div>
+                </div>
+            </div>
+            <div class="tc-trust-item">
+                <span class="w-8 h-8 rounded-lg tc-mint-pill inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+                </span>
+                <div class="min-w-0">
+                    <div class="font-semibold text-on-surface truncate">Nhận máy sau 15'</div>
+                    <div class="text-[11px] text-on-surface-variant truncate">Đặt giữ tại chi nhánh</div>
+                </div>
+            </div>
+            <div class="tc-trust-item">
+                <span class="w-8 h-8 rounded-lg bg-tertiary-fixed text-tertiary inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+                </span>
+                <div class="min-w-0">
+                    <div class="font-semibold text-on-surface truncate">COD &amp; VNPay</div>
+                    <div class="text-[11px] text-on-surface-variant truncate">Thanh toán linh hoạt</div>
+                </div>
+            </div>
+            <div class="tc-trust-item">
+                <span class="w-8 h-8 rounded-lg bg-primary-fixed text-primary inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment_return</span>
+                </span>
+                <div class="min-w-0">
+                    <div class="font-semibold text-on-surface truncate">Đổi trả 7 ngày</div>
+                    <div class="text-[11px] text-on-surface-variant truncate">Thẩm định minh bạch</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Banner (Dribbble Nuvio + NORTH TECH spec-callout pattern) -->
+        <div class="tc-hero-dribbble p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold">
                     <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
@@ -35,26 +75,35 @@
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <a href="${ctx}/products"
-                       class="inline-flex items-center gap-2 bg-primary hover:bg-primary-container text-white text-sm font-semibold px-6 py-3 rounded-xl text-decoration-none transition-colors shadow-sm">
+                       class="inline-flex items-center gap-2 bg-primary hover:bg-primary-container text-white text-sm font-semibold px-6 py-3 rounded-full text-decoration-none transition-colors shadow-sm">
                         <span>Xem sản phẩm</span>
                         <span aria-hidden="true">→</span>
                     </a>
                     <a href="${ctx}/stores"
-                       class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant text-sm font-semibold px-5 py-3 rounded-xl text-decoration-none transition-colors">
+                       class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant text-sm font-semibold px-5 py-3 rounded-full text-decoration-none transition-colors">
                         <span class="material-symbols-outlined text-[18px] text-primary">storefront</span>
                         <span>Hệ thống chi nhánh</span>
                     </a>
                 </div>
             </div>
-            <div class="lg:col-span-5">
-                <div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-outline-variant shadow-sm space-y-3">
+            <div class="lg:col-span-5 space-y-3">
+                <div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-outline-variant shadow-sm">
                     <c:if test="${not empty heroImageUrl}">
                         <img class="w-full h-56 sm:h-60 object-contain rounded-xl bg-white/90" width="640" height="240" alt="Thiết bị công nghệ TechCommerce" src="<c:out value='${heroImageUrl}'/>"/>
                     </c:if>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="p-2.5 rounded-xl bg-primary-fixed"><div class="font-mono text-base font-bold text-primary">15'</div><div class="text-[11px] text-on-surface-variant">Nhận tại quầy</div></div>
-                        <div class="p-2.5 rounded-xl tc-mint-pill"><div class="font-mono text-base font-bold"><c:out value="${fn:length(activeStores)}"/> CN</div><div class="text-[11px]">3 miền</div></div>
-                        <div class="p-2.5 rounded-xl bg-tertiary-fixed text-tertiary"><div class="font-mono text-base font-bold">7 Ngày</div><div class="text-[11px]">Đổi trả</div></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="tc-spec-chip justify-center text-center flex-col gap-0.5">
+                        <div class="font-mono text-base font-bold text-primary">15'</div>
+                        <div class="text-[11px] text-on-surface-variant">Nhận tại quầy</div>
+                    </div>
+                    <div class="tc-spec-chip justify-center text-center flex-col gap-0.5">
+                        <div class="font-mono text-base font-bold text-secondary"><c:out value="${fn:length(activeStores)}"/> CN</div>
+                        <div class="text-[11px] text-on-surface-variant">Phủ 3 miền</div>
+                    </div>
+                    <div class="tc-spec-chip justify-center text-center flex-col gap-0.5">
+                        <div class="font-mono text-base font-bold text-tertiary">7 Ngày</div>
+                        <div class="text-[11px] text-on-surface-variant">Đổi trả</div>
                     </div>
                 </div>
             </div>
@@ -62,30 +111,58 @@
 
         <!-- Live DB Categories Row -->
         <c:if test="${not empty navCategories}">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                <c:forEach var="cat" items="${navCategories}">
-                    <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
-                       href="${ctx}/products?category=${cat.slug}">
-                        <div class="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined text-[22px]"><c:out value="${cat.icon}"/></span>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 class="text-sm font-headline font-bold text-on-surface truncate mb-0"><c:out value="${cat.name}"/></h2>
-                            <p class="text-[11px] text-on-surface-variant truncate mb-0"><c:out value="${cat.subtitle}"/></p>
-                        </div>
-                    </a>
-                </c:forEach>
+            <div class="space-y-3">
+                <div class="flex items-end justify-between gap-2">
+                    <div>
+                        <span class="tc-eyebrow">Danh mục</span>
+                        <h2 class="text-lg font-headline font-bold text-on-surface mb-0">Khám phá theo nhóm sản phẩm</h2>
+                    </div>
+                    <a class="text-xs font-semibold text-primary hover:underline text-decoration-none shrink-0" href="${ctx}/products">Tất cả →</a>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <c:forEach var="cat" items="${navCategories}">
+                        <a class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center gap-3 hover:border-primary transition-colors text-decoration-none"
+                           href="${ctx}/products?category=${cat.slug}">
+                            <div class="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[22px]"><c:out value="${cat.icon}"/></span>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-headline font-bold text-on-surface truncate mb-0"><c:out value="${cat.name}"/></h3>
+                                <p class="text-[11px] text-on-surface-variant truncate mb-0"><c:out value="${cat.subtitle}"/></p>
+                            </div>
+                        </a>
+                    </c:forEach>
+                </div>
             </div>
         </c:if>
+
+        <!-- Brand Trust Strip (Dribbble Nuvio pattern) -->
+        <div class="space-y-2.5">
+            <span class="tc-eyebrow">Thương hiệu nổi bật</span>
+            <div class="tc-brand-strip">
+                <a class="tc-brand-pill" href="${ctx}/products?q=Apple">Apple</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=Samsung">Samsung</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=ASUS">ASUS</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=Dell">Dell</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=Lenovo">Lenovo</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=MSI">MSI</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=LG">LG</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=Sony">Sony</a>
+                <a class="tc-brand-pill" href="${ctx}/products?q=Logitech">Logitech</a>
+            </div>
+        </div>
 
         <!-- Live DB Featured Products -->
         <c:if test="${not empty featuredProducts}">
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-headline font-bold text-on-surface mb-0">
-                        Sản phẩm nổi bật
-                        <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
-                    </h2>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <span class="tc-eyebrow">Nổi bật</span>
+                        <h2 class="text-xl font-headline font-bold text-on-surface mb-0">
+                            Sản phẩm nổi bật
+                            <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
+                        </h2>
+                    </div>
                     <a class="text-xs sm:text-sm font-semibold text-primary hover:underline text-decoration-none" href="${ctx}/products">Xem tất cả →</a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
