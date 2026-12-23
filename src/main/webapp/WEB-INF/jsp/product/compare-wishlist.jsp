@@ -26,10 +26,18 @@
     </div>
 
     <!-- Compare Panel -->
-    <div class="cw-panel rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden" data-panel="COMPARE" ${activeTab == 'WISHLIST' ? 'hidden' : ''}>
-        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+    <div class="cw-panel tc-pane-fade rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden" data-panel="COMPARE" ${activeTab == 'WISHLIST' ? 'hidden' : ''}>
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Bảng đối chiếu cấu hình (${fn:length(compareItems)} sản phẩm)</h2>
-            <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline">+ Thêm sản phẩm</a>
+            <div class="flex items-center gap-3 flex-wrap">
+                <c:if test="${fn:length(compareItems) > 1}">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-on-surface cursor-pointer select-none px-3 py-1 rounded-full border border-outline-variant bg-surface">
+                        <input id="tc-compare-diff-only" type="checkbox" style="margin:0; accent-color:#2563eb; width:14px; height:14px;">
+                        <span>Chỉ hiện điểm khác biệt</span>
+                    </label>
+                </c:if>
+                <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none hover:underline">+ Thêm sản phẩm</a>
+            </div>
         </div>
         <c:choose>
             <c:when test="${empty compareItems}">
@@ -63,26 +71,26 @@
                             </c:forEach>
                         </tr>
                         </thead>
-                        <tbody class="divide-y divide-outline-variant/40">
-                        <tr>
+                        <tbody id="tc-compare-tbody" class="divide-y divide-outline-variant/40">
+                        <tr class="tc-diff-row" data-compare-row="spec">
                             <td class="py-3 px-4 text-on-surface-variant">Giá bán</td>
                             <c:forEach var="item" items="${compareItems}">
                                 <td class="py-3 px-4 font-mono font-bold text-primary text-sm"><c:out value="${item.priceFormatted}"/></td>
                             </c:forEach>
                         </tr>
-                        <tr>
+                        <tr class="tc-diff-row" data-compare-row="spec">
                             <td class="py-3 px-4 text-on-surface-variant">Vi xử lý / Tấm nền</td>
                             <c:forEach var="item" items="${compareItems}"><td class="py-3 px-4 text-on-surface"><c:out value="${item.specCpu}"/></td></c:forEach>
                         </tr>
-                        <tr>
+                        <tr class="tc-diff-row" data-compare-row="spec">
                             <td class="py-3 px-4 text-on-surface-variant">Bộ nhớ / Lưu trữ</td>
                             <c:forEach var="item" items="${compareItems}"><td class="py-3 px-4 text-on-surface"><c:out value="${item.specRamStorage}"/></td></c:forEach>
                         </tr>
-                        <tr>
+                        <tr class="tc-diff-row" data-compare-row="spec">
                             <td class="py-3 px-4 text-on-surface-variant">Màn hình / Tản nhiệt</td>
                             <c:forEach var="item" items="${compareItems}"><td class="py-3 px-4 text-on-surface"><c:out value="${item.specDisplay}"/></td></c:forEach>
                         </tr>
-                        <tr>
+                        <tr class="tc-diff-row" data-compare-row="spec">
                             <td class="py-3 px-4 text-on-surface-variant">Tồn kho sẵn</td>
                             <c:forEach var="item" items="${compareItems}">
                                 <td class="py-3 px-4 font-mono"><span class="px-2 py-0.5 rounded-full tc-mint-pill font-semibold">${not empty stockByProduct[item.id] ? stockByProduct[item.id] : 0} máy</span></td>
@@ -108,7 +116,7 @@
     </div>
 
     <!-- Wishlist Grid -->
-    <div class="cw-panel space-y-4" data-panel="WISHLIST" ${activeTab != 'WISHLIST' ? 'hidden' : ''}>
+    <div class="cw-panel tc-pane-fade space-y-4" data-panel="WISHLIST" ${activeTab != 'WISHLIST' ? 'hidden' : ''}>
         <h2 class="text-base font-headline font-bold text-on-surface mb-0">Danh sách sản phẩm yêu thích (${fn:length(wishlistItems)})</h2>
         <c:choose>
             <c:when test="${empty wishlistItems}">
@@ -121,7 +129,7 @@
             <c:otherwise>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <c:forEach var="w" items="${wishlistItems}">
-                        <article class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 flex flex-col justify-between gap-3">
+                        <article class="tc-product-card rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 flex flex-col justify-between gap-3">
                             <div class="space-y-2.5">
                                 <a href="${ctx}/products/${w.slug}" class="block rounded-xl overflow-hidden bg-white h-36">
                                     <img src="<c:out value='${w.imageUrl}'/>" alt="<c:out value='${w.name}'/>" width="320" height="144" class="w-full h-full object-contain p-2 bg-white" loading="lazy"/>
@@ -150,5 +158,24 @@
         </c:choose>
     </div>
 </div>
+<script>
+(function () {
+    var toggle = document.getElementById('tc-compare-diff-only');
+    var tbody = document.getElementById('tc-compare-tbody');
+    if (!toggle || !tbody) return;
+    function applyDiff() {
+        var onlyDiff = toggle.checked;
+        tbody.querySelectorAll('tr[data-compare-row="spec"]').forEach(function (tr) {
+            var cells = Array.prototype.slice.call(tr.querySelectorAll('td'), 1);
+            var vals = cells.map(function (td) { return (td.textContent || '').trim().toLowerCase(); });
+            var isDiff = new Set(vals).size > 1;
+            tr.classList.toggle('is-diff-highlight', isDiff);
+            tr.classList.toggle('is-diff-hidden', onlyDiff && !isDiff);
+        });
+    }
+    toggle.addEventListener('change', applyDiff);
+    applyDiff();
+})();
+</script>
 </body>
 </html>
