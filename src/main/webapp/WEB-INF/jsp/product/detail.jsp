@@ -344,6 +344,20 @@
                     color: var(--tc-primary, #1D4ED8);
                     font-weight: 600;
                 }
+                .tc-variant-pill.is-unavailable {
+                    opacity: 0.62;
+                    border-color: #FCA5A5;
+                    border-style: dashed;
+                }
+                .tc-variant-pill.is-unavailable::after {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    pointer-events: none;
+                    background:
+                        linear-gradient(to top right, transparent calc(50% - 1px), rgba(220, 38, 38, 0.85) 50%, transparent calc(50% + 1px)),
+                        linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(220, 38, 38, 0.85) 50%, transparent calc(50% + 1px));
+                }
                 .tc-specs-row {
                     display: grid;
                     grid-template-columns: minmax(0, 42%) minmax(0, 58%);
@@ -682,11 +696,22 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
                             <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
-                                <div class="tc-square-media">
+                                <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
+                                    <c:if test="${rv.discountPercent > 0}">
+                                        <span class="tc-discount-badge">Giảm ${rv.discountPercent}%</span>
+                                    </c:if>
+                                    <c:if test="${not empty rv.badgeText}">
+                                        <span class="tc-installment-badge"><c:out value="${rv.badgeText}"/></span>
+                                    </c:if>
                                     <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" width="240" height="240" loading="lazy"/>
                                 </div>
                                 <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
-                                <div class="font-mono text-xs font-bold text-primary mt-auto"><c:out value="${rv.priceFormatted}"/></div>
+                                <div class="flex items-baseline flex-wrap gap-1.5 mt-auto">
+                                    <span class="tc-price-sale text-xs"><c:out value="${rv.priceFormatted}"/></span>
+                                    <c:if test="${rv.discountPercent > 0}">
+                                        <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rv.originalPriceFormatted}"/></span>
+                                    </c:if>
+                                </div>
                             </a>
                         </c:forEach>
                     </div>
@@ -906,8 +931,14 @@
                     });
 
                     var storages = [];
+                    var colors = [];
+                    var colorThumbs = {};
                     items.forEach(function (it) {
                         if (it.storage && storages.indexOf(it.storage) < 0) storages.push(it.storage);
+                        if (it.color) {
+                            if (colors.indexOf(it.color) < 0) colors.push(it.color);
+                            if (!colorThumbs[it.color] && it.image) colorThumbs[it.color] = it.image;
+                        }
                     });
 
                     var selected = items[0];
@@ -922,10 +953,18 @@
                                 var btn = document.createElement('button');
                                 btn.type = 'button';
                                 var active = selected.storage === st;
-                                btn.className = 'tc-variant-pill' + (active ? ' is-active' : '');
+                                var availableForColor = !selected.color || items.some(function (x) {
+                                    return x.storage === st && x.color === selected.color;
+                                });
+                                btn.className = 'tc-variant-pill'
+                                    + (active ? ' is-active' : '')
+                                    + (!availableForColor ? ' is-unavailable' : '');
                                 btn.style.padding = '7px 16px';
                                 btn.style.minWidth = '0';
                                 btn.setAttribute('aria-pressed', String(active));
+                                if (!availableForColor) {
+                                    btn.title = 'Không có phiên bản ' + st + ' với màu ' + selected.color;
+                                }
                                 btn.innerHTML = checkSvg + '<span class="tc-variant-label"></span>';
                                 btn.querySelector('.tc-variant-label').textContent = st;
                                 btn.addEventListener('click', function () {
@@ -943,32 +982,39 @@
                             storageSection.hidden = true;
                         }
 
-                        var colorsForStorage = [];
-                        var seenColors = {};
-                        items.forEach(function (it) {
-                            if (it.color && (!storages.length || it.storage === selected.storage) && !seenColors[it.color]) {
-                                seenColors[it.color] = true;
-                                colorsForStorage.push(it);
-                            }
-                        });
-                        if (colorsForStorage.length > 0) {
+                        if (colors.length > 0) {
                             colorSection.hidden = false;
-                            colorsForStorage.forEach(function (it) {
+                            colors.forEach(function (colorName) {
+                                var exactMatch = items.find(function (x) {
+                                    return x.color === colorName && (!storages.length || x.storage === selected.storage);
+                                });
+                                var fallbackMatch = items.find(function (x) { return x.color === colorName; });
+                                var active = selected.color === colorName;
+                                var availableForStorage = Boolean(exactMatch);
+                                var thumbUrl = (exactMatch && exactMatch.image) || colorThumbs[colorName] || '';
+
                                 var btn = document.createElement('button');
                                 btn.type = 'button';
-                                var active = it.id === selected.id;
-                                btn.className = 'tc-variant-pill' + (active ? ' is-active' : '');
+                                btn.className = 'tc-variant-pill'
+                                    + (active ? ' is-active' : '')
+                                    + (!availableForStorage ? ' is-unavailable' : '');
+                                btn.style.minWidth = '104px';
                                 btn.setAttribute('aria-pressed', String(active));
+                                if (!availableForStorage) {
+                                    btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selected.storage;
+                                }
                                 btn.innerHTML = checkSvg
                                     + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="lazy"/>'
-                                    + '<span class="tc-variant-info"><span class="tc-variant-label"></span><span class="tc-variant-price"></span></span>';
-                                btn.querySelector('.tc-variant-thumb').src = it.image;
-                                btn.querySelector('.tc-variant-label').textContent = it.color;
-                                btn.querySelector('.tc-variant-price').textContent = it.price;
+                                    + '<span class="tc-variant-label"></span>';
+                                btn.querySelector('.tc-variant-thumb').src = thumbUrl;
+                                btn.querySelector('.tc-variant-label').textContent = colorName;
                                 btn.addEventListener('click', function () {
-                                    selected = it;
-                                    window.tcSelectVariant(it.el);
-                                    renderSplit();
+                                    var target = exactMatch || fallbackMatch;
+                                    if (target) {
+                                        selected = target;
+                                        window.tcSelectVariant(target.el);
+                                        renderSplit();
+                                    }
                                 });
                                 colorList.appendChild(btn);
                             });
@@ -991,12 +1037,23 @@
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <c:forEach var="rp" items="${relatedProducts}">
                             <a href="${ctx}/products/${rp.slug}" class="rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3.5 text-decoration-none flex flex-col justify-between gap-2.5 transition-colors">
-                                <div class="tc-square-media">
+                                <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
+                                    <c:if test="${rp.discountPercent > 0}">
+                                        <span class="tc-discount-badge">Giảm ${rp.discountPercent}%</span>
+                                    </c:if>
+                                    <c:if test="${not empty rp.badgeText}">
+                                        <span class="tc-installment-badge"><c:out value="${rp.badgeText}"/></span>
+                                    </c:if>
                                     <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="280" loading="lazy"/>
                                 </div>
                                 <div class="space-y-1">
                                     <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 leading-snug"><c:out value="${rp.name}"/></div>
-                                    <div class="font-mono text-xs font-bold text-primary"><c:out value="${rp.priceFormatted}"/></div>
+                                    <div class="flex items-baseline flex-wrap gap-1.5">
+                                        <span class="tc-price-sale text-xs"><c:out value="${rp.priceFormatted}"/></span>
+                                        <c:if test="${rp.discountPercent > 0}">
+                                            <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rp.originalPriceFormatted}"/></span>
+                                        </c:if>
+                                    </div>
                                 </div>
                             </a>
                         </c:forEach>

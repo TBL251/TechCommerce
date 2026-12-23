@@ -207,11 +207,22 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <c:forEach var="rv" items="${recentlyViewedProducts}">
                 <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
-                    <div class="tc-square-media">
+                    <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
+                        <c:if test="${rv.discountPercent > 0}">
+                            <span class="tc-discount-badge">Giảm ${rv.discountPercent}%</span>
+                        </c:if>
+                        <c:if test="${not empty rv.badgeText}">
+                            <span class="tc-installment-badge"><c:out value="${rv.badgeText}"/></span>
+                        </c:if>
                         <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" width="240" height="240" loading="lazy"/>
                     </div>
                     <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
-                    <div class="font-mono text-xs font-bold text-primary mt-auto"><c:out value="${rv.priceFormatted}"/></div>
+                    <div class="flex items-baseline flex-wrap gap-1.5 mt-auto">
+                        <span class="tc-price-sale text-xs"><c:out value="${rv.priceFormatted}"/></span>
+                        <c:if test="${rv.discountPercent > 0}">
+                            <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rv.originalPriceFormatted}"/></span>
+                        </c:if>
+                    </div>
                 </a>
             </c:forEach>
         </div>
