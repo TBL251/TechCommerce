@@ -204,11 +204,14 @@
                                     class="w-9 h-9 inline-flex items-center justify-center text-sm font-bold text-on-surface hover:bg-surface-container-low border-0 bg-transparent">+</button>
                         </div>
                     </div>
+                    <p id="variant-required-hint" role="alert" hidden class="text-xs font-semibold text-error mb-0">
+                        Vui lòng chọn đầy đủ phiên bản và màu sắc trước khi thêm vào giỏ hàng.
+                    </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <form action="${ctx}/cart/add" method="post" class="m-0">
+                        <form action="${ctx}/cart/add" method="post" class="m-0 js-pdp-cart-form">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
-                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
+                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value=""/></c:if>
                             <input type="hidden" name="quantity" class="js-detail-qty" value="1"/>
                             <input type="hidden" name="buyNow" value="true"/>
                             <button type="submit" class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 shadow-sm transition-colors">
@@ -216,10 +219,10 @@
                                 <span>Đặt giữ máy · Nhận sau 15'</span>
                             </button>
                         </form>
-                        <form action="${ctx}/cart/add" method="post" class="m-0">
+                        <form action="${ctx}/cart/add" method="post" class="m-0 js-pdp-cart-form">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
-                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
+                            <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value=""/></c:if>
                             <input type="hidden" name="quantity" class="js-detail-qty" value="1"/>
                             <button type="submit" class="w-full h-11 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 transition-colors">
                                 <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add_shopping_cart</span>
@@ -941,8 +944,44 @@
                         }
                     });
 
-                    var selected = items[0];
-                    var activeAxis = 'color';
+                    var selectedStorage = '';
+                    var selectedColor = '';
+                    var activeAxis = '';
+                    var reqHint = document.getElementById('variant-required-hint');
+
+                    function clearVariantId() {
+                        document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = ''; });
+                    }
+
+                    function syncMatchedVariant() {
+                        var match = null;
+                        if (storages.length > 0 && colors.length > 0) {
+                            if (selectedStorage && selectedColor) {
+                                match = items.find(function (x) { return x.storage === selectedStorage && x.color === selectedColor; });
+                            }
+                        } else if (storages.length > 0 && selectedStorage) {
+                            match = items.find(function (x) { return x.storage === selectedStorage; });
+                        } else if (colors.length > 0 && selectedColor) {
+                            match = items.find(function (x) { return x.color === selectedColor; });
+                        }
+                        if (match) {
+                            window.tcSelectVariant(match.el);
+                            if (reqHint) reqHint.hidden = true;
+                        } else {
+                            clearVariantId();
+                        }
+                    }
+
+                    document.querySelectorAll('.js-pdp-cart-form').forEach(function (f) {
+                        f.addEventListener('submit', function (e) {
+                            var vidInput = f.querySelector('.js-variant-id');
+                            if (vidInput && !vidInput.value) {
+                                e.preventDefault();
+                                if (reqHint) reqHint.hidden = false;
+                                if (splitUi) splitUi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        });
+                    });
 
                     function renderSplit() {
                         storageList.innerHTML = '';
@@ -953,11 +992,11 @@
                             storages.forEach(function (st) {
                                 var btn = document.createElement('button');
                                 btn.type = 'button';
-                                var active = selected.storage === st;
-                                var availableForColor = !selected.color || items.some(function (x) {
-                                    return x.storage === st && x.color === selected.color;
+                                var active = selectedStorage === st;
+                                var availableForColor = !selectedColor || items.some(function (x) {
+                                    return x.storage === st && x.color === selectedColor;
                                 });
-                                var showUnavailable = activeAxis === 'color' && !availableForColor;
+                                var showUnavailable = activeAxis === 'color' && selectedColor && !availableForColor;
                                 btn.className = 'tc-variant-pill'
                                     + (active ? ' is-active' : '')
                                     + (showUnavailable ? ' is-unavailable' : '');
@@ -965,19 +1004,18 @@
                                 btn.style.minWidth = '0';
                                 btn.setAttribute('aria-pressed', String(active));
                                 if (showUnavailable) {
-                                    btn.title = 'Không có phiên bản ' + st + ' với màu ' + selected.color;
+                                    btn.title = 'Không có phiên bản ' + st + ' với màu ' + selectedColor;
                                 }
                                 btn.innerHTML = checkSvg + '<span class="tc-variant-label"></span>';
                                 btn.querySelector('.tc-variant-label').textContent = st;
                                 btn.addEventListener('click', function () {
                                     activeAxis = 'storage';
-                                    var match = items.find(function (x) { return x.storage === st && x.color === selected.color; })
-                                        || items.find(function (x) { return x.storage === st; });
-                                    if (match) {
-                                        selected = match;
-                                        window.tcSelectVariant(match.el);
-                                        renderSplit();
+                                    selectedStorage = st;
+                                    if (selectedColor && !items.some(function (x) { return x.storage === st && x.color === selectedColor; })) {
+                                        selectedColor = '';
                                     }
+                                    syncMatchedVariant();
+                                    renderSplit();
                                 });
                                 storageList.appendChild(btn);
                             });
@@ -988,13 +1026,12 @@
                         if (colors.length > 0) {
                             colorSection.hidden = false;
                             colors.forEach(function (colorName) {
-                                var exactMatch = items.find(function (x) {
-                                    return x.color === colorName && (!storages.length || x.storage === selected.storage);
-                                });
-                                var fallbackMatch = items.find(function (x) { return x.color === colorName; });
-                                var active = selected.color === colorName;
-                                var availableForStorage = Boolean(exactMatch);
-                                var showUnavailable = activeAxis === 'storage' && !availableForStorage;
+                                var exactMatch = selectedStorage
+                                    ? items.find(function (x) { return x.color === colorName && x.storage === selectedStorage; })
+                                    : null;
+                                var active = selectedColor === colorName;
+                                var availableForStorage = !selectedStorage || Boolean(exactMatch);
+                                var showUnavailable = activeAxis === 'storage' && selectedStorage && !availableForStorage;
                                 var thumbUrl = (exactMatch && exactMatch.image) || colorThumbs[colorName] || '';
 
                                 var btn = document.createElement('button');
@@ -1005,7 +1042,7 @@
                                 btn.style.minWidth = '104px';
                                 btn.setAttribute('aria-pressed', String(active));
                                 if (showUnavailable) {
-                                    btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selected.storage;
+                                    btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selectedStorage;
                                 }
                                 btn.innerHTML = checkSvg
                                     + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="lazy"/>'
@@ -1014,12 +1051,14 @@
                                 btn.querySelector('.tc-variant-label').textContent = colorName;
                                 btn.addEventListener('click', function () {
                                     activeAxis = 'color';
-                                    var target = exactMatch || fallbackMatch;
-                                    if (target) {
-                                        selected = target;
-                                        window.tcSelectVariant(target.el);
-                                        renderSplit();
+                                    selectedColor = colorName;
+                                    if (selectedStorage && !items.some(function (x) { return x.color === colorName && x.storage === selectedStorage; })) {
+                                        selectedStorage = '';
                                     }
+                                    var imgEl = document.getElementById('detail-main-img');
+                                    if (imgEl && thumbUrl) imgEl.src = thumbUrl;
+                                    syncMatchedVariant();
+                                    renderSplit();
                                 });
                                 colorList.appendChild(btn);
                             });
@@ -1030,6 +1069,7 @@
 
                     splitUi.hidden = false;
                     if (fallbackWrap) fallbackWrap.hidden = true;
+                    clearVariantId();
                     renderSplit();
                 })();
             </script>
