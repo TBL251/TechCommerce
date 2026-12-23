@@ -18,15 +18,9 @@ import java.util.List;
 @ControllerAdvice
 public class CurrentUserAdvice {
 
-    private static final long NAV_CACHE_TTL_MS = 15_000L;
-
     private final StoreRepository storeRepository;
     private final CommerceService commerceService;
     private final UserRepository userRepository;
-    private volatile List<Store> cachedActiveStores;
-    private volatile long cachedActiveStoresAt;
-    private volatile List<Category> cachedNavCategories;
-    private volatile long cachedNavCategoriesAt;
 
     public CurrentUserAdvice(
             StoreRepository storeRepository,
@@ -66,36 +60,17 @@ public class CurrentUserAdvice {
     @ModelAttribute("activeStores")
     public List<Store> activeStores(HttpServletRequest request) {
         @SuppressWarnings("unchecked")
-        List<Store> reqCached = (List<Store>) request.getAttribute("tc.activeStores");
-        if (reqCached != null) {
-            return reqCached;
+        List<Store> cached = (List<Store>) request.getAttribute("tc.activeStores");
+        if (cached == null) {
+            cached = storeRepository.findByActiveTrueOrderByIdAsc();
+            request.setAttribute("tc.activeStores", cached);
         }
-        long now = System.currentTimeMillis();
-        boolean isWrite = !"GET".equalsIgnoreCase(request.getMethod());
-        List<Store> mem = cachedActiveStores;
-        if (!isWrite && mem != null && !mem.isEmpty() && (now - cachedActiveStoresAt) < NAV_CACHE_TTL_MS) {
-            request.setAttribute("tc.activeStores", mem);
-            return mem;
-        }
-        List<Store> fresh = storeRepository.findByActiveTrueOrderByIdAsc();
-        cachedActiveStores = fresh;
-        cachedActiveStoresAt = now;
-        request.setAttribute("tc.activeStores", fresh);
-        return fresh;
+        return cached;
     }
 
     @ModelAttribute("navCategories")
-    public List<Category> navCategories(HttpServletRequest request) {
-        long now = System.currentTimeMillis();
-        boolean isWrite = !"GET".equalsIgnoreCase(request.getMethod());
-        List<Category> mem = cachedNavCategories;
-        if (!isWrite && mem != null && !mem.isEmpty() && (now - cachedNavCategoriesAt) < NAV_CACHE_TTL_MS) {
-            return mem;
-        }
-        List<Category> fresh = commerceService.listCategories();
-        cachedNavCategories = fresh;
-        cachedNavCategoriesAt = now;
-        return fresh;
+    public List<Category> navCategories() {
+        return commerceService.listCategories();
     }
 
     @ModelAttribute("cartCount")
