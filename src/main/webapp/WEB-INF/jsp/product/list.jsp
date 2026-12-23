@@ -162,85 +162,8 @@
                 </c:when>
                 <c:otherwise>
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                        <c:forEach var="p" items="${products}">
-                            <c:set var="stCount" value="${not empty stockByProduct[p.id] ? stockByProduct[p.id] : 0}"/>
-                            <article class="bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all">
-                                <div class="space-y-3">
-                                    <a href="${ctx}/products/${p.slug}" class="tc-card-media-wrap border border-outline-variant/40 text-decoration-none group">
-                                        <c:if test="${p.discountPercent > 0}">
-                                            <span class="tc-discount-badge">Giảm ${p.discountPercent}%</span>
-                                        </c:if>
-                                        <c:if test="${not empty p.badgeText}">
-                                            <span class="tc-installment-badge"><c:out value="${p.badgeText}"/></span>
-                                        </c:if>
-                                        <img src="<c:out value='${p.imageUrl}'/>" alt="<c:out value='${p.name}'/>" width="360" height="160" loading="lazy"
-                                             class="w-full h-40 object-contain rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
-                                    </a>
-                                    <div>
-                                        <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
-                                            <span><c:out value="${p.brand.name}"/> · <c:out value="${p.category.name}"/></span>
-                                            <span class="font-mono"><c:out value="${p.sku}"/></span>
-                                        </div>
-                                        <a href="${ctx}/products/${p.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none leading-snug mb-1">
-                                            <c:out value="${p.name}"/>
-                                        </a>
-                                        <p class="text-[11px] text-on-surface-variant truncate mb-0"><c:out value="${p.specCpu}"/></p>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-3 pt-2 border-t border-outline-variant/40">
-                                    <div class="flex items-baseline flex-wrap gap-2">
-                                        <span class="tc-price-sale text-base"><c:out value="${p.priceFormatted}"/></span>
-                                        <c:if test="${p.discountPercent > 0}">
-                                            <span class="font-mono text-xs text-on-surface-variant line-through"><c:out value="${p.originalPriceFormatted}"/></span>
-                                        </c:if>
-                                    </div>
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full ${stCount > 0 ? 'tc-mint-pill' : 'bg-error-container text-on-error-container'} text-[11px] font-semibold">
-                                            <c:choose>
-                                                <c:when test="${stCount > 0}">Còn ${stCount} máy <c:if test="${not empty currentStore}">· <c:out value="${currentStore.code}"/></c:if></c:when>
-                                                <c:otherwise>Tạm hết tại CN</c:otherwise>
-                                            </c:choose>
-                                        </span>
-                                        <div class="flex items-center gap-1">
-                                            <form action="${ctx}/compare/toggle" method="post" class="m-0">
-                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                                <input type="hidden" name="productId" value="${p.id}"/>
-                                                <button type="submit" title="So sánh" aria-label="Thêm vào so sánh"
-                                                        class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-primary inline-flex items-center justify-center border-0 bg-transparent">
-                                                    <span class="material-symbols-outlined text-[18px]">compare_arrows</span>
-                                                </button>
-                                            </form>
-                                            <form action="${ctx}/wishlist/toggle" method="post" class="m-0">
-                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                                <input type="hidden" name="productId" value="${p.id}"/>
-                                                <button type="submit" title="Yêu thích" aria-label="Lưu yêu thích"
-                                                        class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-error inline-flex items-center justify-center border-0 bg-transparent">
-                                                    <span class="material-symbols-outlined text-[18px]">favorite</span>
-                                                </button>
-                                            </form>
-                                            <c:choose>
-                                                <c:when test="${not empty multiVariantProductIds and multiVariantProductIds.contains(p.id)}">
-                                                    <a href="${ctx}/products/${p.slug}" title="Chọn phiên bản" aria-label="Chọn phiên bản ${p.name}"
-                                                       class="h-8 px-2.5 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-decoration-none transition-colors">
-                                                        <span>Chọn bản</span>
-                                                    </a>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <form action="${ctx}/cart/add" method="post" class="m-0">
-                                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                                        <input type="hidden" name="productId" value="${p.id}"/>
-                                                        <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng"
-                                                                class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
-                                                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
-                                                        </button>
-                                                    </form>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
+                        <c:forEach var="cardProduct" items="${products}">
+                            <%@ include file="/WEB-INF/jsp/product/_card.jsp" %>
                         </c:forEach>
                     </div>
                     <c:if test="${not empty totalPages and totalPages > 1}">
@@ -291,25 +214,8 @@
                 <section class="pt-4 border-t border-outline-variant/50 space-y-3">
                     <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <c:forEach var="rv" items="${recentlyViewedProducts}">
-                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-2.5 text-decoration-none space-y-2 transition-colors flex flex-col">
-                                <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
-                                    <c:if test="${rv.discountPercent > 0}">
-                                        <span class="tc-discount-badge">Giảm ${rv.discountPercent}%</span>
-                                    </c:if>
-                                    <c:if test="${not empty rv.badgeText}">
-                                        <span class="tc-installment-badge"><c:out value="${rv.badgeText}"/></span>
-                                    </c:if>
-                                    <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" width="220" height="220" loading="lazy"/>
-                                </div>
-                                <div class="text-[11px] font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
-                                <div class="flex items-baseline flex-wrap gap-1.5 mt-auto">
-                                    <span class="tc-price-sale text-xs"><c:out value="${rv.priceFormatted}"/></span>
-                                    <c:if test="${rv.discountPercent > 0}">
-                                        <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rv.originalPriceFormatted}"/></span>
-                                    </c:if>
-                                </div>
-                            </a>
+                        <c:forEach var="cardProduct" items="${recentlyViewedProducts}">
+                            <%@ include file="/WEB-INF/jsp/product/_card.jsp" %>
                         </c:forEach>
                     </div>
                 </section>
