@@ -693,7 +693,7 @@
                         <h2 class="text-base font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
                         <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none">Xem tất cả</a>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
                             <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
                                 <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
@@ -942,6 +942,7 @@
                     });
 
                     var selected = items[0];
+                    var activeAxis = 'color';
 
                     function renderSplit() {
                         storageList.innerHTML = '';
@@ -956,18 +957,20 @@
                                 var availableForColor = !selected.color || items.some(function (x) {
                                     return x.storage === st && x.color === selected.color;
                                 });
+                                var showUnavailable = activeAxis === 'color' && !availableForColor;
                                 btn.className = 'tc-variant-pill'
                                     + (active ? ' is-active' : '')
-                                    + (!availableForColor ? ' is-unavailable' : '');
+                                    + (showUnavailable ? ' is-unavailable' : '');
                                 btn.style.padding = '7px 16px';
                                 btn.style.minWidth = '0';
                                 btn.setAttribute('aria-pressed', String(active));
-                                if (!availableForColor) {
+                                if (showUnavailable) {
                                     btn.title = 'Không có phiên bản ' + st + ' với màu ' + selected.color;
                                 }
                                 btn.innerHTML = checkSvg + '<span class="tc-variant-label"></span>';
                                 btn.querySelector('.tc-variant-label').textContent = st;
                                 btn.addEventListener('click', function () {
+                                    activeAxis = 'storage';
                                     var match = items.find(function (x) { return x.storage === st && x.color === selected.color; })
                                         || items.find(function (x) { return x.storage === st; });
                                     if (match) {
@@ -991,16 +994,17 @@
                                 var fallbackMatch = items.find(function (x) { return x.color === colorName; });
                                 var active = selected.color === colorName;
                                 var availableForStorage = Boolean(exactMatch);
+                                var showUnavailable = activeAxis === 'storage' && !availableForStorage;
                                 var thumbUrl = (exactMatch && exactMatch.image) || colorThumbs[colorName] || '';
 
                                 var btn = document.createElement('button');
                                 btn.type = 'button';
                                 btn.className = 'tc-variant-pill'
                                     + (active ? ' is-active' : '')
-                                    + (!availableForStorage ? ' is-unavailable' : '');
+                                    + (showUnavailable ? ' is-unavailable' : '');
                                 btn.style.minWidth = '104px';
                                 btn.setAttribute('aria-pressed', String(active));
-                                if (!availableForStorage) {
+                                if (showUnavailable) {
                                     btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selected.storage;
                                 }
                                 btn.innerHTML = checkSvg
@@ -1009,6 +1013,7 @@
                                 btn.querySelector('.tc-variant-thumb').src = thumbUrl;
                                 btn.querySelector('.tc-variant-label').textContent = colorName;
                                 btn.addEventListener('click', function () {
+                                    activeAxis = 'color';
                                     var target = exactMatch || fallbackMatch;
                                     if (target) {
                                         selected = target;

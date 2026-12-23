@@ -290,7 +290,7 @@
             <c:if test="${not empty recentlyViewedProducts}">
                 <section class="pt-4 border-t border-outline-variant/50 space-y-3">
                     <h2 class="text-sm font-headline font-bold text-on-surface mb-0">Sản phẩm bạn vừa xem</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
                             <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-2.5 text-decoration-none space-y-2 transition-colors flex flex-col">
                                 <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
