@@ -143,6 +143,39 @@ public class CommerceService {
         public String getNetRevenueFormatted() { return Product.formatVnd(netRevenue); }
     }
 
+    public record BranchRevenueStat(String storeCode, int totalOrders, int completedOrders, long revenue, int sharePercent) {
+        public String getRevenueFormatted() { return Product.formatVnd(revenue); }
+    }
+
+    public record ChannelBreakdownStat(String label, int orderCount, long revenue, int sharePercent) {
+        public String getRevenueFormatted() { return Product.formatVnd(revenue); }
+    }
+
+    public record StatusBreakdownStat(String code, String label, int count, long amount) {
+        public String getAmountFormatted() { return Product.formatVnd(amount); }
+    }
+
+    public record LowStockAlertStat(Long storeId, String sku, String productName, String storeCode, int quantity, int reserved, int available) {}
+
+    public record DashboardReport(
+            int totalOrders,
+            int paidOrders,
+            int cancelledOrders,
+            int totalUnitsSold,
+            long avgOrderValue,
+            long totalDiscountGiven,
+            int completionRatePercent,
+            List<BranchRevenueStat> branchStats,
+            List<ChannelBreakdownStat> paymentBreakdown,
+            List<ChannelBreakdownStat> fulfillmentBreakdown,
+            List<StatusBreakdownStat> statusBreakdown,
+            List<LowStockAlertStat> lowStockAlerts,
+            List<ShopOrder> recentOrders
+    ) {
+        public String getAvgOrderValueFormatted() { return Product.formatVnd(avgOrderValue); }
+        public String getTotalDiscountFormatted() { return Product.formatVnd(totalDiscountGiven); }
+    }
+
     public record SupportThreadSummary(
             String threadCode,
             Long storeId,
@@ -1334,6 +1367,137 @@ public class CommerceService {
 
         return new DashboardStats(revenue, completed, pending, pendingReturns, lowStock, top,
                 RevenueSeries.of(revenueOrders, LocalDate.now(VIETNAM)));
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardReport computeDashboardReport(UserPrincipal actor) {
+        Long scopedStoreId = resolveScopedStoreId(actor, null);
+        List<ShopOrder> allOrders = scopedStoreId != null
+                ? orderRepository.findByStoreIdOrderByCreatedAtDescIdDesc(scopedStoreId)
+                : orderRepository.findAllByOrderByCreatedAtDescIdDesc();
+        List<BranchInventory> allInventories = scopedStoreId != null
+                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(scopedStoreId)
+                : inventoryRepository.findAllWithStoreAndProduct();
+
+        List<ShopOrder> revenueOrders = allOrders.stream()
+                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus())
+                        && !"RETURNED".equalsIgnoreCase(o.getStatus())
+                        && "PAID".equalsIgnoreCase(o.getPaymentStatus()))
+                .toList();
+
+        long totalRevenue = revenueOrders.stream().mapToLong(ShopOrder::getTotalAmount).sum();
+        int totalOrders = allOrders.size();
+        int paidOrders = revenueOrders.size();
+        int completed = (int) allOrders.stream().filter(o -> "COMPLETED".equalsIgnoreCase(o.getStatus())).count();
+        int cancelled = (int) allOrders.stream().filter(o -> "CANCELLED".equalsIgnoreCase(o.getStatus())).count();
+        int totalUnitsSold = revenueOrders.stream()
+                .flatMap(o -> o.getItems().stream())
+                .mapToInt(OrderItem::getQuantity)
+                .sum();
+        long avgOrderValue = paidOrders > 0 ? Math.round((double) totalRevenue / paidOrders) : 0L;
+        long totalDiscount = revenueOrders.stream().mapToLong(ShopOrder::getDiscountAmount).sum();
+        int completionRate = totalOrders > 0 ? (int) Math.round(completed * 100.0 / totalOrders) : 0;
+
+        // 1. Branch revenue breakdown
+        Map<String, long[]> branchMap = new LinkedHashMap<>();
+        for (ShopOrder o : allOrders) {
+            String sc = StringUtils.hasText(o.getStoreCode()) ? o.getStoreCode() : "N/A";
+            long[] acc = branchMap.computeIfAbsent(sc, k -> new long[]{0L, 0L, 0L});
+            acc[0]++;
+            if ("COMPLETED".equalsIgnoreCase(o.getStatus())) acc[1]++;
+            if (!"CANCELLED".equalsIgnoreCase(o.getStatus()) && !"RETURNED".equalsIgnoreCase(o.getStatus()) && "PAID".equalsIgnoreCase(o.getPaymentStatus())) {
+                acc[2] += o.getTotalAmount();
+            }
+        }
+        List<BranchRevenueStat> branchStats = branchMap.entrySet().stream()
+                .map(e -> {
+                    long rev = e.getValue()[2];
+                    int pct = totalRevenue > 0 ? (int) Math.round(rev * 100.0 / totalRevenue) : 0;
+                    return new BranchRevenueStat(e.getKey(), (int) e.getValue()[0], (int) e.getValue()[1], rev, pct);
+                })
+                .sorted(Comparator.comparingLong(BranchRevenueStat::revenue).reversed()
+                        .thenComparing(Comparator.comparingInt(BranchRevenueStat::totalOrders).reversed()))
+                .toList();
+
+        // 2. Payment method breakdown (revenue orders)
+        long vnpayRev = 0L, codRev = 0L;
+        int vnpayCount = 0, codCount = 0;
+        long pickupRev = 0L, deliveryRev = 0L;
+        int pickupCount = 0, deliveryCount = 0;
+        for (ShopOrder o : revenueOrders) {
+            if ("VNPAY".equalsIgnoreCase(o.getPaymentMethod())) {
+                vnpayCount++;
+                vnpayRev += o.getTotalAmount();
+            } else {
+                codCount++;
+                codRev += o.getTotalAmount();
+            }
+            if ("PICKUP".equalsIgnoreCase(o.getFulfillmentType())) {
+                pickupCount++;
+                pickupRev += o.getTotalAmount();
+            } else {
+                deliveryCount++;
+                deliveryRev += o.getTotalAmount();
+            }
+        }
+        List<ChannelBreakdownStat> paymentBreakdown = List.of(
+                new ChannelBreakdownStat("VNPay (Trực tuyến)", vnpayCount, vnpayRev,
+                        totalRevenue > 0 ? (int) Math.round(vnpayRev * 100.0 / totalRevenue) : 0),
+                new ChannelBreakdownStat("Tiền mặt (COD)", codCount, codRev,
+                        totalRevenue > 0 ? (int) Math.round(codRev * 100.0 / totalRevenue) : 0)
+        );
+        List<ChannelBreakdownStat> fulfillmentBreakdown = List.of(
+                new ChannelBreakdownStat("Nhận tại quầy (15')", pickupCount, pickupRev,
+                        totalRevenue > 0 ? (int) Math.round(pickupRev * 100.0 / totalRevenue) : 0),
+                new ChannelBreakdownStat("Giao tận nơi", deliveryCount, deliveryRev,
+                        totalRevenue > 0 ? (int) Math.round(deliveryRev * 100.0 / totalRevenue) : 0)
+        );
+
+        // 3. Order status breakdown
+        List<String[]> statusDefs = List.of(
+                new String[]{"PENDING", "Chờ xác nhận"},
+                new String[]{"PREPARING", "Đang chuẩn bị"},
+                new String[]{"READY_PICKUP", "Sẵn sàng tại quầy"},
+                new String[]{"SHIPPING", "Đang giao hàng"},
+                new String[]{"COMPLETED", "Hoàn tất"},
+                new String[]{"CANCELLED", "Đã hủy"},
+                new String[]{"RETURNED", "Đã đổi trả"}
+        );
+        List<StatusBreakdownStat> statusBreakdown = new ArrayList<>();
+        for (String[] def : statusDefs) {
+            int cnt = 0;
+            long amt = 0L;
+            for (ShopOrder o : allOrders) {
+                if (def[0].equalsIgnoreCase(o.getStatus())) {
+                    cnt++;
+                    amt += o.getTotalAmount();
+                }
+            }
+            statusBreakdown.add(new StatusBreakdownStat(def[0], def[1], cnt, amt));
+        }
+
+        // 4. Low stock alerts (available <= 5, top 8 most urgent)
+        List<LowStockAlertStat> lowStockAlerts = allInventories.stream()
+                .filter(i -> i.getAvailable() <= 5)
+                .sorted(Comparator.comparingInt(BranchInventory::getAvailable)
+                        .thenComparing(i -> i.getStore().getCode()))
+                .limit(8)
+                .map(i -> new LowStockAlertStat(
+                        i.getStore().getId(),
+                        i.getProduct().getSku(),
+                        i.getProduct().getName(),
+                        i.getStore().getCode(),
+                        i.getQuantity(),
+                        i.getReservedQuantity(),
+                        i.getAvailable()))
+                .toList();
+
+        List<ShopOrder> recentOrders = allOrders.stream().limit(6).toList();
+
+        return new DashboardReport(
+                totalOrders, paidOrders, cancelled, totalUnitsSold, avgOrderValue, totalDiscount, completionRate,
+                branchStats, paymentBreakdown, fulfillmentBreakdown, statusBreakdown, lowStockAlerts, recentOrders
+        );
     }
 
     @Transactional(readOnly = true)
