@@ -71,7 +71,9 @@ public class StorefrontUiController {
     @GetMapping("/api/products/suggest")
     @ResponseBody
     public List<Map<String, String>> suggestProducts(@RequestParam(required = false) String q) {
-        return commerceService.filterProducts(q, null, null, null, false, null, null).stream()
+        return commerceService.filterProductsWithStock(
+                        commerceService.listActiveProducts(), q, null, List.of(), null,
+                        null, null, false, false, List.of(), null, Map.of()).stream()
                 .limit(5)
                 .map(p -> Map.of(
                         "name", p.getName(),
@@ -155,13 +157,10 @@ public class StorefrontUiController {
         int toIdx = Math.min(fromIdx + pageSize, totalProducts);
         List<Product> pageProducts = fromIdx < totalProducts ? filtered.subList(fromIdx, toIdx) : List.of();
         List<Product> recentlyViewed = commerceService.getRecentlyViewedProducts(parseRecentlyViewedCookie(request), null);
-        java.util.Set<Long> multiVariantProductIds = new LinkedHashSet<>();
-        for (Product p : pageProducts) {
-            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantProductIds.add(p.getId());
-        }
-        for (Product p : recentlyViewed) {
-            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantProductIds.add(p.getId());
-        }
+        java.util.Set<Long> candidateVariantIds = new LinkedHashSet<>();
+        for (Product p : pageProducts) candidateVariantIds.add(p.getId());
+        for (Product p : recentlyViewed) candidateVariantIds.add(p.getId());
+        java.util.Set<Long> multiVariantProductIds = commerceService.findProductIdsWithActiveVariants(candidateVariantIds);
 
         boolean hasActiveFilters = StringUtils.hasText(q) || StringUtils.hasText(category)
                 || !effectiveBrands.isEmpty() || StringUtils.hasText(effectivePriceRange)
@@ -249,17 +248,14 @@ public class StorefrontUiController {
                 .limit(4)
                 .toList();
         Long storeId = currentStore != null ? currentStore.getId() : null;
-        java.util.Set<Long> multiVariantIds = new LinkedHashSet<>();
-        for (Product p : recentlyViewed) {
-            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantIds.add(p.getId());
-        }
-        for (Product p : related) {
-            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantIds.add(p.getId());
-        }
+        java.util.Set<Long> candidateVariantIds = new LinkedHashSet<>();
+        for (Product p : recentlyViewed) candidateVariantIds.add(p.getId());
+        for (Product p : related) candidateVariantIds.add(p.getId());
+        java.util.Set<Long> multiVariantIds = commerceService.findProductIdsWithActiveVariants(candidateVariantIds);
         model.addAttribute("relatedProducts", related);
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
         model.addAttribute("multiVariantProductIds", multiVariantIds);
-        model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
+        model.addAttribute("stores", commerceService.listActiveStores());
         return "product/detail";
     }
 
@@ -378,10 +374,11 @@ public class StorefrontUiController {
     private void populateCompareWishlist(HttpSession session, UserPrincipal user, Store currentStore, Model model, String tab) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         List<Product> compareItems = commerceService.getCompareProducts(session);
+        List<Long> compareIds = compareItems.stream().map(Product::getId).toList();
+        Map<Long, String> firstVariantSku = commerceService.findFirstActiveVariantSkuByProduct(compareIds);
         Map<Long, String> skuByProduct = new java.util.HashMap<>();
         for (Product p : compareItems) {
-            var vs = commerceService.listActiveProductVariants(p.getId());
-            skuByProduct.put(p.getId(), vs.isEmpty() ? p.getSku() : vs.get(0).getSku());
+            skuByProduct.put(p.getId(), firstVariantSku.getOrDefault(p.getId(), p.getSku()));
         }
         model.addAttribute("activeTab", tab);
         model.addAttribute("compareItems", compareItems);
@@ -549,7 +546,7 @@ public class StorefrontUiController {
         }
 
         model.addAttribute("cartLines", lines);
-        model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
+        model.addAttribute("stores", commerceService.listActiveStores());
         model.addAttribute("subtotalFormatted", Product.formatVnd(subtotal));
         model.addAttribute("discountAmount", discount);
         model.addAttribute("discountFormatted", Product.formatVnd(discount));

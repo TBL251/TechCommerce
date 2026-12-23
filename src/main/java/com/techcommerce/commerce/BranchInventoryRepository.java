@@ -22,6 +22,14 @@ public interface BranchInventoryRepository extends JpaRepository<BranchInventory
     @Query("SELECT b FROM BranchInventory b JOIN FETCH b.store JOIN FETCH b.product p JOIN FETCH p.category JOIN FETCH p.brand ORDER BY b.store.id ASC, b.product.id ASC")
     List<BranchInventory> findAllWithStoreAndProduct();
 
+    @Query("SELECT b.product.id, SUM(CASE WHEN b.quantity > b.reservedQuantity THEN (b.quantity - b.reservedQuantity) ELSE 0 END) " +
+           "FROM BranchInventory b GROUP BY b.product.id")
+    List<Object[]> sumAvailableStockAllStores();
+
+    @Query("SELECT b.product.id, SUM(CASE WHEN b.quantity > b.reservedQuantity THEN (b.quantity - b.reservedQuantity) ELSE 0 END) " +
+           "FROM BranchInventory b WHERE b.store.id = :storeId GROUP BY b.product.id")
+    List<Object[]> sumAvailableStockByStore(@Param("storeId") Long storeId);
+
     Optional<BranchInventory> findByStoreIdAndProductId(Long storeId, Long productId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

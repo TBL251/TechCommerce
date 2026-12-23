@@ -5,7 +5,7 @@ spring:
     password: ${DB_PASSWORD:techcommerce_dev}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 10
   flyway:
     url: ${FLYWAY_URL:${DB_URL:jdbc:postgresql://localhost:5432/techcommerce}}
     user: ${DB_USERNAME:techcommerce}
@@ -29,7 +29,7 @@ server:
   servlet:
     jsp:
       init-parameters:
-        development: true
-        checkInterval: 1
+        development: false
+        checkInterval: 10
 
 

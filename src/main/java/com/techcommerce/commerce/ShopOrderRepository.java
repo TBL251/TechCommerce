@@ -1,6 +1,7 @@
 package com.techcommerce.commerce;
 
 import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -11,9 +12,16 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ShopOrderRepository extends JpaRepository<ShopOrder, Long> {
+    @EntityGraph(attributePaths = "items")
     List<ShopOrder> findAllByOrderByCreatedAtDescIdDesc();
+
+    @EntityGraph(attributePaths = "items")
     List<ShopOrder> findByStoreIdOrderByCreatedAtDescIdDesc(Long storeId);
+
+    @EntityGraph(attributePaths = "items")
     List<ShopOrder> findByUserIdOrderByCreatedAtDescIdDesc(Long userId);
+
+    @EntityGraph(attributePaths = "items")
     Optional<ShopOrder> findByOrderCode(String orderCode);
     Optional<ShopOrder> findByIdempotencyKey(String idempotencyKey);
 
