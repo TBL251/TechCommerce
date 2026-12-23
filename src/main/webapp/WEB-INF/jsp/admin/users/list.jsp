@@ -8,13 +8,23 @@
 <body>
 <div class="space-y-6">
     <!-- Page Header -->
-    <div>
-        <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">
-            Nhân sự chi nhánh &amp; Tài khoản người dùng
-        </h1>
-        <p class="text-xs text-on-surface-variant mb-0">
-            Quản lý tài khoản Quản trị viên, Nhân viên showroom và Khách hàng.
-        </p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">
+                Nhân sự chi nhánh &amp; Tài khoản người dùng
+            </h1>
+            <p class="text-xs text-on-surface-variant mb-0">
+                Quản lý tài khoản Quản trị viên, Nhân viên showroom và Khách hàng.
+            </p>
+        </div>
+        <c:if test="${empty currentUser || currentUser.role == 'ADMIN'}">
+            <button type="button" id="open-create-staff-btn" data-open-modal="admin-create-staff-modal"
+                    class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center gap-1.5 border-0 shadow-sm shrink-0 self-start sm:self-auto"
+                    style="cursor:pointer;">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+                <span>Thêm nhân sự STAFF</span>
+            </button>
+        </c:if>
     </div>
 
     <!-- Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072 -->
@@ -47,74 +57,18 @@
         </div>
     </c:if>
 
-    <!-- Quick Creation Horizontal Card (ADMIN only) -->
-    <c:choose>
-        <c:when test="${empty currentUser || currentUser.role == 'ADMIN'}">
-            <section class="p-5 sm:p-6 rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high space-y-4">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-[22px]">person_add</span>
-                    <h2 class="text-base font-headline font-bold text-on-surface mb-0">Cấp tài khoản Nhân viên chi nhánh mới (STAFF)</h2>
-                </div>
-
-                <form action="${pageContext.request.contextPath}/admin/users/staff" method="post" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                    <c:if test="${not empty _csrf}">
-                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                    </c:if>
-                    <div class="lg:col-span-3">
-                        <label class="block text-xs font-semibold text-on-surface mb-1.5" for="staffFullName">Họ và tên nhân viên</label>
-                        <input id="staffFullName" name="fullName" type="text" required autocomplete="off"
-                               placeholder="Lê Hoàng Nam"
-                               class="w-full h-10 px-3.5 text-xs rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"/>
-                    </div>
-                    <div class="lg:col-span-3">
-                        <label class="block text-xs font-semibold text-on-surface mb-1.5" for="staffEmail">Email công vụ</label>
-                        <input id="staffEmail" name="email" type="email" required autocomplete="off" inputmode="email" spellcheck="false"
-                               placeholder="staff.dn@techcommerce.store"
-                               class="w-full h-10 px-3.5 text-xs font-mono rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"/>
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs font-semibold text-on-surface mb-1.5" for="staffPassword">Mật khẩu khởi tạo</label>
-                        <input id="staffPassword" name="password" type="password" minlength="8" required autocomplete="new-password"
-                               placeholder="Tối thiểu 8 ký tự"
-                               class="w-full h-10 px-3.5 text-xs rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"/>
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs font-semibold text-on-surface mb-1.5" for="staffStoreId">Chi nhánh làm việc</label>
-                        <select id="staffStoreId" name="storeId" required
-                                class="w-full h-10 px-3 text-xs rounded-xl bg-surface-container-low text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0">
-                            <option value="">Chọn chi nhánh…</option>
-                            <c:forEach var="st" items="${stores}">
-                                <option value="${st.id}"><c:out value="${st.code}"/> · <c:out value="${st.name}"/></option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-2">
-                        <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
-                        <div class="ux u438" data-busy-text="Đang tạo tài khoản…">
-                            <button type="submit" class="u438-b" data-s="idle" style="height:40px">
-                                <span class="u438-l"><span class="material-symbols-outlined text-[17px]">person_add</span><span>Tạo STAFF</span></span>
-                                <i class="u438-sp" aria-hidden="true"></i>
-                                <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
-                                <i class="u438-ring" aria-hidden="true"></i>
-                            </button>
-                            <p class="u438-live" role="status"></p>
-                        </div>
-                    </div>
-                </form>
-            </section>
-        </c:when>
-        <c:otherwise>
-            <section class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[20px]">badge</span>
-                </div>
-                <div>
-                    <div class="text-xs font-headline font-bold text-on-surface">Chế độ Nhân viên vận hành chi nhánh (STAFF)</div>
-                    <div class="text-[11px] text-on-surface-variant">Bạn có quyền tra cứu danh sách tài khoản. Thao tác tạo mới hoặc khóa tài khoản chỉ dành cho Quản trị viên (ADMIN).</div>
-                </div>
-            </section>
-        </c:otherwise>
-    </c:choose>
+    <!-- Staff-only read-only notice -->
+    <c:if test="${not empty currentUser && currentUser.role != 'ADMIN'}">
+        <section class="p-4 rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">badge</span>
+            </div>
+            <div>
+                <div class="text-xs font-headline font-bold text-on-surface">Chế độ Nhân viên vận hành chi nhánh (STAFF)</div>
+                <div class="text-[11px] text-on-surface-variant">Bạn có quyền tra cứu danh sách tài khoản. Thao tác tạo mới hoặc khóa tài khoản chỉ dành cho Quản trị viên (ADMIN).</div>
+            </div>
+        </section>
+    </c:if>
 
     <!-- Data Table Container + Lucian #039 Role Filter Tabs -->
     <section class="rounded-2xl bg-surface-container-lowest shadow-sm border border-surface-container-high overflow-hidden flex flex-col">
@@ -235,5 +189,68 @@
         </div>
     </section>
 </div>
+
+<c:if test="${empty currentUser || currentUser.role == 'ADMIN'}">
+<div id="admin-create-staff-modal" role="dialog" aria-modal="true" aria-labelledby="admin-create-staff-title"
+     class="tc-admin-modal-overlay" hidden>
+    <div class="tc-admin-modal-dialog border border-outline-variant" style="max-width:540px;">
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
+            <h2 id="admin-create-staff-title" class="text-base font-headline font-bold text-on-surface mb-0">Cấp tài khoản Nhân viên chi nhánh (STAFF)</h2>
+            <button type="button" data-close-modal="admin-create-staff-modal" aria-label="Đóng"
+                    class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
+                    style="cursor:pointer;">×</button>
+        </div>
+        <form action="${pageContext.request.contextPath}/admin/users/staff" method="post" class="p-5 space-y-3.5 text-xs m-0 overflow-y-auto">
+            <c:if test="${not empty _csrf}">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            </c:if>
+            <div>
+                <label class="block font-semibold text-on-surface mb-1" for="staffFullName">Họ và tên nhân viên</label>
+                <input id="staffFullName" name="fullName" type="text" required autocomplete="off"
+                       placeholder="Lê Hoàng Nam"
+                       class="w-full h-10 px-3.5 text-xs rounded-xl border border-outline-variant bg-surface text-on-surface"/>
+            </div>
+            <div>
+                <label class="block font-semibold text-on-surface mb-1" for="staffEmail">Email công vụ</label>
+                <input id="staffEmail" name="email" type="email" required autocomplete="off" inputmode="email" spellcheck="false"
+                       placeholder="staff.dn@techcommerce.store"
+                       class="w-full h-10 px-3.5 text-xs font-mono rounded-xl border border-outline-variant bg-surface text-on-surface"/>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-on-surface mb-1" for="staffPassword">Mật khẩu khởi tạo</label>
+                    <input id="staffPassword" name="password" type="password" minlength="8" required autocomplete="new-password"
+                           placeholder="Tối thiểu 8 ký tự"
+                           class="w-full h-10 px-3.5 text-xs rounded-xl border border-outline-variant bg-surface text-on-surface"/>
+                </div>
+                <div>
+                    <label class="block font-semibold text-on-surface mb-1" for="staffStoreId">Chi nhánh làm việc</label>
+                    <select id="staffStoreId" name="storeId" required
+                            class="w-full h-10 px-3 text-xs rounded-xl border border-outline-variant bg-surface text-on-surface">
+                        <option value="">Chọn chi nhánh…</option>
+                        <c:forEach var="st" items="${stores}">
+                            <option value="${st.id}"><c:out value="${st.code}"/> · <c:out value="${st.name}"/></option>
+                        </c:forEach>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" data-close-modal="admin-create-staff-modal"
+                        class="h-10 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
+                <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
+                <div class="ux u438" data-busy-text="Đang tạo tài khoản…">
+                    <button type="submit" class="u438-b" data-s="idle" style="height:40px; padding:0 18px;">
+                        <span class="u438-l"><span class="material-symbols-outlined text-[17px]">person_add</span><span>Tạo STAFF</span></span>
+                        <i class="u438-sp" aria-hidden="true"></i>
+                        <svg class="u438-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+                        <i class="u438-ring" aria-hidden="true"></i>
+                    </button>
+                    <p class="u438-live" role="status"></p>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</c:if>
 </body>
 </html>

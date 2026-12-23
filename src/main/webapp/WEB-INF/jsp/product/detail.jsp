@@ -207,7 +207,7 @@
                     <p id="variant-required-hint" role="alert" hidden class="text-xs font-semibold text-error mb-0">
                         Vui lòng chọn đầy đủ phiên bản và màu sắc trước khi thêm vào giỏ hàng.
                     </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div id="pdp-primary-cta" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <form action="${ctx}/cart/add" method="post" class="m-0 js-pdp-cart-form">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
@@ -1069,6 +1069,24 @@
                     </div>
                 </section>
             </c:if>
+            <div id="tc-pdp-sticky-bar" class="tc-pdp-sticky-bar" aria-hidden="true">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="<c:out value='${product.imageUrl}'/>" alt="" class="w-10 h-10 rounded-lg object-contain p-0.5 bg-white border border-outline-variant/50 shrink-0"/>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-headline font-bold text-on-surface truncate"><c:out value="${product.name}"/></div>
+                            <div class="tc-price-sale text-xs sm:text-sm"><c:out value="${product.priceFormatted}"/></div>
+                        </div>
+                    </div>
+                    <button type="button"
+                            onclick="var c=document.getElementById('pdp-primary-cta');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});}"
+                            class="h-10 px-4 sm:px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center gap-1.5 border-0 shrink-0 shadow-sm"
+                            style="cursor:pointer;">
+                        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shopping_cart</span>
+                        <span>Chọn mua ngay</span>
+                    </button>
+                </div>
+            </div>
         </c:otherwise>
     </c:choose>
 </div>

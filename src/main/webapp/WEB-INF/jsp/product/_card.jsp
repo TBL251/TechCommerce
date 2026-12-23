@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="stCount" value="${not empty stockByProduct[cardProduct.id] ? stockByProduct[cardProduct.id] : 0}"/>
-<article class="bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all">
+<article class="tc-product-card bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4">
     <div class="space-y-3">
         <a href="${ctx}/products/${cardProduct.slug}" class="tc-card-media-wrap tc-square-media border border-outline-variant/40 text-decoration-none group">
             <c:if test="${cardProduct.discountPercent > 0}">
@@ -51,7 +51,7 @@
                 <form action="${ctx}/wishlist/toggle" method="post" class="m-0">
                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                     <input type="hidden" name="productId" value="${cardProduct.id}"/>
-                    <button type="submit" title="Yêu thích" aria-label="Lưu yêu thích"
+                    <button type="submit" title="Yêu thích" aria-label="Lưu yêu thích" data-spring-tap
                             class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-error inline-flex items-center justify-center border-0 bg-transparent">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
                     </button>
@@ -67,7 +67,7 @@
                         <form action="${ctx}/cart/add" method="post" class="m-0">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${cardProduct.id}"/>
-                            <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng"
+                            <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng" data-spring-tap
                                     class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
                             </button>
