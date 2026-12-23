@@ -101,6 +101,17 @@ public class Product {
     public String getPriceFormatted() { return formatVnd(price); }
     public String getOriginalPriceFormatted() { return formatVnd(originalPrice); }
 
+    public int getDiscountPercent() {
+        return getDiscountPercentFor(price);
+    }
+
+    public int getDiscountPercentFor(long salePrice) {
+        if (originalPrice <= salePrice || originalPrice <= 0) {
+            return 0;
+        }
+        return (int) Math.round(((double) (originalPrice - salePrice) / (double) originalPrice) * 100.0);
+    }
+
     public List<String> getGalleryList() {
         if (galleryUrls == null || galleryUrls.isBlank()) {
             return imageUrl == null || imageUrl.isBlank() ? List.of() : List.of(imageUrl);

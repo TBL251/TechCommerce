@@ -166,9 +166,15 @@
                             <c:set var="stCount" value="${not empty stockByProduct[p.id] ? stockByProduct[p.id] : 0}"/>
                             <article class="bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4 transition-all">
                                 <div class="space-y-3">
-                                    <a href="${ctx}/products/${p.slug}" class="block rounded-xl bg-surface-container-low p-3 text-decoration-none group">
+                                    <a href="${ctx}/products/${p.slug}" class="tc-card-media-wrap border border-outline-variant/40 text-decoration-none group">
+                                        <c:if test="${p.discountPercent > 0}">
+                                            <span class="tc-discount-badge">Giảm ${p.discountPercent}%</span>
+                                        </c:if>
+                                        <c:if test="${not empty p.badgeText}">
+                                            <span class="tc-installment-badge"><c:out value="${p.badgeText}"/></span>
+                                        </c:if>
                                         <img src="<c:out value='${p.imageUrl}'/>" alt="<c:out value='${p.name}'/>" width="360" height="160" loading="lazy"
-                                             class="w-full h-40 object-contain p-2 rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
+                                             class="w-full h-40 object-contain rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
                                     </a>
                                     <div>
                                         <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
@@ -183,9 +189,11 @@
                                 </div>
 
                                 <div class="space-y-3 pt-2 border-t border-outline-variant/40">
-                                    <div class="flex items-baseline justify-between gap-2">
-                                        <span class="font-mono text-base font-bold text-primary"><c:out value="${p.priceFormatted}"/></span>
-                                        <span class="font-mono text-[11px] text-on-surface-variant line-through"><c:out value="${p.originalPriceFormatted}"/></span>
+                                    <div class="flex items-baseline flex-wrap gap-2">
+                                        <span class="tc-price-sale text-base"><c:out value="${p.priceFormatted}"/></span>
+                                        <c:if test="${p.discountPercent > 0}">
+                                            <span class="font-mono text-xs text-on-surface-variant line-through"><c:out value="${p.originalPriceFormatted}"/></span>
+                                        </c:if>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full ${stCount > 0 ? 'tc-mint-pill' : 'bg-error-container text-on-error-container'} text-[11px] font-semibold">
