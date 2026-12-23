@@ -28,6 +28,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        String ctx = request.getContextPath();
+        String path = (ctx != null && !ctx.isEmpty() && uri != null && uri.startsWith(ctx))
+                ? uri.substring(ctx.length())
+                : uri;
+        return path != null && (path.startsWith("/assets/") || "/favicon.ico".equals(path) || "/robots.txt".equals(path));
+    }
+
+    @Override
     protected boolean shouldNotFilterErrorDispatch() {
         return false;
     }

@@ -75,7 +75,7 @@ public class CommerceDataSeeder {
     }
 
     @Transactional
-    @CacheEvict(value = {"categories", "brands"}, allEntries = true)
+    @CacheEvict(value = {"categories", "brands", "stores", "activeProducts"}, allEntries = true)
     public void seedIfEmpty() {
         List<Store> stores = storeRepository.findByActiveTrueOrderByIdAsc();
         if (stores.isEmpty()) {
