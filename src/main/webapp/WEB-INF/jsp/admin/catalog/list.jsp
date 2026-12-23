@@ -270,7 +270,7 @@
                     <h2 id="admin-create-prod-title" class="text-base font-headline font-bold text-on-surface mb-0">Thêm sản phẩm SKU mới</h2>
                     <p class="text-xs text-on-surface-variant mb-0">Điền thông tin cơ bản và chọn hoặc nhập tay từng mục thông số kỹ thuật.</p>
                 </div>
-                <button type="button" id="admin-create-prod-close" aria-label="Đóng hộp thoại thêm sản phẩm"
+                <button type="button" id="admin-create-prod-close" data-close-modal="admin-create-product-modal" aria-label="Đóng hộp thoại thêm sản phẩm"
                         class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
                         style="cursor:pointer;">×</button>
             </div>
@@ -341,7 +341,7 @@
                     <h2 id="admin-specs-modal-title" class="text-base font-headline font-bold text-on-surface mb-0">Chỉnh sửa thông số kỹ thuật</h2>
                     <p id="admin-specs-modal-subtitle" class="text-xs text-on-surface-variant truncate mb-0"></p>
                 </div>
-                <button type="button" id="admin-specs-close-btn" aria-label="Đóng hộp thoại chỉnh sửa thông số"
+                <button type="button" id="admin-specs-close-btn" data-close-modal="admin-product-specs-modal" aria-label="Đóng hộp thoại chỉnh sửa thông số"
                         class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
                         style="cursor:pointer;">×</button>
             </div>
@@ -356,7 +356,7 @@
                 </div>
                 <div id="edit-specs-builder" class="space-y-3"></div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-outline-variant/60">
-                    <button type="button" id="admin-specs-cancel-btn" class="h-9 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
+                    <button type="button" id="admin-specs-cancel-btn" data-close-modal="admin-product-specs-modal" class="h-9 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
                     <button type="submit" class="h-9 px-5 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0" style="cursor:pointer;">Lưu thông số</button>
                 </div>
             </form>
@@ -588,6 +588,7 @@
             if (openCreateBtn && createModal) {
                 openCreateBtn.addEventListener('click', function () {
                     loadCreatePreset();
+                    createModal.hidden = false;
                     createModal.classList.add('is-open');
                     document.body.style.overflow = 'hidden';
                     var skuEl = document.getElementById('cat-prod-sku');
@@ -635,6 +636,7 @@
                     parsed = getPresetForCategory(catName);
                 }
                 renderSpecsBuilder(editBuilder, parsed);
+                modal.hidden = false;
                 modal.classList.add('is-open');
                 document.body.style.overflow = 'hidden';
             };

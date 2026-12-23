@@ -433,6 +433,10 @@ html.dark .tc-installment-badge {
 .tc-admin-modal-overlay.is-open {
     display: flex;
 }
+.tc-admin-modal-overlay[hidden],
+.tc-admin-specs-overlay[hidden] {
+    display: none !important;
+}
 .tc-admin-modal-dialog {
     width: 100%;
     max-width: 640px;
@@ -441,8 +445,50 @@ html.dark .tc-installment-badge {
     flex-direction: column;
     overflow: hidden;
     background: var(--tc-surface, #ffffff);
+    color: var(--tc-text, #0f172a);
     border-radius: 16px;
     box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+}
+:root[data-theme="dark"] .tc-admin-modal-dialog,
+html.dark .tc-admin-modal-dialog {
+    background: #111827;
+    color: #f8fafc;
+}
+
+/* Messenger-style floating chat popup in admin support */
+.tc-messenger-popup {
+    position: fixed;
+    right: 20px;
+    bottom: 0;
+    width: min(390px, calc(100vw - 24px));
+    height: min(490px, calc(100vh - 80px));
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px 16px 0 0;
+    border: 1px solid var(--tc-border-strong, #cbd5e1);
+    border-bottom: 0;
+    background: var(--tc-surface, #ffffff);
+    box-shadow: 0 -4px 28px rgba(15, 23, 42, 0.28);
+}
+.tc-messenger-popup[hidden] {
+    display: none !important;
+}
+:root[data-theme="dark"] .tc-messenger-popup,
+html.dark .tc-messenger-popup {
+    background: #111827;
+    border-color: #334155;
+}
+.tc-messenger-head {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

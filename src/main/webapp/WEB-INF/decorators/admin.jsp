@@ -27,7 +27,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.3" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.4" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.1" rel="stylesheet">
     <c:if test="${not empty _csrf}">
@@ -278,6 +278,51 @@
             if (b) b.classList.add('hidden');
         }
     }
+
+    (function () {
+        function closeAdminModal(m) {
+            if (!m) return;
+            m.classList.remove('is-open');
+            m.hidden = true;
+            document.body.style.overflow = '';
+            if (window.location.search.indexOf('selectedId=') !== -1 && (m.id === 'admin-order-modal' || m.id === 'admin-return-modal')) {
+                var url = new URL(window.location.href);
+                url.searchParams.delete('selectedId');
+                window.history.replaceState({}, '', url.pathname + (url.search || ''));
+            }
+        }
+        function openAdminModal(m) {
+            if (!m) return;
+            m.hidden = false;
+            m.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+        window.tcCloseAdminModal = closeAdminModal;
+        window.tcOpenAdminModal = openAdminModal;
+
+        document.addEventListener('click', function (e) {
+            var closeBtn = e.target.closest('[data-close-modal]');
+            if (closeBtn) {
+                e.preventDefault();
+                closeAdminModal(document.getElementById(closeBtn.getAttribute('data-close-modal')));
+                return;
+            }
+            var openBtn = e.target.closest('[data-open-modal]');
+            if (openBtn) {
+                e.preventDefault();
+                openAdminModal(document.getElementById(openBtn.getAttribute('data-open-modal')));
+                return;
+            }
+            if (e.target.classList && (e.target.classList.contains('tc-admin-modal-overlay') || e.target.classList.contains('tc-admin-specs-overlay'))) {
+                closeAdminModal(e.target);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('.tc-admin-modal-overlay.is-open, .tc-admin-specs-overlay.is-open').forEach(closeAdminModal);
+        });
+    })();
 </script>
 </body>
 </html>

@@ -13,7 +13,7 @@
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">Quản trị mã giảm giá (Voucher)</h1>
             <p class="text-xs text-on-surface-variant mb-0">Phát hành và bật/tắt mã ưu đãi áp dụng trực tiếp trên Giỏ hàng và Thanh toán.</p>
         </div>
-        <button type="button" id="open-create-voucher-btn"
+        <button type="button" id="open-create-voucher-btn" data-open-modal="admin-create-voucher-modal"
                 class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center gap-1.5 border-0 shadow-sm shrink-0 self-start sm:self-auto"
                 style="cursor:pointer;">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
@@ -143,10 +143,13 @@
                 </div>
             </div>
             <fieldset class="border-0 p-0 m-0">
-                <legend class="block text-xs font-semibold mb-1">Danh mục áp dụng (bỏ trống là tất cả)</legend>
-                <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                <legend class="block text-xs font-semibold mb-2">Danh mục áp dụng (bỏ trống là tất cả)</legend>
+                <div style="display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;">
                     <c:forEach var="cat" items="${categories}">
-                        <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="categorySlugs" value="<c:out value='${cat.slug}'/>" class="mr-1"><span><c:out value="${cat.name}"/></span></label>
+                        <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; padding:6px 12px; border-radius:10px; border:1px solid var(--tc-border-strong, #cbd5e1); background:var(--tc-surface-subtle, rgba(148,163,184,0.08));">
+                            <input type="checkbox" name="categorySlugs" value="<c:out value='${cat.slug}'/>" style="margin:0; width:15px; height:15px; accent-color:#3B82F6; flex-shrink:0;">
+                            <span><c:out value="${cat.name}"/></span>
+                        </label>
                     </c:forEach>
                 </div>
             </fieldset>
@@ -159,21 +162,5 @@
     </div>
 </div>
 
-<script>
-(function () {
-    var modal = document.getElementById('admin-create-voucher-modal');
-    var openBtn = document.getElementById('open-create-voucher-btn');
-    if (!modal || !openBtn) return;
-    function open() { modal.classList.add('is-open'); }
-    function close() { modal.classList.remove('is-open'); }
-    openBtn.addEventListener('click', open);
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal || e.target.closest('[data-close-modal="admin-create-voucher-modal"]')) close();
-    });
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
-    });
-})();
-</script>
 </body>
 </html>

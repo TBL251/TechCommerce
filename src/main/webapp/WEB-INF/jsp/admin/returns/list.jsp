@@ -101,19 +101,6 @@
             </form>
         </div>
     </div>
-    <script>
-    (function () {
-        var modal = document.getElementById('admin-return-modal');
-        if (!modal) return;
-        function close() { modal.classList.remove('is-open'); }
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal || e.target.closest('[data-close-modal="admin-return-modal"]')) close();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
-        });
-    })();
-    </script>
 </c:if>
 </body>
 </html>
