@@ -1,10 +1,12 @@
 package com.techcommerce.store;
 
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.CacheManager;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,17 @@ class StoreControllerTest {
     @Autowired
     private StoreRepository storeRepository;
 
+    @Autowired
+    private CacheManager cacheManager;
+
+    @BeforeEach
+    void clearStoresCache() {
+        var cache = cacheManager.getCache("stores");
+        if (cache != null) {
+            cache.clear();
+        }
+    }
+
     @Test
     void storeListPageRendersActiveStores() throws Exception {
         mockMvc.perform(get("/stores"))
@@ -46,7 +59,9 @@ class StoreControllerTest {
             s.setCity("Hà Nội");
             s.setPhone("024-3838-0001");
             s.setActive(true);
-            return storeRepository.save(s);
+            Store saved = storeRepository.save(s);
+            clearStoresCache();
+            return saved;
         });
 
         mockMvc.perform(get("/stores/select")
@@ -85,7 +100,9 @@ class StoreControllerTest {
             s.setCity("Hà Nội");
             s.setPhone("024-3838-0001");
             s.setActive(true);
-            return storeRepository.saveAndFlush(s);
+            Store saved = storeRepository.saveAndFlush(s);
+            clearStoresCache();
+            return saved;
         });
 
         Store inactiveStore = new Store();
