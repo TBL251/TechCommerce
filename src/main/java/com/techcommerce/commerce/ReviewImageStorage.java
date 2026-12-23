@@ -65,8 +65,15 @@ public class ReviewImageStorage {
         }
         try (InputStream is = file.getInputStream()) {
             BufferedImage image = ImageIO.read(is);
-            if (image == null) {
+            if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
                 throw new IllegalArgumentException("Tệp tải lên không phải là ảnh hợp lệ.");
+            }
+            if (image.getWidth() > 6000 || image.getHeight() > 6000) {
+                throw new IllegalArgumentException("Kích thước ảnh đánh giá vượt quá giới hạn 6000×6000px.");
+            }
+            double ratio = (double) image.getWidth() / (double) image.getHeight();
+            if (ratio < 0.4 || ratio > 2.5) {
+                throw new IllegalArgumentException("Tỷ lệ khung hình ảnh không hợp lệ (chấp nhận từ 2:5 đến 5:2 để hiển thị đầy đủ sản phẩm).");
             }
         } catch (IOException ex) {
             throw new IllegalArgumentException("Không thể đọc nội dung tệp ảnh.");
@@ -82,7 +89,10 @@ public class ReviewImageStorage {
                     file.getBytes(),
                     ObjectUtils.asMap(
                             "folder", "techcommerce/reviews",
-                            "resource_type", "image"
+                            "resource_type", "image",
+                            "crop", "limit",
+                            "width", 1600,
+                            "height", 1600
                     )
             );
             String url = String.valueOf(res.get("secure_url"));
