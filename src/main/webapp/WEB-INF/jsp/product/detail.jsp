@@ -57,7 +57,7 @@
                                     <button type="button" onclick="document.getElementById('detail-main-img').src='<c:out value="${img}"/>'"
                                             aria-label="Xem ảnh sản phẩm thứ ${st.count}"
                                             class="rounded-lg overflow-hidden border border-outline-variant hover:border-primary aspect-square p-0 bg-white">
-                                        <img src="<c:out value='${img}'/>" alt="" width="120" height="120" class="w-full h-full object-cover" loading="lazy"/>
+                                        <img src="<c:out value='${img}'/>" alt="" width="120" height="120" class="w-full h-full object-contain p-1" loading="lazy"/>
                                     </button>
                                 </c:forEach>
                             </div>
@@ -492,7 +492,7 @@
                                             <img src="<c:out value='${rv.imageUrl()}'/>"
                                                  alt="Ảnh đánh giá thực tế của <c:out value='${rv.authorName()}'/>"
                                                  loading="lazy"
-                                                 class="rounded-xl border border-outline-variant max-h-40 object-cover"/>
+                                                 class="rounded-xl border border-outline-variant max-h-40 object-contain bg-white p-1"/>
                                         </div>
                                     </c:if>
                                 </article>
@@ -585,7 +585,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
                             <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors">
-                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-24 object-cover rounded-lg bg-white"/>
+                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-24 object-contain p-1.5 rounded-lg bg-white"/>
                                 <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
                                 <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
                             </a>
@@ -786,7 +786,7 @@
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <c:forEach var="rp" items="${relatedProducts}">
                             <a href="${ctx}/products/${rp.slug}" class="rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3.5 text-decoration-none flex flex-col justify-between gap-2.5 transition-colors">
-                                <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="160" loading="lazy" class="w-full h-32 object-cover rounded-xl bg-white"/>
+                                <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="160" loading="lazy" class="w-full h-32 object-contain p-2 rounded-xl bg-white"/>
                                 <div class="space-y-1">
                                     <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 leading-snug"><c:out value="${rp.name}"/></div>
                                     <div class="font-mono text-xs font-bold text-primary"><c:out value="${rp.priceFormatted}"/></div>

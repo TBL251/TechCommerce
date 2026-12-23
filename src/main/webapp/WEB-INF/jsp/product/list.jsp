@@ -168,7 +168,7 @@
                                 <div class="space-y-3">
                                     <a href="${ctx}/products/${p.slug}" class="block rounded-xl bg-surface-container-low p-3 text-decoration-none group">
                                         <img src="<c:out value='${p.imageUrl}'/>" alt="<c:out value='${p.name}'/>" width="360" height="160" loading="lazy"
-                                             class="w-full h-40 object-cover rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
+                                             class="w-full h-40 object-contain p-2 rounded-lg bg-white group-hover:scale-[1.03] transition-transform duration-300"/>
                                     </a>
                                     <div>
                                         <div class="flex items-center justify-between text-[11px] text-on-surface-variant mb-1">
@@ -285,7 +285,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
                             <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-2.5 text-decoration-none space-y-1.5 transition-colors">
-                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-20 object-cover rounded-lg bg-white"/>
+                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-20 object-contain p-1.5 rounded-lg bg-white"/>
                                 <div class="text-[11px] font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
                                 <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
                             </a>

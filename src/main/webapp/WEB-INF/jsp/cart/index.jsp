@@ -63,7 +63,7 @@
                                 <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div class="flex items-center gap-4 min-w-0">
                                         <img src="<c:out value='${line.imageUrl}'/>" alt="<c:out value='${line.product().name}'/>" width="80" height="80"
-                                             class="w-20 h-20 object-cover rounded-xl bg-white border border-outline-variant/60 shrink-0"/>
+                                             class="w-20 h-20 object-contain p-1 rounded-xl bg-white border border-outline-variant/60 shrink-0"/>
                                         <div class="min-w-0 space-y-1">
                                             <a href="${ctx}/products/${line.product().slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none truncate">
                                                 <c:out value="${line.product().name}"/>
@@ -120,7 +120,7 @@
                         <c:forEach var="sv" items="${savedItems}">
                             <div class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 first:border-0 first:pt-0">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="<c:out value='${sv.imageUrl}'/>" alt="<c:out value='${sv.product().name}'/>" class="w-12 h-12 rounded-lg object-cover bg-white border border-outline-variant/50 shrink-0"/>
+                                    <img src="<c:out value='${sv.imageUrl}'/>" alt="<c:out value='${sv.product().name}'/>" class="w-12 h-12 rounded-lg object-contain p-1 bg-white border border-outline-variant/50 shrink-0"/>
                                     <div class="min-w-0">
                                         <div class="text-xs font-semibold text-on-surface truncate"><c:out value="${sv.product().name}"/></div>
                                         <c:if test="${not empty sv.variantLabel}"><div class="text-[11px] text-on-surface-variant"><c:out value="${sv.variantLabel}"/></div></c:if>
