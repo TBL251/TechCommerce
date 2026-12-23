@@ -28,10 +28,8 @@ public class HealthController {
         var activeProducts = commerceService.listActiveProducts();
         var recentlyViewed = commerceService.getRecentlyViewedProducts(
                 StorefrontUiController.parseRecentlyViewedCookie(request), null);
-        java.util.Set<Long> multiVariantIds = recentlyViewed.stream()
-                .filter(p -> !commerceService.listActiveProductVariants(p.getId()).isEmpty())
-                .map(com.techcommerce.commerce.Product::getId)
-                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<Long> multiVariantIds = commerceService.findProductIdsWithActiveVariants(
+                recentlyViewed.stream().map(com.techcommerce.commerce.Product::getId).toList());
         model.addAttribute("appName", "TechCommerce");
         model.addAttribute("heroImageUrl", CommerceDataSeeder.HERO_IMAGE_URL);
         model.addAttribute("featuredProducts", commerceService.selectFeaturedProducts(activeProducts));

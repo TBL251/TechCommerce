@@ -248,9 +248,9 @@
         });
 
         withStomp(function (client) {
-            loadHistory().then(function () {
+            if (activeThreadCode) {
                 subscribeThread(client);
-            });
+            }
         });
 
         formEl.addEventListener('submit', async function (e) {

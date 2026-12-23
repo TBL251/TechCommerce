@@ -304,6 +304,11 @@ public class CommerceService {
         throw new AccessDeniedException("Bạn không có quyền thao tác trên chi nhánh này.");
     }
 
+    @Cacheable("stores")
+    public List<Store> listActiveStores() {
+        return storeRepository.findByActiveTrueOrderByIdAsc();
+    }
+
     public List<Store> listManageableStores(UserPrincipal actor) {
         Long scoped = resolveScopedStoreId(actor, null);
         if (scoped == null) {
@@ -342,6 +347,7 @@ public class CommerceService {
         return CategoryFilterCatalog.profileFor(categorySlug);
     }
 
+    @Cacheable("activeProducts")
     public List<Product> listActiveProducts() { return productRepository.findByActiveTrueOrderByFeaturedDescIdAsc(); }
     public List<Product> listAllProducts() { return productRepository.findAllByOrderByIdAsc(); }
 
@@ -365,11 +371,13 @@ public class CommerceService {
 
     public Map<Long, Integer> getStockByProduct(Long storeId) {
         Map<Long, Integer> map = new LinkedHashMap<>();
-        List<BranchInventory> rows = storeId != null
-                ? inventoryRepository.findByStoreIdOrderByProductIdAsc(storeId)
-                : inventoryRepository.findAllWithStoreAndProduct();
-        for (BranchInventory row : rows) {
-            map.merge(row.getProduct().getId(), row.getAvailable(), Integer::sum);
+        List<Object[]> rows = storeId != null
+                ? inventoryRepository.sumAvailableStockByStore(storeId)
+                : inventoryRepository.sumAvailableStockAllStores();
+        for (Object[] row : rows) {
+            Long productId = ((Number) row[0]).longValue();
+            int available = row[1] == null ? 0 : Math.max(0, ((Number) row[1]).intValue());
+            map.put(productId, available);
         }
         return map;
     }
@@ -492,6 +500,26 @@ public class CommerceService {
 
     public List<ProductVariant> listActiveProductVariants(Long productId) {
         return variantRepository.findByProductIdAndActiveTrueOrderByPriceAscIdAsc(productId);
+    }
+
+    public Set<Long> findProductIdsWithActiveVariants(java.util.Collection<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Set.of();
+        }
+        return variantRepository.findActiveProductIdsWithVariants(productIds);
+    }
+
+    public Map<Long, String> findFirstActiveVariantSkuByProduct(java.util.Collection<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> firstSku = new LinkedHashMap<>();
+        for (Object[] row : variantRepository.findActiveVariantSkusByProductIds(productIds)) {
+            Long productId = ((Number) row[0]).longValue();
+            String sku = (String) row[1];
+            firstSku.putIfAbsent(productId, sku);
+        }
+        return firstSku;
     }
 
     public List<Product> getRecentlyViewedProducts(List<Long> productIds, Long excludeProductId) {
@@ -1727,6 +1755,7 @@ public class CommerceService {
     }
 
     @Transactional
+    @CacheEvict(value = "activeProducts", allEntries = true)
     public Product createProduct(
             String sku, String name, Long categoryId, Long brandId, long price,
             String imageUrl, String specCpu, MultipartFile imageFile, String specsJson
@@ -1793,6 +1822,7 @@ public class CommerceService {
     }
 
     @Transactional
+    @CacheEvict(value = "activeProducts", allEntries = true)
     public Product updateProductSpecs(Long productId, String specsJson) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm."));
@@ -1921,6 +1951,7 @@ public class CommerceService {
     }
 
     @Transactional
+    @CacheEvict(value = "activeProducts", allEntries = true)
     public Product toggleProduct(Long productId) {
         Product p = productRepository.findById(productId).orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm."));
         p.setActive(!p.isActive());
@@ -2507,7 +2538,10 @@ public class CommerceService {
 
     @Transactional(readOnly = true)
     public List<SupportThreadSummary> listManageableSupportThreads(UserPrincipal actor) {
-        List<SupportMessage> messages = listManageableSupportMessages(actor);
+        return buildSupportThreads(listManageableSupportMessages(actor));
+    }
+
+    public List<SupportThreadSummary> buildSupportThreads(List<SupportMessage> messages) {
         Map<String, SupportThreadSummary> byCode = new LinkedHashMap<>();
         for (SupportMessage m : messages) {
             SupportThreadSummary existing = byCode.get(m.getThreadCode());
