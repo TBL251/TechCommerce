@@ -89,12 +89,28 @@ public class AdminUiController {
             @RequestParam long price,
             @RequestParam(required = false) String imageUrl,
             @RequestParam(required = false) String specCpu,
+            @RequestParam(required = false) String specsJson,
             @RequestParam(required = false) MultipartFile imageFile,
             RedirectAttributes ra
     ) {
         try {
-            commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile);
+            commerceService.createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile, specsJson);
             ra.addFlashAttribute("message", "Đã thêm sản phẩm " + name + ". Tồn kho ban đầu bằng 0, hãy nhập số thật ở mục Tồn kho.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/catalog";
+    }
+
+    @PostMapping("/catalog/products/{id}/specs")
+    public String updateProductSpecs(
+            @PathVariable Long id,
+            @RequestParam(required = false) String specsJson,
+            RedirectAttributes ra
+    ) {
+        try {
+            var p = commerceService.updateProductSpecs(id, specsJson);
+            ra.addFlashAttribute("message", "Đã cập nhật thông số kỹ thuật cho " + p.getSku() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());
         }

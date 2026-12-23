@@ -56,6 +56,15 @@
                             <td class="py-3 px-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded-full tc-mint-pill font-mono font-bold">${not empty stockByProduct[p.id] ? stockByProduct[p.id] : 0}</span>
+                                    <button type="button"
+                                            class="js-edit-product-specs px-2 py-0.5 rounded-lg border border-outline-variant text-[11px] bg-surface text-on-surface-variant hover:text-primary"
+                                            data-id="${p.id}"
+                                            data-sku="<c:out value='${p.sku}'/>"
+                                            data-name="<c:out value='${p.name}'/>"
+                                            data-specs="<c:out value='${p.specsJson}'/>"
+                                            onclick="window.tcOpenProductSpecsModal && window.tcOpenProductSpecsModal(this)">
+                                        Thông số
+                                    </button>
                                     <form action="${ctx}/admin/catalog/products/${p.id}/toggle" method="post" class="inline m-0">
                                         <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                         <button type="submit" class="px-2 py-0.5 rounded-lg border border-outline-variant text-[11px] bg-surface text-on-surface-variant hover:text-primary">
@@ -93,6 +102,12 @@
                 </div>
                 <div><label for="cat-prod-price" class="block font-semibold mb-1">Giá bán (VNĐ)</label><input id="cat-prod-price" name="price" type="number" required min="100000" max="10000000000" step="1000" value="25990000" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface font-mono text-on-surface"></div>
                 <div><label for="cat-prod-spec" class="block font-semibold mb-1">Thông số nổi bật</label><input id="cat-prod-spec" name="specCpu" type="text" placeholder="Chip Apple M4 · OLED Ultra Retina" class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-on-surface"></div>
+                <div>
+                    <label for="cat-prod-specs-json" class="block font-semibold mb-1">Thông số chi tiết JSON (tùy chọn)</label>
+                    <textarea id="cat-prod-specs-json" name="specsJson" rows="3"
+                              placeholder='[{"group":"Màn hình","items":[{"label":"Kích thước","value":"14.2 inches"}]}]'
+                              class="w-full p-2.5 rounded-xl border border-outline-variant bg-surface font-mono text-[11px] text-on-surface"></textarea>
+                </div>
                 <div>
                     <label for="cat-prod-image-file" class="block font-semibold mb-1">Tải ảnh sản phẩm (JPG/PNG/WEBP ≤ 5MB)</label>
                     <input id="cat-prod-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
@@ -222,6 +237,110 @@
             <button type="submit" class="w-full h-9 rounded-xl bg-primary text-white font-semibold border-0">Thêm thương hiệu</button>
         </form>
     </div>
+    <!-- Modal chỉnh sửa thông số kỹ thuật chi tiết (specs_json) -->
+    <style>
+        .tc-admin-specs-overlay {
+            position: fixed;
+            inset: 0;
+            margin: 0 !important;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+        }
+        .tc-admin-specs-overlay.is-open { display: flex; }
+        .tc-admin-specs-dialog {
+            width: 100%;
+            max-width: 672px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.3);
+        }
+        [data-theme="dark"] .tc-admin-specs-dialog {
+            background: var(--surface-container-lowest, #1e293b);
+        }
+    </style>
+    <div id="admin-product-specs-modal" role="dialog" aria-modal="true" aria-labelledby="admin-specs-modal-title"
+         class="tc-admin-specs-overlay">
+        <div class="tc-admin-specs-dialog border border-outline-variant">
+            <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h2 id="admin-specs-modal-title" class="text-base font-headline font-bold text-on-surface mb-0">Chỉnh sửa thông số kỹ thuật</h2>
+                    <p id="admin-specs-modal-subtitle" class="text-xs text-on-surface-variant truncate mb-0"></p>
+                </div>
+                <button type="button" id="admin-specs-close-btn" aria-label="Đóng hộp thoại chỉnh sửa thông số"
+                        class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
+                        style="cursor:pointer;">×</button>
+            </div>
+            <form id="admin-product-specs-form" method="post" class="p-5 space-y-3 text-xs m-0 overflow-y-auto">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <label for="admin-specs-json-input" class="block font-semibold text-on-surface">
+                    JSON theo nhóm (<code class="font-mono text-[11px]">[{"group":"...","items":[{"label":"...","value":"..."}]}]</code>)
+                </label>
+                <textarea id="admin-specs-json-input" name="specsJson" rows="14"
+                          class="w-full p-3 rounded-xl border border-outline-variant bg-surface font-mono text-[11px] leading-relaxed text-on-surface focus:outline-none focus:border-primary"></textarea>
+                <p class="text-[11px] text-on-surface-variant mb-0">Để trống để đặt lại về <code>[]</code> (trang sản phẩm sẽ hiển thị 4 dòng tóm tắt mặc định).</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="admin-specs-cancel-btn" class="h-9 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
+                    <button type="submit" class="h-9 px-5 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0" style="cursor:pointer;">Lưu thông số</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var modal = document.getElementById('admin-product-specs-modal');
+            var form = document.getElementById('admin-product-specs-form');
+            var subtitle = document.getElementById('admin-specs-modal-subtitle');
+            var textarea = document.getElementById('admin-specs-json-input');
+            var closeBtn = document.getElementById('admin-specs-close-btn');
+            var cancelBtn = document.getElementById('admin-specs-cancel-btn');
+            var lastTrigger = null;
+            if (!modal || !form || !textarea) return;
+
+            function closeModal() {
+                modal.classList.remove('is-open');
+                document.body.style.overflow = '';
+                if (lastTrigger) lastTrigger.focus();
+            }
+
+            window.tcOpenProductSpecsModal = function (btn) {
+                if (!btn) return;
+                lastTrigger = btn;
+                var id = btn.getAttribute('data-id');
+                var sku = btn.getAttribute('data-sku') || '';
+                var name = btn.getAttribute('data-name') || '';
+                var raw = btn.getAttribute('data-specs') || '[]';
+                form.action = '${ctx}/admin/catalog/products/' + id + '/specs';
+                subtitle.textContent = sku + ' · ' + name;
+                try {
+                    textarea.value = JSON.stringify(JSON.parse(raw), null, 2);
+                } catch (e) {
+                    textarea.value = raw;
+                }
+                modal.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+                textarea.focus();
+            };
+
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+            });
+        })();
+    </script>
 </div>
 </body>
 </html>
