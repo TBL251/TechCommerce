@@ -82,20 +82,34 @@
                         <p class="text-xs text-on-surface-variant mb-0"><c:out value="${product.description}"/></p>
                     </div>
 
-                    <div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-baseline justify-between gap-3">
-                        <div class="flex items-baseline gap-3">
+                    <div class="p-4 rounded-xl bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center flex-wrap gap-2.5">
                             <c:set var="initialPrice" value="${not empty variants ? variants[0].price : product.price}"/>
-                            <span id="detail-price-display" class="font-mono text-2xl sm:text-3xl font-bold text-primary"><c:out value="${not empty variants ? variants[0].priceFormatted : product.priceFormatted}"/></span>
+                            <c:set var="initialDiscount" value="${product.getDiscountPercentFor(initialPrice)}"/>
+                            <span id="detail-price-display" class="tc-price-sale text-2xl sm:text-3xl"><c:out value="${not empty variants ? variants[0].priceFormatted : product.priceFormatted}"/></span>
                             <span id="detail-original-price" data-original-price="${product.originalPrice}"
                                   class="font-mono text-sm text-on-surface-variant line-through"
                                   ${empty product.originalPrice || initialPrice >= product.originalPrice ? 'hidden' : ''}><c:out value="${product.originalPriceFormatted}"/></span>
+                            <span id="detail-discount-badge" class="px-2 py-0.5 rounded-lg text-xs font-bold text-white"
+                                  style="background-color:#DC2626;"
+                                  ${initialDiscount <= 0 ? 'hidden' : ''}>Giảm ${initialDiscount}%</span>
                         </div>
                         <span class="text-xs font-semibold text-secondary">Hỗ trợ VNPay QR · COD · VAT</span>
                     </div>
 
-                    <!-- Multi-SKU Product Variants Selector -->
+                    <!-- Multi-SKU Product Variants Selector: Split Phiên bản & Màu sắc -->
                     <c:if test="${not empty variants}">
-                        <div class="space-y-2">
+                        <div id="variant-split-ui" class="space-y-3" hidden>
+                            <div id="variant-storage-section" class="space-y-2" hidden>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-0">Phiên bản</h2>
+                                <div class="tc-variant-list" id="variant-storage-list"></div>
+                            </div>
+                            <div id="variant-color-section" class="space-y-2" hidden>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-0">Màu sắc</h2>
+                                <div class="tc-variant-list" id="variant-color-list"></div>
+                            </div>
+                        </div>
+                        <div class="space-y-2" id="variant-fallback-wrap">
                             <h2 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-0">Phiên bản cấu hình / Màu sắc</h2>
                             <div class="tc-variant-list" id="variant-selector">
                                 <c:forEach var="v" items="${variants}" varStatus="vst">
@@ -110,7 +124,7 @@
                                             data-sku="<c:out value='${v.sku}'/>"
                                             data-price="<c:out value='${v.priceFormatted}'/>"
                                             data-price-raw="${v.price}"
-                                            data-image="<c:out value='${v.imageUrl}'/>"
+                                            data-image="<c:out value='${vThumb}'/>"
                                             data-specs="<c:out value='${v.specsJson}'/>"
                                             onclick="window.tcSelectVariant && window.tcSelectVariant(this)">
                                         <span class="tc-variant-check" aria-hidden="true">
@@ -785,9 +799,17 @@
                     var priceEl = document.getElementById('detail-price-display');
                     if (priceEl && price) priceEl.textContent = price;
                     var origEl = document.getElementById('detail-original-price');
+                    var discEl = document.getElementById('detail-discount-badge');
                     if (origEl) {
                         var origRaw = Number(origEl.getAttribute('data-original-price') || 0);
-                        origEl.hidden = !origRaw || (priceRaw > 0 && priceRaw >= origRaw);
+                        var hasDiscount = origRaw > 0 && priceRaw > 0 && priceRaw < origRaw;
+                        origEl.hidden = !hasDiscount;
+                        if (discEl) {
+                            discEl.hidden = !hasDiscount;
+                            if (hasDiscount) {
+                                discEl.textContent = 'Giảm ' + Math.round(((origRaw - priceRaw) * 100) / origRaw) + '%';
+                            }
+                        }
                     }
                     var skuEl = document.getElementById('detail-spec-sku');
                     if (skuEl && sku) skuEl.textContent = sku;
@@ -861,6 +883,104 @@
                         }
                     }
                 };
+                (function () {
+                    var sourcePills = Array.prototype.slice.call(document.querySelectorAll('#variant-selector .variant-pill'));
+                    var splitUi = document.getElementById('variant-split-ui');
+                    var fallbackWrap = document.getElementById('variant-fallback-wrap');
+                    var storageSection = document.getElementById('variant-storage-section');
+                    var storageList = document.getElementById('variant-storage-list');
+                    var colorSection = document.getElementById('variant-color-section');
+                    var colorList = document.getElementById('variant-color-list');
+                    if (!sourcePills.length || !splitUi || !storageList || !colorList) return;
+
+                    var checkSvg = '<span class="tc-variant-check" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.3 4.8 8.9 9.8 3.2"/></svg></span>';
+                    var items = sourcePills.map(function (el) {
+                        return {
+                            el: el,
+                            id: el.getAttribute('data-id'),
+                            color: (el.getAttribute('data-color') || '').trim(),
+                            storage: (el.getAttribute('data-storage') || '').trim(),
+                            price: el.getAttribute('data-price') || '',
+                            image: el.getAttribute('data-image') || ''
+                        };
+                    });
+
+                    var storages = [];
+                    items.forEach(function (it) {
+                        if (it.storage && storages.indexOf(it.storage) < 0) storages.push(it.storage);
+                    });
+
+                    var selected = items[0];
+
+                    function renderSplit() {
+                        storageList.innerHTML = '';
+                        colorList.innerHTML = '';
+
+                        if (storages.length > 0) {
+                            storageSection.hidden = false;
+                            storages.forEach(function (st) {
+                                var btn = document.createElement('button');
+                                btn.type = 'button';
+                                var active = selected.storage === st;
+                                btn.className = 'tc-variant-pill' + (active ? ' is-active' : '');
+                                btn.style.padding = '7px 16px';
+                                btn.style.minWidth = '0';
+                                btn.setAttribute('aria-pressed', String(active));
+                                btn.innerHTML = checkSvg + '<span class="tc-variant-label"></span>';
+                                btn.querySelector('.tc-variant-label').textContent = st;
+                                btn.addEventListener('click', function () {
+                                    var match = items.find(function (x) { return x.storage === st && x.color === selected.color; })
+                                        || items.find(function (x) { return x.storage === st; });
+                                    if (match) {
+                                        selected = match;
+                                        window.tcSelectVariant(match.el);
+                                        renderSplit();
+                                    }
+                                });
+                                storageList.appendChild(btn);
+                            });
+                        } else {
+                            storageSection.hidden = true;
+                        }
+
+                        var colorsForStorage = [];
+                        var seenColors = {};
+                        items.forEach(function (it) {
+                            if (it.color && (!storages.length || it.storage === selected.storage) && !seenColors[it.color]) {
+                                seenColors[it.color] = true;
+                                colorsForStorage.push(it);
+                            }
+                        });
+                        if (colorsForStorage.length > 0) {
+                            colorSection.hidden = false;
+                            colorsForStorage.forEach(function (it) {
+                                var btn = document.createElement('button');
+                                btn.type = 'button';
+                                var active = it.id === selected.id;
+                                btn.className = 'tc-variant-pill' + (active ? ' is-active' : '');
+                                btn.setAttribute('aria-pressed', String(active));
+                                btn.innerHTML = checkSvg
+                                    + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="lazy"/>'
+                                    + '<span class="tc-variant-info"><span class="tc-variant-label"></span><span class="tc-variant-price"></span></span>';
+                                btn.querySelector('.tc-variant-thumb').src = it.image;
+                                btn.querySelector('.tc-variant-label').textContent = it.color;
+                                btn.querySelector('.tc-variant-price').textContent = it.price;
+                                btn.addEventListener('click', function () {
+                                    selected = it;
+                                    window.tcSelectVariant(it.el);
+                                    renderSplit();
+                                });
+                                colorList.appendChild(btn);
+                            });
+                        } else {
+                            colorSection.hidden = true;
+                        }
+                    }
+
+                    splitUi.hidden = false;
+                    if (fallbackWrap) fallbackWrap.hidden = true;
+                    renderSplit();
+                })();
             </script>
             <c:if test="${not empty relatedProducts}">
                 <section class="pt-6 border-t border-outline-variant/50 space-y-4">

@@ -91,19 +91,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <c:forEach var="fp" items="${featuredProducts}">
                         <c:set var="stCount" value="${not empty stockByProduct[fp.id] ? stockByProduct[fp.id] : 0}"/>
-                        <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-primary transition-colors">
+                        <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-primary transition-colors">
                             <div class="space-y-3">
-                                <a href="${ctx}/products/${fp.slug}" class="block bg-surface-container-low rounded-lg p-2.5 text-decoration-none">
-                                    <img class="w-full h-44 object-contain p-2 rounded-md bg-white" width="400" height="176" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
+                                <a href="${ctx}/products/${fp.slug}" class="tc-card-media-wrap border border-outline-variant/40 text-decoration-none">
+                                    <c:if test="${fp.discountPercent > 0}">
+                                        <span class="tc-discount-badge">Giảm ${fp.discountPercent}%</span>
+                                    </c:if>
+                                    <c:if test="${not empty fp.badgeText}">
+                                        <span class="tc-installment-badge"><c:out value="${fp.badgeText}"/></span>
+                                    </c:if>
+                                    <img class="w-full h-44 object-contain rounded-md bg-white" width="400" height="176" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
                                 </a>
-                                <a href="${ctx}/products/${fp.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none line-clamp-2">
+                                <a href="${ctx}/products/${fp.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none line-clamp-2 leading-snug">
                                     <c:out value="${fp.name}"/>
                                 </a>
                             </div>
                             <div class="space-y-2.5">
-                                <div class="flex items-baseline justify-between gap-2">
-                                    <span class="font-mono text-base font-bold text-primary"><c:out value="${fp.priceFormatted}"/></span>
-                                    <span class="font-mono text-[11px] text-on-surface-variant line-through"><c:out value="${fp.originalPriceFormatted}"/></span>
+                                <div class="flex items-baseline flex-wrap gap-2">
+                                    <span class="tc-price-sale text-base"><c:out value="${fp.priceFormatted}"/></span>
+                                    <c:if test="${fp.discountPercent > 0}">
+                                        <span class="font-mono text-xs text-on-surface-variant line-through"><c:out value="${fp.originalPriceFormatted}"/></span>
+                                    </c:if>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full tc-mint-pill text-[11px] font-semibold">
