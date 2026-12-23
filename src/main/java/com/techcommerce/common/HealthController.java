@@ -26,12 +26,18 @@ public class HealthController {
     public String home(Model model, @ModelAttribute("currentStore") Store currentStore, HttpServletRequest request) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
         var activeProducts = commerceService.listActiveProducts();
+        var recentlyViewed = commerceService.getRecentlyViewedProducts(
+                StorefrontUiController.parseRecentlyViewedCookie(request), null);
+        java.util.Set<Long> multiVariantIds = recentlyViewed.stream()
+                .filter(p -> !commerceService.listActiveProductVariants(p.getId()).isEmpty())
+                .map(com.techcommerce.commerce.Product::getId)
+                .collect(java.util.stream.Collectors.toSet());
         model.addAttribute("appName", "TechCommerce");
         model.addAttribute("heroImageUrl", CommerceDataSeeder.HERO_IMAGE_URL);
         model.addAttribute("featuredProducts", commerceService.selectFeaturedProducts(activeProducts));
         model.addAttribute("recentProducts", commerceService.selectRecentProducts(activeProducts));
-        model.addAttribute("recentlyViewedProducts",
-                commerceService.getRecentlyViewedProducts(StorefrontUiController.parseRecentlyViewedCookie(request), null));
+        model.addAttribute("recentlyViewedProducts", recentlyViewed);
+        model.addAttribute("multiVariantProductIds", multiVariantIds);
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
         return "health";
     }

@@ -117,10 +117,14 @@ public class StorefrontUiController {
         int fromIdx = (currentPage - 1) * pageSize;
         int toIdx = Math.min(fromIdx + pageSize, totalProducts);
         List<Product> pageProducts = fromIdx < totalProducts ? filtered.subList(fromIdx, toIdx) : List.of();
-        java.util.Set<Long> multiVariantProductIds = pageProducts.stream()
-                .filter(p -> !commerceService.listActiveProductVariants(p.getId()).isEmpty())
-                .map(Product::getId)
-                .collect(Collectors.toSet());
+        List<Product> recentlyViewed = commerceService.getRecentlyViewedProducts(parseRecentlyViewedCookie(request), null);
+        java.util.Set<Long> multiVariantProductIds = new LinkedHashSet<>();
+        for (Product p : pageProducts) {
+            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantProductIds.add(p.getId());
+        }
+        for (Product p : recentlyViewed) {
+            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantProductIds.add(p.getId());
+        }
 
         model.addAttribute("products", pageProducts);
         model.addAttribute("totalProducts", totalProducts);
@@ -128,8 +132,7 @@ public class StorefrontUiController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("multiVariantProductIds", multiVariantProductIds);
         model.addAttribute("stockByProduct", stockByProduct);
-        model.addAttribute("recentlyViewedProducts",
-                commerceService.getRecentlyViewedProducts(parseRecentlyViewedCookie(request), null));
+        model.addAttribute("recentlyViewedProducts", recentlyViewed);
         model.addAttribute("query", q == null ? "" : q);
         model.addAttribute("selectedCategory", category == null ? "" : category);
         model.addAttribute("selectedBrand", brand == null ? "" : brand);
@@ -181,8 +184,8 @@ public class StorefrontUiController {
                 currentUser != null ? reviewService.findEligibleOrdersForReview(currentUser.id(), product.getId()) : List.of());
         model.addAttribute("selectedRating", rating);
         model.addAttribute("withImagesOnly", withImages);
-        model.addAttribute("recentlyViewedProducts",
-                commerceService.getRecentlyViewedProducts(previousIds, product.getId()));
+        List<Product> recentlyViewed = commerceService.getRecentlyViewedProducts(previousIds, product.getId());
+        model.addAttribute("recentlyViewedProducts", recentlyViewed);
         Long productCategoryId = product.getCategory() != null ? product.getCategory().getId() : null;
         List<Product> related = commerceService.listActiveProducts().stream()
                 .filter(p -> !p.getId().equals(product.getId()))
@@ -193,7 +196,17 @@ public class StorefrontUiController {
                 })
                 .limit(4)
                 .toList();
+        Long storeId = currentStore != null ? currentStore.getId() : null;
+        java.util.Set<Long> multiVariantIds = new LinkedHashSet<>();
+        for (Product p : recentlyViewed) {
+            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantIds.add(p.getId());
+        }
+        for (Product p : related) {
+            if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantIds.add(p.getId());
+        }
         model.addAttribute("relatedProducts", related);
+        model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
+        model.addAttribute("multiVariantProductIds", multiVariantIds);
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
         return "product/detail";
     }
