@@ -14,7 +14,6 @@
     <c:set var="allStoreIdsCsv" value="${allStoreIdsCsv}${stLoop.first ? '' : ','}${stItem.id}"/>
 </c:forEach>
 
-<!-- Stitch Screen 22: Live Branch Support Chat (4:8 Split) & Pending Product Q&A -->
 <div id="tc-admin-chat-root"
      data-ctx="${ctx}"
      data-role="${currentUser.role}"
@@ -22,23 +21,19 @@
      data-all-store-ids="${allStoreIdsCsv}"
      class="space-y-6">
 
-    <!-- Top Header + Live WebSocket Status Pill -->
+    <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-1">
                 Chat hỗ trợ &amp; Hỏi đáp Q&amp;A
             </h1>
             <p class="text-xs text-on-surface-variant mb-0">
-                Hội thoại trực tuyến STOMP WebSocket theo chi nhánh và phản hồi câu hỏi công khai lên trang sản phẩm.
+                Hội thoại trực tuyến theo chi nhánh và phản hồi câu hỏi công khai lên trang sản phẩm.
             </p>
         </div>
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full tc-mint-pill text-xs font-semibold shrink-0 self-start sm:self-auto">
-            <span class="w-2 h-2 rounded-full bg-secondary"></span>
-            <span id="tc-ws-status-label">Lưu trực tiếp DB · Realtime</span>
-        </span>
     </div>
 
-    <!-- SECTION 1: LIVE BRANCH CHAT CARD (Stitch Screen 22 4:8 Split) -->
+    <!-- SECTION 1: LIVE BRANCH CHAT CARD -->
     <section class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-sm" style="min-height: 460px;">
 
         <!-- Left Thread List (4 cols) -->
@@ -87,11 +82,15 @@
                         <c:otherwise>Chờ hội thoại mới từ khách hàng</c:otherwise>
                     </c:choose>
                 </div>
-                <span class="font-mono text-[11px] text-on-surface-variant shrink-0">STOMP /ws</span>
+                <button type="button" id="open-chat-reply-modal-btn"
+                        class="h-8 px-3.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0 transition-colors"
+                        style="cursor:pointer;">
+                    Trả lời khách
+                </button>
             </div>
 
-            <!-- Chat Bubbles Stream (rendered chronologically; messages list is DESC from controller so iterate or match) -->
-            <div id="tc-chat-stream" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[340px]">
+            <!-- Chat Bubbles Stream -->
+            <div id="tc-chat-stream" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[380px]">
                 <c:if test="${not empty messages}">
                     <c:set var="msgCount" value="${fn:length(messages)}"/>
                     <c:forEach var="idx" begin="1" end="${msgCount}">
@@ -113,35 +112,10 @@
                     Chưa có tin nhắn hỗ trợ nào trong phạm vi chi nhánh này.
                 </div>
             </div>
-
-            <!-- Bottom Reply Input Bar (progressive enhancement: works via STOMP and standard POST /admin/chat/reply) -->
-            <form id="tc-admin-reply-form" action="${ctx}/admin/chat/reply" method="post"
-                  class="px-5 py-3.5 border-t border-outline-variant/60 bg-surface-container-low/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 m-0">
-                <c:if test="${not empty _csrf}">
-                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                </c:if>
-                <select id="tc-reply-thread-code" name="threadCode" aria-label="Chọn hội thoại khách hàng"
-                        class="h-10 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface font-mono sm:max-w-[200px]">
-                    <c:forEach var="th" items="${threads}">
-                        <option value="<c:out value='${th.threadCode()}'/>">
-                            <c:out value="${th.threadCode()}"/> · <c:out value="${th.customerName()}"/>
-                        </option>
-                    </c:forEach>
-                </select>
-                <label for="chat-reply-message" class="sr-only">Nội dung phản hồi khách hàng</label>
-                <input id="chat-reply-message" name="message" type="text" required
-                       aria-label="Nội dung phản hồi khách hàng"
-                       placeholder="Nhập tin nhắn trả lời khách hàng..."
-                       class="flex-1 h-10 px-4 rounded-full border border-outline-variant bg-surface-container-lowest text-xs text-on-surface focus:outline-none focus:border-primary"/>
-                <button type="submit"
-                        class="h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0 transition-colors">
-                    Gửi
-                </button>
-            </form>
         </div>
     </section>
 
-    <!-- SECTION 2: PRODUCT Q&A MODERATION CARD (Stitch Screen 22 Bottom Card) -->
+    <!-- SECTION 2: PRODUCT Q&A MODERATION CARD -->
     <section class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">
@@ -169,6 +143,16 @@
                             <span class="px-2 py-0.5 rounded-full ${qa.answered ? 'tc-mint-pill' : 'tc-branch-chip'} text-[10px] font-semibold">
                                 ${qa.answered ? 'Đã trả lời' : 'Chờ trả lời'}
                             </span>
+                            <c:if test="${!qa.answered}">
+                                <button type="button"
+                                        class="js-open-qa-answer-modal px-2.5 py-1 rounded-lg bg-secondary hover:opacity-95 text-white text-[11px] font-semibold border-0"
+                                        style="cursor:pointer;"
+                                        data-qa-id="${qa.id}"
+                                        data-qa-product="<c:out value='${qa.product.name}'/>"
+                                        data-qa-question="<c:out value='${qa.question}'/>">
+                                    Trả lời
+                                </button>
+                            </c:if>
                             <c:if test="${currentUser.role == 'ADMIN'}">
                                 <form action="${ctx}/admin/questions/${qa.id}/delete" method="post" class="m-0 inline"
                                       data-ux-confirm-title="Xóa câu hỏi Q&amp;A?"
@@ -178,7 +162,7 @@
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </c:if>
                                     <button type="submit" aria-label="Xóa câu hỏi #${qa.id}"
-                                            class="px-2 py-0.5 rounded-lg bg-error-container text-error text-[11px] font-semibold border-0">
+                                            class="px-2 py-1 rounded-lg bg-error-container text-error text-[11px] font-semibold border-0">
                                         Xóa
                                     </button>
                                 </form>
@@ -186,32 +170,14 @@
                         </div>
                     </div>
 
-                    <c:choose>
-                        <c:when test="${qa.answered}">
-                            <div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-2">
-                                <span class="px-2 py-0.5 rounded-full tc-branch-chip text-[10px] font-semibold shrink-0">
-                                    Nhân viên TechCommerce
-                                </span>
-                                <span class="text-on-surface"><c:out value="${qa.answer}"/></span>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <form action="${ctx}/admin/questions/${qa.id}/answer" method="post" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 m-0">
-                                <c:if test="${not empty _csrf}">
-                                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                                </c:if>
-                                <label for="qa-ans-${qa.id}" class="sr-only">Câu trả lời cho câu hỏi #${qa.id}</label>
-                                <input id="qa-ans-${qa.id}" name="answer" type="text" required
-                                       aria-label="Câu trả lời kỹ thuật cho câu hỏi #${qa.id}"
-                                       placeholder="Nhập câu trả lời công khai trên trang sản phẩm..."
-                                       class="flex-1 h-9 px-3.5 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-secondary"/>
-                                <button type="submit"
-                                        class="h-9 px-4 rounded-xl bg-secondary hover:opacity-95 text-white text-xs font-semibold border-0 shrink-0">
-                                    Đăng trả lời
-                                </button>
-                            </form>
-                        </c:otherwise>
-                    </c:choose>
+                    <c:if test="${qa.answered}">
+                        <div class="p-3 rounded-xl bg-surface-container-low flex items-start gap-2">
+                            <span class="px-2 py-0.5 rounded-full tc-branch-chip text-[10px] font-semibold shrink-0">
+                                Nhân viên TechCommerce
+                            </span>
+                            <span class="text-on-surface"><c:out value="${qa.answer}"/></span>
+                        </div>
+                    </c:if>
                 </div>
             </c:forEach>
             <c:if test="${empty questions}">
@@ -220,5 +186,142 @@
         </div>
     </section>
 </div>
+
+<!-- Modal: Chat Reply -->
+<div id="admin-chat-reply-modal" role="dialog" aria-modal="true" aria-labelledby="admin-chat-reply-title"
+     class="tc-admin-modal-overlay">
+    <div class="tc-admin-modal-dialog border border-outline-variant" style="max-width:520px;">
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
+            <h2 id="admin-chat-reply-title" class="text-sm font-headline font-bold text-on-surface mb-0">Trả lời khách hàng</h2>
+            <button type="button" data-close-modal="admin-chat-reply-modal" aria-label="Đóng"
+                    class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
+                    style="cursor:pointer;">×</button>
+        </div>
+        <form id="tc-admin-reply-form" action="${ctx}/admin/chat/reply" method="post" class="p-5 space-y-3 text-xs m-0">
+            <c:if test="${not empty _csrf}">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            </c:if>
+            <div>
+                <label for="tc-reply-thread-code" class="block font-semibold text-on-surface mb-1">Hội thoại</label>
+                <select id="tc-reply-thread-code" name="threadCode" aria-label="Chọn hội thoại khách hàng"
+                        class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface font-mono">
+                    <c:forEach var="th" items="${threads}">
+                        <option value="<c:out value='${th.threadCode()}'/>">
+                            <c:out value="${th.threadCode()}"/> · <c:out value="${th.customerName()}"/>
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div>
+                <label for="chat-reply-message" class="block font-semibold text-on-surface mb-1">Nội dung phản hồi</label>
+                <textarea id="chat-reply-message" name="message" rows="3" required
+                          aria-label="Nội dung phản hồi khách hàng"
+                          placeholder="Nhập tin nhắn trả lời khách hàng..."
+                          class="w-full p-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" data-close-modal="admin-chat-reply-modal"
+                        class="h-10 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
+                <button type="submit"
+                        class="h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0 shrink-0 transition-colors">
+                    Gửi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Q&A Answer -->
+<div id="admin-qa-answer-modal" role="dialog" aria-modal="true" aria-labelledby="admin-qa-answer-title"
+     class="tc-admin-modal-overlay">
+    <div class="tc-admin-modal-dialog border border-outline-variant" style="max-width:520px;">
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
+            <h2 id="admin-qa-answer-title" class="text-sm font-headline font-bold text-on-surface mb-0">Trả lời câu hỏi Q&amp;A</h2>
+            <button type="button" data-close-modal="admin-qa-answer-modal" aria-label="Đóng"
+                    class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
+                    style="cursor:pointer;">×</button>
+        </div>
+        <form id="admin-qa-answer-form" action="${ctx}/admin/questions/0/answer" method="post" class="p-5 space-y-3 text-xs m-0">
+            <c:if test="${not empty _csrf}">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            </c:if>
+            <div class="p-3 rounded-xl bg-surface-container-low space-y-1">
+                <div id="admin-qa-modal-product" class="font-semibold text-primary"></div>
+                <div id="admin-qa-modal-question" class="text-on-surface"></div>
+            </div>
+            <div>
+                <label for="admin-qa-modal-answer" class="block font-semibold text-on-surface mb-1">Câu trả lời công khai</label>
+                <textarea id="admin-qa-modal-answer" name="answer" rows="3" required
+                          placeholder="Nhập câu trả lời công khai trên trang sản phẩm..."
+                          class="w-full p-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-secondary"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" data-close-modal="admin-qa-answer-modal"
+                        class="h-10 px-4 rounded-xl border border-outline-variant bg-surface text-on-surface font-semibold" style="cursor:pointer;">Hủy</button>
+                <button type="submit"
+                        class="h-10 px-5 rounded-xl bg-secondary hover:opacity-95 text-white text-xs font-semibold border-0 shrink-0">
+                    Đăng trả lời
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var ctx = '${ctx}';
+    var chatModal = document.getElementById('admin-chat-reply-modal');
+    var openChatBtn = document.getElementById('open-chat-reply-modal-btn');
+    var chatForm = document.getElementById('tc-admin-reply-form');
+    var chatInput = document.getElementById('chat-reply-message');
+
+    var qaModal = document.getElementById('admin-qa-answer-modal');
+    var qaForm = document.getElementById('admin-qa-answer-form');
+    var qaProduct = document.getElementById('admin-qa-modal-product');
+    var qaQuestion = document.getElementById('admin-qa-modal-question');
+    var qaAnswer = document.getElementById('admin-qa-modal-answer');
+
+    function closeModal(m) { if (m) m.classList.remove('is-open'); }
+    function wireBackdrop(m, id) {
+        if (!m) return;
+        m.addEventListener('click', function (e) {
+            if (e.target === m || e.target.closest('[data-close-modal="' + id + '"]')) closeModal(m);
+        });
+    }
+    wireBackdrop(chatModal, 'admin-chat-reply-modal');
+    wireBackdrop(qaModal, 'admin-qa-answer-modal');
+
+    if (openChatBtn && chatModal) {
+        openChatBtn.addEventListener('click', function () {
+            chatModal.classList.add('is-open');
+            if (chatInput) chatInput.focus();
+        });
+    }
+    if (chatForm && chatModal) {
+        chatForm.addEventListener('submit', function () {
+            setTimeout(function () { closeModal(chatModal); }, 50);
+        });
+    }
+
+    document.querySelectorAll('.js-open-qa-answer-modal').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-qa-id');
+            if (qaForm) qaForm.action = ctx + '/admin/questions/' + id + '/answer';
+            if (qaProduct) qaProduct.textContent = btn.getAttribute('data-qa-product') || '';
+            if (qaQuestion) qaQuestion.textContent = btn.getAttribute('data-qa-question') || '';
+            if (qaAnswer) qaAnswer.value = '';
+            if (qaModal) qaModal.classList.add('is-open');
+            if (qaAnswer) qaAnswer.focus();
+        });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeModal(chatModal);
+            closeModal(qaModal);
+        }
+    });
+})();
+</script>
 </body>
 </html>

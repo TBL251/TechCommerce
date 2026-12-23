@@ -1,5 +1,6 @@
 package com.techcommerce.commerce;
 
+import com.techcommerce.store.Store;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -71,6 +72,12 @@ public class Voucher {
     /** Comma-separated category slugs. */
     @Column(name = "category_slugs", length = 500)
     private String categorySlugs;
+
+    @Column(name = "region", length = 20)
+    private String region;
+
+    @Column(name = "store_code", length = 32)
+    private String storeCode;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
@@ -144,11 +151,22 @@ public class Voucher {
 
     /** Explains why this voucher cannot be used with the chosen payment and delivery, or null when it can. */
     public String conditionError(String chosenPayment, String chosenFulfillment) {
+        return conditionError(chosenPayment, chosenFulfillment, null);
+    }
+
+    /** Explains why this voucher cannot be used with the chosen payment, delivery, and store, or null when it can. */
+    public String conditionError(String chosenPayment, String chosenFulfillment, Store chosenStore) {
         if (paymentMethod != null && !paymentMethod.equals(chosenPayment)) {
             return "Mã " + code + " chỉ áp dụng khi thanh toán " + paymentLabel() + ".";
         }
         if (fulfillmentType != null && !fulfillmentType.equals(chosenFulfillment)) {
             return "Mã " + code + " chỉ áp dụng khi " + fulfillmentLabel() + ".";
+        }
+        if (region != null && chosenStore != null && !region.equalsIgnoreCase(chosenStore.getRegionKey())) {
+            return "Mã " + code + " chỉ áp dụng cho chi nhánh khu vực " + regionLabel() + ".";
+        }
+        if (storeCode != null && chosenStore != null && !storeCode.equalsIgnoreCase(chosenStore.getCode())) {
+            return "Mã " + code + " chỉ áp dụng tại chi nhánh " + storeCode + ".";
         }
         return null;
     }
@@ -157,12 +175,20 @@ public class Voucher {
         List<String> parts = new ArrayList<>();
         if (paymentMethod != null) parts.add("thanh toán " + paymentLabel());
         if (fulfillmentType != null) parts.add(fulfillmentLabel());
+        if (region != null) parts.add("khu vực " + regionLabel());
+        if (storeCode != null) parts.add("chi nhánh " + storeCode);
         if (categorySlugs != null) parts.add("sản phẩm thuộc danh mục của ưu đãi");
         return parts.isEmpty() ? "" : "Điều kiện: " + String.join(", ", parts) + ".";
     }
 
     private String paymentLabel() { return "VNPAY".equals(paymentMethod) ? "VNPay" : "tiền mặt (COD)"; }
     private String fulfillmentLabel() { return "PICKUP".equals(fulfillmentType) ? "nhận tại quầy" : "giao tận nơi"; }
+    private String regionLabel() {
+        if ("NORTH".equalsIgnoreCase(region)) return "Miền Bắc";
+        if ("CENTRAL".equalsIgnoreCase(region)) return "Miền Trung";
+        if ("SOUTH".equalsIgnoreCase(region)) return "Miền Nam";
+        return region == null ? "" : region;
+    }
 
     public String getDiscountLabel() {
         if ("PERCENT".equalsIgnoreCase(discountType)) {
@@ -202,6 +228,10 @@ public class Voucher {
     public void setFulfillmentType(String fulfillmentType) { this.fulfillmentType = fulfillmentType; }
     public String getCategorySlugs() { return categorySlugs; }
     public void setCategorySlugs(String categorySlugs) { this.categorySlugs = categorySlugs; }
+    public String getRegion() { return region; }
+    public void setRegion(String region) { this.region = region; }
+    public String getStoreCode() { return storeCode; }
+    public void setStoreCode(String storeCode) { this.storeCode = storeCode; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }
