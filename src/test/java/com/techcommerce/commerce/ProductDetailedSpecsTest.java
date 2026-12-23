@@ -90,7 +90,8 @@ class ProductDetailedSpecsTest {
 
         String adminJsp = Files.readString(Path.of("src/main/webapp/WEB-INF/jsp/admin/catalog/list.jsp"));
         assertThat(adminJsp)
-                .contains("id=\"cat-prod-specs-json\"")
+                .contains("id=\"admin-create-product-modal\"")
+                .contains("id=\"create-specs-json-hidden\"")
                 .contains("id=\"admin-product-specs-modal\"")
                 .contains("tcOpenProductSpecsModal");
     }
