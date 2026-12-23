@@ -230,9 +230,10 @@ public class AdminUiController {
     }
 
     @GetMapping("/vouchers")
-    public String vouchers(Model model) {
+    public String vouchers(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
         model.addAttribute("vouchers", commerceService.listVouchers());
         model.addAttribute("categories", commerceService.listCategories());
+        model.addAttribute("stores", commerceService.listManageableStores(currentUser));
         return "admin/vouchers/list";
     }
 
@@ -248,11 +249,13 @@ public class AdminUiController {
             @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) String fulfillmentType,
             @RequestParam(required = false) List<String> categorySlugs,
+            @RequestParam(required = false) String region,
+            @RequestParam(required = false) String storeCode,
             RedirectAttributes ra
     ) {
         try {
             var v = commerceService.createVoucher(code, description, discountType, discountValue, minOrderAmount, usageLimit, validUntil,
-                    paymentMethod, fulfillmentType, categorySlugs);
+                    paymentMethod, fulfillmentType, categorySlugs, region, storeCode);
             ra.addFlashAttribute("message", "Đã phát hành mã giảm giá " + v.getCode() + ".");
         } catch (IllegalArgumentException ex) {
             ra.addFlashAttribute("error", ex.getMessage());

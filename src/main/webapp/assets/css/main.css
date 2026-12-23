@@ -418,6 +418,33 @@ html.dark .tc-installment-badge {
     color: #93C5FD;
 }
 
+/* Shared modal overlay for admin action dialogs */
+.tc-admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+}
+.tc-admin-modal-overlay.is-open {
+    display: flex;
+}
+.tc-admin-modal-dialog {
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--tc-surface, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

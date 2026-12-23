@@ -326,7 +326,6 @@
         const ctx = root.dataset.ctx || '';
         const role = root.dataset.role || '';
         const storeId = root.dataset.storeId || '';
-        const wsBadgeText = document.getElementById('tc-ws-status-label');
         const threadListEl = document.getElementById('tc-thread-list');
         const streamEl = document.getElementById('tc-chat-stream');
         const headerTitleEl = document.getElementById('tc-active-thread-title');
@@ -462,9 +461,6 @@
         filterStreamByThread(activeThread);
 
         withStomp(function (client) {
-            if (wsBadgeText) {
-                wsBadgeText.textContent = 'WebSocket đang kết nối';
-            }
             const subscribedStores = new Set();
             if (storeId) {
                 subscribedStores.add(String(storeId));
