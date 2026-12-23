@@ -31,9 +31,10 @@ public class AdminUserController {
 
     @GetMapping({"/admin", "/admin/dashboard"})
     public String dashboard(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
+        var bundle = commerceService.computeDashboardBundle(currentUser);
         model.addAttribute("stores", commerceService.listManageableStores(currentUser));
-        model.addAttribute("stats", commerceService.computeDashboardStats(currentUser));
-        model.addAttribute("report", commerceService.computeDashboardReport(currentUser));
+        model.addAttribute("stats", bundle.stats());
+        model.addAttribute("report", bundle.report());
         return "admin/dashboard";
     }
 

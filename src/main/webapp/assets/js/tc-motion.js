@@ -65,4 +65,22 @@
             el.classList.add('tc-shake');
         });
     }
+
+    /* 6. Subtle top navigation progress bar for immediate click feedback */
+    var bar = document.createElement('div');
+    bar.id = 'tc-nav-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        var a = e.target.closest('a[href]');
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || a.target === '_blank' || a.hasAttribute('download')) return;
+        if (a.origin && a.origin !== window.location.origin) return;
+        bar.classList.add('is-loading');
+    });
+    window.addEventListener('pageshow', function () {
+        bar.classList.remove('is-loading');
+    });
 })();
