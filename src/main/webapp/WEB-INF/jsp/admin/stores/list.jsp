@@ -36,7 +36,7 @@
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-2.5">
                                     <c:if test="${not empty st.imageUrl}">
-                                        <img src="<c:out value='${st.imageUrl}'/>" alt="<c:out value='${st.name}'/>" class="w-9 h-9 rounded-lg object-cover border border-outline-variant/50 shrink-0"/>
+                                        <img src="<c:out value='${st.imageUrl}'/>" alt="<c:out value='${st.name}'/>" class="w-9 h-9 rounded-lg object-contain p-0.5 bg-white border border-outline-variant/50 shrink-0"/>
                                     </c:if>
                                     <div>
                                         <div class="font-semibold text-on-surface"><c:out value="${st.name}"/> (<c:out value="${st.city}"/>)</div>
