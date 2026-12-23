@@ -1669,8 +1669,68 @@
     });
   }
 
+  function initMediaUploadGuard(scope) {
+    scope.querySelectorAll('input[type="file"][data-media-guard]').forEach(function (inp) {
+      if (inp.dataset.mediaGuardBound) return;
+      inp.dataset.mediaGuardBound = '1';
+      var hint = document.createElement('p');
+      hint.className = 'text-[11px] mt-1 mb-0 text-on-surface-variant';
+      hint.setAttribute('aria-live', 'polite');
+      hint.textContent = 'Khuyến nghị tỷ lệ 1:1 hoặc 4:3 (từ 2:5 đến 5:2, tối thiểu 200×200px) để hiển thị đầy đủ sản phẩm.';
+      inp.insertAdjacentElement('afterend', hint);
+
+      inp.addEventListener('change', function () {
+        var file = inp.files && inp.files[0];
+        inp.setCustomValidity('');
+        if (!file) {
+          hint.className = 'text-[11px] mt-1 mb-0 text-on-surface-variant';
+          hint.textContent = 'Khuyến nghị tỷ lệ 1:1 hoặc 4:3 (từ 2:5 đến 5:2, tối thiểu 200×200px) để hiển thị đầy đủ sản phẩm.';
+          return;
+        }
+        var url = URL.createObjectURL(file);
+        var validateDims = function (w, h, label) {
+          URL.revokeObjectURL(url);
+          if (!w || !h) return;
+          var ratio = w / h;
+          if (w < 200 || h < 200) {
+            var msgSmall = label + ' quá nhỏ (' + w + '×' + h + 'px). Vui lòng chọn tệp tối thiểu 200×200px.';
+            inp.setCustomValidity(msgSmall);
+            hint.className = 'text-[11px] mt-1 mb-0 text-error font-medium';
+            hint.textContent = msgSmall;
+            inp.value = '';
+          } else if (ratio < 0.4 || ratio > 2.5) {
+            var msgRatio = 'Tỷ lệ ' + label.toLowerCase() + ' (' + w + '×' + h + 'px) quá dài/hẹp, dễ làm co giãn khung sản phẩm. Vui lòng chọn tỷ lệ từ 2:5 đến 5:2 (khuyến nghị 1:1 hoặc 4:3).';
+            inp.setCustomValidity(msgRatio);
+            hint.className = 'text-[11px] mt-1 mb-0 text-error font-medium';
+            hint.textContent = msgRatio;
+            inp.value = '';
+          } else {
+            inp.setCustomValidity('');
+            hint.className = 'text-[11px] mt-1 mb-0 text-secondary font-medium';
+            hint.textContent = label + ' hợp lệ (' + w + '×' + h + 'px) — hiển thị đầy đủ đúng tỷ lệ.';
+          }
+        };
+        if (file.type && file.type.indexOf('video/') === 0) {
+          var v = document.createElement('video');
+          v.preload = 'metadata';
+          v.onloadedmetadata = function () { validateDims(v.videoWidth, v.videoHeight, 'Video'); };
+          v.onerror = function () { URL.revokeObjectURL(url); };
+          v.src = url;
+        } else if (file.type && file.type.indexOf('image/') === 0) {
+          var im = new Image();
+          im.onload = function () { validateDims(im.naturalWidth, im.naturalHeight, 'Ảnh'); };
+          im.onerror = function () { URL.revokeObjectURL(url); };
+          im.src = url;
+        } else {
+          URL.revokeObjectURL(url);
+        }
+      });
+    });
+  }
+
   function initAll(scope) {
     var root = scope || document;
+    initMediaUploadGuard(root);
     initThemeToggles(root);
     initSearchAutocomplete(root);
     initSlidingTabs(root);
