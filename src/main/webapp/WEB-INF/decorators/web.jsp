@@ -29,7 +29,7 @@
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.3" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.4" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -377,6 +377,17 @@
                 <button type="button" class="u450-mode is-active" role="tab" aria-selected="true" data-chat-mode="ai">Trợ lý AI</button>
                 <button type="button" class="u450-mode" role="tab" aria-selected="false" data-chat-mode="staff">Chat với nhân viên chi nhánh</button>
             </div>
+            <div class="u450-branch-bar" hidden style="--i:0">
+                <label for="u450-branch-select" class="u450-branch-lab">Chi nhánh:</label>
+                <select id="u450-branch-select" class="u450-branch-select" aria-label="Chọn chi nhánh trò chuyện">
+                    <c:forEach var="st" items="${activeStores}" varStatus="stLoop">
+                        <option value="${st.id}" data-code="<c:out value='${st.code}'/>"
+                                ${(not empty currentStore and currentStore.id == st.id) || (empty currentStore and stLoop.first) ? 'selected' : ''}>
+                            <c:out value="${st.code}"/> · <c:out value="${st.city}"/>
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
             <div class="u450-msgs" style="--i:1">
                 <p class="u450-bb is-ai"><span class="u450-role">Trợ lý AI</span>Xin chào! Bạn cần kiểm tra giá bán, tồn kho chi nhánh, mã giảm giá hay chính sách đổi trả? Nhắn câu hỏi ngay bên dưới để mình trả lời tức thì.</p>
                 <div class="u450-chips">
@@ -414,12 +425,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.6"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.7"></script>
 <c:if test="${not empty currentUser}">
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
     <script src="${ctx}/assets/js/notifications.js?v=1.0"></script>
-    <script src="${ctx}/assets/js/chat-realtime.js?v=1.1"></script>
+    <script src="${ctx}/assets/js/chat-realtime.js?v=1.2"></script>
 </c:if>
 </body>
 </html>
