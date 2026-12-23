@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -8,9 +9,9 @@
 <body>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <div class="space-y-6">
-    <!-- Filter & User Context Row (Stitch 14 + Real CSV Download) -->
-    <section class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm border border-outline-variant/60 flex flex-wrap items-center justify-between gap-4">
-        <div class="space-y-1">
+    <!-- Executive Header Banner + Real CSV Export -->
+    <section class="tc-dash-hero p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1.5">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full tc-branch-chip text-[11px] font-mono font-bold">
                     <span class="material-symbols-outlined text-[14px]">verified_user</span>
@@ -19,6 +20,11 @@
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full tc-mint-pill text-[11px] font-semibold">
                     Dữ liệu thực từ DB
                 </span>
+                <c:if test="${not empty report}">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[11px] font-mono">
+                        Tổng ${report.totalOrders()} đơn · ${report.totalUnitsSold()} máy đã bán
+                    </span>
+                </c:if>
             </div>
             <h1 class="text-xl sm:text-2xl font-headline font-bold text-on-surface tracking-tight mb-0">Báo cáo Doanh thu &amp; Vận hành</h1>
             <p class="text-xs text-on-surface-variant mb-0">
@@ -40,72 +46,120 @@
                 </button>
                 <span class="u004-live" aria-live="polite"></span>
             </div>
+            <a href="${ctx}/admin/orders"
+               class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-primary text-on-surface text-xs font-semibold text-decoration-none transition-colors">
+                <span class="material-symbols-outlined text-[17px] text-primary">receipt_long</span>
+                <span>Đơn hàng</span>
+            </a>
             <c:if test="${currentUser.role == 'ADMIN'}">
                 <a href="${ctx}/admin/users"
-                   class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold text-decoration-none shadow-sm transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">person_add</span>
+                   class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold text-decoration-none shadow-sm transition-colors">
+                    <span class="material-symbols-outlined text-[17px]">person_add</span>
                     <span>Quản lý Nhân sự</span>
                 </a>
             </c:if>
         </div>
     </section>
 
-    <!-- 4 Real DB KPI Cards (Stitch 14) -->
-    <section aria-label="Chỉ số tổng quan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col shadow-sm">
-            <div class="h-1 bg-primary-fixed-dim"></div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+    <!-- 6 Executive KPI Cards -->
+    <section aria-label="Chỉ số tổng quan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="tc-kpi-card shadow-sm flex flex-col">
+            <div class="h-1 bg-primary"></div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                 <div class="flex items-center justify-between">
-                    <span class="font-label-md text-label-md text-on-surface-variant">Doanh thu ghi nhận</span>
-                    <div class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">payments</span></div>
+                    <span class="text-xs font-semibold text-on-surface-variant">Doanh thu ghi nhận</span>
+                    <div class="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">payments</span></div>
                 </div>
                 <div>
-                    <p class="font-mono text-lg xl:text-xl font-bold text-on-surface tracking-tight mb-0"><c:out value="${not empty stats ? stats.netRevenueFormatted : '0₫'}"/></p>
-                    <span class="mt-2 inline-flex px-2.5 py-0.5 rounded-full tc-mint-pill font-label-sm text-label-sm">Đồng bộ tự động</span>
+                    <p class="font-mono text-xl font-bold text-on-surface tracking-tight mb-0"><c:out value="${not empty stats ? stats.netRevenueFormatted : '0₫'}"/></p>
+                    <p class="text-[11px] text-on-surface-variant mt-1 mb-0">
+                        Từ <strong class="font-mono text-on-surface">${not empty report ? report.paidOrders() : 0}</strong> đơn đã thanh toán · <strong class="font-mono text-on-surface">${not empty report ? report.totalUnitsSold() : 0}</strong> sản phẩm
+                    </p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col shadow-sm">
+        <div class="tc-kpi-card shadow-sm flex flex-col">
+            <div class="h-1 bg-secondary"></div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-on-surface-variant">Giá trị đơn trung bình (AOV)</span>
+                    <div class="w-9 h-9 rounded-xl tc-mint-pill flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">bar_chart</span></div>
+                </div>
+                <div>
+                    <p class="font-mono text-xl font-bold text-on-surface tracking-tight mb-0"><c:out value="${not empty report ? report.avgOrderValueFormatted : '0₫'}"/></p>
+                    <p class="text-[11px] text-on-surface-variant mt-1 mb-0">
+                        Tổng chiết khấu Voucher: <strong class="font-mono text-primary"><c:out value="${not empty report ? report.totalDiscountFormatted : '0₫'}"/></strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tc-kpi-card shadow-sm flex flex-col">
             <div class="h-1 bg-secondary-fixed-dim"></div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                 <div class="flex items-center justify-between">
-                    <span class="font-label-md text-label-md text-on-surface-variant">Đơn hoàn tất</span>
-                    <div class="w-9 h-9 rounded-full tc-mint-pill flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">check_circle</span></div>
-                </div>
-                <p class="font-mono text-2xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.completedOrders() : 0}"/></p>
-            </div>
-        </div>
-
-        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col shadow-sm">
-            <div class="h-1 bg-tertiary-fixed-dim"></div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div class="flex items-center justify-between">
-                    <span class="font-label-md text-label-md text-on-surface-variant">Đơn đang xử lý</span>
-                    <div class="w-9 h-9 rounded-full bg-tertiary-fixed text-tertiary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">hourglass_top</span></div>
-                </div>
-                <p class="font-mono text-2xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.pendingOrders() : 0}"/></p>
-            </div>
-        </div>
-
-        <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl overflow-hidden flex flex-col shadow-sm">
-            <div class="h-1 bg-primary-fixed"></div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div class="flex items-center justify-between">
-                    <span class="font-label-md text-label-md text-on-surface-variant">Đổi trả chờ duyệt</span>
-                    <div class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">assignment_return</span></div>
+                    <span class="text-xs font-semibold text-on-surface-variant">Đơn hoàn tất &amp; Tỷ lệ</span>
+                    <div class="w-9 h-9 rounded-xl tc-mint-pill flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">check_circle</span></div>
                 </div>
                 <div>
-                    <p class="font-mono text-2xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.pendingReturns() : 0}"/></p>
-                    <p class="text-[11px] text-on-surface-variant mt-1 mb-0">Cảnh báo tồn thấp: <strong class="font-mono"><c:out value="${not empty stats ? stats.lowStockCount() : 0}"/></strong> dòng kho</p>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <p class="font-mono text-xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.completedOrders() : 0}"/></p>
+                        <span class="px-2 py-0.5 rounded-full tc-mint-pill font-mono text-[11px] font-bold">${not empty report ? report.completionRatePercent() : 0}%</span>
+                    </div>
+                    <div class="tc-bar-track mt-2"><div class="tc-bar-fill" style="width:${not empty report ? report.completionRatePercent() : 0}%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tc-kpi-card shadow-sm flex flex-col">
+            <div class="h-1 bg-tertiary-fixed-dim"></div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-on-surface-variant">Đơn đang xử lý</span>
+                    <div class="w-9 h-9 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">hourglass_top</span></div>
+                </div>
+                <div>
+                    <p class="font-mono text-xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.pendingOrders() : 0}"/></p>
+                    <p class="text-[11px] text-on-surface-variant mt-1 mb-0">
+                        Tổng đơn toàn kỳ: <strong class="font-mono text-on-surface">${not empty report ? report.totalOrders() : 0}</strong> · Đã hủy: <strong class="font-mono text-error">${not empty report ? report.cancelledOrders() : 0}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tc-kpi-card shadow-sm flex flex-col">
+            <div class="h-1 bg-primary-fixed-dim"></div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-on-surface-variant">Đổi trả chờ duyệt</span>
+                    <div class="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">assignment_return</span></div>
+                </div>
+                <div>
+                    <p class="font-mono text-xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.pendingReturns() : 0}"/></p>
+                    <a href="${ctx}/admin/returns" class="inline-block text-[11px] font-semibold text-primary hover:underline text-decoration-none mt-1">Xem danh sách đổi trả →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="tc-kpi-card shadow-sm flex flex-col">
+            <div class="h-1" style="background:#ef4444;"></div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-on-surface-variant">Cảnh báo tồn kho thấp</span>
+                    <div class="w-9 h-9 rounded-xl bg-error-container text-error flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">warning</span></div>
+                </div>
+                <div>
+                    <p class="font-mono text-xl font-bold text-on-surface mb-0"><c:out value="${not empty stats ? stats.lowStockCount() : 0}"/> <span class="text-xs font-normal text-on-surface-variant">dòng SKU ≤ 5</span></p>
+                    <a href="${ctx}/admin/inventory" class="inline-block text-[11px] font-semibold text-primary hover:underline text-decoration-none mt-1">Cập nhật tồn kho ngay →</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 2-Column Analytics Row (7:5 ratio from Stitch 14 + Real Top 5 Table) -->
+    <!-- Row 2: Revenue Chart (7 cols) + Top Products (5 cols) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-6 flex flex-col justify-between shadow-sm">
+        <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
             <!-- Lucian UX/UI Prompt #095 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#095 -->
             <div class="ux u095" data-week="${stats.series().weekCsv}" data-month="${stats.series().monthCsv}" data-year="${stats.series().yearCsv}"
                  data-prev="${stats.series().previousWeek()},${stats.series().previousMonth()},${stats.series().previousYear()}"
@@ -130,23 +184,140 @@
             </div>
         </div>
 
-        <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-6 shadow-sm">
-            <h2 class="font-title-md text-title-md text-on-surface mb-4">Top sản phẩm theo doanh thu đơn hàng</h2>
+        <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="tc-eyebrow">Bán chạy</span>
+                    <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">Top sản phẩm theo doanh thu</h2>
+                </div>
+                <span class="font-mono text-[11px] text-on-surface-variant">Top 5</span>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                     <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
                         <th class="py-2 pr-2 w-8">#</th>
                         <th class="py-2 px-2">Sản phẩm</th>
+                        <th class="py-2 px-2 text-center">SL</th>
                         <th class="py-2 pl-2 text-right">Doanh thu</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-outline-variant/40 text-xs">
                     <c:forEach var="tp" items="${stats.topProducts()}" varStatus="st">
-                        <tr>
+                        <tr class="hover:bg-surface-container-low/40">
                             <td class="py-2.5 pr-2"><span class="w-6 h-6 rounded-full bg-primary-fixed text-primary font-mono text-[11px] font-bold inline-flex items-center justify-center">${st.index + 1}</span></td>
-                            <td class="py-2.5 px-2 text-on-surface font-medium"><c:out value="${tp.productName()}"/> <span class="text-on-surface-variant">(${tp.units()})</span></td>
+                            <td class="py-2.5 px-2 text-on-surface font-medium"><c:out value="${tp.productName()}"/></td>
+                            <td class="py-2.5 px-2 text-center font-mono text-on-surface-variant">${tp.units()}</td>
                             <td class="py-2.5 pl-2 text-right font-mono font-semibold text-primary"><c:out value="${tp.revenueFormatted}"/></td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty stats.topProducts()}">
+                        <tr><td colspan="4" class="py-6 text-center text-on-surface-variant">Chưa có dữ liệu đơn đã thanh toán.</td></tr>
+                    </c:if>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Row 3: Branch Revenue Table (6 cols) + Payment & Fulfillment Channels (6 cols) -->
+    <c:if test="${not empty report}">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="tc-eyebrow">Chi nhánh</span>
+                    <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">Hiệu suất doanh thu theo chi nhánh</h2>
+                </div>
+                <span class="font-mono text-[11px] text-on-surface-variant">${fn:length(report.branchStats())} điểm bán</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                        <th class="py-2 pr-2">Chi nhánh</th>
+                        <th class="py-2 px-2 text-center">Tổng đơn</th>
+                        <th class="py-2 px-2 text-center">Hoàn tất</th>
+                        <th class="py-2 px-2 text-right">Doanh thu</th>
+                        <th class="py-2 pl-3 w-28">Tỷ trọng</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="br" items="${report.branchStats()}">
+                        <tr class="hover:bg-surface-container-low/40">
+                            <td class="py-2.5 pr-2"><span class="px-2 py-0.5 rounded-full tc-branch-chip font-mono text-[11px] font-bold"><c:out value="${br.storeCode()}"/></span></td>
+                            <td class="py-2.5 px-2 text-center font-mono text-on-surface">${br.totalOrders()}</td>
+                            <td class="py-2.5 px-2 text-center font-mono text-secondary font-semibold">${br.completedOrders()}</td>
+                            <td class="py-2.5 px-2 text-right font-mono font-semibold text-primary"><c:out value="${br.revenueFormatted}"/></td>
+                            <td class="py-2.5 pl-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="tc-bar-track flex-1"><div class="tc-bar-fill" style="width:${br.sharePercent()}%;"></div></div>
+                                    <span class="font-mono text-[11px] text-on-surface-variant w-8 text-right">${br.sharePercent()}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty report.branchStats()}">
+                        <tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Chưa có dữ liệu đơn theo chi nhánh.</td></tr>
+                    </c:if>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm space-y-5">
+            <div>
+                <span class="tc-eyebrow">Kênh giao dịch</span>
+                <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-3">Thanh toán &amp; Hình thức nhận hàng</h2>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                        <th class="py-2 pr-2">Phương thức thanh toán</th>
+                        <th class="py-2 px-2 text-center">Số đơn</th>
+                        <th class="py-2 px-2 text-right">Doanh thu</th>
+                        <th class="py-2 pl-3 w-28">Tỷ trọng</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="pm" items="${report.paymentBreakdown()}">
+                        <tr>
+                            <td class="py-2.5 pr-2 font-semibold text-on-surface"><c:out value="${pm.label()}"/></td>
+                            <td class="py-2.5 px-2 text-center font-mono">${pm.orderCount()}</td>
+                            <td class="py-2.5 px-2 text-right font-mono font-semibold text-primary"><c:out value="${pm.revenueFormatted}"/></td>
+                            <td class="py-2.5 pl-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="tc-bar-track flex-1"><div class="tc-bar-fill" style="width:${pm.sharePercent()}%;"></div></div>
+                                    <span class="font-mono text-[11px] text-on-surface-variant w-8 text-right">${pm.sharePercent()}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-2 border-t border-outline-variant/50">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                        <th class="py-2 pr-2">Hình thức giao nhận</th>
+                        <th class="py-2 px-2 text-center">Số đơn</th>
+                        <th class="py-2 px-2 text-right">Doanh thu</th>
+                        <th class="py-2 pl-3 w-28">Tỷ trọng</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="ff" items="${report.fulfillmentBreakdown()}">
+                        <tr>
+                            <td class="py-2.5 pr-2 font-semibold text-on-surface"><c:out value="${ff.label()}"/></td>
+                            <td class="py-2.5 px-2 text-center font-mono">${ff.orderCount()}</td>
+                            <td class="py-2.5 px-2 text-right font-mono font-semibold text-secondary"><c:out value="${ff.revenueFormatted}"/></td>
+                            <td class="py-2.5 pl-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="tc-bar-track flex-1"><div class="tc-bar-fill" style="width:${ff.sharePercent()}%;"></div></div>
+                                    <span class="font-mono text-[11px] text-on-surface-variant w-8 text-right">${ff.sharePercent()}%</span>
+                                </div>
+                            </td>
                         </tr>
                     </c:forEach>
                     </tbody>
@@ -154,6 +325,143 @@
             </div>
         </div>
     </section>
+
+    <!-- Row 4: Order Status Breakdown (5 cols) + Low Stock Alert Table (7 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="tc-eyebrow">Trạng thái</span>
+                    <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">Phân bổ đơn hàng theo trạng thái</h2>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                        <th class="py-2 pr-2">Trạng thái</th>
+                        <th class="py-2 px-2 text-center">Số đơn</th>
+                        <th class="py-2 pl-2 text-right">Tổng giá trị</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="sb" items="${report.statusBreakdown()}">
+                        <tr class="hover:bg-surface-container-low/40">
+                            <td class="py-2.5 pr-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${sb.code() == 'COMPLETED' ? 'tc-mint-pill' : (sb.code() == 'CANCELLED' || sb.code() == 'RETURNED' ? 'bg-error-container text-on-error-container' : 'bg-primary-fixed text-primary')}">
+                                    <c:out value="${sb.label()}"/>
+                                </span>
+                            </td>
+                            <td class="py-2.5 px-2 text-center font-mono font-bold text-on-surface">${sb.count()}</td>
+                            <td class="py-2.5 pl-2 text-right font-mono text-on-surface-variant"><c:out value="${sb.amountFormatted}"/></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <span class="tc-eyebrow">Cảnh báo kho</span>
+                    <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">SKU sắp hết hàng (Khả dụng ≤ 5)</h2>
+                </div>
+                <a href="${ctx}/admin/inventory" class="text-xs font-semibold text-primary hover:underline text-decoration-none">Nhập kho →</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                    <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                        <th class="py-2 pr-2">Sản phẩm / SKU</th>
+                        <th class="py-2 px-2">Chi nhánh</th>
+                        <th class="py-2 px-2 text-center">Tổng</th>
+                        <th class="py-2 px-2 text-center">Giữ đơn</th>
+                        <th class="py-2 pl-2 text-right">Khả dụng</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/40">
+                    <c:forEach var="ls" items="${report.lowStockAlerts()}">
+                        <tr class="hover:bg-surface-container-low/40">
+                            <td class="py-2.5 pr-2">
+                                <div class="font-semibold text-on-surface"><c:out value="${ls.productName()}"/></div>
+                                <div class="font-mono text-[10px] text-primary"><c:out value="${ls.sku()}"/></div>
+                            </td>
+                            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full tc-branch-chip font-mono text-[10px] font-bold"><c:out value="${ls.storeCode()}"/></span></td>
+                            <td class="py-2.5 px-2 text-center font-mono">${ls.quantity()}</td>
+                            <td class="py-2.5 px-2 text-center font-mono text-on-surface-variant">${ls.reserved()}</td>
+                            <td class="py-2.5 pl-2 text-right">
+                                <a href="${ctx}/admin/inventory?storeId=${ls.storeId()}" class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-mono font-bold text-[11px] text-decoration-none">
+                                    ${ls.available()}
+                                </a>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty report.lowStockAlerts()}">
+                        <tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Tồn kho các chi nhánh đều đang ở mức an toàn.</td></tr>
+                    </c:if>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Row 5: Recent Orders Table -->
+    <section class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+                <span class="tc-eyebrow">Giao dịch mới nhất</span>
+                <h2 class="text-sm sm:text-base font-headline font-bold text-on-surface mb-0">6 đơn hàng gần đây</h2>
+            </div>
+            <a href="${ctx}/admin/orders" class="text-xs font-semibold text-primary hover:underline text-decoration-none">Xem toàn bộ đơn →</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px] text-xs">
+                <thead>
+                <tr class="border-b border-outline-variant/60 text-on-surface-variant text-[11px]">
+                    <th class="py-2 pr-3">Mã đơn</th>
+                    <th class="py-2 px-2">Khách hàng</th>
+                    <th class="py-2 px-2">Chi nhánh</th>
+                    <th class="py-2 px-2">Thanh toán</th>
+                    <th class="py-2 px-2">Trạng thái</th>
+                    <th class="py-2 px-2 text-right">Tổng tiền</th>
+                    <th class="py-2 pl-2 text-right">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/40">
+                <c:forEach var="ro" items="${report.recentOrders()}">
+                    <tr class="hover:bg-surface-container-low/40">
+                        <td class="py-2.5 pr-3">
+                            <div class="font-mono font-bold text-primary">#<c:out value="${ro.orderCode}"/></div>
+                            <div class="text-[10px] text-on-surface-variant"><c:out value="${ro.createdAtFormatted}"/></div>
+                        </td>
+                        <td class="py-2.5 px-2">
+                            <div class="font-semibold text-on-surface"><c:out value="${ro.customerName}"/></div>
+                            <div class="font-mono text-[10px] text-on-surface-variant"><c:out value="${ro.customerPhone}"/></div>
+                        </td>
+                        <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full tc-branch-chip font-mono text-[10px] font-bold"><c:out value="${ro.storeCode}"/></span></td>
+                        <td class="py-2.5 px-2 text-on-surface-variant"><c:out value="${ro.paymentLabel}"/></td>
+                        <td class="py-2.5 px-2">
+                            <span class="px-2.5 py-0.5 rounded-full ${ro.status == 'COMPLETED' ? 'tc-mint-pill' : (ro.status == 'CANCELLED' || ro.status == 'RETURNED' ? 'bg-error-container text-on-error-container' : 'bg-primary-fixed text-primary')} text-[11px] font-semibold">
+                                <c:out value="${ro.statusLabel}"/>
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-mono font-bold text-on-surface"><c:out value="${ro.totalFormatted}"/></td>
+                        <td class="py-2.5 pl-2 text-right">
+                            <a href="${ctx}/admin/orders?selectedId=${ro.id}" class="px-2.5 py-1 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white text-[11px] font-semibold text-decoration-none transition-colors">
+                                Xử lý
+                            </a>
+                        </td>
+                    </tr>
+                </c:forEach>
+                <c:if test="${empty report.recentOrders()}">
+                    <tr><td colspan="7" class="py-6 text-center text-on-surface-variant">Chưa có đơn hàng nào.</td></tr>
+                </c:if>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    </c:if>
 
     <!-- Role Notice (Lucian #072) -->
     <div class="ux u072">

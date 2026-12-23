@@ -33,6 +33,7 @@ public class AdminUserController {
     public String dashboard(@ModelAttribute("currentUser") UserPrincipal currentUser, Model model) {
         model.addAttribute("stores", commerceService.listManageableStores(currentUser));
         model.addAttribute("stats", commerceService.computeDashboardStats(currentUser));
+        model.addAttribute("report", commerceService.computeDashboardReport(currentUser));
         return "admin/dashboard";
     }
 
