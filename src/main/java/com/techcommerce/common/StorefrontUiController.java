@@ -96,9 +96,13 @@ public class StorefrontUiController {
     public String products(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) List<String> brand,
             @RequestParam(required = false) String priceRange,
+            @RequestParam(required = false) Long minPrice,
+            @RequestParam(required = false) Long maxPrice,
             @RequestParam(required = false) Boolean inStock,
+            @RequestParam(required = false) Boolean onSale,
+            @RequestParam(required = false) List<String> spec,
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "1") int page,
             @ModelAttribute("currentStore") Store currentStore,
@@ -106,9 +110,42 @@ public class StorefrontUiController {
             Model model
     ) {
         Long storeId = currentStore != null ? currentStore.getId() : null;
+        List<Product> activeProducts = commerceService.listActiveProducts();
+        var availableBrands = commerceService.listBrandsForCategory(category, activeProducts);
+        java.util.Set<String> allowedBrandSlugs = availableBrands.stream()
+                .map(b -> b.getSlug().toLowerCase(java.util.Locale.ROOT))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        // Auto-drop brands that do not belong to the newly selected category so switching categories never dead-ends.
+        List<String> effectiveBrands = brand == null ? List.of() : brand.stream()
+                .filter(StringUtils::hasText)
+                .map(s -> s.trim().toLowerCase(java.util.Locale.ROOT))
+                .filter(b -> !StringUtils.hasText(category) || allowedBrandSlugs.contains(b))
+                .distinct()
+                .toList();
+
+        var filterProfile = commerceService.getFilterProfile(category);
+        var optionIndex = filterProfile.optionIndex();
+        List<String> effectiveSpecs = spec == null ? List.of() : spec.stream()
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .filter(s -> !StringUtils.hasText(category) || optionIndex.containsKey(s))
+                .distinct()
+                .toList();
+        List<String> selectedSpecLabels = effectiveSpecs.stream()
+                .map(s -> optionIndex.containsKey(s) ? optionIndex.get(s).label() : s)
+                .toList();
+
+        Long effectiveMin = minPrice != null && minPrice >= 0 ? minPrice : null;
+        Long effectiveMax = maxPrice != null && maxPrice >= 0 ? maxPrice : null;
+        String effectivePriceRange = (effectiveMin != null || effectiveMax != null) ? ""
+                : (priceRange != null && filterProfile.findPriceBucket(priceRange) != null ? priceRange : "");
+        var activePriceBucket = filterProfile.findPriceBucket(effectivePriceRange);
+
         Map<Long, Integer> stockByProduct = commerceService.getStockByProduct(storeId);
         List<Product> filtered = commerceService.filterProductsWithStock(
-                q, category, brand, priceRange, Boolean.TRUE.equals(inStock), sort, stockByProduct);
+                activeProducts, q, category, effectiveBrands, effectivePriceRange,
+                effectiveMin, effectiveMax, Boolean.TRUE.equals(inStock), Boolean.TRUE.equals(onSale),
+                effectiveSpecs, sort, stockByProduct);
 
         int pageSize = 12;
         int totalProducts = filtered.size();
@@ -126,6 +163,11 @@ public class StorefrontUiController {
             if (!commerceService.listActiveProductVariants(p.getId()).isEmpty()) multiVariantProductIds.add(p.getId());
         }
 
+        boolean hasActiveFilters = StringUtils.hasText(q) || StringUtils.hasText(category)
+                || !effectiveBrands.isEmpty() || StringUtils.hasText(effectivePriceRange)
+                || effectiveMin != null || effectiveMax != null
+                || Boolean.TRUE.equals(inStock) || Boolean.TRUE.equals(onSale) || !effectiveSpecs.isEmpty();
+
         model.addAttribute("products", pageProducts);
         model.addAttribute("totalProducts", totalProducts);
         model.addAttribute("currentPage", currentPage);
@@ -135,12 +177,22 @@ public class StorefrontUiController {
         model.addAttribute("recentlyViewedProducts", recentlyViewed);
         model.addAttribute("query", q == null ? "" : q);
         model.addAttribute("selectedCategory", category == null ? "" : category);
-        model.addAttribute("selectedBrand", brand == null ? "" : brand);
-        model.addAttribute("selectedPriceRange", priceRange == null ? "" : priceRange);
+        model.addAttribute("selectedBrand", effectiveBrands.isEmpty() ? "" : effectiveBrands.get(0));
+        model.addAttribute("selectedBrands", new LinkedHashSet<>(effectiveBrands));
+        model.addAttribute("selectedPriceRange", effectivePriceRange);
+        model.addAttribute("minPrice", effectiveMin);
+        model.addAttribute("maxPrice", effectiveMax);
         model.addAttribute("selectedSort", sort == null ? "" : sort);
         model.addAttribute("inStockOnly", Boolean.TRUE.equals(inStock));
+        model.addAttribute("onSaleOnly", Boolean.TRUE.equals(onSale));
+        model.addAttribute("priceBuckets", filterProfile.priceBuckets());
+        model.addAttribute("activePriceBucketLabel", activePriceBucket != null ? activePriceBucket.label() : "");
+        model.addAttribute("filterGroups", filterProfile.groups());
+        model.addAttribute("selectedSpecs", new LinkedHashSet<>(effectiveSpecs));
+        model.addAttribute("selectedSpecLabels", selectedSpecLabels);
+        model.addAttribute("hasActiveFilters", hasActiveFilters);
         model.addAttribute("categories", commerceService.listCategories());
-        model.addAttribute("brands", commerceService.listBrands());
+        model.addAttribute("brands", availableBrands);
         return "product/list";
     }
 

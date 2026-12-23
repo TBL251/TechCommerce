@@ -177,4 +177,90 @@ class UiRoutesControllerTest {
             assertThat(Files.readString(p)).contains("jakarta.tags.core");
         }
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void categoryFiltersOnlyRelevantBrandsAndSupportsDetailedFilters() throws Exception {
+        // Selecting a category exposes only brands belonging to that category and auto-drops incompatible brands.
+        var tabletRes = mockMvc.perform(get("/products")
+                        .param("category", "may-tinh-bang")
+                        .param("brand", "dell"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("product/list"))
+                .andReturn();
+        var tabletModel = tabletRes.getModelAndView().getModel();
+        List<com.techcommerce.commerce.Brand> tabletBrands =
+                (List<com.techcommerce.commerce.Brand>) tabletModel.get("brands");
+        assertThat(tabletBrands).extracting(com.techcommerce.commerce.Brand::getSlug)
+                .containsExactlyInAnyOrder("apple", "samsung", "xiaomi");
+        assertThat((int) tabletModel.get("totalProducts")).isEqualTo(4);
+        List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup> tabletGroups =
+                (List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup>) tabletModel.get("filterGroups");
+        assertThat(tabletGroups).extracting(com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup::label)
+                .containsExactly("Nhu cầu sử dụng", "Hệ điều hành", "Kích thước màn hình", "RAM", "Bộ nhớ trong", "Tần số quét & Tấm nền", "Tính năng đặc biệt");
+
+        // Phone has the full 8-group filter set
+        var phoneRes = mockMvc.perform(get("/products")
+                        .param("category", "dien-thoai")
+                        .param("spec", "os:android", "refresh:120"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup> phoneGroups =
+                (List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup>) phoneRes.getModelAndView().getModel().get("filterGroups");
+        assertThat(phoneGroups).extracting(com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup::label)
+                .containsExactly("Nhu cầu sử dụng", "Hệ điều hành", "Kích thước màn hình", "RAM", "Bộ nhớ trong", "Tần số quét", "Chipset", "Tính năng đặc biệt");
+        List<com.techcommerce.commerce.Product> android120 =
+                (List<com.techcommerce.commerce.Product>) phoneRes.getModelAndView().getModel().get("products");
+        assertThat(android120).extracting(com.techcommerce.commerce.Product::getSlug)
+                .containsExactlyInAnyOrder("samsung-galaxy-s24-ultra", "xiaomi-14-ultra-5g");
+
+        // OR within same group (cpu:m4 OR cpu:m3 OR cpu:i7) AND across different groups (screen:13-14)
+        var laptopRes = mockMvc.perform(get("/products")
+                        .param("category", "laptop")
+                        .param("spec", "cpu:m4", "cpu:m3", "cpu:i7", "screen:13-14"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<com.techcommerce.commerce.Product> laptopProducts =
+                (List<com.techcommerce.commerce.Product>) laptopRes.getModelAndView().getModel().get("products");
+        assertThat(laptopProducts).extracting(com.techcommerce.commerce.Product::getSlug)
+                .contains("macbook-pro-14-m4", "macbook-air-13-m3", "thinkpad-x1-carbon-g11")
+                .doesNotContain("macbook-air-15-m3", "dell-xps-13-9340");
+
+        // Category-specific price bucket (Laptop > 35M)
+        var lapPriceRes = mockMvc.perform(get("/products")
+                        .param("category", "laptop")
+                        .param("priceRange", "lap_over35"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<com.techcommerce.commerce.Product> expensiveLaptops =
+                (List<com.techcommerce.commerce.Product>) lapPriceRes.getModelAndView().getModel().get("products");
+        assertThat(expensiveLaptops).isNotEmpty().allMatch(p -> p.getPrice() > 35_000_000L);
+
+        // Multi-brand + custom price + onSale + discount_desc sort
+        var filteredRes = mockMvc.perform(get("/products")
+                        .param("category", "gaming-console")
+                        .param("brand", "sony", "nintendo")
+                        .param("minPrice", "7000000")
+                        .param("maxPrice", "15000000")
+                        .param("onSale", "true")
+                        .param("sort", "discount_desc"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<com.techcommerce.commerce.Product> gamingProducts =
+                (List<com.techcommerce.commerce.Product>) filteredRes.getModelAndView().getModel().get("products");
+        assertThat(gamingProducts).hasSize(2);
+        assertThat(gamingProducts).extracting(p -> p.getBrand().getSlug())
+                .containsExactlyInAnyOrder("sony", "nintendo");
+
+        // Structured spec filter within gaming-console
+        var specRes = mockMvc.perform(get("/products")
+                        .param("category", "gaming-console")
+                        .param("spec", "display:oled"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<com.techcommerce.commerce.Product> oledGaming =
+                (List<com.techcommerce.commerce.Product>) specRes.getModelAndView().getModel().get("products");
+        assertThat(oledGaming).extracting(com.techcommerce.commerce.Product::getSlug)
+                .containsExactlyInAnyOrder("nintendo-switch-oled", "steam-deck-oled-512gb");
+    }
 }
