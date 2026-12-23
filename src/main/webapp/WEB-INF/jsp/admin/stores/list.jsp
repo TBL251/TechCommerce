@@ -95,7 +95,7 @@
                 </div>
                 <div>
                     <label for="store-image-file" class="block font-semibold text-on-surface mb-1">Ảnh showroom (JPG, PNG, WEBP ≤ 5MB)</label>
-                    <input id="store-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
+                    <input id="store-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" data-media-guard="true" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
                 </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0 transition-colors">
                     Lưu chi nhánh vào DB

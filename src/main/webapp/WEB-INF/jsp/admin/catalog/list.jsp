@@ -110,7 +110,7 @@
                 </div>
                 <div>
                     <label for="cat-prod-image-file" class="block font-semibold mb-1">Tải ảnh sản phẩm (JPG/PNG/WEBP ≤ 5MB)</label>
-                    <input id="cat-prod-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
+                    <input id="cat-prod-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" data-media-guard="true" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
                 </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu sản phẩm vào DB</button>
             </form>
@@ -189,7 +189,7 @@
                 </div>
                 <div>
                     <label for="var-image-file" class="block font-semibold mb-1">Ảnh biến thể (tùy chọn)</label>
-                    <input id="var-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
+                    <input id="var-image-file" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" data-media-guard="true" class="w-full text-[11px] text-on-surface-variant file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-primary file:font-semibold">
                 </div>
                 <button type="submit" class="w-full h-10 rounded-xl bg-primary hover:bg-primary-container text-white font-semibold border-0">Lưu biến thể SKU</button>
             </form>
