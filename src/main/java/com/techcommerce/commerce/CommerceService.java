@@ -320,6 +320,28 @@ public class CommerceService {
     @Cacheable("brands")
     public List<Brand> listBrands() { return brandRepository.findAllByOrderByNameAsc(); }
 
+    public List<Brand> listBrandsForCategory(String categorySlug) {
+        return listBrandsForCategory(categorySlug, listActiveProducts());
+    }
+
+    public List<Brand> listBrandsForCategory(String categorySlug, List<Product> activeProducts) {
+        Map<Long, Brand> unique = new LinkedHashMap<>();
+        for (Product p : activeProducts) {
+            if (!StringUtils.hasText(categorySlug)
+                    || p.getCategory().getSlug().equalsIgnoreCase(categorySlug)
+                    || p.getCategory().getName().equalsIgnoreCase(categorySlug)) {
+                unique.putIfAbsent(p.getBrand().getId(), p.getBrand());
+            }
+        }
+        return unique.values().stream()
+                .sorted(Comparator.comparing(Brand::getName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    public CategoryFilterCatalog.CategoryFilterProfile getFilterProfile(String categorySlug) {
+        return CategoryFilterCatalog.profileFor(categorySlug);
+    }
+
     public List<Product> listActiveProducts() { return productRepository.findByActiveTrueOrderByFeaturedDescIdAsc(); }
     public List<Product> listAllProducts() { return productRepository.findAllByOrderByIdAsc(); }
 
@@ -364,19 +386,52 @@ public class CommerceService {
             String q, String categorySlug, String brandSlug, String priceRange,
             boolean inStockOnly, String sort, Map<Long, Integer> stockMap
     ) {
+        List<String> brands = StringUtils.hasText(brandSlug) ? List.of(brandSlug) : List.of();
+        return filterProductsWithStock(q, categorySlug, brands, priceRange, null, null, inStockOnly, false, List.of(), sort, stockMap);
+    }
+
+    public List<Product> filterProductsWithStock(
+            String q, String categorySlug, List<String> brandSlugs, String priceRange,
+            Long minPrice, Long maxPrice, boolean inStockOnly, boolean onSaleOnly,
+            List<String> specs, String sort, Map<Long, Integer> stockMap
+    ) {
+        return filterProductsWithStock(listActiveProducts(), q, categorySlug, brandSlugs, priceRange,
+                minPrice, maxPrice, inStockOnly, onSaleOnly, specs, sort, stockMap);
+    }
+
+    public List<Product> filterProductsWithStock(
+            List<Product> activeProducts, String q, String categorySlug, List<String> brandSlugs, String priceRange,
+            Long minPrice, Long maxPrice, boolean inStockOnly, boolean onSaleOnly,
+            List<String> specs, String sort, Map<Long, Integer> stockMap
+    ) {
         // Accent-insensitive: every word must appear somewhere. A keyword without letters or digits matches nothing.
         List<String> words = StringUtils.hasText(q) ? List.of(ValidationUtils.slugify(q).split("-")) : List.of();
+        List<String> normalizedBrands = brandSlugs == null ? List.of()
+                : brandSlugs.stream().filter(StringUtils::hasText).map(String::trim).toList();
+        CategoryFilterCatalog.CategoryFilterProfile filterProfile = CategoryFilterCatalog.profileFor(categorySlug);
+        Long resolvedMin = minPrice != null && minPrice >= 0 ? minPrice : null;
+        Long resolvedMax = maxPrice != null && maxPrice >= 0 ? maxPrice : null;
+        if (resolvedMin != null && resolvedMax != null && resolvedMin > resolvedMax) {
+            long tmp = resolvedMin;
+            resolvedMin = resolvedMax;
+            resolvedMax = tmp;
+        }
+        final Long finalMin = resolvedMin;
+        final Long finalMax = resolvedMax;
         Map<Long, Integer> resolvedStock = stockMap != null ? stockMap : Map.of();
 
-        List<Product> result = new ArrayList<>(listActiveProducts().stream()
+        List<Product> result = new ArrayList<>(activeProducts.stream()
                 .filter(p -> !StringUtils.hasText(categorySlug)
                         || p.getCategory().getSlug().equalsIgnoreCase(categorySlug)
                         || p.getCategory().getName().equalsIgnoreCase(categorySlug))
-                .filter(p -> !StringUtils.hasText(brandSlug)
-                        || p.getBrand().getSlug().equalsIgnoreCase(brandSlug)
-                        || p.getBrand().getName().equalsIgnoreCase(brandSlug))
-                .filter(p -> matchesPriceRange(p.getPrice(), priceRange))
+                .filter(p -> normalizedBrands.isEmpty() || normalizedBrands.stream().anyMatch(b ->
+                        p.getBrand().getSlug().equalsIgnoreCase(b) || p.getBrand().getName().equalsIgnoreCase(b)))
+                .filter(p -> (finalMin != null || finalMax != null)
+                        ? matchesCustomPrice(p.getPrice(), finalMin, finalMax)
+                        : CategoryFilterCatalog.matchesPriceBucket(p.getPrice(), categorySlug, priceRange))
                 .filter(p -> !inStockOnly || resolvedStock.getOrDefault(p.getId(), 0) > 0)
+                .filter(p -> !onSaleOnly || p.getDiscountPercent() > 0)
+                .filter(p -> CategoryFilterCatalog.matchesFilterKeys(p, filterProfile, specs))
                 .filter(p -> words.isEmpty() || matchesAllWords(p, words))
                 .toList());
 
@@ -384,6 +439,12 @@ public class CommerceService {
             result.sort(Comparator.comparingLong(Product::getPrice));
         } else if ("price_desc".equalsIgnoreCase(sort)) {
             result.sort(Comparator.comparingLong(Product::getPrice).reversed());
+        } else if ("discount_desc".equalsIgnoreCase(sort)) {
+            result.sort(Comparator.comparingInt(Product::getDiscountPercent).reversed()
+                    .thenComparingLong(Product::getPrice));
+        } else if ("newest".equalsIgnoreCase(sort)) {
+            result.sort(Comparator.comparing(Product::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())).reversed()
+                    .thenComparing(Comparator.comparingLong(Product::getId).reversed()));
         }
         return result;
     }
@@ -394,14 +455,10 @@ public class CommerceService {
         return words.stream().allMatch(w -> !w.isEmpty() && text.contains(w));
     }
 
-    private boolean matchesPriceRange(long price, String range) {
-        if (!StringUtils.hasText(range)) return true;
-        return switch (range) {
-            case "under15" -> price < 15_000_000L;
-            case "15to30" -> price >= 15_000_000L && price <= 30_000_000L;
-            case "over30" -> price > 30_000_000L;
-            default -> true;
-        };
+    private static boolean matchesCustomPrice(long price, Long minPrice, Long maxPrice) {
+        if (minPrice != null && price < minPrice) return false;
+        if (maxPrice != null && price > maxPrice) return false;
+        return true;
     }
 
     public Optional<Product> findActiveProduct(Long productId) {
