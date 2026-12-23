@@ -613,6 +613,57 @@ html.dark .tc-brand-pill:hover {
     color: #93c5fd;
 }
 
+/* Admin dashboard executive cards and proportion bars */
+.tc-dash-hero {
+    border-radius: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background:
+        radial-gradient(circle at 92% 20%, rgba(59, 130, 246, 0.14), transparent 40%),
+        linear-gradient(135deg, #ffffff 0%, #f8fafc 60%, #eff6ff 100%);
+}
+:root[data-theme="dark"] .tc-dash-hero,
+html.dark .tc-dash-hero {
+    border-color: #1f2937;
+    background:
+        radial-gradient(circle at 92% 20%, rgba(59, 130, 246, 0.2), transparent 42%),
+        linear-gradient(135deg, #0f172a 0%, #111827 100%);
+}
+.tc-kpi-card {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid var(--tc-border-subtle, #e2e8f0);
+    background: var(--tc-surface, #ffffff);
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tc-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.45);
+    box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.18);
+}
+:root[data-theme="dark"] .tc-kpi-card,
+html.dark .tc-kpi-card {
+    background: #111827;
+    border-color: #1f2937;
+}
+.tc-bar-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+}
+.tc-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #14b8a6);
+}
+.tc-bar-fill-warm {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
