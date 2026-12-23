@@ -697,25 +697,8 @@
                         <a href="${ctx}/products" class="text-xs font-semibold text-primary text-decoration-none">Xem tất cả</a>
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <c:forEach var="rv" items="${recentlyViewedProducts}">
-                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
-                                <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
-                                    <c:if test="${rv.discountPercent > 0}">
-                                        <span class="tc-discount-badge">Giảm ${rv.discountPercent}%</span>
-                                    </c:if>
-                                    <c:if test="${not empty rv.badgeText}">
-                                        <span class="tc-installment-badge"><c:out value="${rv.badgeText}"/></span>
-                                    </c:if>
-                                    <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" width="240" height="240" loading="lazy"/>
-                                </div>
-                                <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
-                                <div class="flex items-baseline flex-wrap gap-1.5 mt-auto">
-                                    <span class="tc-price-sale text-xs"><c:out value="${rv.priceFormatted}"/></span>
-                                    <c:if test="${rv.discountPercent > 0}">
-                                        <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rv.originalPriceFormatted}"/></span>
-                                    </c:if>
-                                </div>
-                            </a>
+                        <c:forEach var="cardProduct" items="${recentlyViewedProducts}">
+                            <%@ include file="/WEB-INF/jsp/product/_card.jsp" %>
                         </c:forEach>
                     </div>
                 </section>
@@ -1080,27 +1063,8 @@
                         <a href="${ctx}/products?category=${product.category.slug}" class="min-h-[28px] inline-flex items-center text-xs font-semibold text-primary hover:underline text-decoration-none">Xem thêm →</a>
                     </div>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <c:forEach var="rp" items="${relatedProducts}">
-                            <a href="${ctx}/products/${rp.slug}" class="rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3.5 text-decoration-none flex flex-col justify-between gap-2.5 transition-colors">
-                                <div class="tc-card-media-wrap tc-square-media border border-outline-variant/40">
-                                    <c:if test="${rp.discountPercent > 0}">
-                                        <span class="tc-discount-badge">Giảm ${rp.discountPercent}%</span>
-                                    </c:if>
-                                    <c:if test="${not empty rp.badgeText}">
-                                        <span class="tc-installment-badge"><c:out value="${rp.badgeText}"/></span>
-                                    </c:if>
-                                    <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="280" loading="lazy"/>
-                                </div>
-                                <div class="space-y-1">
-                                    <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 leading-snug"><c:out value="${rp.name}"/></div>
-                                    <div class="flex items-baseline flex-wrap gap-1.5">
-                                        <span class="tc-price-sale text-xs"><c:out value="${rp.priceFormatted}"/></span>
-                                        <c:if test="${rp.discountPercent > 0}">
-                                            <span class="font-mono text-[10px] text-on-surface-variant line-through"><c:out value="${rp.originalPriceFormatted}"/></span>
-                                        </c:if>
-                                    </div>
-                                </div>
-                            </a>
+                        <c:forEach var="cardProduct" items="${relatedProducts}">
+                            <%@ include file="/WEB-INF/jsp/product/_card.jsp" %>
                         </c:forEach>
                     </div>
                 </section>
