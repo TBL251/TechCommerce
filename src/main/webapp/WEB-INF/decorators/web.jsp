@@ -29,7 +29,7 @@
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.2" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.3" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -370,8 +370,12 @@
         <div class="u450-p" role="dialog" aria-label="Hỗ trợ TechCommerce">
             <div class="u450-hd" style="--i:0">
                 <span class="u450-av" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 11V9.5a6 6 0 0 1 12 0V11"/><rect x="2.6" y="10.2" width="3.4" height="5" rx="1.4"/><rect x="14" y="10.2" width="3.4" height="5" rx="1.4"/><path d="M15.7 15.2c0 1.6-1.6 2.6-4.2 2.6"/></svg></span>
-                <div><b>Trợ lý AI TechCommerce</b><span>Trả lời tự động 24/7 · Hỗ trợ chi nhánh</span></div>
+                <div><b class="u450-title">Trợ lý AI TechCommerce</b><span class="u450-sub">Trả lời tự động 24/7 · Hỗ trợ chi nhánh</span></div>
                 <button type="button" class="u450-x" aria-label="Đóng hộp hỗ trợ"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
+            </div>
+            <div class="u450-modes" role="tablist" aria-label="Chế độ trò chuyện" style="--i:0">
+                <button type="button" class="u450-mode is-active" role="tab" aria-selected="true" data-chat-mode="ai">Trợ lý AI</button>
+                <button type="button" class="u450-mode" role="tab" aria-selected="false" data-chat-mode="staff">Chat với nhân viên chi nhánh</button>
             </div>
             <div class="u450-msgs" style="--i:1">
                 <p class="u450-bb is-ai"><span class="u450-role">Trợ lý AI</span>Xin chào! Bạn cần kiểm tra giá bán, tồn kho chi nhánh, mã giảm giá hay chính sách đổi trả? Nhắn câu hỏi ngay bên dưới để mình trả lời tức thì.</p>
@@ -410,12 +414,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.5"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.6"></script>
 <c:if test="${not empty currentUser}">
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
     <script src="${ctx}/assets/js/notifications.js?v=1.0"></script>
-    <script src="${ctx}/assets/js/chat-realtime.js?v=1.0"></script>
+    <script src="${ctx}/assets/js/chat-realtime.js?v=1.1"></script>
 </c:if>
 </body>
 </html>
