@@ -437,7 +437,7 @@
                                     </div>
                                     <div class="sm:col-span-8">
                                         <label for="review-image-input" class="block text-[11px] text-on-surface-variant mb-1">Ảnh thực tế (JPG/PNG/WEBP, tối đa 5MB)</label>
-                                        <input id="review-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                                        <input id="review-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-media-guard="true"
                                                class="w-full h-9 px-2.5 py-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-[11px] text-on-surface"/>
                                     </div>
                                 </div>
@@ -584,10 +584,12 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                         <c:forEach var="rv" items="${recentlyViewedProducts}">
-                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors">
-                                <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" loading="lazy" class="w-full h-24 object-contain p-1.5 rounded-lg bg-white"/>
+                            <a href="${ctx}/products/${rv.slug}" class="rounded-xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3 text-decoration-none space-y-2 transition-colors flex flex-col">
+                                <div class="tc-square-media">
+                                    <img src="<c:out value='${rv.imageUrl}'/>" alt="<c:out value='${rv.name}'/>" width="240" height="240" loading="lazy"/>
+                                </div>
                                 <div class="text-xs font-semibold text-on-surface line-clamp-2 leading-snug"><c:out value="${rv.name}"/></div>
-                                <div class="font-mono text-xs font-bold text-primary"><c:out value="${rv.priceFormatted}"/></div>
+                                <div class="font-mono text-xs font-bold text-primary mt-auto"><c:out value="${rv.priceFormatted}"/></div>
                             </a>
                         </c:forEach>
                     </div>
@@ -786,7 +788,9 @@
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <c:forEach var="rp" items="${relatedProducts}">
                             <a href="${ctx}/products/${rp.slug}" class="rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3.5 text-decoration-none flex flex-col justify-between gap-2.5 transition-colors">
-                                <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="160" loading="lazy" class="w-full h-32 object-contain p-2 rounded-xl bg-white"/>
+                                <div class="tc-square-media">
+                                    <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="280" loading="lazy"/>
+                                </div>
                                 <div class="space-y-1">
                                     <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 leading-snug"><c:out value="${rp.name}"/></div>
                                     <div class="font-mono text-xs font-bold text-primary"><c:out value="${rp.priceFormatted}"/></div>
