@@ -57,9 +57,19 @@
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
     var P = {
       product: '<rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M2 19.5h20"/>',
+      component: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+      phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+      monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
       category: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
       store: '<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'
     };
+    function iconForCategory(cat, meta) {
+      var s = ((cat || '') + ' ' + (meta || '')).toLowerCase();
+      if (/linh-kien|linh kiện|gpu|rtx|cpu|nguồn|ram|ssd|pc/.test(s)) return 'component';
+      if (/dien-thoai|điện thoại|phone|tablet/.test(s)) return 'phone';
+      if (/man-hinh|màn hình|monitor/.test(s)) return 'monitor';
+      return 'product';
+    }
     var DATA = [
       ['product', 'MacBook Pro 14 M4', 'Laptop · HN-01', '/products?q=MacBook+Pro+14'],
       ['product', 'MacBook Air 13 M3 16GB', 'Laptop', '/products?q=MacBook+Air+M3'],
@@ -145,7 +155,7 @@
           .then(function (rows) {
             if (mySeq !== reqSeq || !Array.isArray(rows) || !rows.length) return;
             list = rows.slice(0, 5).map(function (item) {
-              return ['product', item.name, item.meta, item.url];
+              return [iconForCategory(item.category, item.meta), item.name, item.meta, item.url];
             });
             drawList(t);
           })

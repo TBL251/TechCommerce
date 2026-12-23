@@ -108,12 +108,40 @@
         <div>
             <label class="block text-xs font-semibold text-on-surface mb-1.5" for="confirmPassword">Nhập lại mật khẩu</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-outline text-[18px] pointer-events-none">lock_reset</span>
-                <input class="w-full h-11 pl-10 pr-3 bg-surface-container-low rounded-xl text-sm text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"
+                <span class="material-symbols-outlined absolute left-3.5 text-outline text-[18px] pointer-events-none" aria-hidden="true">lock_reset</span>
+                <input class="w-full h-11 pl-10 pr-11 bg-surface-container-low rounded-xl text-sm text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:shadow-[0_0_0_2px_#3B82F6] transition-all border-0"
                        id="confirmPassword" name="confirmPassword" type="password" minlength="8" required autocomplete="new-password"
-                       placeholder="Nhập lại mật khẩu"/>
+                       placeholder="Nhập lại mật khẩu" aria-describedby="confirm-pwd-hint"/>
+                <button type="button" id="toggle-confirm-pwd" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false"
+                        onclick="var i=document.getElementById('confirmPassword');var show=i.type==='password';i.type=show?'text':'password';this.setAttribute('aria-pressed',String(show));this.setAttribute('aria-label',show?'Ẩn mật khẩu xác nhận':'Hiện mật khẩu xác nhận');"
+                        class="absolute right-2.5 w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:text-primary border-0 bg-transparent">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
             </div>
+            <p id="confirm-pwd-hint" class="text-[11px] mt-1 mb-0 min-h-[16px]" aria-live="polite"></p>
         </div>
+        <script>
+            (function () {
+                var p1 = document.getElementById('password');
+                var p2 = document.getElementById('confirmPassword');
+                var hint = document.getElementById('confirm-pwd-hint');
+                if (!p1 || !p2 || !hint) return;
+                function checkMatch() {
+                    if (!p2.value) { hint.textContent = ''; hint.className = 'text-[11px] mt-1 mb-0 min-h-[16px]'; p2.setCustomValidity(''); return; }
+                    if (p1.value === p2.value) {
+                        hint.textContent = 'Mật khẩu xác nhận khớp.';
+                        hint.className = 'text-[11px] mt-1 mb-0 min-h-[16px] text-secondary font-medium';
+                        p2.setCustomValidity('');
+                    } else {
+                        hint.textContent = 'Mật khẩu xác nhận chưa khớp.';
+                        hint.className = 'text-[11px] mt-1 mb-0 min-h-[16px] text-error font-medium';
+                        p2.setCustomValidity('Mật khẩu xác nhận chưa khớp.');
+                    }
+                }
+                p1.addEventListener('input', checkMatch);
+                p2.addEventListener('input', checkMatch);
+            })();
+        </script>
 
         <!-- Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438 -->
         <div class="ux u438 mt-2" data-busy-text="Đang gửi mã OTP…">
