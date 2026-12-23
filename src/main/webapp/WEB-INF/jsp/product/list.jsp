@@ -40,7 +40,7 @@
 
                 <!-- Danh mục (Lucian #433 radio) -->
                 <div class="ux u433 space-y-2 pb-4 border-b border-outline-variant/60">
-                    <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Danh mục</h2>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Danh mục</p>
                     <div class="u433-rg" role="radiogroup" aria-label="Lọc danh mục">
                         <label class="u433-row">
                             <input class="u433-in" type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
@@ -61,7 +61,7 @@
                 <div class="space-y-2 pb-4 border-b border-outline-variant/60">
                     <label for="filter-brand" class="block text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Thương hiệu</label>
                     <select id="filter-brand" name="brand" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"
-                            class="w-full h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
+                            class="w-full h-9 px-3 py-0 leading-normal rounded-xl border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary">
                         <option value="">Tất cả thương hiệu</option>
                         <c:forEach var="b" items="${brands}">
                             <option value="${b.slug}" ${selectedBrand == b.slug ? 'selected' : ''}><c:out value="${b.name}"/></option>
@@ -71,7 +71,7 @@
 
                 <!-- Mức giá (Lucian #433 radio) -->
                 <div class="ux u433 space-y-2 pb-4 border-b border-outline-variant/60">
-                    <h2 class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Mức giá</h2>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Mức giá</p>
                     <div class="u433-rg" role="radiogroup" aria-label="Lọc mức giá">
                         <label class="u433-row px-2 py-1 rounded-lg ${empty selectedPriceRange ? 'bg-primary-fixed text-primary font-semibold' : ''}">
                             <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange ? 'checked' : ''} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
@@ -106,7 +106,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 class="text-lg sm:text-xl font-headline font-bold text-on-surface mb-0.5">
-                        Hiển thị <span class="font-mono text-primary"><c:out value="${fn:length(products)}"/></span> sản phẩm
+                        Hiển thị <span class="font-mono text-primary"><c:out value="${not empty totalProducts ? totalProducts : fn:length(products)}"/></span> sản phẩm
                         <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
                     </h1>
                     <c:if test="${not empty query}">
@@ -121,7 +121,7 @@
                     <c:if test="${not empty selectedPriceRange}"><input type="hidden" name="priceRange" value="<c:out value='${selectedPriceRange}'/>"/></c:if>
                     <c:if test="${inStockOnly}"><input type="hidden" name="inStock" value="true"/></c:if>
                     <select name="sort" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" aria-label="Sắp xếp sản phẩm"
-                            class="h-9 min-w-[190px] px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
+                            class="h-9 min-w-[190px] px-3 py-0 leading-normal rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
                         <option value="" ${empty selectedSort ? 'selected' : ''}>Sắp xếp: Phổ biến nhất</option>
                         <option value="price_asc" ${selectedSort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
                         <option value="price_desc" ${selectedSort == 'price_desc' ? 'selected' : ''}>Giá giảm dần</option>
@@ -211,20 +211,71 @@
                                                     <span class="material-symbols-outlined text-[18px]">favorite</span>
                                                 </button>
                                             </form>
-                                            <form action="${ctx}/cart/add" method="post" class="m-0">
-                                                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                                <input type="hidden" name="productId" value="${p.id}"/>
-                                                <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng"
-                                                        class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
-                                                    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                                                </button>
-                                            </form>
+                                            <c:choose>
+                                                <c:when test="${not empty multiVariantProductIds and multiVariantProductIds.contains(p.id)}">
+                                                    <a href="${ctx}/products/${p.slug}" title="Chọn phiên bản" aria-label="Chọn phiên bản ${p.name}"
+                                                       class="h-8 px-2.5 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-decoration-none transition-colors">
+                                                        <span>Chọn bản</span>
+                                                    </a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <form action="${ctx}/cart/add" method="post" class="m-0">
+                                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                                                        <input type="hidden" name="productId" value="${p.id}"/>
+                                                        <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng"
+                                                                class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
+                                                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+                                                        </button>
+                                                    </form>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
                                     </div>
                                 </div>
                             </article>
                         </c:forEach>
                     </div>
+                    <c:if test="${not empty totalPages and totalPages > 1}">
+                        <nav aria-label="Phân trang sản phẩm" class="flex items-center justify-center gap-1.5 pt-2">
+                            <c:url var="prevUrl" value="/products">
+                                <c:if test="${not empty query}"><c:param name="q" value="${query}"/></c:if>
+                                <c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory}"/></c:if>
+                                <c:if test="${not empty selectedBrand}"><c:param name="brand" value="${selectedBrand}"/></c:if>
+                                <c:if test="${not empty selectedPriceRange}"><c:param name="priceRange" value="${selectedPriceRange}"/></c:if>
+                                <c:if test="${inStockOnly}"><c:param name="inStock" value="true"/></c:if>
+                                <c:if test="${not empty selectedSort}"><c:param name="sort" value="${selectedSort}"/></c:if>
+                                <c:param name="page" value="${currentPage - 1}"/>
+                            </c:url>
+                            <c:if test="${currentPage > 1}">
+                                <a href="${prevUrl}" class="min-h-[36px] px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-primary text-xs font-semibold text-on-surface inline-flex items-center text-decoration-none">Trước</a>
+                            </c:if>
+                            <c:forEach begin="1" end="${totalPages}" var="pg">
+                                <c:url var="pageUrl" value="/products">
+                                    <c:if test="${not empty query}"><c:param name="q" value="${query}"/></c:if>
+                                    <c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory}"/></c:if>
+                                    <c:if test="${not empty selectedBrand}"><c:param name="brand" value="${selectedBrand}"/></c:if>
+                                    <c:if test="${not empty selectedPriceRange}"><c:param name="priceRange" value="${selectedPriceRange}"/></c:if>
+                                    <c:if test="${inStockOnly}"><c:param name="inStock" value="true"/></c:if>
+                                    <c:if test="${not empty selectedSort}"><c:param name="sort" value="${selectedSort}"/></c:if>
+                                    <c:param name="page" value="${pg}"/>
+                                </c:url>
+                                <a href="${pageUrl}" aria-current="${pg == currentPage ? 'page' : 'false'}"
+                                   class="min-w-[36px] min-h-[36px] px-2.5 rounded-xl text-xs font-mono font-semibold inline-flex items-center justify-center text-decoration-none ${pg == currentPage ? 'bg-primary text-white' : 'border border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary'}">${pg}</a>
+                            </c:forEach>
+                            <c:url var="nextUrl" value="/products">
+                                <c:if test="${not empty query}"><c:param name="q" value="${query}"/></c:if>
+                                <c:if test="${not empty selectedCategory}"><c:param name="category" value="${selectedCategory}"/></c:if>
+                                <c:if test="${not empty selectedBrand}"><c:param name="brand" value="${selectedBrand}"/></c:if>
+                                <c:if test="${not empty selectedPriceRange}"><c:param name="priceRange" value="${selectedPriceRange}"/></c:if>
+                                <c:if test="${inStockOnly}"><c:param name="inStock" value="true"/></c:if>
+                                <c:if test="${not empty selectedSort}"><c:param name="sort" value="${selectedSort}"/></c:if>
+                                <c:param name="page" value="${currentPage + 1}"/>
+                            </c:url>
+                            <c:if test="${currentPage < totalPages}">
+                                <a href="${nextUrl}" class="min-h-[36px] px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:border-primary text-xs font-semibold text-on-surface inline-flex items-center text-decoration-none">Sau</a>
+                            </c:if>
+                        </nav>
+                    </c:if>
                 </c:otherwise>
             </c:choose>
 

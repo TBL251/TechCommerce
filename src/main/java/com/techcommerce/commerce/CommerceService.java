@@ -1474,6 +1474,14 @@ public class CommerceService {
             String sku, String name, Long categoryId, Long brandId, long price,
             String imageUrl, String specCpu, MultipartFile imageFile
     ) {
+        return createProduct(sku, name, categoryId, brandId, price, imageUrl, specCpu, imageFile, null);
+    }
+
+    @Transactional
+    public Product createProduct(
+            String sku, String name, Long categoryId, Long brandId, long price,
+            String imageUrl, String specCpu, MultipartFile imageFile, String specsJson
+    ) {
         if (!StringUtils.hasText(sku) || !StringUtils.hasText(name) || price <= 0) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ SKU, tên sản phẩm và giá bán hợp lệ.");
         }
@@ -1521,6 +1529,7 @@ public class CommerceService {
         p.setImageUrl(resolvedImageUrl);
         p.setImagePublicId(resolvedPublicId);
         p.setSpecCpu(cleanSpecCpu);
+        p.setSpecsJson(normalizeProductSpecsJson(specsJson));
         p.setActive(true);
         Product saved = productRepository.save(p);
 
@@ -1532,6 +1541,14 @@ public class CommerceService {
             inventoryRepository.save(inv);
         }
         return saved;
+    }
+
+    @Transactional
+    public Product updateProductSpecs(Long productId, String specsJson) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm."));
+        product.setSpecsJson(normalizeProductSpecsJson(specsJson));
+        return productRepository.save(product);
     }
 
     @Transactional
@@ -1617,6 +1634,40 @@ public class CommerceService {
             throw ex;
         } catch (Exception ex) {
             throw new IllegalArgumentException("Thông số kỹ thuật JSON không đúng cú pháp (ví dụ {\"ram\":\"16GB\",\"ssd\":\"512GB\"}).");
+        }
+    }
+
+    private static String normalizeProductSpecsJson(String specsJson) {
+        if (!StringUtils.hasText(specsJson)) {
+            return "[]";
+        }
+        String trimmed = specsJson.trim();
+        try {
+            JsonNode root = JSON_MAPPER.readTree(trimmed);
+            if (!root.isArray()) {
+                throw new IllegalArgumentException("Thông số kỹ thuật chi tiết phải là một JSON array theo nhóm ([{\"group\":\"Màn hình\",\"items\":[{\"label\":\"Kích thước\",\"value\":\"14.2 inches\"}]}]).");
+            }
+            for (JsonNode groupNode : root) {
+                if (!groupNode.isObject() || !StringUtils.hasText(groupNode.path("group").asText(""))) {
+                    throw new IllegalArgumentException("Mỗi nhóm thông số cần có trường \"group\" không rỗng.");
+                }
+                JsonNode items = groupNode.path("items");
+                if (!items.isArray() || items.isEmpty()) {
+                    throw new IllegalArgumentException("Nhóm \"" + groupNode.path("group").asText() + "\" cần có mảng \"items\" chứa ít nhất 1 mục.");
+                }
+                for (JsonNode item : items) {
+                    if (!item.isObject()
+                            || !StringUtils.hasText(item.path("label").asText(""))
+                            || !StringUtils.hasText(item.path("value").asText(""))) {
+                        throw new IllegalArgumentException("Mỗi dòng thông số cần có đủ \"label\" và \"value\" không rỗng.");
+                    }
+                }
+            }
+            return JSON_MAPPER.writeValueAsString(root);
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Thông số kỹ thuật chi tiết JSON không đúng cú pháp.");
         }
     }
 

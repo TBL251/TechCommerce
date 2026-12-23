@@ -76,9 +76,20 @@ public class StorefrontUiController {
                 .map(p -> Map.of(
                         "name", p.getName(),
                         "meta", p.getCategory().getName() + " · " + p.getPriceFormatted(),
+                        "category", p.getCategory().getSlug() != null ? p.getCategory().getSlug() : "",
                         "url", "/products/" + p.getSlug()
                 ))
                 .toList();
+    }
+
+    @GetMapping("/account")
+    public String accountAlias() {
+        return "redirect:/profile";
+    }
+
+    @GetMapping("/staff")
+    public String staffAlias() {
+        return "redirect:/admin/dashboard";
     }
 
     @GetMapping("/products")
@@ -89,6 +100,7 @@ public class StorefrontUiController {
             @RequestParam(required = false) String priceRange,
             @RequestParam(required = false) Boolean inStock,
             @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "1") int page,
             @ModelAttribute("currentStore") Store currentStore,
             HttpServletRequest request,
             Model model
@@ -98,7 +110,23 @@ public class StorefrontUiController {
         List<Product> filtered = commerceService.filterProductsWithStock(
                 q, category, brand, priceRange, Boolean.TRUE.equals(inStock), sort, stockByProduct);
 
-        model.addAttribute("products", filtered);
+        int pageSize = 12;
+        int totalProducts = filtered.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalProducts / pageSize));
+        int currentPage = Math.max(1, Math.min(page, totalPages));
+        int fromIdx = (currentPage - 1) * pageSize;
+        int toIdx = Math.min(fromIdx + pageSize, totalProducts);
+        List<Product> pageProducts = fromIdx < totalProducts ? filtered.subList(fromIdx, toIdx) : List.of();
+        java.util.Set<Long> multiVariantProductIds = pageProducts.stream()
+                .filter(p -> !commerceService.listActiveProductVariants(p.getId()).isEmpty())
+                .map(Product::getId)
+                .collect(Collectors.toSet());
+
+        model.addAttribute("products", pageProducts);
+        model.addAttribute("totalProducts", totalProducts);
+        model.addAttribute("currentPage", currentPage);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("multiVariantProductIds", multiVariantProductIds);
         model.addAttribute("stockByProduct", stockByProduct);
         model.addAttribute("recentlyViewedProducts",
                 commerceService.getRecentlyViewedProducts(parseRecentlyViewedCookie(request), null));
@@ -139,8 +167,8 @@ public class StorefrontUiController {
         boolean hasOutOfStockBranch = branchStocks.stream().anyMatch(inv -> inv.getAvailable() <= 0);
 
         model.addAttribute("product", product);
-        if (chooseVariant && !model.containsAttribute("error")) {
-            model.addAttribute("error", "Hãy chọn phiên bản trước khi thêm vào giỏ hàng.");
+        if (chooseVariant && !model.containsAttribute("error") && !model.containsAttribute("message")) {
+            model.addAttribute("message", "Vui lòng chọn phiên bản cấu hình hoặc màu sắc bên dưới trước khi thêm vào giỏ hàng.");
         }
         model.addAttribute("wishlisted", commerceService.isWishlisted(session, currentUser, product.getId()));
         model.addAttribute("wishlistCount", commerceService.countWishlisted(session, currentUser, product.getId()));
@@ -155,8 +183,17 @@ public class StorefrontUiController {
         model.addAttribute("withImagesOnly", withImages);
         model.addAttribute("recentlyViewedProducts",
                 commerceService.getRecentlyViewedProducts(previousIds, product.getId()));
-        model.addAttribute("relatedProducts", commerceService.listActiveProducts().stream()
-                .filter(p -> !p.getId().equals(product.getId())).limit(4).toList());
+        Long productCategoryId = product.getCategory() != null ? product.getCategory().getId() : null;
+        List<Product> related = commerceService.listActiveProducts().stream()
+                .filter(p -> !p.getId().equals(product.getId()))
+                .sorted((a, b) -> {
+                    boolean aSame = productCategoryId != null && a.getCategory() != null && productCategoryId.equals(a.getCategory().getId());
+                    boolean bSame = productCategoryId != null && b.getCategory() != null && productCategoryId.equals(b.getCategory().getId());
+                    return Boolean.compare(bSame, aSame);
+                })
+                .limit(4)
+                .toList();
+        model.addAttribute("relatedProducts", related);
         model.addAttribute("stores", storeRepository.findByActiveTrueOrderByIdAsc());
         return "product/detail";
     }
@@ -391,12 +428,18 @@ public class StorefrontUiController {
     }
 
     @PostMapping("/cart/voucher")
-    public String applyVoucher(@RequestParam(required = false) String code, HttpSession session,
+    public String applyVoucher(@RequestParam(required = false) String code,
+                               @RequestParam(defaultValue = "false") boolean remove,
+                               HttpSession session,
                                @ModelAttribute("currentStore") Store currentStore, RedirectAttributes ra) {
         List<CommerceService.CartLine> lines = commerceService.getCartLines(session, currentStore != null ? currentStore.getId() : null);
         if (!StringUtils.hasText(code)) {
-            commerceService.applyVoucherToSession(session, "", lines);
-            ra.addFlashAttribute("message", "Đã gỡ mã giảm giá.");
+            if (remove || commerceService.previewAppliedVoucher(session, lines).isPresent()) {
+                commerceService.applyVoucherToSession(session, "", lines);
+                ra.addFlashAttribute("message", "Đã gỡ mã giảm giá.");
+            } else {
+                ra.addFlashAttribute("error", "Vui lòng nhập mã giảm giá trước khi áp dụng.");
+            }
             return "redirect:/cart";
         }
         Optional<Voucher> applied = commerceService.applyVoucherToSession(session, code, lines);

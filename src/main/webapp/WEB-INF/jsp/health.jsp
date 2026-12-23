@@ -165,11 +165,8 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <c:forEach var="st" items="${activeStores}">
                     <c:set var="isSelected" value="${not empty currentStore and currentStore.id == st.id}"/>
-                    <c:set var="regionKey" value="NORTH"/>
-                    <c:if test="${fn:startsWith(st.code, 'DN') || fn:containsIgnoreCase(st.city, 'Đà Nẵng')}"><c:set var="regionKey" value="CENTRAL"/></c:if>
-                    <c:if test="${fn:startsWith(st.code, 'HCM') || fn:containsIgnoreCase(st.city, 'Hồ Chí Minh') || fn:containsIgnoreCase(st.city, 'HCM')}"><c:set var="regionKey" value="SOUTH"/></c:if>
                     <div class="home-branch-card rounded-xl bg-surface-container-lowest p-5 flex flex-col justify-between transition-all ${isSelected ? 'border-2 border-primary' : 'border border-outline-variant'}"
-                         data-region="${regionKey}">
+                         data-region="${st.regionKey}">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
                                 <span class="font-mono text-xs font-bold tc-branch-chip px-2.5 py-1 rounded-lg"><c:out value="${st.code}"/></span>

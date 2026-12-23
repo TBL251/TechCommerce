@@ -248,6 +248,7 @@ public class CommerceDataSeeder {
                 "phu-kien", mxMaster.getImageUrl()
         );
         seedExtraCatalog(stores, catMap, fallbackImages);
+        seedDetailedSpecs();
         List<Product> allProducts = productRepository.findAllByOrderByIdAsc();
         for (int sIdx = 0; sIdx < stores.size(); sIdx++) {
             Store st = stores.get(sIdx);
@@ -547,6 +548,25 @@ public class CommerceDataSeeder {
             }
         } catch (Exception ex) {
             throw new IllegalStateException("Failed to seed data/catalog-extra.json", ex);
+        }
+    }
+
+    private void seedDetailedSpecs() {
+        try (InputStream is = new ClassPathResource("data/product-specs.json").getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(is);
+            root.fields().forEachRemaining(entry -> {
+                String slug = entry.getKey();
+                productRepository.findBySlug(slug).ifPresent(product -> {
+                    String current = product.getSpecsJson();
+                    if (current == null || current.isBlank() || "[]".equals(current.trim())) {
+                        product.setSpecsJson(entry.getValue().toString());
+                        productRepository.save(product);
+                    }
+                });
+            });
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to seed data/product-specs.json", ex);
         }
     }
 

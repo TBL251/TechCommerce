@@ -47,8 +47,9 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="rounded-xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center">
-                            <img id="detail-main-img" src="<c:out value='${product.imageUrl}'/>" alt="<c:out value='${product.name}'/>" width="600" height="450" class="w-full h-full object-cover"/>
+                        <div class="rounded-xl overflow-hidden bg-white aspect-[4/3] flex items-center justify-center p-3">
+                            <c:set var="initialImg" value="${not empty variants && not empty variants[0].imageUrl ? variants[0].imageUrl : product.imageUrl}"/>
+                            <img id="detail-main-img" src="<c:out value='${initialImg}'/>" alt="<c:out value='${product.name}'/>" width="600" height="450" fetchpriority="high" class="w-full h-full object-contain"/>
                         </div>
                         <c:if test="${fn:length(product.galleryList) > 1}">
                             <div class="grid grid-cols-4 gap-2">
@@ -77,7 +78,7 @@
                                 <span class="text-on-surface-variant"><c:out value="${product.reviewCount > 0 ? '('.concat(product.reviewCount).concat(' đánh giá)') : 'Chưa có đánh giá'}"/></span>
                             </span>
                         </div>
-                        <h1 class="text-2xl font-headline font-bold text-on-surface leading-tight mb-0"><c:out value="${product.name}"/></h1>
+                        <h1 id="detail-product-title" data-base-name="<c:out value='${product.name}'/>" class="text-2xl font-headline font-bold text-on-surface leading-tight mb-0"><c:out value="${product.name}"/></h1>
                         <p class="text-xs text-on-surface-variant mb-0"><c:out value="${product.description}"/></p>
                     </div>
 
@@ -101,6 +102,8 @@
                                     <button type="button"
                                             class="variant-pill text-left rounded-xl border p-3 transition-colors bg-surface ${vst.first ? 'border-primary bg-primary-fixed/30' : 'border-outline-variant hover:border-primary'}"
                                             data-id="${v.id}"
+                                            data-color="<c:out value='${v.color}'/>"
+                                            data-storage="<c:out value='${v.storage}'/>"
                                             data-sku="<c:out value='${v.sku}'/>"
                                             data-price="<c:out value='${v.priceFormatted}'/>"
                                             data-price-raw="${v.price}"
@@ -165,15 +168,31 @@
                         </div>
                     </c:if>
 
-                    <!-- Real Add-to-Cart & Buy-Now Actions -->
+                    <!-- Quantity Selector + Real Add-to-Cart & Buy-Now Actions -->
+                    <div class="flex items-center gap-3 pt-1">
+                        <label for="detail-qty-input" class="text-xs font-semibold text-on-surface-variant shrink-0">Số lượng</label>
+                        <div class="inline-flex items-center rounded-xl border border-outline-variant bg-surface overflow-hidden">
+                            <button type="button" aria-label="Giảm số lượng"
+                                    onclick="var i=document.getElementById('detail-qty-input');var v=Math.max(1,(parseInt(i.value,10)||1)-1);i.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                    class="w-9 h-9 inline-flex items-center justify-center text-sm font-bold text-on-surface hover:bg-surface-container-low border-0 bg-transparent">−</button>
+                            <input id="detail-qty-input" type="number" min="1" max="20" value="1" aria-label="Số lượng mua"
+                                   oninput="var v=Math.max(1,Math.min(20,parseInt(this.value,10)||1));document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                   onblur="var v=Math.max(1,Math.min(20,parseInt(this.value,10)||1));this.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                   class="w-12 h-9 text-center font-mono text-xs font-bold text-on-surface bg-transparent border-0 focus:outline-none"/>
+                            <button type="button" aria-label="Tăng số lượng"
+                                    onclick="var i=document.getElementById('detail-qty-input');var v=Math.min(20,(parseInt(i.value,10)||1)+1);i.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                    class="w-9 h-9 inline-flex items-center justify-center text-sm font-bold text-on-surface hover:bg-surface-container-low border-0 bg-transparent">+</button>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <form action="${ctx}/cart/add" method="post" class="m-0">
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
                             <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
+                            <input type="hidden" name="quantity" class="js-detail-qty" value="1"/>
                             <input type="hidden" name="buyNow" value="true"/>
                             <button type="submit" class="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 shadow-sm transition-colors">
-                                <span class="material-symbols-outlined text-[18px]">bolt</span>
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
                                 <span>Đặt giữ máy · Nhận sau 15'</span>
                             </button>
                         </form>
@@ -181,8 +200,9 @@
                             <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                             <input type="hidden" name="productId" value="${product.id}"/>
                             <c:if test="${not empty variants}"><input type="hidden" name="variantId" class="js-variant-id" autocomplete="off" value="${variants[0].id}"/></c:if>
+                            <input type="hidden" name="quantity" class="js-detail-qty" value="1"/>
                             <button type="submit" class="w-full h-11 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 border-0 transition-colors">
-                                <span class="material-symbols-outlined text-[18px] text-primary">add_shopping_cart</span>
+                                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">add_shopping_cart</span>
                                 <span>Thêm vào giỏ hàng</span>
                             </button>
                         </form>
@@ -226,18 +246,99 @@
             </div>
 
             <!-- Stitch Screen 08 Bottom 2-Column Section: Specs (Left) + Stacked Reviews & Q&A (Right) -->
+            <style>
+                .tc-specs-row {
+                    display: grid;
+                    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+                    gap: 12px;
+                    align-items: start;
+                }
+                .tc-specs-modal-overlay {
+                    position: fixed;
+                    inset: 0;
+                    margin: 0 !important;
+                    z-index: 9999;
+                    display: none;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 16px;
+                    background: rgba(15, 23, 42, 0.55);
+                    backdrop-filter: blur(2px);
+                }
+                .tc-specs-modal-overlay.is-open {
+                    display: flex;
+                }
+                .tc-specs-modal-dialog {
+                    width: 100%;
+                    max-width: 672px;
+                    max-height: 85vh;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: hidden;
+                    background: #ffffff;
+                    border-radius: 16px;
+                    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.3);
+                }
+                [data-theme="dark"] .tc-specs-modal-dialog {
+                    background: var(--surface-container-lowest, #1e293b);
+                }
+                .tc-specs-modal-body {
+                    flex: 1 1 auto;
+                    overflow-y: auto;
+                    -webkit-overflow-scrolling: touch;
+                }
+            </style>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- LEFT COLUMN: Thông số kỹ thuật -->
-                <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-6">
-                    <h2 class="text-base font-headline font-bold text-on-surface mb-4">Thông số kỹ thuật</h2>
-                    <dl class="divide-y divide-outline-variant/40 text-xs mb-0">
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Mã SKU</dt><dd id="detail-spec-sku" class="font-mono font-semibold text-on-surface mb-0"><c:out value="${shownSku}"/></dd></div>
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Vi xử lý / Cảm biến</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specCpu}"/></dd></div>
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Bộ nhớ / Lưu trữ</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specRamStorage}"/></dd></div>
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Hiển thị / Thiết kế</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specDisplay}"/></dd></div>
-                        <div class="py-2.5 flex justify-between gap-4"><dt class="text-on-surface-variant font-normal">Pin / Kết nối</dt><dd class="font-medium text-on-surface text-right mb-0"><c:out value="${product.specExtra}"/></dd></div>
-                    </dl>
-                    <div id="variant-extra-specs" class="mt-3 pt-3 border-t border-outline-variant/40 text-xs space-y-1.5" hidden></div>
+                <!-- LEFT COLUMN: Thông số kỹ thuật (CellphoneS-style grouped summary + full modal) -->
+                <div class="lg:col-span-5 rounded-2xl bg-surface-container-lowest border border-outline-variant p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-headline font-bold text-on-surface mb-0">Thông số kỹ thuật</h2>
+                        <c:set var="detailedSpecs" value="${product.detailedSpecs}"/>
+                        <c:if test="${not empty detailedSpecs}">
+                            <span class="font-mono text-[11px] text-on-surface-variant"><c:out value="${product.detailedSpecCount}"/> thông số</span>
+                        </c:if>
+                    </div>
+                    <div class="rounded-xl border border-outline-variant/60 overflow-hidden text-xs">
+                        <div class="px-3.5 py-2.5 flex justify-between gap-4 border-b border-outline-variant/40 bg-surface-container-low/40">
+                            <span class="text-on-surface-variant shrink-0">Mã SKU</span>
+                            <span id="detail-spec-sku" class="font-mono font-semibold text-on-surface text-right"><c:out value="${shownSku}"/></span>
+                        </div>
+                        <c:choose>
+                            <c:when test="${not empty detailedSpecs}">
+                                <c:set var="shownRows" value="0"/>
+                                <c:forEach var="sg" items="${detailedSpecs}">
+                                    <c:if test="${shownRows < 8}">
+                                        <div class="px-3.5 py-2 bg-surface-container-low/70 border-b border-outline-variant/40 text-[11px] font-bold text-on-surface">
+                                            <c:out value="${sg.group()}"/>
+                                        </div>
+                                        <c:forEach var="si" items="${sg.items()}">
+                                            <c:if test="${shownRows < 8}">
+                                                <div class="tc-specs-row px-3.5 py-2.5 border-b border-outline-variant/30 last:border-b-0 ${shownRows % 2 == 1 ? 'bg-surface-container-low/25' : ''}">
+                                                    <span class="text-on-surface-variant leading-snug"><c:out value="${si.label()}"/></span>
+                                                    <span class="font-medium text-on-surface text-right leading-snug"><c:out value="${si.value()}"/></span>
+                                                </div>
+                                                <c:set var="shownRows" value="${shownRows + 1}"/>
+                                            </c:if>
+                                        </c:forEach>
+                                    </c:if>
+                                </c:forEach>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="px-3.5 py-2.5 flex justify-between gap-4 border-b border-outline-variant/40"><span class="text-on-surface-variant">Vi xử lý / Cảm biến</span><span class="font-medium text-on-surface text-right"><c:out value="${product.specCpu}"/></span></div>
+                                <div class="px-3.5 py-2.5 flex justify-between gap-4 border-b border-outline-variant/40 bg-surface-container-low/25"><span class="text-on-surface-variant">Bộ nhớ / Lưu trữ</span><span class="font-medium text-on-surface text-right"><c:out value="${product.specRamStorage}"/></span></div>
+                                <div class="px-3.5 py-2.5 flex justify-between gap-4 border-b border-outline-variant/40"><span class="text-on-surface-variant">Hiển thị / Thiết kế</span><span class="font-medium text-on-surface text-right"><c:out value="${product.specDisplay}"/></span></div>
+                                <div class="px-3.5 py-2.5 flex justify-between gap-4 bg-surface-container-low/25"><span class="text-on-surface-variant">Pin / Kết nối</span><span class="font-medium text-on-surface text-right"><c:out value="${product.specExtra}"/></span></div>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                    <div id="variant-extra-specs" class="pt-3 border-t border-outline-variant/40 text-xs space-y-1.5" hidden></div>
+                    <c:if test="${not empty detailedSpecs}">
+                        <button type="button" id="open-specs-modal-btn"
+                                class="w-full h-10 rounded-xl border border-outline-variant bg-surface hover:border-primary hover:text-primary text-xs font-semibold text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors">
+                            <span>Xem cấu hình chi tiết</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                    </c:if>
                 </div>
 
                 <!-- RIGHT COLUMN: Stacked Product Reviews Card + Product Q&A Card (Stitch Screen 08) -->
@@ -261,7 +362,7 @@
                                 <div class="flex items-center gap-0.5 mt-1" aria-label="Điểm trung bình ${reviewSummary.averageFormatted()} trên 5 sao">
                                     <c:forEach begin="1" end="5" var="starIdx">
                                         <c:choose>
-                                            <c:when test="${reviewSummary.totalCount() > 0 && reviewSummary.average() >= starIdx}">
+                                            <c:when test="${reviewSummary.totalCount() > 0 && reviewSummary.averageRating() >= starIdx}">
                                                 <span class="material-symbols-outlined text-[16px]" style="color: #FBBF24; font-variation-settings: 'FILL' 1;">star</span>
                                             </c:when>
                                             <c:otherwise>
@@ -493,7 +594,75 @@
                 </section>
             </c:if>
 
+            <!-- Full Technical Specifications Modal (CellphoneS-style) -->
+            <c:if test="${not empty product.detailedSpecs}">
+                <div id="specs-detail-modal" role="dialog" aria-modal="true" aria-labelledby="specs-modal-title"
+                     class="tc-specs-modal-overlay">
+                    <div class="tc-specs-modal-dialog border border-outline-variant">
+                        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between gap-3 shrink-0">
+                            <div class="min-w-0">
+                                <h2 id="specs-modal-title" class="text-base font-headline font-bold text-on-surface mb-0">Thông số kỹ thuật</h2>
+                                <p class="text-xs text-on-surface-variant truncate mb-0"><c:out value="${product.name}"/></p>
+                            </div>
+                            <button type="button" id="close-specs-modal-btn" aria-label="Đóng bảng thông số kỹ thuật"
+                                    class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface border-0 bg-transparent text-lg leading-none shrink-0"
+                                    style="cursor:pointer;">
+                                ×
+                            </button>
+                        </div>
+                        <div class="tc-specs-modal-body p-5 space-y-5 text-xs">
+                            <c:forEach var="sg" items="${product.detailedSpecs}">
+                                <div class="space-y-2">
+                                    <h3 class="text-xs font-bold text-on-surface uppercase tracking-wide mb-0"><c:out value="${sg.group()}"/></h3>
+                                    <div class="rounded-xl border border-outline-variant/60 overflow-hidden">
+                                        <c:forEach var="si" items="${sg.items()}" varStatus="ist">
+                                            <div class="tc-specs-row px-4 py-2.5 border-b border-outline-variant/30 last:border-b-0 ${ist.index % 2 == 1 ? 'bg-surface-container-low/40' : ''}">
+                                                <span class="text-on-surface-variant leading-relaxed"><c:out value="${si.label()}"/></span>
+                                                <span class="font-medium text-on-surface leading-relaxed"><c:out value="${si.value()}"/></span>
+                                            </div>
+                                        </c:forEach>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </div>
+                        <div class="px-5 py-3 border-t border-outline-variant/60 flex justify-end shrink-0 bg-surface-container-low/30">
+                            <button type="button" id="close-specs-modal-footer-btn"
+                                    class="h-9 px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold border-0"
+                                    style="cursor:pointer;">
+                                Đóng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </c:if>
+
             <script>
+                (function () {
+                    var modal = document.getElementById('specs-detail-modal');
+                    var openBtn = document.getElementById('open-specs-modal-btn');
+                    var closeBtn = document.getElementById('close-specs-modal-btn');
+                    var closeFooterBtn = document.getElementById('close-specs-modal-footer-btn');
+                    if (!modal || !openBtn) return;
+                    function openModal() {
+                        modal.classList.add('is-open');
+                        document.body.style.overflow = 'hidden';
+                        if (closeBtn) closeBtn.focus();
+                    }
+                    function closeModal() {
+                        modal.classList.remove('is-open');
+                        document.body.style.overflow = '';
+                        openBtn.focus();
+                    }
+                    openBtn.addEventListener('click', openModal);
+                    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+                    if (closeFooterBtn) closeFooterBtn.addEventListener('click', closeModal);
+                    modal.addEventListener('click', function (e) {
+                        if (e.target === modal) closeModal();
+                    });
+                    document.addEventListener('keydown', function (e) {
+                        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+                    });
+                })();
                 window.tcSelectVariant = function (btn) {
                     if (!btn) return;
                     document.querySelectorAll('#variant-selector .variant-pill').forEach(function (el) {
@@ -504,10 +673,30 @@
                     btn.classList.add('border-primary', 'bg-primary-fixed/30');
                     document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = btn.getAttribute('data-id'); });
                     var sku = btn.getAttribute('data-sku');
+                    var color = (btn.getAttribute('data-color') || '').trim();
+                    var storage = (btn.getAttribute('data-storage') || '').trim();
                     var price = btn.getAttribute('data-price');
                     var priceRaw = Number(btn.getAttribute('data-price-raw') || 0);
                     var img = btn.getAttribute('data-image');
                     var specsRaw = btn.getAttribute('data-specs');
+                    var titleEl = document.getElementById('detail-product-title');
+                    if (titleEl) {
+                        var baseName = titleEl.getAttribute('data-base-name') || titleEl.textContent || '';
+                        var normalizedStorage = storage.replace(/\s*\/\s*/g, '/');
+                        var nextTitle = baseName;
+                        if (normalizedStorage) {
+                            var storageRegex = /\b\d+\s*GB\s*\/\s*\d+\s*(?:GB|TB)\b/i;
+                            if (storageRegex.test(baseName)) {
+                                nextTitle = baseName.replace(storageRegex, normalizedStorage);
+                            } else if (baseName.toLowerCase().indexOf(normalizedStorage.toLowerCase()) < 0) {
+                                nextTitle = baseName + ' · ' + normalizedStorage;
+                            }
+                        }
+                        if (color && nextTitle.toLowerCase().indexOf(color.toLowerCase()) < 0) {
+                            nextTitle = nextTitle + ' (' + color + ')';
+                        }
+                        titleEl.textContent = nextTitle;
+                    }
                     var priceEl = document.getElementById('detail-price-display');
                     if (priceEl && price) priceEl.textContent = price;
                     var origEl = document.getElementById('detail-original-price');
@@ -526,34 +715,87 @@
                     if (imgEl && img) imgEl.src = img;
                     var specsBox = document.getElementById('variant-extra-specs');
                     if (specsBox && specsRaw) {
+                        var labelMap = {
+                            cpu: 'Vi xử lý (CPU)',
+                            ram: 'Dung lượng RAM',
+                            ssd: 'Ổ cứng lưu trữ',
+                            storage: 'Bộ nhớ lưu trữ',
+                            display: 'Màn hình',
+                            gpu: 'Card đồ họa (GPU)',
+                            battery: 'Pin',
+                            weight: 'Trọng lượng',
+                            os: 'Hệ điều hành',
+                            color: 'Màu sắc'
+                        };
+                        var rowMatchers = {
+                            cpu: /cpu|vi xử lý|chip/i,
+                            ram: /\bram\b|bộ nhớ(?!.*lưu trữ)/i,
+                            ssd: /ổ cứng|ssd|lưu trữ|bộ nhớ trong/i,
+                            storage: /ổ cứng|ssd|lưu trữ|bộ nhớ trong/i,
+                            display: /màn hình|kích thước màn hình|hiển thị/i,
+                            gpu: /gpu|đồ họa/i
+                        };
                         try {
                             var obj = JSON.parse(specsRaw);
                             var keys = Object.keys(obj || {});
+                            var specRows = Array.prototype.slice.call(document.querySelectorAll('.tc-specs-row'));
                             specsBox.innerHTML = '';
-                            if (keys.length > 0) {
-                                keys.forEach(function (k) {
+                            var extraCount = 0;
+                            keys.forEach(function (k) {
+                                var val = String(obj[k] || '').trim();
+                                if (!val) return;
+                                var lk = k.toLowerCase();
+                                var matched = false;
+                                if (rowMatchers[lk]) {
+                                    specRows.forEach(function (sr) {
+                                        var spans = sr.querySelectorAll('span');
+                                        if (spans.length >= 2 && rowMatchers[lk].test(spans[0].textContent || '')) {
+                                            spans[1].textContent = val;
+                                            matched = true;
+                                        }
+                                    });
+                                }
+                                if (!matched) {
                                     var row = document.createElement('div');
                                     row.className = 'flex justify-between gap-4';
                                     var dt = document.createElement('span');
-                                    dt.className = 'text-on-surface-variant uppercase text-[11px]';
-                                    dt.textContent = k;
+                                    dt.className = 'text-on-surface-variant text-[11px]';
+                                    dt.textContent = labelMap[lk] || (k.charAt(0).toUpperCase() + k.slice(1));
                                     var dd = document.createElement('span');
                                     dd.className = 'font-medium text-on-surface text-right';
-                                    dd.textContent = String(obj[k]);
+                                    dd.textContent = val;
                                     row.appendChild(dt);
                                     row.appendChild(dd);
                                     specsBox.appendChild(row);
-                                });
-                                specsBox.hidden = false;
-                            } else {
-                                specsBox.hidden = true;
-                            }
+                                    extraCount++;
+                                }
+                            });
+                            specsBox.hidden = extraCount === 0;
                         } catch (e) {
                             specsBox.hidden = true;
                         }
                     }
                 };
             </script>
+            <c:if test="${not empty relatedProducts}">
+                <section class="pt-6 border-t border-outline-variant/50 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-headline font-bold text-on-surface mb-0">Sản phẩm tương tự</h2>
+                        <a href="${ctx}/products?category=${product.category.slug}" class="min-h-[28px] inline-flex items-center text-xs font-semibold text-primary hover:underline text-decoration-none">Xem thêm →</a>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <c:forEach var="rp" items="${relatedProducts}">
+                            <a href="${ctx}/products/${rp.slug}" class="rounded-2xl bg-surface-container-lowest border border-outline-variant hover:border-primary p-3.5 text-decoration-none flex flex-col justify-between gap-2.5 transition-colors">
+                                <img src="<c:out value='${rp.imageUrl}'/>" alt="<c:out value='${rp.name}'/>" width="280" height="160" loading="lazy" class="w-full h-32 object-cover rounded-xl bg-white"/>
+                                <div class="space-y-1">
+                                    <div class="text-xs font-headline font-bold text-on-surface line-clamp-2 leading-snug"><c:out value="${rp.name}"/></div>
+                                    <div class="font-mono text-xs font-bold text-primary"><c:out value="${rp.priceFormatted}"/></div>
+                                </div>
+                            </a>
+                        </c:forEach>
+                    </div>
+                </section>
+            </c:if>
         </c:otherwise>
     </c:choose>
 </div>

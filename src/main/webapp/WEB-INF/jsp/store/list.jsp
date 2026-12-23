@@ -61,16 +61,9 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             <c:forEach var="store" items="${stores}">
                 <c:set var="isSelected" value="${not empty currentStore and currentStore.id == store.id}"/>
-                <c:set var="regionKey" value="NORTH"/>
-                <c:if test="${fn:startsWith(store.code, 'DN') || fn:containsIgnoreCase(store.city, 'Đà Nẵng')}">
-                    <c:set var="regionKey" value="CENTRAL"/>
-                </c:if>
-                <c:if test="${fn:startsWith(store.code, 'HCM') || fn:containsIgnoreCase(store.city, 'Hồ Chí Minh') || fn:containsIgnoreCase(store.city, 'HCM')}">
-                    <c:set var="regionKey" value="SOUTH"/>
-                </c:if>
 
                 <article class="store-branch-card bg-surface-container-lowest rounded-2xl shadow-sm flex flex-col justify-between overflow-hidden transition-all duration-200 hover:shadow-md ${isSelected ? 'ring-2 ring-secondary' : 'border border-surface-container-high'}"
-                         data-region="${regionKey}">
+                         data-region="${store.regionKey}">
                     <div class="h-1 w-full ${isSelected ? 'bg-secondary' : 'bg-primary-container'}"></div>
                     <div class="p-5 sm:p-6 flex flex-col gap-4 flex-1">
                         <div class="flex items-center justify-between gap-2 flex-wrap">

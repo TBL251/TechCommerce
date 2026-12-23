@@ -6,8 +6,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.Instant;
+import java.util.Locale;
 
 @Entity
 @Table(name = "stores")
@@ -69,4 +71,19 @@ public class Store {
     public void setActive(boolean active) { this.active = active; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    @Transient
+    public String getRegionKey() {
+        String c = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
+        String ct = city == null ? "" : city.trim().toLowerCase(Locale.ROOT);
+        if (c.startsWith("DN") || c.startsWith("HUE") || c.startsWith("NT")
+                || ct.contains("đà nẵng") || ct.contains("huế") || ct.contains("khánh hòa") || ct.contains("nha trang")) {
+            return "CENTRAL";
+        }
+        if (c.startsWith("HCM") || c.startsWith("BD") || c.startsWith("CT")
+                || ct.contains("hồ chí minh") || ct.contains("hcm") || ct.contains("bình dương") || ct.contains("cần thơ")) {
+            return "SOUTH";
+        }
+        return "NORTH";
+    }
 }
