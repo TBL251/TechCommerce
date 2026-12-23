@@ -31,13 +31,57 @@
         const formEl = widget.querySelector('.u450-f');
         const inputEl = widget.querySelector('.u450-in');
         const openBtn = widget.querySelector('.u450-open');
-        const subTitleEl = widget.querySelector('.u450-hd span:last-child');
+        const titleEl = widget.querySelector('.u450-title') || widget.querySelector('.u450-hd b');
+        const subTitleEl = widget.querySelector('.u450-sub') || widget.querySelector('.u450-hd span:last-child');
+        const modeBtns = widget.querySelectorAll('.u450-mode[data-chat-mode]');
         if (!msgsEl || !formEl || !inputEl) return;
 
+        const storeCode = widget.dataset.storeCode || 'HN-01';
+        let chatMode = 'ai';
         let activeThreadCode = null;
         let historyLoaded = false;
         let subscribedCode = null;
+        let staffNoticeShown = false;
         const renderedIds = new Set();
+
+        function setChatMode(nextMode, announce) {
+            chatMode = nextMode === 'staff' ? 'staff' : 'ai';
+            widget.dataset.chatMode = chatMode;
+            modeBtns.forEach(function (btn) {
+                const active = btn.dataset.chatMode === chatMode;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', String(active));
+            });
+            if (chatMode === 'staff') {
+                if (titleEl) titleEl.textContent = 'Nhân viên chi nhánh ' + storeCode;
+                if (subTitleEl) subTitleEl.textContent = 'Trực tuyến · Chuyển trực tiếp tới nhân viên';
+                inputEl.placeholder = 'Nhắn trực tiếp nhân viên chi nhánh ' + storeCode + '…';
+                loadHistory();
+                if (announce && !staffNoticeShown) {
+                    staffNoticeShown = true;
+                    const note = document.createElement('p');
+                    note.className = 'u450-bb';
+                    const badge = document.createElement('span');
+                    badge.className = 'u450-role';
+                    badge.textContent = 'Nhân viên chi nhánh';
+                    note.appendChild(badge);
+                    note.appendChild(document.createTextNode('Bạn đang kết nối trực tiếp với nhân viên chi nhánh ' + storeCode + '. Hãy gửi câu hỏi bên dưới, nhân viên sẽ phản hồi ngay.'));
+                    msgsEl.appendChild(note);
+                    msgsEl.scrollTop = msgsEl.scrollHeight;
+                }
+                inputEl.focus({ preventScroll: true });
+            } else {
+                if (titleEl) titleEl.textContent = 'Trợ lý AI TechCommerce';
+                if (subTitleEl) subTitleEl.textContent = 'Trả lời tự động 24/7 · Hỗ trợ chi nhánh';
+                inputEl.placeholder = 'Hỏi AI về sản phẩm, tồn kho, đơn hàng…';
+            }
+        }
+
+        modeBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                setChatMode(btn.dataset.chatMode, true);
+            });
+        });
 
         function appendWidgetBubble(msg) {
             if (msg.id && renderedIds.has(msg.id)) return;
@@ -107,6 +151,7 @@
                     loadHistory();
                     inputEl.focus();
                 }
+                setChatMode('staff', true);
             });
         });
 
@@ -144,6 +189,10 @@
                         appendWidgetBubble(saved);
                     }
                 } catch (_) {}
+            }
+
+            if (chatMode === 'staff') {
+                return;
             }
 
             const typing = document.createElement('p');

@@ -951,6 +951,26 @@
         });
       });
       if (form && inp && msgs && root.dataset.authenticated !== 'true') {
+        root.querySelectorAll('.u450-mode[data-chat-mode="staff"]').forEach(function (staffBtn) {
+          staffBtn.addEventListener('click', function () {
+            var ctx = root.dataset.ctx || '';
+            var storeCode = root.dataset.storeCode || 'HN-01';
+            var notice = document.createElement('p');
+            notice.className = 'u450-bb';
+            var badge = document.createElement('span');
+            badge.className = 'u450-role';
+            badge.textContent = 'Nhân viên chi nhánh ' + storeCode;
+            notice.appendChild(badge);
+            notice.appendChild(document.createTextNode('Vui lòng đăng nhập để trò chuyện trực tiếp với nhân viên chi nhánh. '));
+            var link = document.createElement('a');
+            link.href = ctx + '/auth/login';
+            link.textContent = 'Đăng nhập ngay →';
+            link.style.cssText = 'color:var(--ux-accent);font-weight:600;text-decoration:underline';
+            notice.appendChild(link);
+            msgs.appendChild(notice);
+            msgs.scrollTop = msgs.scrollHeight;
+          });
+        });
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var v = inp.value.trim(); if (!v) return;
