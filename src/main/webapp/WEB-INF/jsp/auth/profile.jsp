@@ -27,6 +27,17 @@
                     <p class="font-mono text-xs text-primary font-medium mb-0 mt-1"><c:out value="${user.email}"/></p>
                 </div>
             </div>
+            <div class="max-w-full overflow-x-auto pb-0.5">
+                <div class="ux u039" data-filter-target=".profile-card-pane" data-filter-attr="section">
+                    <div class="u039-tabs" role="tablist" aria-label="Lọc mục hồ sơ cá nhân">
+                        <span class="u039-pill" aria-hidden="true"></span>
+                        <button class="u039-tab" type="button" role="tab" aria-selected="true" data-filter-value="ALL">Tất cả</button>
+                        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="INFO">Thông tin</button>
+                        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="SECURITY">Bảo mật</button>
+                        <button class="u039-tab" type="button" role="tab" aria-selected="false" data-filter-value="ADDRESS">Sổ địa chỉ</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -35,7 +46,7 @@
         <!-- LEFT COLUMN (5 cols) -->
         <div class="col-span-12 lg:col-span-5 space-y-6">
             <!-- Card 1: Thông tin tài khoản -->
-            <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5">
+            <div class="profile-card-pane tc-pane-fade bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5" data-section="INFO">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
                         <span class="material-symbols-outlined text-lg">badge</span>
@@ -81,7 +92,7 @@
             </div>
 
             <!-- Card 2: Bảo mật & Mật khẩu (Lucian #036) -->
-            <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5">
+            <div class="profile-card-pane tc-pane-fade bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5" data-section="SECURITY">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg tc-mint-pill flex items-center justify-center">
                         <span class="material-symbols-outlined text-lg">shield_lock</span>
@@ -154,7 +165,7 @@
         <!-- RIGHT COLUMN (7 cols) -->
         <div class="col-span-12 lg:col-span-7 space-y-6">
             <!-- Card 3: Sổ địa chỉ nhận hàng -->
-            <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5">
+            <div class="profile-card-pane tc-pane-fade bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5" data-section="ADDRESS">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg tc-mint-pill flex items-center justify-center">
@@ -250,7 +261,7 @@
             </div>
 
             <!-- Card 4: Thêm địa chỉ nhận hàng mới -->
-            <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5">
+            <div class="profile-card-pane tc-pane-fade bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high p-5 sm:p-6 space-y-5" data-section="ADDRESS">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
                         <span class="material-symbols-outlined text-lg">add_location_alt</span>
