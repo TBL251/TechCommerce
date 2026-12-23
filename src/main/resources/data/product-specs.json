@@ -1,0 +1,952 @@
+{
+  "macbook-pro-14-m4": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Apple M4 (10 lõi: 4 lõi hiệu năng cao, 6 lõi tiết kiệm điện)" },
+        { "label": "Loại card đồ họa", "value": "GPU 10 lõi, hỗ trợ dò tia bằng phần cứng, Neural Engine 16 lõi" },
+        { "label": "Băng thông bộ nhớ", "value": "120 GB/s" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB bộ nhớ thống nhất (Unified Memory)" },
+        { "label": "Ổ cứng", "value": "512GB SSD NVMe" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "14.2 inches" },
+        { "label": "Công nghệ màn hình", "value": "Liquid Retina XDR (Mini-LED), ProMotion 120Hz" },
+        { "label": "Độ phân giải màn hình", "value": "3024 x 1964 pixels (254 ppi)" },
+        { "label": "Độ sáng tối đa", "value": "1000 nit (SDR ngoài trời), 1600 nit (HDR đỉnh)" },
+        { "label": "Dải màu", "value": "Wide color (P3), 1 tỷ màu, True Tone" }
+      ]
+    },
+    {
+      "group": "Cổng giao tiếp & kết nối",
+      "items": [
+        { "label": "Cổng kết nối", "value": "3 x Thunderbolt 4 (USB-C), 1 x HDMI, 1 x khe thẻ SDXC, 1 x MagSafe 3, jack tai nghe 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E (802.11ax), Bluetooth 5.3" }
+      ]
+    },
+    {
+      "group": "Pin, âm thanh & bảo mật",
+      "items": [
+        { "label": "Pin", "value": "Li-Po 72.4 Wh, xem video tối đa 24 giờ" },
+        { "label": "Sạc đi kèm", "value": "Bộ tiếp hợp nguồn USB-C 70W (hỗ trợ sạc nhanh)" },
+        { "label": "Webcam", "value": "Camera 12MP Center Stage, hỗ trợ Desk View" },
+        { "label": "Âm thanh", "value": "Hệ thống 6 loa có loa trầm khử lực, Spatial Audio, 3 micro chuẩn studio" },
+        { "label": "Bảo mật", "value": "Touch ID tích hợp trên phím nguồn" }
+      ]
+    },
+    {
+      "group": "Thiết kế & kích thước",
+      "items": [
+        { "label": "Kích thước", "value": "31.26 x 22.12 x 1.55 cm" },
+        { "label": "Trọng lượng", "value": "1.55 kg" },
+        { "label": "Chất liệu", "value": "Vỏ nhôm nguyên khối tái chế 100%" },
+        { "label": "Hệ điều hành", "value": "macOS Sequoia" },
+        { "label": "Bảo hành", "value": "12 tháng chính hãng Apple Việt Nam (VN/A)" }
+      ]
+    }
+  ],
+  "macbook-air-13-m3": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Apple M3 (8 lõi: 4 lõi hiệu năng cao, 4 lõi tiết kiệm điện)" },
+        { "label": "Loại card đồ họa", "value": "GPU 8 lõi, Neural Engine 16 lõi" },
+        { "label": "Tản nhiệt", "value": "Thiết kế không quạt, vận hành êm tuyệt đối" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB bộ nhớ thống nhất (Unified Memory)" },
+        { "label": "Ổ cứng", "value": "256GB SSD NVMe" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "13.6 inches" },
+        { "label": "Công nghệ màn hình", "value": "Liquid Retina IPS LED-backlit, True Tone" },
+        { "label": "Độ phân giải màn hình", "value": "2560 x 1664 pixels (224 ppi)" },
+        { "label": "Độ sáng", "value": "500 nit, dải màu P3, 1 tỷ màu" }
+      ]
+    },
+    {
+      "group": "Cổng giao tiếp & kết nối",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt / USB 4, 1 x MagSafe 3, jack tai nghe 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E (802.11ax), Bluetooth 5.3" }
+      ]
+    },
+    {
+      "group": "Pin, âm thanh & bảo mật",
+      "items": [
+        { "label": "Pin", "value": "Li-Po 52.6 Wh, thời lượng tối đa 18 giờ" },
+        { "label": "Sạc đi kèm", "value": "Adapter USB-C 30W" },
+        { "label": "Webcam", "value": "FaceTime HD 1080p" },
+        { "label": "Âm thanh", "value": "Hệ thống 4 loa, Spatial Audio, 3 micro" },
+        { "label": "Bảo mật", "value": "Touch ID" }
+      ]
+    },
+    {
+      "group": "Thiết kế & kích thước",
+      "items": [
+        { "label": "Kích thước", "value": "30.41 x 21.5 x 1.13 cm" },
+        { "label": "Trọng lượng", "value": "1.24 kg" },
+        { "label": "Hệ điều hành", "value": "macOS" },
+        { "label": "Bảo hành", "value": "12 tháng chính hãng Apple Việt Nam (VN/A)" }
+      ]
+    }
+  ],
+  "macbook-air-15-m3": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Apple M3 (8 lõi: 4 lõi hiệu năng, 4 lõi tiết kiệm điện)" },
+        { "label": "Loại card đồ họa", "value": "GPU 10 lõi, hỗ trợ dò tia phần cứng, Neural Engine 16 lõi" },
+        { "label": "Tản nhiệt", "value": "Không quạt tản nhiệt" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB Unified Memory" },
+        { "label": "Ổ cứng", "value": "512GB SSD" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "15.3 inches" },
+        { "label": "Công nghệ màn hình", "value": "Liquid Retina IPS, True Tone" },
+        { "label": "Độ phân giải màn hình", "value": "2880 x 1864 pixels (224 ppi)" },
+        { "label": "Độ sáng", "value": "500 nit, dải màu P3, 1 tỷ màu" }
+      ]
+    },
+    {
+      "group": "Cổng giao tiếp & kết nối",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt / USB 4, 1 x MagSafe 3, jack tai nghe 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E, Bluetooth 5.3" }
+      ]
+    },
+    {
+      "group": "Pin & âm thanh",
+      "items": [
+        { "label": "Pin", "value": "Li-Po 66.5 Wh, lên đến 18 giờ xem phim" },
+        { "label": "Sạc đi kèm", "value": "Adapter USB-C 35W hai cổng" },
+        { "label": "Âm thanh", "value": "6 loa với loa trầm khử lực, Dolby Atmos / Spatial Audio" },
+        { "label": "Webcam", "value": "FaceTime HD 1080p" }
+      ]
+    },
+    {
+      "group": "Thiết kế & kích thước",
+      "items": [
+        { "label": "Kích thước", "value": "34.04 x 23.76 x 1.15 cm" },
+        { "label": "Trọng lượng", "value": "1.51 kg" },
+        { "label": "Hệ điều hành", "value": "macOS" },
+        { "label": "Bảo hành", "value": "12 tháng chính hãng Apple Việt Nam (VN/A)" }
+      ]
+    }
+  ],
+  "iphone-16-pro-256": [
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "6.3 inches" },
+        { "label": "Công nghệ màn hình", "value": "Super Retina XDR OLED, Dynamic Island" },
+        { "label": "Độ phân giải màn hình", "value": "2622 x 1206 pixels (460 ppi)" },
+        { "label": "Tần số quét", "value": "ProMotion thích ứng lên đến 120Hz" },
+        { "label": "Tính năng màn hình", "value": "Always-On Display, HDR, True Tone, độ sáng tối đa 2000 nit ngoài trời" }
+      ]
+    },
+    {
+      "group": "Camera sau",
+      "items": [
+        { "label": "Camera chính", "value": "48MP Fusion, f/1.78, chống rung quang học dịch chuyển cảm biến thế hệ 2" },
+        { "label": "Camera góc siêu rộng", "value": "48MP Ultra Wide, f/2.2, góc nhìn 120°" },
+        { "label": "Camera telephoto", "value": "12MP zoom quang học 5x (120mm), f/2.8" },
+        { "label": "Quay video", "value": "4K Dolby Vision tối đa 120 fps, ProRes, Log, Spatial Video" },
+        { "label": "Tính năng camera", "value": "Nút Điều khiển Camera (Camera Control), Apple ProRAW, Chế độ ban đêm, Macro" }
+      ]
+    },
+    {
+      "group": "Camera trước",
+      "items": [
+        { "label": "Camera TrueDepth", "value": "12MP, f/1.9, lấy nét tự động Focus Pixels" },
+        { "label": "Quay video trước", "value": "4K Dolby Vision tối đa 60 fps" }
+      ]
+    },
+    {
+      "group": "Vi xử lý & bộ nhớ",
+      "items": [
+        { "label": "Chipset", "value": "Apple A18 Pro (tiến trình 3nm)" },
+        { "label": "CPU / GPU", "value": "CPU 6 lõi, GPU 6 lõi, Neural Engine 16 lõi" },
+        { "label": "Bộ nhớ trong", "value": "256GB" }
+      ]
+    },
+    {
+      "group": "Pin & công nghệ sạc",
+      "items": [
+        { "label": "Thời lượng pin", "value": "Xem video tối đa 27 giờ" },
+        { "label": "Cổng sạc", "value": "USB-C (chuẩn USB 3 tốc độ lên đến 10Gb/s)" },
+        { "label": "Công nghệ sạc", "value": "Sạc nhanh 50% trong khoảng 30 phút (adapter 20W+), MagSafe 25W, Qi2 15W" }
+      ]
+    },
+    {
+      "group": "Kết nối & thiết kế",
+      "items": [
+        { "label": "Hỗ trợ mạng", "value": "5G, Wi-Fi 7 (802.11be), Bluetooth 5.3, NFC, Ultra Wideband thế hệ 2" },
+        { "label": "Thẻ SIM", "value": "Dual SIM (nano-SIM và eSIM)" },
+        { "label": "Kháng nước, bụi", "value": "IP68 (sâu tối đa 6 mét trong 30 phút)" },
+        { "label": "Chất liệu khung viền", "value": "Titan cấp 5, mặt kính Ceramic Shield thế hệ mới" },
+        { "label": "Kích thước", "value": "149.6 x 71.5 x 8.25 mm" },
+        { "label": "Trọng lượng", "value": "199 g" },
+        { "label": "Hệ điều hành", "value": "iOS 18" }
+      ]
+    }
+  ],
+  "iphone-16-128gb": [
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "6.1 inches" },
+        { "label": "Công nghệ màn hình", "value": "Super Retina XDR OLED, Dynamic Island" },
+        { "label": "Độ phân giải màn hình", "value": "2556 x 1179 pixels (460 ppi)" },
+        { "label": "Tần số quét", "value": "60Hz" },
+        { "label": "Độ sáng tối đa", "value": "1600 nit (HDR), 2000 nit (ngoài trời)" }
+      ]
+    },
+    {
+      "group": "Camera",
+      "items": [
+        { "label": "Camera chính", "value": "48MP Fusion, f/1.6, hỗ trợ Tele 2x quang học 12MP" },
+        { "label": "Camera góc siêu rộng", "value": "12MP Ultra Wide, f/2.2, hỗ trợ chụp Macro" },
+        { "label": "Camera trước", "value": "12MP TrueDepth, f/1.9" },
+        { "label": "Quay video", "value": "4K Dolby Vision 60 fps, Spatial Video" }
+      ]
+    },
+    {
+      "group": "Vi xử lý & bộ nhớ",
+      "items": [
+        { "label": "Chipset", "value": "Apple A18 (tiến trình 3nm)" },
+        { "label": "CPU / GPU", "value": "CPU 6 lõi, GPU 5 lõi, Neural Engine 16 lõi" },
+        { "label": "Bộ nhớ trong", "value": "128GB" }
+      ]
+    },
+    {
+      "group": "Pin, kết nối & thiết kế",
+      "items": [
+        { "label": "Thời lượng pin", "value": "Xem video tối đa 22 giờ" },
+        { "label": "Cổng sạc", "value": "USB-C (USB 2.0), hỗ trợ MagSafe 25W" },
+        { "label": "Kết nối", "value": "5G, Wi-Fi 7, Bluetooth 5.3, NFC" },
+        { "label": "Thẻ SIM", "value": "Dual SIM (nano-SIM và eSIM)" },
+        { "label": "Kháng nước, bụi", "value": "IP68" },
+        { "label": "Phím cứng mới", "value": "Nút Tác vụ (Action Button) & Điều khiển Camera (Camera Control)" },
+        { "label": "Kích thước / Trọng lượng", "value": "147.6 x 71.6 x 7.80 mm / 170 g" },
+        { "label": "Hệ điều hành", "value": "iOS 18" }
+      ]
+    }
+  ],
+  "iphone-15-pro-max-256": [
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "6.7 inches" },
+        { "label": "Công nghệ màn hình", "value": "Super Retina XDR OLED, Dynamic Island" },
+        { "label": "Độ phân giải màn hình", "value": "2796 x 1290 pixels (460 ppi)" },
+        { "label": "Tần số quét", "value": "ProMotion 120Hz" }
+      ]
+    },
+    {
+      "group": "Camera",
+      "items": [
+        { "label": "Camera chính", "value": "48MP, f/1.78, OIS dịch chuyển cảm biến" },
+        { "label": "Camera góc siêu rộng", "value": "12MP, f/2.2, góc nhìn 120°" },
+        { "label": "Camera telephoto", "value": "12MP zoom quang học 5x (120mm), f/2.8" },
+        { "label": "Camera trước", "value": "12MP TrueDepth, f/1.9" },
+        { "label": "Quay video", "value": "4K 60 fps Dolby Vision, ProRes Log" }
+      ]
+    },
+    {
+      "group": "Vi xử lý & bộ nhớ",
+      "items": [
+        { "label": "Chipset", "value": "Apple A17 Pro (tiến trình 3nm)" },
+        { "label": "CPU / GPU", "value": "CPU 6 lõi, GPU 6 lõi, Neural Engine 16 lõi" },
+        { "label": "Bộ nhớ trong", "value": "256GB" }
+      ]
+    },
+    {
+      "group": "Pin, kết nối & thiết kế",
+      "items": [
+        { "label": "Thời lượng pin", "value": "Xem video tối đa 29 giờ" },
+        { "label": "Cổng sạc", "value": "USB-C (chuẩn USB 3 tốc độ 10Gb/s), sạc MagSafe 15W" },
+        { "label": "Kết nối", "value": "5G, Wi-Fi 6E, Bluetooth 5.3, NFC" },
+        { "label": "Kháng nước, bụi", "value": "IP68" },
+        { "label": "Chất liệu", "value": "Khung Titan cấp 5, mặt lưng kính nhám" },
+        { "label": "Kích thước / Trọng lượng", "value": "159.9 x 76.7 x 8.25 mm / 221 g" }
+      ]
+    }
+  ],
+  "samsung-galaxy-s24-ultra": [
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "6.8 inches" },
+        { "label": "Công nghệ màn hình", "value": "Dynamic AMOLED 2X, kính Corning Gorilla Armor chống phản chiếu" },
+        { "label": "Độ phân giải màn hình", "value": "QHD+ (3120 x 1440 pixels)" },
+        { "label": "Tần số quét", "value": "LTPO 1 - 120Hz" },
+        { "label": "Độ sáng tối đa", "value": "2600 nit" }
+      ]
+    },
+    {
+      "group": "Camera sau",
+      "items": [
+        { "label": "Camera chính", "value": "200MP, f/1.7, OIS, Laser AF" },
+        { "label": "Camera telephoto tiềm vọng", "value": "50MP zoom quang 5x, f/3.4, OIS" },
+        { "label": "Camera telephoto phụ", "value": "10MP zoom quang 3x, f/2.4, OIS" },
+        { "label": "Camera góc siêu rộng", "value": "12MP, f/2.2, góc 120°" },
+        { "label": "Quay video", "value": "8K 30 fps, 4K 120 fps" }
+      ]
+    },
+    {
+      "group": "Camera trước",
+      "items": [
+        { "label": "Độ phân giải", "value": "12MP, f/2.2, Dual Pixel PDAF" }
+      ]
+    },
+    {
+      "group": "Vi xử lý & bộ nhớ",
+      "items": [
+        { "label": "Chipset", "value": "Qualcomm Snapdragon 8 Gen 3 for Galaxy (4nm)" },
+        { "label": "RAM", "value": "12GB LPDDR5X" },
+        { "label": "Bộ nhớ trong", "value": "256GB UFS 4.0" },
+        { "label": "Tính năng đặc biệt", "value": "Tích hợp bút S Pen trong thân máy, Galaxy AI" }
+      ]
+    },
+    {
+      "group": "Pin, kết nối & thiết kế",
+      "items": [
+        { "label": "Dung lượng pin", "value": "5000 mAh" },
+        { "label": "Công nghệ sạc", "value": "Sạc nhanh có dây 45W, sạc không dây 15W, chia sẻ pin không dây" },
+        { "label": "Kết nối", "value": "5G, Wi-Fi 7, Bluetooth 5.3, NFC, USB-C 3.2" },
+        { "label": "Kháng nước, bụi", "value": "IP68" },
+        { "label": "Chất liệu", "value": "Khung viền Titan phẳng" },
+        { "label": "Kích thước / Trọng lượng", "value": "162.3 x 79.0 x 8.6 mm / 232 g" },
+        { "label": "Hệ điều hành", "value": "Android 14 (One UI 6.1)" }
+      ]
+    }
+  ],
+  "xiaomi-14-ultra-5g": [
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "6.73 inches" },
+        { "label": "Công nghệ màn hình", "value": "LTPO AMOLED, kính Xiaomi Shield Glass" },
+        { "label": "Độ phân giải màn hình", "value": "WQHD+ (3200 x 1440 pixels)" },
+        { "label": "Tần số quét", "value": "1 - 120Hz, Dolby Vision, HDR10+" },
+        { "label": "Độ sáng tối đa", "value": "3000 nit" }
+      ]
+    },
+    {
+      "group": "Camera Leica",
+      "items": [
+        { "label": "Camera chính", "value": "50MP cảm biến 1 inch Sony LYT-900, khẩu độ biến thiên f/1.63 - f/4.0, OIS" },
+        { "label": "Camera tele 3.2x", "value": "50MP Sony IMX858, f/1.8, OIS, chụp macro 10cm" },
+        { "label": "Camera tiềm vọng 5x", "value": "50MP Sony IMX858, f/2.5, OIS" },
+        { "label": "Camera góc siêu rộng", "value": "50MP, f/1.8, góc 122°" },
+        { "label": "Camera trước", "value": "32MP, f/2.0" }
+      ]
+    },
+    {
+      "group": "Vi xử lý & bộ nhớ",
+      "items": [
+        { "label": "Chipset", "value": "Snapdragon 8 Gen 3 (4nm)" },
+        { "label": "RAM", "value": "16GB LPDDR5X" },
+        { "label": "Bộ nhớ trong", "value": "512GB UFS 4.0" }
+      ]
+    },
+    {
+      "group": "Pin, kết nối & thiết kế",
+      "items": [
+        { "label": "Dung lượng pin", "value": "5000 mAh" },
+        { "label": "Công nghệ sạc", "value": "Sạc nhanh có dây 90W, sạc không dây 80W" },
+        { "label": "Kết nối", "value": "5G, Wi-Fi 7, Bluetooth 5.4, NFC, USB-C 3.2 Gen 2" },
+        { "label": "Kháng nước, bụi", "value": "IP68" },
+        { "label": "Kích thước / Trọng lượng", "value": "161.4 x 75.3 x 9.2 mm / 219.8 g" },
+        { "label": "Hệ điều hành", "value": "Xiaomi HyperOS (Android 14)" }
+      ]
+    }
+  ],
+  "dell-xps-13-9340": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 5 125H (14 nhân, 18 luồng, tối đa 4.5 GHz)" },
+        { "label": "NPU AI", "value": "Intel AI Boost tích hợp" },
+        { "label": "Card đồ họa", "value": "Intel Arc Graphics tích hợp" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB LPDDR5x 7467MT/s" },
+        { "label": "Ổ cứng", "value": "512GB M.2 PCIe NVMe Gen 4 SSD" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "13.4 inches" },
+        { "label": "Độ phân giải", "value": "FHD+ (1920 x 1200 pixels), tỷ lệ 16:10" },
+        { "label": "Tấm nền & tần số quét", "value": "IPS InfinityEdge chống chói, 120Hz, 500 nit" }
+      ]
+    },
+    {
+      "group": "Cổng kết nối & thiết kế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4 (USB-C, hỗ trợ DisplayPort 2.1 & Power Delivery)" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 7 (Intel BE200), Bluetooth 5.4" },
+        { "label": "Pin", "value": "55 Wh (3-cell)" },
+        { "label": "Chất liệu", "value": "Nhôm cắt CNC nguyên khối, kê tay kính Gorilla Glass 3" },
+        { "label": "Kích thước / Trọng lượng", "value": "295.3 x 199.1 x 14.8 mm / 1.19 kg" },
+        { "label": "Hệ điều hành", "value": "Windows 11 Home bản quyền" }
+      ]
+    }
+  ],
+  "asus-zenbook-14-oled": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 5 125H (14 nhân, 18 luồng, xung tối đa 4.5 GHz)" },
+        { "label": "NPU AI", "value": "Intel AI Boost" },
+        { "label": "Card đồ họa", "value": "Intel Arc Graphics" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB LPDDR5X on-board" },
+        { "label": "Ổ cứng", "value": "512GB M.2 NVMe PCIe 4.0 SSD" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "14.0 inches" },
+        { "label": "Công nghệ màn hình", "value": "ASUS Lumina OLED, 100% DCI-P3, DisplayHDR True Black 600" },
+        { "label": "Độ phân giải", "value": "3K (2880 x 1800 pixels), tỷ lệ 16:10" },
+        { "label": "Tần số quét", "value": "120Hz, thời gian đáp ứng 0.2ms" }
+      ]
+    },
+    {
+      "group": "Kết nối, pin & thiết kế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 1 x USB 3.2 Gen 1 Type-A, 1 x HDMI 2.1, jack 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E, Bluetooth 5.3" },
+        { "label": "Pin", "value": "75 Wh (4-cell), sạc nhanh USB-C 65W" },
+        { "label": "Độ bền", "value": "Chuẩn quân đội Mỹ MIL-STD-810H" },
+        { "label": "Trọng lượng", "value": "1.20 kg, độ mỏng 14.9 mm" },
+        { "label": "Hệ điều hành", "value": "Windows 11 Home" }
+      ]
+    }
+  ],
+  "thinkpad-x1-carbon-g11": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core i7-1355U vPro (10 nhân, 12 luồng, tối đa 5.0 GHz)" },
+        { "label": "Card đồ họa", "value": "Intel Iris Xe Graphics" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB LPDDR5 6000MHz" },
+        { "label": "Ổ cứng", "value": "512GB SSD M.2 2280 PCIe 4.0 x4 NVMe" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "14.0 inches" },
+        { "label": "Độ phân giải", "value": "WUXGA (1920 x 1200 pixels), tỷ lệ 16:10" },
+        { "label": "Tấm nền", "value": "IPS chống chói, 400 nit, 100% sRGB, Low Power" }
+      ]
+    },
+    {
+      "group": "Kết nối, bảo mật & thiết kế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 2 x USB-A 3.2 Gen 1, 1 x HDMI 2.1, jack 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E AX211, Bluetooth 5.1" },
+        { "label": "Bảo mật", "value": "Cảm biến vân tay nút nguồn, camera IR Windows Hello, màn trập vật lý, TPM 2.0" },
+        { "label": "Pin", "value": "57 Wh, hỗ trợ Rapid Charge" },
+        { "label": "Chất liệu", "value": "Sợi Carbon & hợp kim Magie" },
+        { "label": "Trọng lượng", "value": "1.12 kg" },
+        { "label": "Hệ điều hành", "value": "Windows 11 Pro" }
+      ]
+    }
+  ],
+  "hp-spectre-x360-14": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 7 155H (16 nhân, 22 luồng, tối đa 4.8 GHz)" },
+        { "label": "Card đồ họa", "value": "Intel Arc Graphics" }
+      ]
+    },
+    {
+      "group": "RAM & ổ cứng",
+      "items": [
+        { "label": "Dung lượng RAM", "value": "16GB LPDDR5x 6400MHz" },
+        { "label": "Ổ cứng", "value": "1TB PCIe Gen4 NVMe SSD" }
+      ]
+    },
+    {
+      "group": "Màn hình",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "14.0 inches, xoay gập 360° cảm ứng" },
+        { "label": "Công nghệ màn hình", "value": "OLED 2.8K (2880 x 1800), 48 - 120Hz, 100% DCI-P3, HDR 500" },
+        { "label": "Phụ kiện đi kèm", "value": "Bút cảm ứng HP Rechargeable MPP2.0 Tilt Pen" }
+      ]
+    },
+    {
+      "group": "Kết nối, pin & thiết kế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 1 x USB-A 10Gbps, jack 3.5 mm" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 7, Bluetooth 5.4" },
+        { "label": "Webcam", "value": "9MP IR AI camera có màn trập" },
+        { "label": "Pin", "value": "68 Wh, sạc nhanh 65W USB-C" },
+        { "label": "Trọng lượng", "value": "1.44 kg" }
+      ]
+    }
+  ],
+  "hp-envy-16-creator": [
+    {
+      "group": "Bộ xử lý & bộ nhớ",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 7 155H (16 nhân, 22 luồng)" },
+        { "label": "RAM", "value": "16GB LPDDR5" },
+        { "label": "Ổ cứng", "value": "1TB SSD PCIe 4.0 NVMe" }
+      ]
+    },
+    {
+      "group": "Màn hình & kết nối",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "16.0 inches" },
+        { "label": "Độ phân giải", "value": "2.5K (2560 x 1600), IPS 120Hz, 100% sRGB" },
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 2 x USB-A, HDMI 2.1, khe thẻ MicroSD, jack 3.5 mm" },
+        { "label": "Pin", "value": "83 Wh" },
+        { "label": "Trọng lượng", "value": "1.88 kg" }
+      ]
+    }
+  ],
+  "acer-swift-go-14-oled": [
+    {
+      "group": "Bộ xử lý & bộ nhớ",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 5 125H (14 nhân, 18 luồng)" },
+        { "label": "RAM", "value": "16GB LPDDR5X" },
+        { "label": "Ổ cứng", "value": "512GB PCIe Gen4 NVMe SSD (hỗ trợ 2 khe M.2)" }
+      ]
+    },
+    {
+      "group": "Màn hình & kết nối",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "14.0 inches" },
+        { "label": "Công nghệ màn hình", "value": "2.8K OLED (2880 x 1800), 90Hz, 100% DCI-P3, DisplayHDR True Black 500" },
+        { "label": "Cổng kết nối", "value": "2 x USB-C Thunderbolt 4, 2 x USB-A, HDMI 2.1, khe thẻ MicroSD" },
+        { "label": "Kết nối không dây", "value": "Wi-Fi 6E, Bluetooth 5.3" },
+        { "label": "Pin", "value": "65 Wh" },
+        { "label": "Trọng lượng", "value": "1.32 kg" }
+      ]
+    }
+  ],
+  "msi-stealth-14-ai-studio": [
+    {
+      "group": "Bộ xử lý & đồ họa",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 7 155H (16 nhân, 22 luồng)" },
+        { "label": "Card đồ họa rời", "value": "NVIDIA GeForce RTX 4060 Laptop GPU 8GB GDDR6 (NVIDIA Studio)" },
+        { "label": "Tản nhiệt", "value": "Cooler Boost Vapor Chamber (buồng hơi)" }
+      ]
+    },
+    {
+      "group": "RAM, ổ cứng & màn hình",
+      "items": [
+        { "label": "RAM", "value": "16GB DDR5 5600MHz (2 khe nâng cấp)" },
+        { "label": "Ổ cứng", "value": "1TB NVMe PCIe Gen4 SSD" },
+        { "label": "Màn hình", "value": "14.0 inches QHD+ (2560 x 1600), 240Hz, 100% DCI-P3" }
+      ]
+    },
+    {
+      "group": "Kết nối & thiết kế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "1 x Thunderbolt 4, 1 x USB-C 3.2 Gen 2, 1 x USB-A 3.2 Gen 2, HDMI 2.1, jack 3.5 mm" },
+        { "label": "Pin", "value": "72 Wh" },
+        { "label": "Chất liệu", "value": "Hợp kim Magie-Nhôm" },
+        { "label": "Trọng lượng", "value": "1.70 kg" }
+      ]
+    }
+  ],
+  "lg-gram-16-2024": [
+    {
+      "group": "Bộ xử lý & bộ nhớ",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 5 125H" },
+        { "label": "RAM", "value": "16GB LPDDR5x 7467MHz" },
+        { "label": "Ổ cứng", "value": "512GB NVMe PCIe Gen4 SSD" }
+      ]
+    },
+    {
+      "group": "Màn hình, pin & thiết kế",
+      "items": [
+        { "label": "Màn hình", "value": "16.0 inches WQXGA (2560 x 1600), IPS chống chói, 99% DCI-P3" },
+        { "label": "Pin", "value": "77 Wh" },
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 2 x USB-A 3.2, HDMI, jack 3.5 mm" },
+        { "label": "Độ bền", "value": "Đạt chuẩn quân đội Mỹ MIL-STD-810H" },
+        { "label": "Trọng lượng", "value": "1.19 kg" }
+      ]
+    }
+  ],
+  "lenovo-yoga-slim-7i-aura": [
+    {
+      "group": "Bộ xử lý & bộ nhớ",
+      "items": [
+        { "label": "Loại CPU", "value": "Intel Core Ultra 7 155H" },
+        { "label": "RAM", "value": "16GB LPDDR5x 7467MHz" },
+        { "label": "Ổ cứng", "value": "512GB SSD M.2 PCIe 4.0 NVMe" }
+      ]
+    },
+    {
+      "group": "Màn hình, pin & kết nối",
+      "items": [
+        { "label": "Màn hình", "value": "14.0 inches WUXGA (1920 x 1200) OLED, 400 nit, 100% DCI-P3, Dolby Vision" },
+        { "label": "Pin", "value": "65 Wh" },
+        { "label": "Cổng kết nối", "value": "2 x Thunderbolt 4, 1 x USB-A, HDMI 2.1, jack 3.5 mm" },
+        { "label": "Trọng lượng", "value": "1.39 kg" }
+      ]
+    }
+  ],
+  "dell-ultrasharp-u2723qe": [
+    {
+      "group": "Hiển thị",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "27 inches" },
+        { "label": "Tấm nền", "value": "IPS Black (tỷ lệ tương phản 2000:1)" },
+        { "label": "Độ phân giải", "value": "4K UHD (3840 x 2160 pixels)" },
+        { "label": "Tần số quét", "value": "60Hz" },
+        { "label": "Thời gian đáp ứng", "value": "5ms (Fast) / 8ms (Normal) GtG" },
+        { "label": "Độ sáng", "value": "400 cd/m², DisplayHDR 400" },
+        { "label": "Độ phủ màu", "value": "100% sRGB, 100% Rec.709, 98% DCI-P3, Delta E < 2" }
+      ]
+    },
+    {
+      "group": "Cổng kết nối & công thái học",
+      "items": [
+        { "label": "Cổng hình ảnh", "value": "1 x HDMI 2.0, 1 x DisplayPort 1.4 in, 1 x DP out (MST)" },
+        { "label": "Hub USB-C", "value": "1 x USB-C (PD 90W + DP 1.4), 1 x USB-C dữ liệu 10Gbps, 5 x USB-A 10Gbps" },
+        { "label": "Cổng mạng & tiện ích", "value": "1 x RJ45 Ethernet LAN, tính năng KVM tích hợp" },
+        { "label": "Chân đế", "value": "Nâng hạ 150mm, xoay dọc 90° (Pivot), nghiêng -5°/+21°" },
+        { "label": "Ngàm treo tường", "value": "VESA 100 x 100 mm" }
+      ]
+    }
+  ],
+  "dell-u3223qe-32-4k": [
+    {
+      "group": "Hiển thị",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "31.5 inches" },
+        { "label": "Tấm nền", "value": "IPS Black (tương phản 2000:1)" },
+        { "label": "Độ phân giải", "value": "4K UHD (3840 x 2160 pixels)" },
+        { "label": "Độ phủ màu", "value": "100% sRGB, 98% DCI-P3, Delta E < 2" },
+        { "label": "Độ sáng", "value": "400 cd/m², DisplayHDR 400" }
+      ]
+    },
+    {
+      "group": "Cổng kết nối & chân đế",
+      "items": [
+        { "label": "Cổng kết nối", "value": "HDMI 2.0, DP 1.4 in/out, USB-C 90W PD, 5 x USB-A 10Gbps, RJ45 LAN" },
+        { "label": "Tính năng", "value": "KVM, Picture-by-Picture (PbP), Picture-in-Picture (PiP)" },
+        { "label": "Chân đế / Ngàm", "value": "Xoay, nâng hạ đầy đủ, hỗ trợ VESA 100 x 100 mm" }
+      ]
+    }
+  ],
+  "lg-ultragear-27gr95qe": [
+    {
+      "group": "Hiển thị",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "26.5 inches" },
+        { "label": "Tấm nền", "value": "WOLED chống chói AGLR" },
+        { "label": "Độ phân giải", "value": "QHD 2K (2560 x 1440 pixels)" },
+        { "label": "Tần số quét", "value": "240Hz" },
+        { "label": "Thời gian đáp ứng", "value": "0.03ms (GtG)" },
+        { "label": "Tương phản & màu sắc", "value": "1.500.000:1, 98.5% DCI-P3, HDR10" }
+      ]
+    },
+    {
+      "group": "Tính năng gaming & kết nối",
+      "items": [
+        { "label": "Đồng bộ khung hình", "value": "NVIDIA G-Sync Compatible, AMD FreeSync Premium" },
+        { "label": "Cổng kết nối", "value": "2 x HDMI 2.1, 1 x DisplayPort 1.4, 2 x USB 3.0, Optical out, jack 3.5 mm" },
+        { "label": "Chân đế", "value": "Nâng hạ, xoay dọc 90°, VESA 100 x 100 mm" }
+      ]
+    }
+  ],
+  "asus-proart-pa279crv": [
+    {
+      "group": "Hiển thị",
+      "items": [
+        { "label": "Kích thước màn hình", "value": "27 inches" },
+        { "label": "Tấm nền", "value": "IPS 4K UHD (3840 x 2160)" },
+        { "label": "Độ phủ màu", "value": "99% DCI-P3, 99% Adobe RGB, Calman Verified" },
+        { "label": "Độ chính xác màu", "value": "Delta E < 2 cân chỉnh sẵn nhà máy" },
+        { "label": "Tần số quét / Phản hồi", "value": "60Hz / 5ms GtG" }
+      ]
+    },
+    {
+      "group": "Cổng kết nối",
+      "items": [
+        { "label": "USB-C Power Delivery", "value": "1 x USB-C hỗ trợ sạc 96W và DisplayPort Alt Mode" },
+        { "label": "Cổng khác", "value": "2 x HDMI 2.0, DisplayPort 1.4 (Daisy Chain), Hub USB 3.2" },
+        { "label": "Chân đế / Ngàm", "value": "Công thái học đầy đủ, VESA 100 x 100 mm" }
+      ]
+    }
+  ],
+  "asus-dual-rtx-4070-super": [
+    {
+      "group": "Chip đồ họa & bộ nhớ",
+      "items": [
+        { "label": "GPU", "value": "NVIDIA GeForce RTX 4070 SUPER (kiến trúc Ada Lovelace)" },
+        { "label": "Nhân CUDA", "value": "7168" },
+        { "label": "Dung lượng VRAM", "value": "12GB GDDR6X" },
+        { "label": "Giao tiếp bộ nhớ", "value": "192-bit, tốc độ 21 Gbps" }
+      ]
+    },
+    {
+      "group": "Tản nhiệt, nguồn & kích thước",
+      "items": [
+        { "label": "Hệ thống tản nhiệt", "value": "2 quạt Axial-tech vòng bi kép, chế độ 0dB" },
+        { "label": "Cổng xuất hình", "value": "1 x HDMI 2.1a, 3 x DisplayPort 1.4a (tối đa 4 màn hình)" },
+        { "label": "Nguồn khuyến nghị", "value": "650W - 750W (đầu cấp nguồn 1 x 16-pin 12VHPWR)" },
+        { "label": "Kích thước / Độ dày", "value": "267 x 133.9 x 51.1 mm (2.56 slot)" }
+      ]
+    }
+  ],
+  "msi-rtx-4070-ti-super-16g": [
+    {
+      "group": "Chip đồ họa & bộ nhớ",
+      "items": [
+        { "label": "GPU", "value": "NVIDIA GeForce RTX 4070 Ti SUPER (Ada Lovelace)" },
+        { "label": "Nhân CUDA", "value": "8448" },
+        { "label": "Dung lượng VRAM", "value": "16GB GDDR6X" },
+        { "label": "Giao tiếp bộ nhớ", "value": "256-bit" }
+      ]
+    },
+    {
+      "group": "Tản nhiệt, nguồn & cổng kết nối",
+      "items": [
+        { "label": "Hệ thống tản nhiệt", "value": "3 quạt TORX Fan 4.0, mặt lưng kim loại" },
+        { "label": "Cổng xuất hình", "value": "3 x DisplayPort 1.4a, 1 x HDMI 2.1a" },
+        { "label": "Nguồn khuyến nghị", "value": "700W (đầu cấp nguồn 16-pin)" },
+        { "label": "Kích thước", "value": "308 x 120 x 43 mm" }
+      ]
+    }
+  ],
+  "amd-ryzen-7-7800x3d": [
+    {
+      "group": "Thông số CPU",
+      "items": [
+        { "label": "Socket", "value": "AM5" },
+        { "label": "Số nhân / Số luồng", "value": "8 nhân / 16 luồng (kiến trúc Zen 4)" },
+        { "label": "Xung nhịp cơ bản / Boost", "value": "4.2 GHz / 5.0 GHz" },
+        { "label": "Bộ nhớ đệm (Cache)", "value": "104MB (L2: 8MB + L3 3D V-Cache: 96MB)" },
+        { "label": "TDP mặc định", "value": "120W" }
+      ]
+    },
+    {
+      "group": "Tương thích & đồ họa",
+      "items": [
+        { "label": "Hỗ trợ RAM", "value": "DDR5 (tối đa DDR5-5200 chính thức, hỗ trợ AMD EXPO)" },
+        { "label": "Hỗ trợ PCIe", "value": "PCIe 5.0" },
+        { "label": "Đồ họa tích hợp", "value": "AMD Radeon Graphics (2 nhân)" }
+      ]
+    }
+  ],
+  "intel-core-i7-14700k": [
+    {
+      "group": "Thông số CPU",
+      "items": [
+        { "label": "Socket", "value": "LGA 1700" },
+        { "label": "Số nhân / Số luồng", "value": "20 nhân (8 P-core + 12 E-core) / 28 luồng" },
+        { "label": "Xung nhịp tối đa", "value": "5.6 GHz (Intel Turbo Boost Max 3.0)" },
+        { "label": "Bộ nhớ đệm L3", "value": "33MB Intel Smart Cache" },
+        { "label": "Công suất", "value": "PBP 125W / MTP 253W" }
+      ]
+    },
+    {
+      "group": "Tương thích & đồ họa",
+      "items": [
+        { "label": "Hỗ trợ RAM", "value": "DDR4 3200 / DDR5 5600" },
+        { "label": "Hỗ trợ PCIe", "value": "PCIe 5.0 & 4.0 (20 làn)" },
+        { "label": "Đồ họa tích hợp", "value": "Intel UHD Graphics 770" }
+      ]
+    }
+  ],
+  "kingston-fury-beast-32gb-ddr5": [
+    {
+      "group": "Thông số bộ nhớ",
+      "items": [
+        { "label": "Dung lượng", "value": "32GB (Kit 2 x 16GB)" },
+        { "label": "Chuẩn RAM", "value": "DDR5" },
+        { "label": "Tốc độ bus", "value": "6000 MT/s" },
+        { "label": "Độ trễ", "value": "CL30-36-36" },
+        { "label": "Điện áp", "value": "1.35V (Intel XMP 3.0 & AMD EXPO)" },
+        { "label": "Tản nhiệt", "value": "Nhôm đen low-profile, hỗ trợ On-Die ECC" }
+      ]
+    }
+  ],
+  "samsung-990-pro-2tb-nvme": [
+    {
+      "group": "Hiệu năng & chuẩn giao tiếp",
+      "items": [
+        { "label": "Dung lượng", "value": "2TB" },
+        { "label": "Kích thước / Chuẩn", "value": "M.2 2280, PCIe Gen 4.0 x4, NVMe 2.0" },
+        { "label": "Tốc độ đọc tuần tự", "value": "Lên đến 7.450 MB/s" },
+        { "label": "Tốc độ ghi tuần tự", "value": "Lên đến 6.900 MB/s" },
+        { "label": "Bộ nhớ đệm DRAM", "value": "2GB LPDDR4" },
+        { "label": "Độ bền ghi (TBW)", "value": "1.200 TBW" },
+        { "label": "Bảo hành", "value": "5 năm chính hãng" }
+      ]
+    }
+  ],
+  "corsair-rm850e-850w-gold": [
+    {
+      "group": "Thông số nguồn",
+      "items": [
+        { "label": "Công suất thực", "value": "850W" },
+        { "label": "Chuẩn hiệu suất", "value": "80 PLUS Gold (lên đến 90%)" },
+        { "label": "Chuẩn ATX", "value": "ATX 3.0, tương thích PCIe 5.0" },
+        { "label": "Thiết kế cáp", "value": "Full Modular (rời hoàn toàn), sẵn cáp 12VHPWR" },
+        { "label": "Quạt tản nhiệt", "value": "120mm Rifle Bearing, chế độ Zero RPM ở tải thấp" },
+        { "label": "Kích thước", "value": "150 x 140 x 86 mm" },
+        { "label": "Bảo hành", "value": "7 năm chính hãng" }
+      ]
+    }
+  ],
+  "samsung-t7-shield-1tb": [
+    {
+      "group": "Thông số lưu trữ",
+      "items": [
+        { "label": "Dung lượng", "value": "1TB" },
+        { "label": "Chuẩn giao tiếp", "value": "USB 3.2 Gen 2 (10Gbps), tương thích ngược USB 3.0/2.0" },
+        { "label": "Tốc độ đọc / ghi", "value": "Tối đa 1.050 MB/s đọc · 1.000 MB/s ghi" },
+        { "label": "Độ bền", "value": "Kháng nước bụi IP65, chống rơi từ độ cao 3m" },
+        { "label": "Bảo mật", "value": "Mã hóa phần cứng AES 256-bit" },
+        { "label": "Trọng lượng / Phụ kiện", "value": "98 g · Kèm cáp USB-C to C và USB-C to A" }
+      ]
+    }
+  ],
+  "sony-wh-1000xm5": [
+    {
+      "group": "Âm thanh & chống ồn",
+      "items": [
+        { "label": "Driver", "value": "30 mm sợi carbon" },
+        { "label": "Chống ồn chủ động", "value": "ANC thế hệ mới với 8 micro và 2 bộ xử lý QN1 + V1" },
+        { "label": "Dải tần đáp ứng", "value": "4 Hz - 40.000 Hz (JEITA)" },
+        { "label": "Codec hỗ trợ", "value": "SBC, AAC, LDAC (Hi-Res Audio Wireless)" }
+      ]
+    },
+    {
+      "group": "Pin & kết nối",
+      "items": [
+        { "label": "Thời lượng pin", "value": "Tối đa 30 giờ (bật ANC), 40 giờ (tắt ANC)" },
+        { "label": "Sạc nhanh", "value": "3 phút sạc nghe 3 giờ (USB-C PD)" },
+        { "label": "Kết nối", "value": "Bluetooth 5.2 (Multipoint 2 thiết bị), jack 3.5 mm" },
+        { "label": "Trọng lượng", "value": "250 g" }
+      ]
+    }
+  ],
+  "keychron-k2-pro-qmk": [
+    {
+      "group": "Thông số bàn phím",
+      "items": [
+        { "label": "Layout", "value": "75% (84 phím), hỗ trợ macOS & Windows" },
+        { "label": "Cấu trúc & Hot-swap", "value": "Hot-swap 5-pin (tương thích switch MX)" },
+        { "label": "Keycap", "value": "PBT Double-shot profile OSA" },
+        { "label": "Tùy chỉnh phần mềm", "value": "QMK / VIA mã nguồn mở" },
+        { "label": "Kết nối", "value": "Bluetooth 5.1 (tối đa 3 thiết bị) & dây USB-C" },
+        { "label": "Pin / Trọng lượng", "value": "4000 mAh / 1070 g" }
+      ]
+    }
+  ],
+  "keychron-q1-pro-wireless": [
+    {
+      "group": "Thông số bàn phím",
+      "items": [
+        { "label": "Layout", "value": "75% kèm núm xoay kim loại" },
+        { "label": "Vật liệu khung", "value": "Nhôm CNC 6063 nguyên khối" },
+        { "label": "Cấu trúc gắn", "value": "Double-Gasket Mount, Hot-swap 5-pin" },
+        { "label": "Keycap", "value": "PBT Double-shot profile KSA" },
+        { "label": "Tùy chỉnh phần mềm", "value": "QMK / VIA" },
+        { "label": "Kết nối / Pin", "value": "Bluetooth 5.1 & USB-C · Pin 4000 mAh" }
+      ]
+    }
+  ],
+  "logitech-mx-master-3s": [
+    {
+      "group": "Thông số chuột",
+      "items": [
+        { "label": "Cảm biến", "value": "Darkfield độ chính xác cao, 200 - 8000 DPI (chạy được trên kính)" },
+        { "label": "Con lăn", "value": "MagSpeed điện từ siêu nhanh (1000 dòng/giây) + con lăn ngón cái" },
+        { "label": "Nút bấm", "value": "Quiet Clicks giảm 90% tiếng ồn, 7 nút tùy chỉnh" },
+        { "label": "Kết nối", "value": "Bluetooth LE & Logi Bolt USB (chuyển nhanh 3 thiết bị)" },
+        { "label": "Pin & sạc", "value": "Tối đa 70 ngày, sạc USB-C (1 phút sạc dùng 3 giờ)" },
+        { "label": "Trọng lượng", "value": "141 g" }
+      ]
+    }
+  ],
+  "logitech-mx-keys-s": [
+    {
+      "group": "Thông số bàn phím",
+      "items": [
+        { "label": "Loại phím", "value": "Phím cắt kéo lõm Perfect Stroke" },
+        { "label": "Đèn nền", "value": "Tự động bật khi tay lại gần và điều chỉnh theo ánh sáng môi trường" },
+        { "label": "Kết nối", "value": "Bluetooth Low Energy & đầu thu Logi Bolt (3 thiết bị Easy-Switch)" },
+        { "label": "Pin & sạc", "value": "10 ngày (bật đèn nền) / 5 tháng (tắt đèn nền), sạc USB-C" },
+        { "label": "Kích thước / Trọng lượng", "value": "430.2 x 131.6 x 20.5 mm / 810 g" }
+      ]
+    }
+  ],
+  "anker-prime-100w-gan": [
+    {
+      "group": "Thông số sạc",
+      "items": [
+        { "label": "Công suất tối đa", "value": "100W (ActiveShield 2.0 kiểm soát nhiệt độ)" },
+        { "label": "Cổng ra", "value": "2 x USB-C + 1 x USB-A" },
+        { "label": "Công nghệ", "value": "GaNPrime thế hệ mới, hỗ trợ PD 3.0 / PPS" },
+        { "label": "Thiết kế", "value": "Chân cắm gập gọn, kích thước nhỏ hơn 43% sạc 96W tiêu chuẩn" },
+        { "label": "Trọng lượng", "value": "168 g" }
+      ]
+    }
+  ],
+  "anker-737-powerbank-24000": [
+    {
+      "group": "Thông số pin dự phòng",
+      "items": [
+        { "label": "Dung lượng pin", "value": "24.000 mAh (86.4 Wh, được phép mang lên máy bay)" },
+        { "label": "Công suất tối đa", "value": "140W hai chiều (USB Power Delivery 3.1)" },
+        { "label": "Cổng kết nối", "value": "2 x USB-C (vào/ra) + 1 x USB-A (ra)" },
+        { "label": "Màn hình", "value": "Màn hình màu TFT hiển thị công suất thực và nhiệt độ" },
+        { "label": "Kích thước / Trọng lượng", "value": "155.7 x 54.6 x 49.5 mm / 630 g" }
+      ]
+    }
+  ]
+}

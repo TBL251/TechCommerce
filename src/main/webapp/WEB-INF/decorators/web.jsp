@@ -29,7 +29,7 @@
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/main.css?v=5.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.1" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.2" rel="stylesheet">
     <c:if test="${not empty _csrf}">
         <meta name="_csrf" content="${_csrf.token}"/>
         <meta name="_csrf_header" content="${_csrf.headerName}"/>
@@ -44,24 +44,24 @@
 
 <!-- Unified Storefront Header (Stitch Soft Sky & Mint + Requested Action Bar Buttons) -->
 <header class="sticky top-0 left-0 right-0 w-full z-50 tc-shell-bar border-b">
-    <div class="h-16 max-w-7xl mx-auto px-2 sm:px-6 flex items-center justify-between gap-1 sm:gap-3">
+    <nav aria-label="Điều hướng chính" class="h-16 max-w-7xl mx-auto px-1.5 sm:px-6 flex items-center justify-between gap-1 sm:gap-3">
         <!-- 1. Brand Icon + TechCommerce -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
-            <a class="flex items-center gap-1.5 sm:gap-2 text-on-surface text-decoration-none hover:opacity-90 transition-opacity shrink-0"
+        <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0">
+            <a class="flex items-center gap-1 sm:gap-2 text-on-surface text-decoration-none hover:opacity-90 transition-opacity shrink-0"
                href="${ctx}/" translate="no">
-                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-primary text-white inline-flex items-center justify-center shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[17px] sm:text-[19px]">memory</span>
+                <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-primary text-white inline-flex items-center justify-center shadow-sm shrink-0">
+                    <span class="material-symbols-outlined text-[15px] sm:text-[19px]" aria-hidden="true">memory</span>
                 </span>
-                <span class="text-[13px] sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+                <span class="hidden min-[360px]:inline text-[12px] sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
             </a>
 
             <!-- 2. Nút Danh mục (Dropdown danh mục thật từ DB) -->
-            <div class="dropdown hidden xl:block shrink-0">
+            <div class="dropdown hidden lg:block shrink-0">
                 <button class="h-9 px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                        type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mở danh mục sản phẩm">
-                    <span class="material-symbols-outlined text-[17px] text-primary">grid_view</span>
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">grid_view</span>
                     <span>Danh mục</span>
-                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">expand_more</span>
                 </button>
                 <ul class="dropdown-menu shadow-xl border rounded-xl py-2 mt-2" style="min-width: 240px;">
                     <c:forEach var="cat" items="${navCategories}">
@@ -103,9 +103,9 @@
 
             <!-- 3. Nút Chọn Chi nhánh / Khu vực (Hà Nội v) -->
             <div class="dropdown shrink-0">
-                <button class="h-8 sm:h-9 px-2 sm:px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
-                        type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Chọn chi nhánh mua sắm">
-                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-secondary shrink-0">location_on</span>
+                <button class="h-8 sm:h-9 px-1.5 sm:px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-secondary shrink-0" aria-hidden="true">location_on</span>
                     <span class="hidden min-[390px]:inline truncate max-w-[64px] sm:max-w-[115px]">
                         <c:choose>
                             <c:when test="${not empty currentStore}">
@@ -114,22 +114,23 @@
                             <c:otherwise>Toàn hệ thống</c:otherwise>
                         </c:choose>
                     </span>
-                    <span class="hidden sm:inline material-symbols-outlined text-[15px] text-on-surface-variant">expand_more</span>
+                    <span class="sr-only">Chọn chi nhánh mua sắm</span>
+                    <span class="hidden sm:inline material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">expand_more</span>
                 </button>
-                <ul class="dropdown-menu shadow-xl border rounded-xl py-2 mt-2" style="min-width: 250px;">
+                <ul class="dropdown-menu shadow-xl border rounded-xl py-2 mt-2" style="min-width: 270px;">
                     <li>
-                        <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${empty currentStore ? 'active' : ''}"
+                        <a class="dropdown-item flex items-center justify-between gap-3 px-3 py-2 text-xs font-medium ${empty currentStore ? 'active' : ''}"
                            href="${ctx}/stores/select?code=ALL">
                             <span>Toàn hệ thống</span>
-                            <span class="font-mono text-[11px] opacity-75">ALL</span>
+                            <span class="font-mono text-[11px] opacity-75 shrink-0">ALL</span>
                         </a>
                     </li>
                     <c:forEach var="storeItem" items="${activeStores}">
                         <li>
-                            <a class="dropdown-item flex items-center justify-between px-3 py-2 text-xs font-medium ${not empty currentStore and currentStore.id == storeItem.id ? 'active' : ''}"
+                            <a class="dropdown-item flex items-center justify-between gap-3 px-3 py-2 text-xs font-medium ${not empty currentStore and currentStore.id == storeItem.id ? 'active' : ''}"
                                href="${ctx}/stores/select?storeId=${storeItem.id}">
                                 <span><c:out value="${storeItem.city}"/> (<c:out value="${storeItem.name}"/>)</span>
-                                <span class="font-mono text-[11px] opacity-75"><c:out value="${storeItem.code}"/></span>
+                                <span class="font-mono text-[11px] opacity-75 shrink-0"><c:out value="${storeItem.code}"/></span>
                             </a>
                         </li>
                     </c:forEach>
@@ -168,11 +169,12 @@
 
         <!-- 5. Giỏ hàng + Đăng nhập / Tài khoản + Lucian #447 Sáng/Tối -->
         <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            <a class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold text-decoration-none transition-colors ${fn:startsWith(reqUri, ctx += '/cart') ? 'text-primary bg-primary-fixed' : 'text-on-surface hover:bg-surface-container-low'}"
-               href="${ctx}/cart" aria-label="Giỏ hàng">
+            <a class="inline-flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold text-decoration-none transition-colors ${fn:startsWith(reqUri, ctx += '/cart') ? 'text-primary bg-primary-fixed' : 'text-on-surface hover:bg-surface-container-low'}"
+               href="${ctx}/cart">
                 <span class="hidden xl:inline">Giỏ hàng</span>
+                <span class="sr-only xl:hidden">Giỏ hàng</span>
                 <span class="relative inline-flex items-center">
-                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]">shopping_cart</span>
+                    <span class="material-symbols-outlined text-[19px] sm:text-[20px]" aria-hidden="true">shopping_cart</span>
                     <span id="cart-badge" class="ml-0.5 sm:ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white font-mono text-[10px] font-bold">
                         <c:out value="${not empty cartCount ? cartCount : 0}"/>
                     </span>
@@ -280,11 +282,11 @@
             <button type="button"
                     onclick="document.getElementById('mobile-nav-drawer').classList.toggle('hidden')"
                     aria-label="Mở menu điều hướng"
-                    class="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface">
-                <span class="material-symbols-outlined text-[19px]">menu</span>
+                    class="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface shrink-0">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">menu</span>
             </button>
         </div>
-    </div>
+    </nav>
 
     <!-- Mobile Responsive Drawer -->
     <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-surface-container-high tc-shell-bar px-4 py-3 space-y-3">
@@ -316,7 +318,7 @@
     </div>
 </header>
 
-<main id="main-content" class="flex-1 w-full bg-surface">
+<main id="main-content" class="flex-1 w-full bg-surface overflow-x-clip">
     <c:if test="${not empty message || not empty error}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
             <div class="ux u072">
@@ -335,18 +337,18 @@
 </main>
 
 <!-- Unified 1-Line Stitch Storefront Footer -->
-<footer class="w-full tc-shell-bar border-t py-5 mt-auto">
+<footer class="w-full tc-shell-bar border-t py-5 pb-20 sm:pb-6 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pr-20 sm:pr-24 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
         <div class="flex items-center gap-2">
             <span class="font-headline font-bold text-on-surface" translate="no">TechCommerce<span class="tc-brand-dot">.</span></span>
             <span>© 2026 TechCommerce</span>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-            <a href="${ctx}/products" class="text-on-surface-variant hover:text-primary text-decoration-none">Sản phẩm</a>
-            <a href="${ctx}/stores" class="text-on-surface-variant hover:text-primary text-decoration-none">Hệ thống chi nhánh</a>
-            <a href="${ctx}/orders" class="text-on-surface-variant hover:text-primary text-decoration-none">Đổi trả 7 ngày</a>
-            <a href="${ctx}/support" class="text-on-surface-variant hover:text-primary text-decoration-none">Hỗ trợ</a>
-        </div>
+        <nav aria-label="Điều hướng chân trang" class="flex flex-wrap items-center justify-center gap-4">
+            <a href="${ctx}/products" class="min-h-[28px] inline-flex items-center text-on-surface-variant hover:text-primary text-decoration-none">Sản phẩm</a>
+            <a href="${ctx}/stores" class="min-h-[28px] inline-flex items-center text-on-surface-variant hover:text-primary text-decoration-none">Hệ thống chi nhánh</a>
+            <a href="${ctx}/orders" class="min-h-[28px] inline-flex items-center text-on-surface-variant hover:text-primary text-decoration-none">Đổi trả 7 ngày</a>
+            <a href="${ctx}/support" class="min-h-[28px] inline-flex items-center text-on-surface-variant hover:text-primary text-decoration-none">Hỗ trợ</a>
+        </nav>
     </div>
 </footer>
 
@@ -408,7 +410,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${ctx}/assets/js/lucian-components.js?v=6.3"></script>
+<script src="${ctx}/assets/js/lucian-components.js?v=6.4"></script>
 <c:if test="${not empty currentUser}">
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>

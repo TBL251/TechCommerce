@@ -36,16 +36,16 @@ public class SecurityConfig {
             "/api/payments/vnpay/ipn", "/api/health", "/api/products/suggest", "/api/reviews/**",
             "/", "/health-jsp", "/stores", "/stores/select", "/support",
             "/products", "/products/**", "/compare", "/wishlist", "/cart",
-            "/payments/vnpay/return", "/assets/**", "/favicon.ico"
+            "/payments/vnpay/return", "/assets/**", "/favicon.ico", "/sitemap.xml", "/robots.txt"
     };
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
             "img-src 'self' data: https:",
-            "connect-src 'self' ws: wss:",
+            "connect-src 'self' ws: wss: https://cloudflareinsights.com",
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'"
