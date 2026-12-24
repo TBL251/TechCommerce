@@ -343,4 +343,75 @@ class AuthControllerTest {
         RefreshToken stored = refreshTokenRepository.findByTokenHash(JwtService.sha256Hex(refresh)).orElseThrow();
         assertThat(stored.getRevokedAt()).isNotNull();
     }
+
+    @Test
+    void failedLoginsFromAttackerIpDoNotLockOutVictimOnDifferentIp() throws Exception {
+        User victim = new User();
+        victim.setEmail("victim-ip@techcommerce.store");
+        victim.setFullName("Victim User");
+        victim.setPasswordHash(passwordEncoder.encode("VictimPass123!"));
+        victim.setRole("CUSTOMER");
+        userRepository.saveAndFlush(victim);
+
+        // Attacker IP fails 5 times -> 6th attempt from attacker IP is 423 LOCKED
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/auth/login")
+                            .with(csrf())
+                            .with(req -> { req.setRemoteAddr("198.51.100.10"); return req; })
+                            .param("email", "victim-ip@techcommerce.store")
+                            .param("password", "WrongPass!"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mockMvc.perform(post("/auth/login")
+                        .with(csrf())
+                        .with(req -> { req.setRemoteAddr("198.51.100.10"); return req; })
+                        .param("email", "victim-ip@techcommerce.store")
+                        .param("password", "VictimPass123!"))
+                .andExpect(status().isLocked());
+
+        // Legitimate victim on different IP can still log in cleanly
+        mockMvc.perform(post("/auth/login")
+                        .with(csrf())
+                        .with(req -> { req.setRemoteAddr("203.0.113.20"); return req; })
+                        .param("email", "victim-ip@techcommerce.store")
+                        .param("password", "VictimPass123!"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void twoAttackerIpsSplitting3Plus2FailuresCannotLockOutVictim() throws Exception {
+        User victim = new User();
+        victim.setEmail("victim-split@techcommerce.store");
+        victim.setFullName("Split Victim");
+        victim.setPasswordHash(passwordEncoder.encode("SplitPass123!"));
+        victim.setRole("CUSTOMER");
+        userRepository.saveAndFlush(victim);
+
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/auth/login")
+                            .with(csrf())
+                            .with(req -> { req.setRemoteAddr("198.51.100.31"); return req; })
+                            .param("email", "victim-split@techcommerce.store")
+                            .param("password", "Wrong!"))
+                    .andExpect(status().isUnauthorized());
+        }
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/auth/login")
+                            .with(csrf())
+                            .with(req -> { req.setRemoteAddr("198.51.100.32"); return req; })
+                            .param("email", "victim-split@techcommerce.store")
+                            .param("password", "Wrong!"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        // Legitimate victim on IP C must still log in cleanly despite 3+2=5 total failures from other IPs
+        mockMvc.perform(post("/auth/login")
+                        .with(csrf())
+                        .with(req -> { req.setRemoteAddr("203.0.113.33"); return req; })
+                        .param("email", "victim-split@techcommerce.store")
+                        .param("password", "SplitPass123!"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
 }

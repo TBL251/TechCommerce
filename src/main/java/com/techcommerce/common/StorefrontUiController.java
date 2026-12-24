@@ -139,6 +139,14 @@ public class StorefrontUiController {
 
         Long effectiveMin = minPrice != null && minPrice >= 0 ? minPrice : null;
         Long effectiveMax = maxPrice != null && maxPrice >= 0 ? maxPrice : null;
+        boolean priceRangeSwapped = false;
+        if (effectiveMin != null && effectiveMax != null && effectiveMin > effectiveMax) {
+            Long tmp = effectiveMin;
+            effectiveMin = effectiveMax;
+            effectiveMax = tmp;
+            priceRangeSwapped = true;
+        }
+        model.addAttribute("priceRangeSwapped", priceRangeSwapped);
         String effectivePriceRange = (effectiveMin != null || effectiveMax != null) ? ""
                 : (priceRange != null && filterProfile.findPriceBucket(priceRange) != null ? priceRange : "");
         var activePriceBucket = filterProfile.findPriceBucket(effectivePriceRange);

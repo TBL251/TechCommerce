@@ -35,6 +35,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RegistrationService registrationService;
+    private final LoginAttemptService loginAttemptService;
     private final java.util.List<GuestCartMerger> guestCartMergers;
 
     public AuthController(
@@ -43,6 +44,7 @@ public class AuthController {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RegistrationService registrationService,
+            LoginAttemptService loginAttemptService,
             @Autowired(required = false) java.util.List<GuestCartMerger> guestCartMergers
     ) {
         this.userRepository = userRepository;
@@ -50,6 +52,7 @@ public class AuthController {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.registrationService = registrationService;
+        this.loginAttemptService = loginAttemptService;
         this.guestCartMergers = guestCartMergers != null ? guestCartMergers : java.util.List.of();
     }
 
@@ -76,17 +79,26 @@ public class AuthController {
             Model model
     ) {
         String cleanEmail = email != null ? email.trim().toLowerCase() : "";
+        String clientIp = request.getRemoteAddr();
+        Instant now = Instant.now();
         model.addAttribute("email", cleanEmail);
+
+        if (loginAttemptService.isLocked(clientIp, cleanEmail, now)
+                || loginAttemptService.isDistributedLocked(cleanEmail, now)) {
+            response.setStatus(HttpStatus.LOCKED.value());
+            model.addAttribute("error", "Tài khoản đang bị tạm khóa 15 phút trên thiết bị này do nhập sai mật khẩu quá 5 lần.");
+            return "auth/login";
+        }
 
         Optional<User> userOpt = userRepository.findByEmailIgnoreCase(cleanEmail);
         if (userOpt.isEmpty()) {
+            loginAttemptService.recordFailure(clientIp, cleanEmail, now);
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             model.addAttribute("error", "Email hoặc mật khẩu không chính xác.");
             return "auth/login";
         }
 
         User user = userOpt.get();
-        Instant now = Instant.now();
 
         if (!user.isEnabled()) {
             response.setStatus(HttpStatus.FORBIDDEN.value());
@@ -94,7 +106,7 @@ public class AuthController {
             return "auth/login";
         }
 
-        if (user.isCurrentlyLocked(now)) {
+        if (user.isCurrentlyLocked(now) && !loginAttemptService.hasTrackedFailuresForEmail(cleanEmail, now)) {
             response.setStatus(HttpStatus.LOCKED.value());
             model.addAttribute("error", "Tài khoản đang bị tạm khóa 15 phút do nhập sai mật khẩu quá 5 lần.");
             return "auth/login";
@@ -107,9 +119,10 @@ public class AuthController {
         }
 
         if (!passwordEncoder.matches(password != null ? password : "", user.getPasswordHash())) {
+            boolean ipLocked = loginAttemptService.recordFailure(clientIp, cleanEmail, now);
             int attempts = user.getFailedLoginAttempts() + 1;
             user.setFailedLoginAttempts(attempts);
-            if (attempts >= MAX_FAILED_ATTEMPTS) {
+            if (ipLocked || loginAttemptService.isDistributedLocked(cleanEmail, now)) {
                 user.setLockedUntil(now.plusSeconds(LOCK_DURATION_SECONDS));
             }
             userRepository.save(user);
@@ -118,6 +131,7 @@ public class AuthController {
             return "auth/login";
         }
 
+        loginAttemptService.recordSuccess(clientIp, cleanEmail);
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
         userRepository.save(user);

@@ -39,11 +39,11 @@
 
 <!-- Unified Light Auth Header -->
 <header class="sticky top-0 w-full z-50 tc-shell-bar border-b">
-    <div class="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
-        <a class="flex items-center text-on-surface text-decoration-none" href="${ctx}/" translate="no">
-            <span class="text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+    <div class="h-16 max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-2">
+        <a class="flex items-center text-on-surface text-decoration-none shrink-0" href="${ctx}/" translate="no">
+            <span class="text-base sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
         </a>
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <!-- Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 -->
             <div class="ux u447" title="Chuyển chế độ Sáng / Tối">
                 <div class="u447-stage">
