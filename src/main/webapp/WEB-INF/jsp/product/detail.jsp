@@ -229,13 +229,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-outline-variant/50 text-xs">
-                        <form action="${ctx}/compare/toggle" method="post" class="m-0">
-                            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                            <input type="hidden" name="productId" value="${product.id}"/>
-                            <button type="submit" class="min-h-[32px] px-2.5 rounded-lg inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-low border-0 bg-transparent transition-colors">
-                                <span class="material-symbols-outlined text-[17px]">compare_arrows</span><span>So sánh cấu hình</span>
-                            </button>
-                        </form>
+                        <c:set var="pdpCompared" value="${not empty compareProductIds and compareProductIds.contains(product.id)}"/>
+                        <c:set var="pdpCompareLockedOut" value="${not pdpCompared and not empty compareCategoryId and compareCategoryId != product.category.id}"/>
+                        <label class="tc-compare-check ${pdpCompared ? 'is-checked' : ''} ${pdpCompareLockedOut ? 'is-disabled' : ''}"
+                               title="${pdpCompareLockedOut ? 'Chỉ so sánh sản phẩm cùng loại ('.concat(compareCategoryName).concat(')') : 'Chọn để so sánh cấu hình'}">
+                            <input type="checkbox"
+                                   class="js-compare-checkbox"
+                                   data-product-id="${product.id}"
+                                   data-category-id="${product.category.id}"
+                                   data-category-name="<c:out value='${product.category.name}'/>"
+                                   ${pdpCompared ? 'checked' : ''}
+                                   ${pdpCompareLockedOut ? 'disabled' : ''}/>
+                            <span>So sánh</span>
+                        </label>
                         <!-- Lucian UX/UI Prompt #022 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#022 -->
                         <div class="ux u022 ${wishlisted ? 'is-on' : ''}" data-count="${wishlistCount}" data-product-id="${product.id}" data-toggle-url="${ctx}/wishlist/toggle">
                             <button class="u022-btn" type="button" aria-pressed="${wishlisted}" aria-label="Lưu vào danh sách yêu thích">

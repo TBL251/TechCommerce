@@ -166,45 +166,8 @@
                     <a class="text-xs sm:text-sm font-semibold text-primary hover:underline text-decoration-none" href="${ctx}/products">Xem tất cả →</a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <c:forEach var="fp" items="${featuredProducts}">
-                        <c:set var="stCount" value="${not empty stockByProduct[fp.id] ? stockByProduct[fp.id] : 0}"/>
-                        <article class="tc-product-card bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col justify-between gap-3 hover:border-primary">
-                            <div class="space-y-3">
-                                <a href="${ctx}/products/${fp.slug}" class="tc-card-media-wrap border border-outline-variant/40 text-decoration-none">
-                                    <c:if test="${fp.discountPercent > 0}">
-                                        <span class="tc-discount-badge">Giảm ${fp.discountPercent}%</span>
-                                    </c:if>
-                                    <c:if test="${not empty fp.badgeText}">
-                                        <span class="tc-installment-badge"><c:out value="${fp.badgeText}"/></span>
-                                    </c:if>
-                                    <img class="w-full h-44 object-contain rounded-md bg-white" width="400" height="176" alt="<c:out value='${fp.name}'/>" src="<c:out value='${fp.imageUrl}'/>" loading="lazy"/>
-                                </a>
-                                <a href="${ctx}/products/${fp.slug}" class="block text-sm font-headline font-bold text-on-surface hover:text-primary text-decoration-none line-clamp-2 leading-snug">
-                                    <c:out value="${fp.name}"/>
-                                </a>
-                            </div>
-                            <div class="space-y-2.5">
-                                <div class="flex items-baseline flex-wrap gap-2">
-                                    <span class="tc-price-sale text-base"><c:out value="${fp.priceFormatted}"/></span>
-                                    <c:if test="${fp.discountPercent > 0}">
-                                        <span class="font-mono text-xs text-on-surface-variant line-through"><c:out value="${fp.originalPriceFormatted}"/></span>
-                                    </c:if>
-                                </div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full tc-mint-pill text-[11px] font-semibold">
-                                        Còn <c:out value="${stCount}"/> máy <c:if test="${not empty currentStore}">· <c:out value="${currentStore.code}"/></c:if>
-                                    </span>
-                                    <form action="${ctx}/cart/add" method="post" class="m-0">
-                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                                        <input type="hidden" name="productId" value="${fp.id}"/>
-                                        <button type="submit" aria-label="Thêm vào giỏ" title="Thêm vào giỏ" data-spring-tap
-                                                class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
-                                            <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </article>
+                    <c:forEach var="cardProduct" items="${featuredProducts}">
+                        <%@ include file="/WEB-INF/jsp/product/_card.jsp" %>
                     </c:forEach>
                 </div>
             </div>

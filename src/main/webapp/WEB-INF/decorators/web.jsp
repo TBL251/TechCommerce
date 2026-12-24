@@ -18,7 +18,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/tailwind.min.css?v=6.1" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=6.1" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/main.css?v=6.2" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-tokens.css?v=6.0" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/lucian-components.css?v=6.4" rel="stylesheet">
     <c:if test="${not empty _csrf}">
@@ -399,6 +399,40 @@
     </div>
 </div>
 
+<!-- Floating Compare Tray (CellphoneS-style bottom bar) -->
+<c:set var="reqPath" value="${pageContext.request.requestURI}"/>
+<c:set var="hideCompareTray" value="${fn:endsWith(reqPath, '/compare') or fn:endsWith(reqPath, '/wishlist')}"/>
+<div id="tc-compare-bar" class="tc-compare-bar" data-ctx="${ctx}" data-category-id="${compareCategoryId}" data-category-name="<c:out value='${compareCategoryName}'/>"
+     ${empty compareBarItems or hideCompareTray ? 'hidden' : ''}>
+    <div id="tc-compare-bar-items" class="tc-compare-bar-items">
+        <c:forEach var="ci" items="${compareBarItems}">
+            <div class="tc-compare-slot" data-product-id="${ci.id}">
+                <button type="button" class="tc-compare-slot-remove js-compare-bar-remove" data-product-id="${ci.id}"
+                        aria-label="Bỏ so sánh <c:out value='${ci.name}'/>" title="Bỏ so sánh">×</button>
+                <a href="${ctx}/products/${ci.slug}" class="tc-compare-slot-link">
+                    <img src="<c:out value='${ci.imageUrl}'/>" alt="<c:out value='${ci.name}'/>" width="44" height="44" loading="lazy"/>
+                    <span><c:out value="${ci.name}"/></span>
+                </a>
+            </div>
+        </c:forEach>
+    </div>
+    <div class="tc-compare-bar-actions">
+        <div class="tc-compare-bar-meta">
+            <span id="tc-compare-bar-count">Đã chọn ${fn:length(compareBarItems)} sản phẩm</span>
+            <span id="tc-compare-bar-cat" class="tc-compare-bar-cat" ${empty compareCategoryName ? 'hidden' : ''}>Cùng loại: <c:out value="${compareCategoryName}"/></span>
+        </div>
+        <div class="tc-compare-bar-btns">
+            <button type="button" id="tc-compare-bar-collapse" class="tc-compare-btn-ghost">Thu gọn</button>
+            <a href="${ctx}/compare" id="tc-compare-bar-go" class="tc-compare-btn-primary">So sánh</a>
+        </div>
+    </div>
+    <p id="tc-compare-bar-notice" class="tc-compare-bar-notice" role="status" hidden></p>
+</div>
+<button type="button" id="tc-compare-pill" class="tc-compare-pill" hidden aria-label="Mở thanh so sánh sản phẩm">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
+    <span id="tc-compare-pill-label">So sánh (${fn:length(compareBarItems)})</span>
+</button>
+
 <!-- Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 -->
 <div id="ux-confirm-backdrop" class="u436-backdrop" hidden>
     <div class="ux u436">
@@ -416,9 +450,9 @@
 </div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script defer src="${ctx}/assets/js/lucian-components.js?v=6.9"></script>
+<script defer src="${ctx}/assets/js/lucian-components.js?v=7.1"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
-<script defer src="${ctx}/assets/js/tc-pages.js?v=1.1"></script>
+<script defer src="${ctx}/assets/js/tc-pages.js?v=1.2"></script>
 <c:if test="${not empty currentUser}">
     <script defer src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
     <script defer src="${ctx}/assets/js/notifications.js?v=1.1"></script>

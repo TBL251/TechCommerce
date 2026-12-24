@@ -411,6 +411,42 @@ public class StorefrontUiController {
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
     }
 
+    @PostMapping(value = "/compare/toggle", headers = "X-Requested-With=XMLHttpRequest")
+    @ResponseBody
+    public Map<String, Object> toggleCompareAjax(@RequestParam Long productId, HttpSession session) {
+        CommerceService.ToggleResult res = commerceService.toggleCompare(session, productId);
+        List<Product> items = commerceService.getCompareProducts(session);
+        Long categoryId = (!items.isEmpty() && items.get(0).getCategory() != null)
+                ? items.get(0).getCategory().getId() : null;
+        String categoryName = (!items.isEmpty() && items.get(0).getCategory() != null)
+                ? items.get(0).getCategory().getName() : "";
+        String msg = switch (res) {
+            case ADDED -> "Đã thêm sản phẩm vào danh sách so sánh.";
+            case REMOVED -> "Đã bỏ sản phẩm khỏi danh sách so sánh.";
+            case FULL -> "Chỉ so sánh được tối đa 4 sản phẩm. Hãy bỏ bớt một sản phẩm trước.";
+            case CATEGORY_MISMATCH -> "Chỉ so sánh được các sản phẩm cùng loại (" + categoryName
+                    + "). Hãy bỏ sản phẩm đang so sánh trước khi chọn loại khác.";
+            case NOT_FOUND -> "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.";
+        };
+        List<Map<String, Object>> dtoItems = items.stream().map(p -> {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", p.getId());
+            m.put("name", p.getName());
+            m.put("slug", p.getSlug());
+            m.put("imageUrl", p.getImageUrl());
+            m.put("categoryId", p.getCategory() != null ? p.getCategory().getId() : null);
+            m.put("categoryName", p.getCategory() != null ? p.getCategory().getName() : "");
+            return m;
+        }).toList();
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("result", res.name());
+        body.put("message", msg);
+        body.put("categoryId", categoryId);
+        body.put("categoryName", categoryName);
+        body.put("items", dtoItems);
+        return body;
+    }
+
     @PostMapping("/compare/toggle")
     public String toggleCompare(@RequestParam Long productId,
                                 @RequestParam(required = false) String returnTab,

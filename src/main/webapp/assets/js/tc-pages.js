@@ -302,6 +302,202 @@
         applyDiff();
     })();
 
+    // --- CellphoneS-style Compare Checkbox + Floating Bottom Compare Tray ---
+    (function () {
+        var bar = document.getElementById('tc-compare-bar');
+        var itemsWrap = document.getElementById('tc-compare-bar-items');
+        var countEl = document.getElementById('tc-compare-bar-count');
+        var catEl = document.getElementById('tc-compare-bar-cat');
+        var noticeEl = document.getElementById('tc-compare-bar-notice');
+        var collapseBtn = document.getElementById('tc-compare-bar-collapse');
+        var pill = document.getElementById('tc-compare-pill');
+        var pillLabel = document.getElementById('tc-compare-pill-label');
+        if (!bar || !itemsWrap) return;
+
+        var ctx = bar.dataset.ctx || '';
+        var collapsed = false;
+        var noticeTimer = 0;
+
+        function readInitialItems() {
+            var arr = [];
+            itemsWrap.querySelectorAll('.tc-compare-slot').forEach(function (slot) {
+                var img = slot.querySelector('img');
+                var link = slot.querySelector('.tc-compare-slot-link');
+                var nameSpan = slot.querySelector('.tc-compare-slot-link span');
+                arr.push({
+                    id: Number(slot.dataset.productId),
+                    name: nameSpan ? nameSpan.textContent : '',
+                    slug: link ? (link.getAttribute('href') || '').replace(ctx + '/products/', '') : '',
+                    imageUrl: img ? img.getAttribute('src') : ''
+                });
+            });
+            return arr;
+        }
+
+        var state = {
+            items: readInitialItems(),
+            categoryId: bar.dataset.categoryId ? Number(bar.dataset.categoryId) : null,
+            categoryName: bar.dataset.categoryName || ''
+        };
+
+        function isCompareRoute() {
+            var p = window.location.pathname || '';
+            return /\/(compare|wishlist)$/.test(p);
+        }
+
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+            });
+        }
+
+        function showNotice(msg) {
+            if (!noticeEl) return;
+            clearTimeout(noticeTimer);
+            if (!msg) {
+                noticeEl.hidden = true;
+                noticeEl.textContent = '';
+                return;
+            }
+            noticeEl.textContent = msg;
+            noticeEl.hidden = false;
+            noticeTimer = setTimeout(function () {
+                noticeEl.hidden = true;
+            }, 4000);
+        }
+
+        function syncCheckboxes() {
+            var selectedIds = new Set(state.items.map(function (it) { return Number(it.id); }));
+            var lockedCat = state.categoryId;
+            var lockedName = state.categoryName;
+            var full = selectedIds.size >= 4;
+            document.querySelectorAll('.js-compare-checkbox').forEach(function (cb) {
+                var pid = Number(cb.dataset.productId);
+                var cid = cb.dataset.categoryId ? Number(cb.dataset.categoryId) : null;
+                var checked = selectedIds.has(pid);
+                var mismatch = !checked && lockedCat !== null && cid !== null && cid !== lockedCat;
+                var disableFull = !checked && full;
+                cb.checked = checked;
+                cb.disabled = mismatch || disableFull;
+                var label = cb.closest('.tc-compare-check');
+                if (label) {
+                    label.classList.toggle('is-checked', checked);
+                    label.classList.toggle('is-disabled', cb.disabled);
+                    if (mismatch) {
+                        label.title = 'Chỉ so sánh sản phẩm cùng loại (' + lockedName + ')';
+                    } else if (disableFull) {
+                        label.title = 'Đã chọn tối đa 4 sản phẩm để so sánh';
+                    } else {
+                        label.title = 'Chọn để so sánh cấu hình';
+                    }
+                }
+            });
+        }
+
+        function renderBar() {
+            var count = state.items.length;
+            if (count === 0 || isCompareRoute()) {
+                bar.hidden = true;
+                if (pill) pill.hidden = true;
+                collapsed = false;
+                syncCheckboxes();
+                return;
+            }
+            itemsWrap.innerHTML = state.items.map(function (it) {
+                return '<div class="tc-compare-slot" data-product-id="' + escHtml(it.id) + '">' +
+                    '<button type="button" class="tc-compare-slot-remove js-compare-bar-remove" data-product-id="' + escHtml(it.id) + '"' +
+                    ' aria-label="Bỏ so sánh ' + escHtml(it.name) + '" title="Bỏ so sánh">×</button>' +
+                    '<a href="' + escHtml(ctx + '/products/' + it.slug) + '" class="tc-compare-slot-link">' +
+                    '<img src="' + escHtml(it.imageUrl) + '" alt="' + escHtml(it.name) + '" width="44" height="44" loading="lazy"/>' +
+                    '<span>' + escHtml(it.name) + '</span>' +
+                    '</a></div>';
+            }).join('');
+            if (countEl) countEl.textContent = 'Đã chọn ' + count + ' sản phẩm';
+            if (catEl) {
+                catEl.textContent = state.categoryName ? ('Cùng loại: ' + state.categoryName) : '';
+                catEl.hidden = !state.categoryName;
+            }
+            if (pillLabel) pillLabel.textContent = 'So sánh (' + count + ')';
+            bar.hidden = collapsed;
+            if (pill) pill.hidden = !collapsed;
+            syncCheckboxes();
+        }
+
+        async function toggleCompareId(productId) {
+            var body = new URLSearchParams();
+            body.append('productId', String(productId));
+            var headers = {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            };
+            var csrfMeta = document.querySelector('meta[name="_csrf"]');
+            var csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+            if (csrfMeta && csrfHeader) headers[csrfHeader.content] = csrfMeta.content;
+
+            try {
+                var res = await fetch(ctx + '/compare/toggle', {
+                    method: 'POST',
+                    headers: headers,
+                    body: body.toString(),
+                    credentials: 'same-origin'
+                });
+                if (!res.ok) {
+                    window.location.reload();
+                    return;
+                }
+                var data = await res.json();
+                state.items = Array.isArray(data.items) ? data.items : [];
+                state.categoryId = data.categoryId != null ? Number(data.categoryId) : null;
+                state.categoryName = data.categoryName || '';
+                if (data.result === 'ADDED') {
+                    collapsed = false;
+                    showNotice('');
+                } else if (data.result === 'CATEGORY_MISMATCH' || data.result === 'FULL') {
+                    collapsed = false;
+                    showNotice(data.message || '');
+                } else {
+                    showNotice('');
+                }
+                renderBar();
+            } catch (_) {
+                syncCheckboxes();
+            }
+        }
+
+        document.addEventListener('change', function (e) {
+            var cb = e.target && e.target.closest ? e.target.closest('.js-compare-checkbox') : null;
+            if (!cb) return;
+            var pid = cb.dataset.productId;
+            if (!pid) return;
+            toggleCompareId(pid);
+        });
+
+        bar.addEventListener('click', function (e) {
+            var rmBtn = e.target && e.target.closest ? e.target.closest('.js-compare-bar-remove') : null;
+            if (!rmBtn) return;
+            var pid = rmBtn.dataset.productId;
+            if (pid) toggleCompareId(pid);
+        });
+
+        if (collapseBtn) {
+            collapseBtn.addEventListener('click', function () {
+                collapsed = true;
+                renderBar();
+            });
+        }
+        if (pill) {
+            pill.addEventListener('click', function () {
+                collapsed = false;
+                renderBar();
+            });
+        }
+
+        document.addEventListener('tc:main-swapped', function () {
+            renderBar();
+        });
+        syncCheckboxes();
+    })();
+
     // --- Product Detail Page (PDP): qty input, specs modal, variant selector ---
     (function () {
         var qtyInput = document.getElementById('detail-qty-input');
