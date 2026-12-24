@@ -575,7 +575,7 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-semibold text-on-surface"><c:out value="${rv.authorName()}"/></span>
-                                            <span class="font-mono text-[11px]" style="color: #F59E0B;"><c:out value="${rv.rating()}"/>★</span>
+                                            <span class="font-mono text-[11px] font-semibold" style="color: #B45309;"><c:out value="${rv.rating()}"/>★</span>
                                             <span class="text-[11px] font-mono text-on-surface-variant"><c:out value="${rv.createdAtFormatted()}"/></span>
                                         </div>
                                         <div class="flex items-center gap-2">
@@ -1028,7 +1028,7 @@
                                     btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selectedStorage;
                                 }
                                 btn.innerHTML = checkSvg
-                                    + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="lazy"/>'
+                                    + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="eager"/>'
                                     + '<span class="tc-variant-label"></span>';
                                 btn.querySelector('.tc-variant-thumb').src = thumbUrl;
                                 btn.querySelector('.tc-variant-label').textContent = colorName;
@@ -1052,7 +1052,14 @@
 
                     splitUi.hidden = false;
                     if (fallbackWrap) fallbackWrap.hidden = true;
-                    clearVariantId();
+                    var forceChoose = new URLSearchParams(window.location.search).has('chooseVariant');
+                    if (!forceChoose && items.length > 0) {
+                        selectedStorage = items[0].storage || '';
+                        selectedColor = items[0].color || '';
+                        syncMatchedVariant();
+                    } else {
+                        clearVariantId();
+                    }
                     renderSplit();
                 })();
             </script>
@@ -1069,7 +1076,7 @@
                     </div>
                 </section>
             </c:if>
-            <div id="tc-pdp-sticky-bar" class="tc-pdp-sticky-bar" aria-hidden="true">
+            <div id="tc-pdp-sticky-bar" class="tc-pdp-sticky-bar" aria-hidden="true" inert>
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <img src="<c:out value='${product.imageUrl}'/>" alt="" class="w-10 h-10 rounded-lg object-contain p-0.5 bg-white border border-outline-variant/50 shrink-0"/>

@@ -132,12 +132,19 @@
     }
 
     function connectWebSocket() {
-        if (!userId || typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        if (!userId || typeof Stomp === 'undefined') {
             return;
         }
         try {
-            const socket = new SockJS(ctx + '/ws');
-            const stompClient = Stomp.over(socket);
+            let stompClient;
+            if (typeof WebSocket !== 'undefined') {
+                const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                stompClient = Stomp.client(proto + '//' + window.location.host + ctx + '/ws/websocket');
+            } else if (typeof SockJS !== 'undefined') {
+                stompClient = Stomp.over(new SockJS(ctx + '/ws'));
+            } else {
+                return;
+            }
             stompClient.debug = null;
             window._tcStompClient = stompClient;
 

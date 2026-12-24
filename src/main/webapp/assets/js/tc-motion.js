@@ -54,6 +54,8 @@
                 var show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
                 stickyBar.classList.toggle('is-visible', show);
                 stickyBar.setAttribute('aria-hidden', String(!show));
+                stickyBar.inert = !show;
+                document.body.classList.toggle('has-pdp-sticky', show);
             });
         }, { threshold: 0 });
         ctaObserver.observe(primaryCta);

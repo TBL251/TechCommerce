@@ -490,10 +490,10 @@
       sym: function (v) { return /[^A-Za-z0-9]/.test(v); }
     };
     var LV = [
-      ['Nhập mật khẩu', 'var(--ux-line-2)'],
-      ['Yếu', '#EF4444'],
-      ['Trung bình', '#F59E0B'],
-      ['Khá mạnh', '#3B82F6'],
+      ['Nhập mật khẩu', 'var(--ux-ink-2)'],
+      ['Yếu', '#DC2626'],
+      ['Trung bình', '#B45309'],
+      ['Khá mạnh', '#2563EB'],
       ['Mạnh', 'var(--ux-mint)']
     ];
     scope.querySelectorAll('.u036').forEach(function (root) {
