@@ -65,27 +65,8 @@
     <div class="absolute -top-24 -left-24 w-80 h-80 bg-primary-fixed/70 dark:bg-primary/15 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-tertiary-fixed/60 dark:bg-tertiary/15 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="w-full max-w-4xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-lg border border-surface-container-high bg-surface-container-lowest" data-reveal>
-        <div class="hidden lg:flex lg:col-span-5 tc-auth-brand-panel p-8 flex-col justify-between">
-            <div class="space-y-4">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold" style="background:rgba(59,130,246,0.22); color:#93c5fd;">
-                    <span class="material-symbols-outlined text-[15px]">verified_user</span>
-                    <span>Hệ thống bán lẻ 3 miền</span>
-                </span>
-                <h2 class="text-2xl font-headline font-bold leading-snug mb-0 text-white">Mua sắm công nghệ chính hãng, nhận máy sau 15 phút.</h2>
-                <p class="text-xs leading-relaxed mb-0" style="color:#cbd5e1;">
-                    Đồng bộ tồn kho thực tế theo từng showroom, theo dõi đơn hàng trực tuyến và hưởng chính sách đổi trả 7 ngày minh bạch.
-                </p>
-            </div>
-            <ul class="space-y-2.5 text-xs p-0 m-0 list-none" style="color:#e2e8f0;">
-                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]" style="color:#2dd4bf;">check_circle</span><span>Bảo hành chính hãng, xuất hóa đơn VAT</span></li>
-                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]" style="color:#2dd4bf;">check_circle</span><span>Thanh toán VNPay an toàn hoặc COD tại quầy</span></li>
-                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]" style="color:#2dd4bf;">check_circle</span><span>Hỗ trợ kỹ thuật trực tiếp theo chi nhánh</span></li>
-            </ul>
-        </div>
-        <div class="lg:col-span-7 p-5 sm:p-8 bg-surface-container-lowest">
-            <sitemesh:write property="body"/>
-        </div>
+    <div class="w-full max-w-lg mx-auto relative z-10 rounded-2xl overflow-hidden shadow-lg border border-surface-container-high bg-surface-container-lowest p-5 sm:p-8" data-reveal>
+        <sitemesh:write property="body"/>
     </div>
 </main>
 
