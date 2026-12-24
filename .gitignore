@@ -18,7 +18,7 @@ target/
 .classpath
 .project
 
-### OS & Logs ###
+### OS, Logs & Local Tooling ###
 .DS_Store
 Thumbs.db
 *.log
@@ -26,9 +26,11 @@ logs/
 .m2/
 graphify-out/
 .actions-runner/
-.env.prod
 .ua/
+.impeccable/
 
-# Understand-Anything
-.ua/
+# Product bot staging output & cache
+tools/product-bot/out/
+__pycache__/
+*.pyc
 
