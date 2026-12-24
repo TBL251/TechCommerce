@@ -101,8 +101,8 @@
 </footer>
 
 <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
+<script defer src="${ctx}/assets/js/lucian-components.js?v=6.9"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
-<script defer src="${ctx}/assets/js/tc-pages.js?v=1.0"></script>
+<script defer src="${ctx}/assets/js/tc-pages.js?v=1.1"></script>
 </body>
 </html>
