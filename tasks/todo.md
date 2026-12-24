@@ -8,17 +8,17 @@ Quy ước người phụ trách:
 - `[TV3]` (`baohuy110506`) Giỏ hàng, Đặt hàng, Quản lý đơn, Hoàn trả & VNPay
 - `[TV4]` (`huynhvietchung`) WebSocket Realtime, Chat, Đánh giá, Q&A & Báo cáo
 
-## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 11/12/2026, commit `5625fea`)
+## Bảng tổng hợp tiến độ theo từng thành viên (cập nhật 24/12/2026, commit `0419258`)
 
-- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V8`, 21 bảng nghiệp vụ).
-- Kiểm thử & QA: `97/97` tests xanh trên `28` lớp test (đủ TV1, TV2, TV3, TV4), JaCoCo vượt ngưỡng kiểm tra, đã hoàn thành 4 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`).
+- Hạ tầng live: `https://techcommerce.store` (Cloudflare Named Tunnel + Nginx + Supabase PostgreSQL 17, Flyway `V1`..`V11`, 21 bảng nghiệp vụ).
+- Kiểm thử & QA: `163` tests trên `37` lớp test (đủ TV1, TV2, TV3, TV4 + QA V5 & remediation hardening), JaCoCo vượt ngưỡng kiểm tra, hoàn thành 5 vòng kiểm thử QA (`docs/qa/FULL-WEBSITE-QA-REPORT-V5-2026-12-22.md`) và lưu trữ toàn bộ báo cáo kiểm toán/triển khai tại `docs/reports/`.
 
 | Thành viên | Commit trên `develop` | Task đã xong | Task xong lõi / còn backlog | Công việc còn lại cần hoàn tất | Tiến độ |
 |---|---|---|---|---|---|
-| `[TV1]` `Tam` | 88 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1-V4) | Diễn tập bật máy dự phòng TV2 & rà soát live sau khi gộp V6..V8 | 100% |
-| `[TV2]` `KhoaMai25` | 21 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6` `product_variants`/`stock_alerts`, cookie `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
-| `[TV3]` `baohuy110506` | 9 | Task 10, 11, 13, 14 | Task 12 | Đã hoàn tất code & test IPN `/api/payments/vnpay/ipn`, hủy đơn, mua lại và `V8` `status_history_json`. Còn đăng ký IPN URL & kiểm thử VNPay Sandbox thật trên production | ~95% |
-| `[TV4]` `huynhvietchung` | 25 | Task 15, 16, 17, 18 | — | Đã hoàn tất toàn bộ (WebSocket STOMP `/ws` + JWT + `V7` `notifications`, chat realtime 2 chiều, `reviews` kèm ảnh Cloudinary & biểu đồ % sao, Q&A, Dashboard + CSV) | 100% |
+| `[TV1]` `Tam` | 129 | Task 1, 2, 3, 4, 19, 20 | Task 21 (xong nền tảng + QA V1–V5 + hardening) | Diễn tập bật máy dự phòng TV2 | 100% |
+| `[TV2]` `KhoaMai25` | 21 | Task 5, 6, 7, 8, 9 | — | Đã hoàn tất toàn bộ (`CloudinaryService`, Flyway `V6`/`V10`/`V11`, bộ lọc accordion, so sánh cùng danh mục + khay nổi, `RECENTLY_VIEWED`, `StockRestockedEvent`) | 100% |
+| `[TV3]` `baohuy110506` | 10 | Task 10, 11, 13, 14 | Task 12 | Đã hoàn tất code & test IPN `/api/payments/vnpay/ipn`, hủy đơn, mua lại và `V8` `status_history_json`. Còn đăng ký IPN URL & kiểm thử VNPay Sandbox thật trên production | ~95% |
+| `[TV4]` `huynhvietchung` / `Chun` | 25 | Task 15, 16, 17, 18 | — | Đã hoàn tất toàn bộ (WebSocket STOMP `/ws` + JWT + `V7` `notifications`, chat realtime 2 chiều, `reviews` kèm ảnh Cloudinary & biểu đồ % sao, Q&A, Dashboard 6 KPI + SVG + CSV) | 100% |
 
 ---
 
@@ -443,7 +443,7 @@ Quy ước người phụ trách:
 
 ### Checkpoint Giai đoạn 3: Giỏ hàng, Đặt hàng, Thanh toán & Hoàn trả (Sau Task 10–14)
 - [x] Toàn bộ luồng mua hàng, IPN VNPay, tự hủy đơn quá hạn, khách hủy đơn `PENDING`, mua lại, lịch sử `V8` `status_history_json` và đổi trả 7 ngày đã hợp nhất lên `develop`.
-- [x] Các bộ test cạnh tranh tồn kho/voucher, IPN/chữ ký VNPay, hủy đơn/mua lại, tự hủy đơn quá hạn và đổi trả đều pass (`97/97`).
+- [x] Các bộ test cạnh tranh tồn kho/voucher, IPN/chữ ký VNPay, hủy đơn/mua lại, tự hủy đơn quá hạn và đổi trả đều pass (`163` tests trên `37` lớp test).
 - [ ] Kiểm thử giao dịch VNPay Sandbox thật với key production và rà soát giao diện `/orders` trên live.
 
 ---
@@ -569,7 +569,7 @@ Quy ước người phụ trách:
 
 ### Checkpoint Giai đoạn 4: Realtime, Đánh giá, Q&A & Báo cáo (Sau Task 15–18)
 - [x] Dashboard doanh thu ròng + xuất CSV chống Formula Injection, Hỏi đáp Q&A và Chat hỗ trợ theo chi nhánh hoạt động ổn định.
-- [x] Toàn bộ `97/97` unit và integration tests xanh trên `28` lớp test, JaCoCo vượt ngưỡng.
+- [x] Toàn bộ `163` unit và integration tests trên `37` lớp test, JaCoCo vượt ngưỡng.
 - [x] Hoàn tất toàn bộ backlog TV4: WebSocket STOMP `/ws` + `notifications` realtime (Task 15–16) và `reviews` kèm ảnh Cloudinary + % sao (Task 17).
 
 ---
@@ -625,36 +625,37 @@ Quy ước người phụ trách:
 
 ---
 
-### Task 21: Seed dữ liệu mẫu, kiểm thử end-to-end (QA V1-V4), diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
+### Task 21: Seed dữ liệu mẫu, kiểm thử end-to-end (QA V1–V5), diễn tập dự phòng và rà soát bảo mật `[Cả nhóm]`
 
-**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 5 tài khoản mẫu gồm cả `STAFF` `DN-01` xuất ra `demo-accounts.txt`, danh mục/thương hiệu/sản phẩm/biến thể/tồn kho/voucher), cập nhật `README.md`, chạy 4 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`), `97/97` Maven tests trên `28` lớp test + `jacoco:check` xanh (đủ toàn bộ tính năng TV1–TV4 với Flyway `V1`..`V8`). Còn lại: kiểm thử live sau khi deploy `V6`..`V8` (VNPay Sandbox thật, WebSocket WSS, Reviews có ảnh) và diễn tập chuyển máy dự phòng TV2.
+**Trạng thái thực tế:** Đã hoàn thành seed dữ liệu tự động qua `DemoDataSeeder` + `CommerceDataSeeder` (3 chi nhánh, 5 tài khoản mẫu, 13 danh mục, 27 thương hiệu, 64+ sản phẩm có thông số chi tiết `V10`, biến thể, tồn kho và voucher), cập nhật `README.md`, sắp xếp báo cáo vào `docs/reports/`, chạy 5 vòng kiểm thử QA toàn trang trên `https://techcommerce.store` (`docs/qa/FULL-WEBSITE-QA-REPORT-V5-2026-12-22.md`) kèm chuỗi remediation/hardening, `163` Maven tests trên `37` lớp test + `jacoco:check` (đủ toàn bộ tính năng TV1–TV4 với Flyway `V1`..`V11`). Còn lại: kiểm thử live sau khi deploy (VNPay Sandbox thật, WebSocket WSS, Reviews có ảnh) và diễn tập chuyển máy dự phòng TV2.
 
 **Mô tả:** Khởi tạo dữ liệu mẫu đầy đủ cho chuỗi 3 cửa hàng, chạy kiểm thử toàn trình và rà soát bảo mật trên `https://techcommerce.store`, cập nhật `README.md` và diễn tập chuyển máy dự phòng.
 
 **Tiêu chí nghiệm thu:**
 - [x] Khởi động mới hoàn toàn tự động có ngay dữ liệu mẫu đầy đủ (`DemoDataSeeder`, `CommerceDataSeeder`) để trình diễn các tính năng chuỗi cửa hàng, so sánh cấu hình, voucher, đơn hàng và đổi trả.
-- [x] Toàn bộ kịch bản kiểm thử chéo và 4 vòng QA (V1-V4) đạt yêu cầu, chặn IDOR/truy cập chéo chi nhánh, không âm tồn kho/voucher, bảo vệ `checkoutToken` + `idempotency_key`.
+- [x] Toàn bộ kịch bản kiểm thử chéo và 5 vòng QA (V1–V5) + remediation đạt yêu cầu, chặn IDOR/truy cập chéo chi nhánh, không âm tồn kho/voucher, bảo vệ `checkoutToken` + `idempotency_key`.
 - [x] `README.md` mô tả rõ cách cấu hình biến môi trường, chạy local, kết nối Supabase PostgreSQL, Cloudflare Named Tunnel, Self-Hosted Runner và tài khoản demo.
-- [ ] Diễn tập bật máy dự phòng (TV2) và chạy lại bộ kiểm thử sau khi hoàn thiện các hạng mục backlog (Cloudinary, VNPay IPN, WebSocket, Reviews).
+- [ ] Diễn tập bật máy dự phòng (TV2) và chạy lại bộ kiểm thử live (VNPay Sandbox thật, WebSocket WSS, Reviews có ảnh).
 
 **Kiểm chứng:**
-- [x] Tests pass: `./mvnw verify` (`97/97` tests trên `28` lớp test + `jacoco:check` xanh).
+- [x] Tests pass: `./mvnw verify` (`163` tests trên `37` lớp test + `jacoco:check`).
 - [x] Build succeeds: `docker compose -p techcommerce-prod -f docker-compose.prod.yml build` và chạy live trên `https://techcommerce.store`.
-- [x] Manual check: hoàn thành 4 vòng kiểm thử live (QA V1 đến V4); còn phần diễn tập failover TV2.
+- [x] Manual check: hoàn thành 5 vòng kiểm thử live (QA V1 đến V5); còn phần diễn tập failover TV2.
 
 **Phụ thuộc:** Task 17, Task 18, Task 20
 
 **File thực tế đã tạo/sửa:**
 - `src/main/java/com/techcommerce/config/DemoDataSeeder.java`
 - `src/main/java/com/techcommerce/commerce/CommerceDataSeeder.java`
-- `docs/qa/FULL-WEBSITE-QA-REPORT-V4-2026-12-07.md`
+- `docs/qa/FULL-WEBSITE-QA-REPORT-V5-2026-12-22.md`
+- `docs/reports/`
 - `README.md`
 
-**Quy mô ước tính:** Small (4 files)
+**Quy mô ước tính:** Small (5 files)
 
 ---
 
 ### Checkpoint Giai đoạn 5: CI/CD, Docker Production & Bàn giao (Sau Task 19–21)
-- [x] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Supabase PostgreSQL (`97/97` tests xanh).
-- [x] Hoàn tất toàn bộ phần mã nguồn và kiểm thử tự động các mục backlog của TV2, TV3, TV4 (`CloudinaryService`, `V6` `product_variants`/`stock_alerts`, `V7` WebSocket `/ws`/`notifications`/`reviews`, `V8` VNPay IPN/`status_history_json`).
+- [x] CI và CD trên GitHub Actions hoạt động ổn định, hệ thống public mượt trên `https://techcommerce.store` qua Cloudflare Named Tunnel + Supabase PostgreSQL (`163` tests trên `37` lớp test).
+- [x] Hoàn tất toàn bộ phần mã nguồn và kiểm thử tự động các mục backlog của TV2, TV3, TV4 (`CloudinaryService`, `V6`..`V11`, WebSocket `/ws`/`notifications`/`reviews`, VNPay IPN/`status_history_json`, remediation & hardening).
 - [ ] Kiểm thử live các tính năng mới trên `https://techcommerce.store` (VNPay Sandbox thật, `wss://`, upload Cloudinary), diễn tập bật máy dự phòng (TV2) và rollback bằng image tag SHA trước đó.
