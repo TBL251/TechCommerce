@@ -156,7 +156,7 @@
                 <c:if test="${not empty availableVouchers && not empty cartLines}">
                     <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <c:forEach var="av" items="${availableVouchers}">
+                        <c:forEach var="av" items="${availableVouchers}" end="2">
                             <div class="ux u008 is-sm" data-copy-value="<c:out value='${av.code}'/>" data-fill-target="#voucher-code-input" data-copied-label="Đã điền mã">
                                 <div class="u008-box">
                                     <code class="u008-code"><b class="u008-cmd"><c:out value="${av.code}"/></b> <em><c:out value="${av.discountLabel}"/></em></code>
@@ -169,6 +169,25 @@
                             </div>
                         </c:forEach>
                     </div>
+                    <c:if test="${fn:length(availableVouchers) > 3}">
+                        <details class="pt-1">
+                            <summary class="text-xs font-semibold text-primary cursor-pointer select-none">Xem thêm ${fn:length(availableVouchers) - 3} mã giảm giá khác</summary>
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <c:forEach var="av" items="${availableVouchers}" begin="3">
+                                    <div class="ux u008 is-sm" data-copy-value="<c:out value='${av.code}'/>" data-fill-target="#voucher-code-input" data-copied-label="Đã điền mã">
+                                        <div class="u008-box">
+                                            <code class="u008-code"><b class="u008-cmd"><c:out value="${av.code}"/></b> <em><c:out value="${av.discountLabel}"/></em></code>
+                                            <button class="u008-btn" type="button" aria-label="Sao chép và điền mã <c:out value='${av.code}'/>">
+                                                <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                                                <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                                            </button>
+                                            <span class="u008-tip" role="status"></span>
+                                        </div>
+                                    </div>
+                                </c:forEach>
+                            </div>
+                        </details>
+                    </c:if>
                 </c:if>
             </form>
             <c:if test="${not empty appliedVoucher && not empty cartLines}">

@@ -148,9 +148,9 @@
                     <div class="pt-2 space-y-2">
                         <p class="text-[11px] font-medium text-on-surface-variant mb-0">Hoặc nhập khoảng giá (VNĐ)</p>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <input id="filter-min-price" type="number" name="minPrice" min="0" step="500000" placeholder="Từ ₫" value="${minPrice}"
+                            <input id="filter-min-price" type="number" name="minPrice" min="0" step="500000" placeholder="Từ ₫" aria-label="Giá tối thiểu (VNĐ)" value="${minPrice}"
                                    class="w-full h-8 px-2.5 rounded-lg border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"/>
-                            <input id="filter-max-price" type="number" name="maxPrice" min="0" step="500000" placeholder="Đến ₫" value="${maxPrice}"
+                            <input id="filter-max-price" type="number" name="maxPrice" min="0" step="500000" placeholder="Đến ₫" aria-label="Giá tối đa (VNĐ)" value="${maxPrice}"
                                    class="w-full h-8 px-2.5 rounded-lg border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"/>
                         </div>
                         <button type="submit" onclick="tcClearPriceBucket(this.form)"
@@ -166,7 +166,7 @@
         </aside>
 
         <!-- Right Product Catalog Grid (Stitch 07 + Dribbble TECHMART Category Strip) -->
-        <div class="lg:col-span-9 space-y-5">
+        <div class="lg:col-span-9 min-w-0 space-y-5">
             <c:if test="${not empty categories}">
                 <div class="tc-cat-strip" aria-label="Chọn nhanh danh mục">
                     <a href="${ctx}/products" class="tc-cat-pill ${empty selectedCategory ? 'is-active' : ''}">
@@ -189,6 +189,9 @@
                     </h1>
                     <c:if test="${not empty query}">
                         <p class="text-xs text-on-surface-variant mb-0">Kết quả tìm kiếm cho từ khóa “<c:out value="${query}"/>”</p>
+                    </c:if>
+                    <c:if test="${priceRangeSwapped}">
+                        <p class="text-xs text-primary mb-0" role="status">Khoảng giá đã được tự động sắp xếp lại từ thấp đến cao.</p>
                     </c:if>
                 </div>
 
