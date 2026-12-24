@@ -962,15 +962,6 @@ html.dark .tc-step.is-done {
     animation: tcShake 300ms var(--tc-ease-in-out);
 }
 
-/* Auth split showcase panel */
-.tc-auth-brand-panel {
-    background:
-        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.25), transparent 46%),
-        radial-gradient(circle at 15% 85%, rgba(20, 184, 166, 0.2), transparent 46%),
-        linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
-    color: #f8fafc;
-}
-
 /* Compare diff highlight & Profile section filter fade */
 .tc-diff-row {
     transition: opacity var(--tc-dur-base) var(--tc-ease-out), background-color var(--tc-dur-base) ease;
