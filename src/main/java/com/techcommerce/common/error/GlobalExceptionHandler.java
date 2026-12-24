@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -87,6 +88,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({ NoResourceFoundException.class, NoHandlerFoundException.class })
     public Object handleNotFound(Exception ex, HttpServletRequest request, HttpServletResponse response) {
         return respond(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên yêu cầu", "error/404", request, response);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public Object handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex, HttpServletRequest request,
+            HttpServletResponse response) {
+        log.warn("Method not allowed on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return respond(HttpStatus.METHOD_NOT_ALLOWED, "Phương thức truy cập không được hỗ trợ cho đường dẫn này.", "error/400", request, response);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
