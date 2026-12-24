@@ -2,6 +2,7 @@ package com.techcommerce.auth;
 
 import com.techcommerce.commerce.Category;
 import com.techcommerce.commerce.CommerceService;
+import com.techcommerce.commerce.Product;
 import com.techcommerce.store.Store;
 import com.techcommerce.store.StoreRepository;
 import jakarta.servlet.http.Cookie;
@@ -13,7 +14,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @ControllerAdvice
 public class CurrentUserAdvice {
@@ -86,6 +89,49 @@ public class CurrentUserAdvice {
         }
         HttpSession session = request.getSession(false);
         return commerceService.getCartCount(session);
+    }
+
+    @ModelAttribute("compareBarItems")
+    public List<Product> compareBarItems(HttpServletRequest request) {
+        if (isApiRequest(request)) {
+            return List.of();
+        }
+        @SuppressWarnings("unchecked")
+        List<Product> cached = (List<Product>) request.getAttribute("tc.compareBarItems");
+        if (cached != null) {
+            return cached;
+        }
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute(CommerceService.SESSION_COMPARE) == null) {
+            cached = List.of();
+        } else {
+            cached = commerceService.getCompareProducts(session);
+        }
+        request.setAttribute("tc.compareBarItems", cached);
+        return cached;
+    }
+
+    @ModelAttribute("compareProductIds")
+    public Set<Long> compareProductIds(HttpServletRequest request) {
+        List<Product> items = compareBarItems(request);
+        if (items.isEmpty()) return Set.of();
+        Set<Long> ids = new LinkedHashSet<>();
+        for (Product p : items) ids.add(p.getId());
+        return ids;
+    }
+
+    @ModelAttribute("compareCategoryId")
+    public Long compareCategoryId(HttpServletRequest request) {
+        List<Product> items = compareBarItems(request);
+        if (items.isEmpty() || items.get(0).getCategory() == null) return null;
+        return items.get(0).getCategory().getId();
+    }
+
+    @ModelAttribute("compareCategoryName")
+    public String compareCategoryName(HttpServletRequest request) {
+        List<Product> items = compareBarItems(request);
+        if (items.isEmpty() || items.get(0).getCategory() == null) return "";
+        return items.get(0).getCategory().getName();
     }
 
     @ModelAttribute("currentStore")

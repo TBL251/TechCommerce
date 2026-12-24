@@ -179,5 +179,22 @@ class ProductDetailedSpecsTest {
                         .param("returnTab", "ALL"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/compare?tab=ALL"));
+
+        // AJAX checkbox toggle returns JSON state and enforces first product's category as standard
+        MockHttpSession ajaxSession = new MockHttpSession();
+        mockMvc.perform(post("/compare/toggle").with(csrf()).session(ajaxSession)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("productId", String.valueOf(macbookPro.getId())))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.result").value("ADDED"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.categoryId").value(macbookPro.getCategory().getId()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items.length()").value(1));
+
+        mockMvc.perform(post("/compare/toggle").with(csrf()).session(ajaxSession)
+                        .header("X-Requested-With", "XMLHttpRequest")
+                        .param("productId", String.valueOf(iphone.getId())))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.result").value("CATEGORY_MISMATCH"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items.length()").value(1));
     }
 }

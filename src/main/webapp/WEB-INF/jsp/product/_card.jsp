@@ -26,56 +26,51 @@
         </div>
     </div>
 
-    <div class="space-y-3 pt-2 border-t border-outline-variant/40">
+    <div class="space-y-2.5 pt-2 border-t border-outline-variant/40">
         <div class="flex items-baseline flex-wrap gap-2">
             <span class="tc-price-sale text-base"><c:out value="${cardProduct.priceFormatted}"/></span>
             <c:if test="${cardProduct.discountPercent > 0}">
                 <span class="font-mono text-xs text-on-surface-variant line-through"><c:out value="${cardProduct.originalPriceFormatted}"/></span>
             </c:if>
         </div>
-        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+        <div>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full whitespace-nowrap ${stCount > 0 ? 'tc-mint-pill' : 'bg-error-container text-on-error-container'} text-[11px] font-semibold">
                 <c:choose>
                     <c:when test="${stCount > 0}">Còn ${stCount} máy<c:if test="${not empty currentStore}"> · <c:out value="${currentStore.code}"/></c:if></c:when>
                     <c:otherwise>Tạm hết tại CN</c:otherwise>
                 </c:choose>
             </span>
-            <div class="flex items-center gap-1 shrink-0">
-                <form action="${ctx}/compare/toggle" method="post" class="m-0">
-                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                    <input type="hidden" name="productId" value="${cardProduct.id}"/>
-                    <button type="submit" title="So sánh" aria-label="Thêm vào so sánh"
-                            class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-primary inline-flex items-center justify-center border-0 bg-transparent">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">compare_arrows</span>
-                    </button>
-                </form>
-                <form action="${ctx}/wishlist/toggle" method="post" class="m-0">
-                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                    <input type="hidden" name="productId" value="${cardProduct.id}"/>
-                    <button type="submit" title="Yêu thích" aria-label="Lưu yêu thích" data-spring-tap
-                            class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-error inline-flex items-center justify-center border-0 bg-transparent">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
-                    </button>
-                </form>
-                <c:choose>
-                    <c:when test="${not empty multiVariantProductIds and multiVariantProductIds.contains(cardProduct.id)}">
-                        <a href="${ctx}/products/${cardProduct.slug}" title="Chọn phiên bản" aria-label="Chọn phiên bản ${cardProduct.name}"
-                           class="h-8 px-2.5 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center text-[11px] font-semibold whitespace-nowrap text-decoration-none transition-colors">
-                            Chọn bản
-                        </a>
-                    </c:when>
-                    <c:otherwise>
-                        <form action="${ctx}/cart/add" method="post" class="m-0">
-                            <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
-                            <input type="hidden" name="productId" value="${cardProduct.id}"/>
-                            <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng" data-spring-tap
-                                    class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
-                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
-                            </button>
-                        </form>
-                    </c:otherwise>
-                </c:choose>
-            </div>
+        </div>
+        <c:set var="isCompared" value="${not empty compareProductIds and compareProductIds.contains(cardProduct.id)}"/>
+        <c:set var="isCompareLockedOut" value="${not isCompared and not empty compareCategoryId and compareCategoryId != cardProduct.category.id}"/>
+        <div class="pt-1.5 border-t border-outline-variant/30 flex items-center justify-start gap-2 flex-wrap">
+            <label class="tc-compare-check ${isCompared ? 'is-checked' : ''} ${isCompareLockedOut ? 'is-disabled' : ''}"
+                   title="${isCompareLockedOut ? 'Chỉ so sánh sản phẩm cùng loại ('.concat(compareCategoryName).concat(')') : 'Chọn để so sánh cấu hình'}">
+                <input type="checkbox"
+                       class="js-compare-checkbox"
+                       data-product-id="${cardProduct.id}"
+                       data-category-id="${cardProduct.category.id}"
+                       data-category-name="<c:out value='${cardProduct.category.name}'/>"
+                       ${isCompared ? 'checked' : ''}
+                       ${isCompareLockedOut ? 'disabled' : ''}/>
+                <span>So sánh</span>
+            </label>
+            <form action="${ctx}/wishlist/toggle" method="post" class="m-0">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <input type="hidden" name="productId" value="${cardProduct.id}"/>
+                <button type="submit" title="Yêu thích" aria-label="Lưu yêu thích" data-spring-tap
+                        class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-on-surface-variant hover:text-error inline-flex items-center justify-center border-0 bg-transparent">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                </button>
+            </form>
+            <form action="${ctx}/cart/add" method="post" class="m-0">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+                <input type="hidden" name="productId" value="${cardProduct.id}"/>
+                <button type="submit" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng" data-spring-tap
+                        class="w-8 h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white inline-flex items-center justify-center border-0 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+                </button>
+            </form>
         </div>
     </div>
 </article>

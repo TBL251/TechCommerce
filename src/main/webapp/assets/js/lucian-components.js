@@ -1701,6 +1701,7 @@
       if (doc.title) document.title = doc.title;
       closeOpenDropdowns();
       initAll(curMain);
+      document.dispatchEvent(new CustomEvent('tc:main-swapped'));
 
       if (finalUrl && finalUrl !== window.location.href) {
         try {
@@ -1775,6 +1776,11 @@
         if (res.ok && finalUrl.origin === window.location.origin &&
             finalUrl.pathname === window.location.pathname && ct.indexOf('text/html') !== -1) {
           swapFromHtml(await res.text(), finalUrl.href, false);
+        } else if (res.redirected) {
+          window.location.assign(res.url);
+        } else if (!res.ok) {
+          // Never navigate via GET to a POST action URL (e.g. /wishlist/toggle).
+          window.location.reload();
         } else {
           window.location.assign(res.url);
         }
