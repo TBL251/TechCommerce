@@ -18,7 +18,7 @@
             <div class="ux u039" data-filter-target=".cat-admin-pane" data-filter-attr="pane">
                 <div class="u039-tabs" role="tablist" aria-label="Phân khu danh mục">
                     <span class="u039-pill" aria-hidden="true"></span>
-                    <button class="u039-tab" type="button" role="tab" aria-selected="${empty activeTab || activeTab == 'SKU'}" data-filter-value="SKU">Sản phẩm (${fn:length(products)})</button>
+                    <button class="u039-tab" type="button" role="tab" aria-selected="${empty activeTab || activeTab == 'SKU'}" data-filter-value="SKU">Sản phẩm (${not empty totalProducts ? totalProducts : fn:length(products)})</button>
                     <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'VARIANT'}" data-filter-value="VARIANT">Biến thể SKU (${fn:length(variants)})</button>
                     <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'CATEGORY'}" data-filter-value="CATEGORY">Danh mục (${fn:length(categories)})</button>
                     <button class="u039-tab" type="button" role="tab" aria-selected="${activeTab == 'BRAND'}" data-filter-value="BRAND">Thương hiệu (${fn:length(brands)})</button>
@@ -51,7 +51,7 @@
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-outline-variant/40">
-                    <c:forEach var="p" items="${products}">
+                    <c:forEach var="p" items="${not empty pagedProducts ? pagedProducts : products}">
                         <tr class="hover:bg-surface-container-low/40">
                             <td class="py-3 px-4 font-mono font-bold text-primary"><c:out value="${p.sku}"/></td>
                             <td class="py-3 px-4">
@@ -88,6 +88,19 @@
                     </tbody>
                 </table>
             </div>
+            <c:if test="${catalogTotalPages > 1}">
+                <nav aria-label="Phân trang danh sách sản phẩm" class="flex items-center justify-between gap-3 px-4 py-3 border-t border-outline-variant/60 bg-surface-container-low/40 text-xs">
+                    <span class="text-on-surface-variant">Trang <strong class="font-mono text-on-surface">${catalogPage}</strong> / <strong class="font-mono text-on-surface">${catalogTotalPages}</strong> (${totalProducts} sản phẩm)</span>
+                    <div class="inline-flex items-center gap-1.5">
+                        <c:if test="${catalogPage > 1}">
+                            <a href="${ctx}/admin/catalog?tab=SKU&amp;page=${catalogPage - 1}" class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface hover:border-primary text-decoration-none font-semibold">← Trước</a>
+                        </c:if>
+                        <c:if test="${catalogPage < catalogTotalPages}">
+                            <a href="${ctx}/admin/catalog?tab=SKU&amp;page=${catalogPage + 1}" class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface hover:border-primary text-decoration-none font-semibold">Sau →</a>
+                        </c:if>
+                    </div>
+                </nav>
+            </c:if>
         </div>
     </div>
 
@@ -139,6 +152,19 @@
                     </tbody>
                 </table>
             </div>
+            <c:if test="${catalogTotalPages > 1}">
+                <nav aria-label="Phân trang danh sách sản phẩm" class="flex items-center justify-between gap-3 px-4 py-3 border-t border-outline-variant/60 bg-surface-container-low/40 text-xs">
+                    <span class="text-on-surface-variant">Trang <strong class="font-mono text-on-surface">${catalogPage}</strong> / <strong class="font-mono text-on-surface">${catalogTotalPages}</strong> (${totalProducts} sản phẩm)</span>
+                    <div class="inline-flex items-center gap-1.5">
+                        <c:if test="${catalogPage > 1}">
+                            <a href="${ctx}/admin/catalog?tab=SKU&amp;page=${catalogPage - 1}" class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface hover:border-primary text-decoration-none font-semibold">← Trước</a>
+                        </c:if>
+                        <c:if test="${catalogPage < catalogTotalPages}">
+                            <a href="${ctx}/admin/catalog?tab=SKU&amp;page=${catalogPage + 1}" class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface text-on-surface hover:border-primary text-decoration-none font-semibold">Sau →</a>
+                        </c:if>
+                    </div>
+                </nav>
+            </c:if>
         </div>
 
         <aside class="xl:col-span-4 rounded-2xl bg-surface-container-lowest border border-outline-variant p-5 shadow-sm">

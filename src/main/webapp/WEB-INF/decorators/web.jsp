@@ -49,11 +49,11 @@
         <!-- 1. Brand Icon + TechCommerce -->
         <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0">
             <a class="flex items-center gap-1 sm:gap-2 text-on-surface text-decoration-none hover:opacity-90 transition-opacity shrink-0"
-               href="${ctx}/" translate="no">
+               href="${ctx}/" translate="no" aria-label="Trang chủ TechCommerce">
                 <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-primary text-white inline-flex items-center justify-center shadow-sm shrink-0">
                     <span class="material-symbols-outlined text-[15px] sm:text-[19px]" aria-hidden="true">memory</span>
                 </span>
-                <span class="hidden min-[360px]:inline text-[12px] sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
+                <span class="tc-brand-label text-[12px] sm:text-lg font-headline font-bold tracking-tight">TechCommerce<span class="tc-brand-dot">.</span></span>
             </a>
 
             <!-- 2. Nút Danh mục (Dropdown danh mục thật từ DB) -->
@@ -107,7 +107,7 @@
                 <button class="h-8 sm:h-9 px-1.5 sm:px-3 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 transition-colors"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-secondary shrink-0" aria-hidden="true">location_on</span>
-                    <span class="hidden min-[390px]:inline truncate max-w-[64px] sm:max-w-[115px]">
+                    <span class="tc-store-label truncate max-w-[64px] sm:max-w-[115px]">
                         <c:choose>
                             <c:when test="${not empty currentStore}">
                                 <c:out value="${currentStore.city}"/>
@@ -429,9 +429,8 @@
 <script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
 <c:if test="${not empty currentUser}">
-    <script defer src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
-    <script defer src="${ctx}/assets/js/notifications.js?v=1.0"></script>
+    <script defer src="${ctx}/assets/js/notifications.js?v=1.1"></script>
     <script defer src="${ctx}/assets/js/chat-realtime.js?v=1.3"></script>
 </c:if>
 </body>

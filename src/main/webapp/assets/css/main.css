@@ -789,9 +789,27 @@ html.dark .tc-product-card:hover {
 .tc-cat-strip {
     display: flex;
     gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 4px;
     scrollbar-width: thin;
+}
+html, body { overflow-x: clip; }
+.tc-brand-label { display: none; }
+@media (min-width: 380px) { .tc-brand-label { display: inline; } }
+.tc-store-label { display: none; }
+@media (min-width: 390px) { .tc-store-label { display: inline; } }
+@media (max-width: 767px) {
+    footer { padding-bottom: 5rem; }
+    footer a { min-height: 28px; padding-top: 4px; padding-bottom: 4px; display: inline-flex; align-items: center; }
+    .tc-trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+    .tc-trust-item { padding: 8px 10px !important; }
+}
+@media (max-width: 360px) {
+    header nav { padding-left: 6px; padding-right: 6px; gap: 4px; }
 }
 .tc-cat-pill {
     display: inline-flex;

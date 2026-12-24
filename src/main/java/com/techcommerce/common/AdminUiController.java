@@ -68,11 +68,28 @@ public class AdminUiController {
     }
 
     @GetMapping("/catalog")
-    public String catalog(@RequestParam(required = false, defaultValue = "SKU") String tab, Model model) {
+    public String catalog(
+            @RequestParam(required = false, defaultValue = "SKU") String tab,
+            @RequestParam(defaultValue = "1") int page,
+            Model model
+    ) {
         String safeTab = java.util.Set.of("SKU", "VARIANT", "CATEGORY", "BRAND").contains(tab.toUpperCase())
                 ? tab.toUpperCase() : "SKU";
+        var allProducts = commerceService.listAllProducts();
+        int pageSize = 15;
+        int totalProducts = allProducts.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalProducts / pageSize));
+        int currentPage = Math.max(1, Math.min(page, totalPages));
+        int fromIdx = (currentPage - 1) * pageSize;
+        int toIdx = Math.min(fromIdx + pageSize, totalProducts);
+        var pagedProducts = fromIdx < totalProducts ? allProducts.subList(fromIdx, toIdx) : java.util.List.of();
+
         model.addAttribute("activeTab", safeTab);
-        model.addAttribute("products", commerceService.listAllProducts());
+        model.addAttribute("products", allProducts);
+        model.addAttribute("pagedProducts", pagedProducts);
+        model.addAttribute("totalProducts", totalProducts);
+        model.addAttribute("catalogPage", currentPage);
+        model.addAttribute("catalogTotalPages", totalPages);
         model.addAttribute("variants", commerceService.listAllProductVariants());
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(null));
         model.addAttribute("categories", commerceService.listCategories());

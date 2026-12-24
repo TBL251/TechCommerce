@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="stCount" value="${not empty stockByProduct[cardProduct.id] ? stockByProduct[cardProduct.id] : 0}"/>
 <article class="tc-product-card bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-2xl p-4 flex flex-col justify-between gap-4">
     <div class="space-y-3">
@@ -7,7 +8,7 @@
             <c:if test="${cardProduct.discountPercent > 0}">
                 <span class="tc-discount-badge">Giảm ${cardProduct.discountPercent}%</span>
             </c:if>
-            <c:if test="${not empty cardProduct.badgeText}">
+            <c:if test="${not empty cardProduct.badgeText and not (cardProduct.discountPercent > 0 and fn:startsWith(fn:toLowerCase(cardProduct.badgeText), 'giảm'))}">
                 <span class="tc-installment-badge"><c:out value="${cardProduct.badgeText}"/></span>
             </c:if>
             <img src="<c:out value='${cardProduct.imageUrl}'/>" alt="<c:out value='${cardProduct.name}'/>" width="320" height="320" loading="lazy"

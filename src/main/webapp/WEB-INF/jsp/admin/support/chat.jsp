@@ -124,7 +124,7 @@
                                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                                     </c:if>
                                     <button type="submit" aria-label="Xóa câu hỏi #${qa.id}"
-                                            class="px-2 py-1 rounded-lg bg-error-container text-error text-[11px] font-semibold border-0">
+                                            class="px-2 py-1 rounded-lg bg-error-container text-on-error-container text-[11px] font-semibold border-0">
                                         Xóa
                                     </button>
                                 </form>

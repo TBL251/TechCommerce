@@ -40,6 +40,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final PasswordEncoder passwordEncoder;
     private final CommerceDataSeeder commerceDataSeeder;
     private final boolean seedOnStartup;
+    private final String datasourceUrl;
 
     public DemoDataSeeder(
             StoreRepository storeRepository,
@@ -50,7 +51,8 @@ public class DemoDataSeeder implements ApplicationRunner {
             EmailVerificationOtpRepository emailVerificationOtpRepository,
             PasswordEncoder passwordEncoder,
             CommerceDataSeeder commerceDataSeeder,
-            @Value("${app.seed-demo-data:false}") boolean seedOnStartup
+            @Value("${app.seed-demo-data:false}") boolean seedOnStartup,
+            @Value("${spring.datasource.url:}") String datasourceUrl
     ) {
         this.storeRepository = storeRepository;
         this.userRepository = userRepository;
@@ -61,15 +63,27 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.passwordEncoder = passwordEncoder;
         this.commerceDataSeeder = commerceDataSeeder;
         this.seedOnStartup = seedOnStartup;
+        this.datasourceUrl = datasourceUrl != null ? datasourceUrl : "";
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
         if (seedOnStartup) {
+            if (isNonLocalDatasource(datasourceUrl)) {
+                log.error("[CANH BAO BAO MAT DB] spring.datasource.url dang tro toi co so du lieu tu xa trong khi app.seed-demo-data=true! Hay dung PostgreSQL local trong docker-compose.yml.");
+            }
             checkLocalEnvFileSync();
             seedIfEmpty();
         }
+    }
+
+    static boolean isNonLocalDatasource(String url) {
+        if (url == null || url.isBlank()) {
+            return false;
+        }
+        String lower = url.toLowerCase();
+        return !lower.contains("localhost") && !lower.contains("127.0.0.1") && !lower.contains("jdbc:h2:");
     }
 
     private void checkLocalEnvFileSync() {

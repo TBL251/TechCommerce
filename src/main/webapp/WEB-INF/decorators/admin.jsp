@@ -262,9 +262,8 @@
 <script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
 <c:if test="${not empty currentUser}">
-    <script defer src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
-    <script defer src="${ctx}/assets/js/notifications.js?v=1.0"></script>
+    <script defer src="${ctx}/assets/js/notifications.js?v=1.1"></script>
     <script defer src="${ctx}/assets/js/chat-realtime.js?v=1.3"></script>
 </c:if>
 <script>
