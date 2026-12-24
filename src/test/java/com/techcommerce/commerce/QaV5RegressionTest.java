@@ -363,7 +363,10 @@ class QaV5RegressionTest {
     @Test
     void v5_22_and_23_togglesReportWhatReallyHappened() throws Exception {
         MockHttpSession session = new MockHttpSession();
-        List<Product> products = commerceService.listActiveProducts();
+        Long laptopCategoryId = macbook.getCategory().getId();
+        List<Product> products = commerceService.listActiveProducts().stream()
+                .filter(p -> p.getCategory() != null && laptopCategoryId.equals(p.getCategory().getId()))
+                .toList();
         for (Product p : products.subList(0, 4)) {
             assertThat(commerceService.toggleCompare(session, p.getId())).isEqualTo(CommerceService.ToggleResult.ADDED);
         }

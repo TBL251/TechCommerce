@@ -759,24 +759,126 @@ public class CommerceService {
         return Optional.empty();
     }
 
+    public record CompareSpecRow(String label, List<String> values) {}
+    public record CompareSpecGroup(String group, List<CompareSpecRow> rows) {}
+
     public List<Product> getCompareProducts(HttpSession session) {
         Set<Long> set = getOrInitSet(session, SESSION_COMPARE);
         List<Product> list = new ArrayList<>();
-        for (Long id : set) productRepository.findById(id).filter(Product::isActive).ifPresent(list::add);
+        Long expectedCategoryId = null;
+        java.util.Iterator<Long> it = set.iterator();
+        while (it.hasNext()) {
+            Long id = it.next();
+            Optional<Product> found = productRepository.findById(id).filter(Product::isActive);
+            if (found.isEmpty()) {
+                it.remove();
+                continue;
+            }
+            Product p = found.get();
+            Long catId = p.getCategory() != null ? p.getCategory().getId() : null;
+            if (expectedCategoryId == null) {
+                expectedCategoryId = catId;
+            } else if (!Objects.equals(expectedCategoryId, catId)) {
+                // Keep compare list strictly same-category even if an older session had mixed items.
+                it.remove();
+                continue;
+            }
+            list.add(p);
+        }
         return list;
     }
 
-    public enum ToggleResult { ADDED, REMOVED, FULL, NOT_FOUND }
+    public enum ToggleResult { ADDED, REMOVED, FULL, NOT_FOUND, CATEGORY_MISMATCH }
 
     public ToggleResult toggleCompare(HttpSession session, Long productId) {
         Set<Long> set = getOrInitSet(session, SESSION_COMPARE);
         if (set.remove(productId)) return ToggleResult.REMOVED;
-        if (findActiveProduct(productId).isEmpty()) return ToggleResult.NOT_FOUND;
+        Optional<Product> targetOpt = findActiveProduct(productId);
+        if (targetOpt.isEmpty()) return ToggleResult.NOT_FOUND;
         // Products no longer sold are hidden from the page, so they must not use up a slot.
         set.removeIf(id -> findActiveProduct(id).isEmpty());
+        Product target = targetOpt.get();
+        Long targetCategoryId = target.getCategory() != null ? target.getCategory().getId() : null;
+        for (Long existingId : set) {
+            Optional<Product> existingOpt = findActiveProduct(existingId);
+            if (existingOpt.isPresent()) {
+                Long existingCategoryId = existingOpt.get().getCategory() != null
+                        ? existingOpt.get().getCategory().getId() : null;
+                if (!Objects.equals(existingCategoryId, targetCategoryId)) {
+                    return ToggleResult.CATEGORY_MISMATCH;
+                }
+                break;
+            }
+        }
         if (set.size() >= 4) return ToggleResult.FULL;
         set.add(productId);
         return ToggleResult.ADDED;
+    }
+
+    public List<Product> listSameCategoryCompareCandidates(List<Product> compareItems) {
+        if (compareItems == null || compareItems.isEmpty() || compareItems.get(0).getCategory() == null) {
+            return List.of();
+        }
+        Long categoryId = compareItems.get(0).getCategory().getId();
+        Set<Long> comparedIds = compareItems.stream().map(Product::getId).collect(Collectors.toSet());
+        return listActiveProducts().stream()
+                .filter(p -> p.getCategory() != null && Objects.equals(categoryId, p.getCategory().getId()))
+                .filter(p -> !comparedIds.contains(p.getId()))
+                .toList();
+    }
+
+    public List<CompareSpecGroup> buildCompareSpecGroups(List<Product> compareItems) {
+        if (compareItems == null || compareItems.isEmpty()) {
+            return List.of();
+        }
+        List<Map<String, String>> valuesByProduct = new ArrayList<>(compareItems.size());
+        List<List<Product.SpecGroup>> specsByProduct = new ArrayList<>(compareItems.size());
+        for (Product product : compareItems) {
+            List<Product.SpecGroup> groups = product.getDetailedSpecs();
+            specsByProduct.add(groups);
+            Map<String, String> flat = new LinkedHashMap<>();
+            for (Product.SpecGroup sg : groups) {
+                for (Product.SpecItem si : sg.items()) {
+                    if (si == null || !StringUtils.hasText(si.label())) continue;
+                    String key = si.label().trim().toLowerCase(Locale.ROOT);
+                    flat.putIfAbsent(key, StringUtils.hasText(si.value()) ? si.value().trim() : "—");
+                }
+            }
+            valuesByProduct.add(flat);
+        }
+
+        Map<String, String> groupDisplayNames = new LinkedHashMap<>();
+        Map<String, List<CompareSpecRow>> rowsByGroupKey = new LinkedHashMap<>();
+        Set<String> seenLabelKeys = new LinkedHashSet<>();
+
+        for (List<Product.SpecGroup> groups : specsByProduct) {
+            for (Product.SpecGroup sg : groups) {
+                String groupLabel = sg.group().trim();
+                String groupKey = groupLabel.toLowerCase(Locale.ROOT);
+                for (Product.SpecItem si : sg.items()) {
+                    if (si == null || !StringUtils.hasText(si.label())) continue;
+                    String labelText = si.label().trim();
+                    String labelKey = labelText.toLowerCase(Locale.ROOT);
+                    if (!seenLabelKeys.add(labelKey)) continue;
+
+                    groupDisplayNames.putIfAbsent(groupKey, groupLabel);
+                    List<String> rowValues = new ArrayList<>(compareItems.size());
+                    for (Map<String, String> productSpecs : valuesByProduct) {
+                        rowValues.add(productSpecs.getOrDefault(labelKey, "—"));
+                    }
+                    rowsByGroupKey.computeIfAbsent(groupKey, k -> new ArrayList<>())
+                            .add(new CompareSpecRow(labelText, rowValues));
+                }
+            }
+        }
+
+        List<CompareSpecGroup> result = new ArrayList<>(rowsByGroupKey.size());
+        for (Map.Entry<String, List<CompareSpecRow>> entry : rowsByGroupKey.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                result.add(new CompareSpecGroup(groupDisplayNames.get(entry.getKey()), entry.getValue()));
+            }
+        }
+        return result;
     }
 
     public boolean isWishlisted(HttpSession session, UserPrincipal user, Long productId) {
