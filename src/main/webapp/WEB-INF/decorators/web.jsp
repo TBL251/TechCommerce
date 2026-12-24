@@ -416,9 +416,9 @@
 </div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
+<script defer src="${ctx}/assets/js/lucian-components.js?v=6.9"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
-<script defer src="${ctx}/assets/js/tc-pages.js?v=1.0"></script>
+<script defer src="${ctx}/assets/js/tc-pages.js?v=1.1"></script>
 <c:if test="${not empty currentUser}">
     <script defer src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
     <script defer src="${ctx}/assets/js/notifications.js?v=1.1"></script>

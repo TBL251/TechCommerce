@@ -1708,7 +1708,9 @@
           else window.history.replaceState({ tcSoft: true }, '', finalUrl);
         } catch (_) {}
       }
-      if (Math.abs(window.scrollY - keepY) > 2) {
+      if (pushHistory) {
+        window.scrollTo(0, 0);
+      } else if (Math.abs(window.scrollY - keepY) > 2) {
         window.scrollTo(0, keepY);
       }
     }
