@@ -93,6 +93,9 @@ class ProductDetailedSpecsTest {
                 .contains("id=\"admin-create-product-modal\"")
                 .contains("id=\"create-specs-json-hidden\"")
                 .contains("id=\"admin-product-specs-modal\"")
-                .contains("tcOpenProductSpecsModal");
+                .contains("js-edit-product-specs");
+
+        String pagesJs = Files.readString(Path.of("src/main/webapp/assets/js/tc-pages.js"));
+        assertThat(pagesJs).contains("tcOpenProductSpecsModal");
     }
 }

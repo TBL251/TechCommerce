@@ -52,6 +52,9 @@ class AuditRemediationTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy", containsString("https://static.cloudflareinsights.com")))
+                .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com")))
+                .andExpect(header().string("Content-Security-Policy", org.hamcrest.Matchers.not(containsString("'unsafe-eval'"))))
+                .andExpect(header().doesNotExist("Content-Security-Policy-Report-Only"))
                 .andExpect(header().string("Content-Language", containsString("vi")));
 
         mockMvc.perform(get("/sitemap.xml"))

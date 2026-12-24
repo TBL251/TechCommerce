@@ -15,7 +15,7 @@
         <!-- Left Filter Sidebar (Stitch 07) -->
         <aside class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 sm:p-5 space-y-4">
             <button type="button" id="mobile-filter-toggle" aria-expanded="false" aria-controls="catalog-filter-body"
-                    onclick="var b=document.getElementById('catalog-filter-body');var open=b.classList.toggle('hidden');this.setAttribute('aria-expanded',String(!open));"
+                    data-toggle-hidden="catalog-filter-body"
                     class="lg:hidden w-full flex items-center justify-between gap-2 text-xs font-headline font-bold text-on-surface bg-transparent border-0 p-0">
                 <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-primary">tune</span><span>Bộ lọc sản phẩm</span></span>
                 <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
@@ -36,13 +36,13 @@
                             <c:if test="${not empty currentStore}"> tại <c:out value="${currentStore.code}"/></c:if>
                         </span>
                         <input id="inStockCheck" class="u433-in" type="checkbox" role="switch" name="inStock" value="true" ${inStockOnly ? 'checked' : ''}
-                               onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+                               data-auto-submit="true">
                         <span class="u433-sw" aria-hidden="true"></span>
                     </label>
                     <label for="onSaleCheck" class="u433-row u433-sw-row">
                         <span class="text-xs font-semibold leading-snug">Đang giảm giá</span>
                         <input id="onSaleCheck" class="u433-in" type="checkbox" role="switch" name="onSale" value="true" ${onSaleOnly ? 'checked' : ''}
-                               onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+                               data-auto-submit="true">
                         <span class="u433-sw" aria-hidden="true"></span>
                     </label>
                 </div>
@@ -53,14 +53,14 @@
                     <div class="u433-rg max-h-64 overflow-y-auto pr-1" role="radiogroup" aria-label="Lọc danh mục">
                         <label class="u433-row">
                             <input class="u433-in" type="radio" name="category" value="" ${empty selectedCategory ? 'checked' : ''}
-                                   onchange="tcResetCategoryDependentFilters(this.form)">
+                                   data-filter-action="reset-category">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Tất cả danh mục</span>
                         </label>
                         <c:forEach var="cat" items="${categories}">
                             <label class="u433-row">
                                 <input class="u433-in" type="radio" name="category" value="${cat.slug}" ${selectedCategory == cat.slug ? 'checked' : ''}
-                                       onchange="tcResetCategoryDependentFilters(this.form)">
+                                       data-filter-action="reset-category">
                                 <span class="u433-rd" aria-hidden="true"></span>
                                 <span><c:out value="${cat.name}"/></span>
                             </label>
@@ -80,7 +80,7 @@
                             <c:set var="brandActive" value="${not empty selectedBrands and selectedBrands.contains(b.slug)}"/>
                             <label class="cursor-pointer inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${brandActive ? 'bg-primary text-white border-primary' : 'bg-surface border-outline-variant text-on-surface hover:border-primary'}">
                                 <input type="checkbox" name="brand" value="${b.slug}" class="sr-only" data-cat-dep ${brandActive ? 'checked' : ''}
-                                       onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+                                       data-auto-submit="true">
                                 <span><c:out value="${b.name}"/></span>
                             </label>
                         </c:forEach>
@@ -113,7 +113,7 @@
                                         <c:set var="optActive" value="${not empty selectedSpecs and selectedSpecs.contains(opt.key())}"/>
                                         <label class="cursor-pointer inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors ${optActive ? 'bg-secondary text-white border-secondary' : 'bg-surface border-outline-variant text-on-surface hover:border-primary'}">
                                             <input type="checkbox" name="spec" value="<c:out value='${opt.key()}'/>" class="sr-only" data-cat-dep ${optActive ? 'checked' : ''}
-                                                   onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+                                                   data-auto-submit="true">
                                             <span><c:out value="${opt.label()}"/></span>
                                         </label>
                                     </c:forEach>
@@ -133,13 +133,13 @@
                     <p class="text-xs font-semibold uppercase tracking-wide text-on-surface-variant mb-2">Mức giá</p>
                     <div class="u433-rg" role="radiogroup" aria-label="Lọc mức giá">
                         <label class="u433-row px-2 py-1 rounded-lg ${empty selectedPriceRange and empty minPrice and empty maxPrice ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                            <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange and empty minPrice and empty maxPrice ? 'checked' : ''} onchange="tcSelectPriceBucket(this.form)">
+                            <input class="u433-in" type="radio" name="priceRange" value="" ${empty selectedPriceRange and empty minPrice and empty maxPrice ? 'checked' : ''} data-filter-action="select-price-bucket">
                             <span class="u433-rd" aria-hidden="true"></span>
                             <span>Tất cả mức giá</span>
                         </label>
                         <c:forEach var="pb" items="${priceBuckets}">
                             <label class="u433-row px-2 py-1 rounded-lg ${selectedPriceRange == pb.key() ? 'bg-primary-fixed text-primary font-semibold' : ''}">
-                                <input class="u433-in" type="radio" name="priceRange" value="${pb.key()}" ${selectedPriceRange == pb.key() ? 'checked' : ''} onchange="tcSelectPriceBucket(this.form)">
+                                <input class="u433-in" type="radio" name="priceRange" value="${pb.key()}" ${selectedPriceRange == pb.key() ? 'checked' : ''} data-filter-action="select-price-bucket">
                                 <span class="u433-rd" aria-hidden="true"></span>
                                 <span><c:out value="${pb.label()}"/></span>
                             </label>
@@ -153,7 +153,7 @@
                             <input id="filter-max-price" type="number" name="maxPrice" min="0" step="500000" placeholder="Đến ₫" aria-label="Giá tối đa (VNĐ)" value="${maxPrice}"
                                    class="w-full h-8 px-2.5 rounded-lg border border-outline-variant bg-surface text-xs text-on-surface focus:outline-none focus:border-primary"/>
                         </div>
-                        <button type="submit" onclick="tcClearPriceBucket(this.form)"
+                        <button type="submit" data-filter-action="clear-price-bucket"
                                 class="w-full h-8 rounded-lg bg-primary-fixed hover:bg-primary text-primary hover:text-white text-xs font-semibold border-0 transition-colors">
                             Áp dụng mức giá
                         </button>
@@ -205,7 +205,7 @@
                     <c:if test="${not empty maxPrice}"><input type="hidden" name="maxPrice" value="${maxPrice}"/></c:if>
                     <c:if test="${inStockOnly}"><input type="hidden" name="inStock" value="true"/></c:if>
                     <c:if test="${onSaleOnly}"><input type="hidden" name="onSale" value="true"/></c:if>
-                    <select name="sort" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" aria-label="Sắp xếp sản phẩm"
+                    <select name="sort" data-auto-submit="true" aria-label="Sắp xếp sản phẩm"
                             class="h-9 min-w-[200px] px-3 py-0 leading-normal rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
                         <option value="" ${empty selectedSort ? 'selected' : ''}>Sắp xếp: Phổ biến nhất</option>
                         <option value="price_asc" ${selectedSort == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
@@ -354,22 +354,5 @@
         </div>
     </div>
 </div>
-<script>
-    function tcResetCategoryDependentFilters(form) {
-        form.querySelectorAll('input[data-cat-dep]').forEach(function (el) { el.checked = false; });
-        form.querySelectorAll('input[name="priceRange"]').forEach(function (el) { el.checked = el.value === ''; });
-        form.requestSubmit ? form.requestSubmit() : form.submit();
-    }
-    function tcSelectPriceBucket(form) {
-        var minEl = document.getElementById('filter-min-price');
-        var maxEl = document.getElementById('filter-max-price');
-        if (minEl) minEl.value = '';
-        if (maxEl) maxEl.value = '';
-        form.requestSubmit ? form.requestSubmit() : form.submit();
-    }
-    function tcClearPriceBucket(form) {
-        form.querySelectorAll('input[name="priceRange"]').forEach(function (el) { el.checked = false; });
-    }
-</script>
 </body>
 </html>

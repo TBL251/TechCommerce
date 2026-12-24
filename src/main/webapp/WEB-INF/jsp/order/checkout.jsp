@@ -147,21 +147,5 @@
         </aside>
     </form>
 </div>
-<script>
-    (function () {
-        var group = document.getElementById('checkout-address-group');
-        var input = document.getElementById('checkout-address');
-        var radios = document.querySelectorAll('input[name="fulfillmentType"]');
-        if (!group || !input || !radios.length) return;
-        function syncFulfillment() {
-            var checked = document.querySelector('input[name="fulfillmentType"]:checked');
-            var isDelivery = checked && checked.value === 'DELIVERY';
-            group.hidden = !isDelivery;
-            input.required = isDelivery;
-        }
-        radios.forEach(function (r) { r.addEventListener('change', syncFulfillment); });
-        syncFulfillment();
-    })();
-</script>
 </body>
 </html>
