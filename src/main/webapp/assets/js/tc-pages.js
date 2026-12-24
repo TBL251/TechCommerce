@@ -255,8 +255,31 @@
         syncFulfillment();
     })();
 
-    // --- Compare diff-only toggle ---
+    // --- Compare diff-only toggle & Compare/Wishlist tab URL sync ---
     (function () {
+        var cwTabs = document.getElementById('cw-tabs');
+        if (cwTabs) {
+            var ctx = cwTabs.dataset.ctx || '';
+            var tabButtons = cwTabs.querySelectorAll('.u039-tab');
+            function syncReturnTab(val) {
+                var upper = (val || '').toUpperCase();
+                document.querySelectorAll('.js-cw-return-tab').forEach(function (input) {
+                    input.value = upper === 'ALL' ? 'ALL' : (input.dataset.defaultTab || upper);
+                });
+                if (window.history && window.history.replaceState) {
+                    var nextUrl = upper === 'WISHLIST' ? (ctx + '/wishlist')
+                        : upper === 'ALL' ? (ctx + '/compare?tab=ALL')
+                        : (ctx + '/compare');
+                    window.history.replaceState(null, '', nextUrl);
+                }
+            }
+            tabButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    syncReturnTab(btn.dataset.filterValue);
+                });
+            });
+        }
+
         var toggle = document.getElementById('tc-compare-diff-only');
         var tbody = document.getElementById('tc-compare-tbody');
         if (!toggle || !tbody) return;
@@ -268,6 +291,11 @@
                 var isDiff = new Set(vals).size > 1;
                 tr.classList.toggle('is-diff-highlight', isDiff);
                 tr.classList.toggle('is-diff-hidden', onlyDiff && !isDiff);
+            });
+            tbody.querySelectorAll('tr[data-compare-row="group"]').forEach(function (groupTr) {
+                var groupId = groupTr.dataset.compareGroup;
+                var visibleChild = tbody.querySelector('tr[data-compare-row="spec"][data-compare-group="' + groupId + '"]:not(.is-diff-hidden)');
+                groupTr.classList.toggle('is-diff-hidden', onlyDiff && !visibleChild);
             });
         }
         toggle.addEventListener('change', applyDiff);
