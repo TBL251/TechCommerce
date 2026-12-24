@@ -104,8 +104,8 @@ Thiết kế đồng bộ bằng **Google Stitch Design System v3.0**, tách bi�
       Hợp nhất giỏ hàng khách vãng lai khi đăng nhập, áp dụng mã giảm giá theo chuỗi/chi nhánh, thanh toán COD hoặc VNPay Sandbox (HMAC-SHA512) và tự hủy đơn quá hạn (15 phút VNPay / 24 giờ nhận tại quầy).
     </td>
     <td width="50%" valign="top">
-      <b>💬 Hỗ trợ theo chi nhánh, Q&amp;A &amp; Đổi trả 7 ngày</b><br/>
-      Chat hỗ trợ tách theo từng showroom, hỏi đáp công khai trên trang sản phẩm, đổi trả 7 ngày hoàn kho tự động và Dashboard doanh thu ròng xuất CSV *(WebSocket realtime và đánh giá có ảnh nằm ở backlog)*.
+      <b>💬 Chat Realtime, Đánh giá có ảnh &amp; Đổi trả 7 ngày</b><br/>
+      Chat hỗ trợ WebSocket STOMP 2 chiều theo chi nhánh, đánh giá sản phẩm kèm ảnh Cloudinary và biểu đồ % sao, hỏi đáp Q&amp;A công khai, đổi trả 7 ngày hoàn kho tự động và Dashboard 6 KPI kèm biểu đồ SVG, xuất CSV.
     </td>
   </tr>
 </table>
@@ -194,9 +194,9 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 | **Backend Framework** | Spring Boot `3.3.5` (Web, Data JPA, Security, OAuth2, Validation, Mail, WebSocket) | Xử lý nghiệp vụ, bảo mật phân quyền, gửi mail bất đồng bộ và tác vụ nền |
 | **Giao diện & Layout** | JSP · Jakarta JSTL `3.0` · SiteMesh `3.2.2` | Render HTML phía server, tách biệt 3 khung layout `web.jsp`, `auth.jsp`, `admin.jsp` |
 | **Design System** | Tailwind CSS (static build `tailwind.min.css`) · Bootstrap Icons · Lucian UI (`lucian-components.js`) | Giao diện Dark/Light đạt chuẩn WCAG 2.2 AA, thao tác mềm không tải lại trang (`initSoftActions`), font `Be Vietnam Pro` & `JetBrains Mono` |
-| **Cơ sở dữ liệu** | PostgreSQL `17` (Supabase) · Flyway (`V1`–`V5`, 17 bảng) · H2 (Test) | Quản lý phiên bản schema tự động, kiểm thử tự động trên H2 in-memory và PostgreSQL 16 trên CI |
+| **Cơ sở dữ liệu** | PostgreSQL `17` (Supabase) · Flyway (`V1`–`V11`, 21 bảng) · H2 (Test) | Quản lý phiên bản schema tự động, kiểm thử tự động trên H2 in-memory và PostgreSQL 16 trên CI |
 | **Xác thực & Phiên** | `jjwt 0.12.6` · Google OAuth2 Client · BCrypt · `token_version` | Xác thực không trạng thái kết hợp xoay vòng Refresh Token và thu hồi phiên tức thì trong PostgreSQL |
-| **Hạ tầng & DevOps** | Docker Compose · Nginx · Cloudflare Named Tunnel · GitHub Actions | Tự động chạy 78 tests + JaCoCo, build image đẩy lên GHCR và cập nhật container qua Self-Hosted Runner |
+| **Hạ tầng & DevOps** | Docker Compose · Nginx · Cloudflare Named Tunnel · GitHub Actions | Tự động chạy 163 tests (37 lớp test) + JaCoCo, build image đẩy lên GHCR và cập nhật container qua Self-Hosted Runner |
 
 <div align="right">
 
@@ -210,8 +210,9 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 
 | Tài liệu | Nội dung chi tiết |
 | :--- | :--- |
-| [**`tasks/plan.md`**](./tasks/plan.md) | Kiến trúc hệ thống, sơ đồ ER cơ sở dữ liệu, quy ước bảng và thiết kế module |
-| [**`tasks/todo.md`**](./tasks/todo.md) | Danh sách 21 hạng mục công việc chia theo 5 giai đoạn kèm tiêu chí nghiệm thu |
+| [**`tasks/plan.md`**](./tasks/plan.md) | Kiến trúc hệ thống, cấu trúc thư mục, sơ đồ ER cơ sở dữ liệu, Flyway `V1`–`V11` và thiết kế module |
+| [**`tasks/todo.md`**](./tasks/todo.md) | Danh sách 21 hạng mục công việc chia theo 5 giai đoạn kèm tiêu chí nghiệm thu và tiến độ thực tế |
+| [**`docs/qa/`**](./docs/qa/) & [**`docs/reports/`**](./docs/reports/) | Báo cáo QA (V1–V5), kiểm toán toàn trang, kế hoạch và bằng chứng triển khai/khắc phục lỗi |
 | [**`CONTRIBUTING.md`**](./CONTRIBUTING.md) | Nguyên tắc bắt buộc khi dùng AI viết code, checklist trước khi mở Pull Request |
 | [**`.env.example`**](./.env.example) | Danh mục đầy đủ các biến môi trường cần thiết cho Local Dev và Production |
 
@@ -222,15 +223,15 @@ Toàn bộ thư viện được khóa chặt trong [`pom.xml`](./pom.xml) để 
 | `/` hoặc `/health-jsp` | Công khai | Trang chủ Storefront, thanh tìm kiếm trung tâm, danh mục phần cứng và lưới chọn nhanh 3 chi nhánh |
 | `/stores` | Công khai | Danh bạ chi tiết 3 showroom (`HN-01`, `HCM-01`, `DN-01`), giờ mở cửa và hotline |
 | `/stores/select?storeId={id}` | Công khai | Đặt cookie chi nhánh đang chọn (`code=ALL` để quay về Toàn hệ thống), giữ nguyên bộ lọc đang xem |
-| `/products`, `/products/{slug}` | Công khai | Danh sách sản phẩm, tìm kiếm, lọc theo danh mục/thương hiệu/giá, gợi ý nhanh `/api/products/suggest`, chi tiết sản phẩm và hỏi đáp Q&A |
-| `/compare`, `/wishlist` | Công khai / Đăng nhập | So sánh tối đa 4 sản phẩm cạnh nhau và danh sách yêu thích (đồng bộ session/DB) |
+| `/products`, `/products/{slug}` | Công khai | 13 danh mục, 27 thương hiệu, bộ lọc accordion theo danh mục, gợi ý nhanh `/api/products/suggest`, thông số kỹ thuật chi tiết (`V10`), đánh giá có ảnh và hỏi đáp Q&A |
+| `/compare`, `/wishlist` | Công khai / Đăng nhập | So sánh tối đa 4 sản phẩm cùng danh mục (khay so sánh nổi, lọc điểm khác biệt thông số) và danh sách yêu thích (đồng bộ session/DB) |
 | `/cart`, `/checkout`, `/orders` | Công khai / Đăng nhập | Giỏ hàng vãng lai (tự gộp khi đăng nhập), Lưu mua sau, Mua ngay, đặt hàng COD/VNPay Sandbox, tự hủy đơn quá hạn và đổi trả 7 ngày |
 | `/auth/login` | Công khai | Đăng nhập Email/Mật khẩu, Google OAuth2 (`prompt=select_account consent`) |
 | `/auth/register` | Công khai | Bước 1 đăng ký tài khoản khách hàng (`CUSTOMER`) và gửi mã OTP 6 số qua email |
 | `/auth/register/verify-otp` | Công khai | Bước 2 xác thực mã OTP 6 chữ số để kích hoạt tài khoản `CUSTOMER` |
 | `/auth/forgot-password` | Công khai | Yêu cầu gửi liên kết đặt lại mật khẩu dùng 1 lần (hiệu lực 15 phút) |
 | `/profile` | Đã đăng nhập | Cập nhật hồ sơ, đổi mật khẩu/đặt mật khẩu cho tài khoản Google, quản lý sổ địa chỉ (tối đa 5) |
-| `/admin/dashboard` | `ADMIN`, `STAFF` | Báo cáo doanh thu ròng theo chi nhánh, xuất CSV (`/admin/dashboard/export.csv`) và điều hướng nghiệp vụ |
+| `/admin/dashboard` | `ADMIN`, `STAFF` | 6 thẻ KPI, biểu đồ doanh thu SVG, bảng phân tích theo chi nhánh/kênh/trạng thái/tồn kho và xuất CSV (`/admin/dashboard/export.csv`) |
 | `/admin/stores`, `/admin/catalog`, `/admin/inventory`, `/admin/vouchers` | `ADMIN`, `STAFF` (tồn kho) | Quản trị chi nhánh, danh mục/thương hiệu/sản phẩm, tồn kho theo chi nhánh và mã giảm giá |
 | `/admin/orders`, `/admin/returns`, `/admin/chat`, `/admin/questions` | `ADMIN`, `STAFF` | Xử lý đơn hàng, thu COD, duyệt đổi trả 7 ngày, chat hỗ trợ khách và trả lời Q&A |
 | `/admin/users` | Chỉ `ADMIN` | Quản trị nhân sự toàn chuỗi: thống kê tài khoản, **cấp tài khoản `STAFF` mới gán theo chi nhánh**, khóa/mở khóa tài khoản |
@@ -301,7 +302,7 @@ cp .env.example .env
 # 3. Khởi động PostgreSQL 16 local (cổng 5432) và Mailpit SMTP test (cổng 1025 / giao diện web 8025)
 docker compose up -d
 
-# 4. Chạy bộ kiểm thử tự động (125 tests trên H2 in-memory, bao gồm kiểm tra đồng bộ .env.example)
+# 4. Chạy bộ kiểm thử tự động (163 tests trên 37 lớp test dùng H2 in-memory, bao gồm kiểm tra đồng bộ .env.example)
 ./mvnw test
 
 # 5. Khởi động ứng dụng ở cổng 8080 (tự động cảnh báo nếu .env thiếu biến mới và hỗ trợ hot-reload JSP)
@@ -322,16 +323,16 @@ docker compose up -d
 > [!TIP]
 >
 > Trước khi dùng công cụ AI để sinh mã hoặc mở Pull Request mới, hãy đọc kỹ **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
-> Mọi thay đổi bắt buộc vượt qua `./mvnw test` (**125/125 xanh**), dùng gói `jakarta.*` (không dùng `javax.*`), đính kèm CSRF token trong mọi biểu mẫu `POST` và tuyệt đối không sửa nội dung các tệp Flyway migration cũ (`V1`..`V9`).
+> Mọi thay đổi bắt buộc vượt qua `./mvnw test` (**163/163 xanh**), dùng gói `jakarta.*` (không dùng `javax.*`), đính kèm CSRF token trong mọi biểu mẫu `POST` và tuyệt đối không sửa nội dung các tệp Flyway migration cũ (`V1`..`V11`).
 
-### 1. Bảng phân công và tiến độ 4 thành viên (cập nhật 07/12/2026)
+### 1. Bảng phân công và tiến độ 4 thành viên (cập nhật 24/12/2026)
 
-| Mã TV | Vai trò & Phân hệ phụ trách | Đã hoàn thành (live trên `techcommerce.store`) | Hạng mục còn lại (Backlog) | Tiến độ |
+| Mã TV | Vai trò & Phân hệ phụ trách | Đã hoàn thành (hợp nhất trên `develop`) | Hạng mục còn lại | Tiến độ |
 | :--- | :--- | :--- | :--- | :--- |
-| **`TV1`** | **Tech Lead · Auth · Layout · DevOps** | Spring Boot WAR, Flyway `V1`..`V5`, SiteMesh 3 + Lucian UI + `initSoftActions()`, JWT + `token_version` + Google OAuth2 + OTP Email, Sổ địa chỉ, Quản trị User/Staff, Docker, Nginx, Cloudflare Tunnel, CI/CD (`78/78` tests, QA V1-V4) | Diễn tập bật máy dự phòng TV2 | **100%** |
-| **`TV2`** | **Chi nhánh · Catalog · Tồn kho · Voucher** | CRUD chi nhánh + chọn chi nhánh giữ bộ lọc, CRUD danh mục/thương hiệu/sản phẩm, tồn kho theo chi nhánh tách quyền `STAFF`, tìm kiếm/gợi ý nhanh, Voucher nguyên tử, So sánh 4 máy, Yêu thích | Upload ảnh thật Cloudinary, bảng `product_variants` JSONB, dải vừa xem, `stock_alerts` báo có hàng | **~75%** |
-| **`TV3`** | **Giỏ hàng · Đặt hàng · Quản lý đơn · VNPay** | Giỏ hàng khách (tự gộp khi đăng nhập) + Lưu mua sau + Mua ngay, Checkout có `idempotency_key`, VNPay Sandbox Return URL, `@Scheduled` tự hủy đơn quá hạn (`15` phút VNPay / `24` giờ nhận quầy), xử lý đơn + thu COD, Đổi trả 7 ngày hoàn kho | VNPay IPN server-to-server (`/api/payments/vnpay/ipn`), nút khách tự hủy / Mua lại / timeline tiến trình, test key VNPay Sandbox thật | **~85%** |
-| **`TV4`** | **Realtime · Chat · Đánh giá · Q&A · Báo cáo** | Chat hỗ trợ theo chi nhánh (widget nổi + `/admin/chat`), Hỏi đáp công khai Q&A (`/admin/questions`), Dashboard doanh thu ròng loại trừ đơn hoàn/hủy + xuất CSV chống Formula Injection | WebSocket STOMP/SockJS (`/ws`) + bảng `notifications` đẩy thông báo/chat realtime, bảng `reviews` đánh giá có ảnh và % sao | **~60%** |
+| **`TV1`** | **Tech Lead · Auth · Layout · DevOps** | Spring Boot WAR, Flyway `V1`..`V11`, SiteMesh 3 + Lucian UI + `initSoftActions()`, JWT + `token_version` + Google OAuth2 + OTP Email, Sổ địa chỉ, Quản trị User/Staff, Docker, Nginx, Cloudflare Tunnel, CI/CD (`163` tests / `37` lớp test, QA V1–V5 + hardening), tối ưu hiệu năng N+1/cache | Diễn tập bật máy dự phòng TV2 | **100%** |
+| **`TV2`** | **Chi nhánh · Catalog · Tồn kho · Voucher** | CRUD chi nhánh + chọn chi nhánh giữ bộ lọc, `CloudinaryService` upload ảnh thật, Flyway `V6`/`V10`/`V11` (`product_variants`, `specs_json`, `stock_alerts`, voucher theo vùng/chi nhánh), 13 danh mục / 27 thương hiệu / 64+ sản phẩm, bộ lọc accordion, So sánh 4 máy cùng danh mục + khay nổi, Wishlist, `RECENTLY_VIEWED` | Không còn backlog code | **100%** |
+| **`TV3`** | **Giỏ hàng · Đặt hàng · Quản lý đơn · VNPay** | Giỏ hàng khách (tự gộp khi đăng nhập) + Lưu mua sau + Mua ngay, Checkout có `idempotency_key`, VNPay Sandbox Return URL + IPN (`/api/payments/vnpay/ipn`), `@Scheduled` tự hủy đơn quá hạn (`15` phút VNPay / `24` giờ nhận quầy), khách tự hủy `PENDING` + Mua lại + `V8` `status_history_json`, thu COD, Đổi trả 7 ngày hoàn kho | Kiểm thử live với key VNPay Sandbox thật trên production | **~95%** |
+| **`TV4`** | **Realtime · Chat · Đánh giá · Q&A · Báo cáo** | WebSocket STOMP/SockJS (`/ws`) + JWT + `V7` `notifications`, Chat hỗ trợ realtime 2 chiều (popup Messenger chọn chi nhánh + `/admin/chat`), Đánh giá sản phẩm `reviews` có ảnh Cloudinary + biểu đồ % sao, Q&A công khai, Dashboard 6 KPI + biểu đồ SVG + xuất CSV chống Formula Injection | Kiểm thử thủ công `wss://` và đánh giá kèm ảnh trên production | **100%** |
 
 ### 2. Quy ước nhánh và Commit Git
 
