@@ -366,17 +366,30 @@ public class StorefrontUiController {
     }
 
     @GetMapping("/compare")
-    public String compare(HttpSession session, @ModelAttribute("currentUser") UserPrincipal user,
+    public String compare(@RequestParam(required = false) String tab,
+                          HttpSession session, @ModelAttribute("currentUser") UserPrincipal user,
                           @ModelAttribute("currentStore") Store currentStore, Model model) {
-        populateCompareWishlist(session, user, currentStore, model, "COMPARE");
+        populateCompareWishlist(session, user, currentStore, model, normalizeCompareWishlistTab(tab, "COMPARE"));
         return "product/compare-wishlist";
     }
 
     @GetMapping("/wishlist")
-    public String wishlist(HttpSession session, @ModelAttribute("currentUser") UserPrincipal user,
+    public String wishlist(@RequestParam(required = false) String tab,
+                           HttpSession session, @ModelAttribute("currentUser") UserPrincipal user,
                            @ModelAttribute("currentStore") Store currentStore, Model model) {
-        populateCompareWishlist(session, user, currentStore, model, "WISHLIST");
+        populateCompareWishlist(session, user, currentStore, model, normalizeCompareWishlistTab(tab, "WISHLIST"));
         return "product/compare-wishlist";
+    }
+
+    private String normalizeCompareWishlistTab(String tab, String defaultTab) {
+        if (!StringUtils.hasText(tab)) {
+            return defaultTab;
+        }
+        String upper = tab.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("COMPARE".equals(upper) || "WISHLIST".equals(upper) || "ALL".equals(upper)) {
+            return upper;
+        }
+        return defaultTab;
     }
 
     private void populateCompareWishlist(HttpSession session, UserPrincipal user, Store currentStore, Model model, String tab) {
@@ -390,31 +403,64 @@ public class StorefrontUiController {
         }
         model.addAttribute("activeTab", tab);
         model.addAttribute("compareItems", compareItems);
+        model.addAttribute("compareCategory", compareItems.isEmpty() ? null : compareItems.get(0).getCategory());
+        model.addAttribute("sameCategoryCompareCandidates", commerceService.listSameCategoryCompareCandidates(compareItems));
+        model.addAttribute("compareSpecGroups", commerceService.buildCompareSpecGroups(compareItems));
         model.addAttribute("skuByProduct", skuByProduct);
         model.addAttribute("wishlistItems", commerceService.getWishlistProducts(session, user));
         model.addAttribute("stockByProduct", commerceService.getStockByProduct(storeId));
     }
 
     @PostMapping("/compare/toggle")
-    public String toggleCompare(@RequestParam Long productId, HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
+    public String toggleCompare(@RequestParam Long productId,
+                                @RequestParam(required = false) String returnTab,
+                                HttpSession session, HttpServletRequest req, RedirectAttributes ra) {
         switch (commerceService.toggleCompare(session, productId)) {
             case ADDED -> ra.addFlashAttribute("message", "Đã thêm sản phẩm vào danh sách so sánh.");
             case REMOVED -> ra.addFlashAttribute("message", "Đã bỏ sản phẩm khỏi danh sách so sánh.");
             case FULL -> ra.addFlashAttribute("error", "Chỉ so sánh được tối đa 4 sản phẩm. Hãy bỏ bớt một sản phẩm trước.");
+            case CATEGORY_MISMATCH -> {
+                List<Product> existing = commerceService.getCompareProducts(session);
+                String catName = (!existing.isEmpty() && existing.get(0).getCategory() != null)
+                        ? existing.get(0).getCategory().getName() : "hiện tại";
+                ra.addFlashAttribute("error", "Chỉ so sánh được các sản phẩm cùng loại (" + catName
+                        + "). Hãy bỏ sản phẩm đang so sánh trước khi chọn loại khác.");
+            }
             case NOT_FOUND -> ra.addFlashAttribute("error", "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.");
         }
-        return safeRedirectBack(req, "/compare");
+        return resolveCompareWishlistRedirect(req, returnTab, "/compare");
     }
 
     @PostMapping("/wishlist/toggle")
-    public String toggleWishlist(@RequestParam Long productId, HttpSession session,
+    public String toggleWishlist(@RequestParam Long productId,
+                                 @RequestParam(required = false) String returnTab,
+                                 HttpSession session,
                                  @ModelAttribute("currentUser") UserPrincipal user, HttpServletRequest req, RedirectAttributes ra) {
         switch (commerceService.toggleWishlist(session, user, productId)) {
             case ADDED -> ra.addFlashAttribute("message", "Đã lưu sản phẩm vào danh sách yêu thích.");
             case REMOVED -> ra.addFlashAttribute("message", "Đã bỏ khỏi danh sách yêu thích.");
             default -> ra.addFlashAttribute("error", "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.");
         }
-        return safeRedirectBack(req, "/wishlist");
+        return resolveCompareWishlistRedirect(req, returnTab, "/wishlist");
+    }
+
+    private String resolveCompareWishlistRedirect(HttpServletRequest req, String returnTab, String ownPath) {
+        if (StringUtils.hasText(returnTab)) {
+            if ("ALL".equalsIgnoreCase(returnTab.trim())) {
+                return "redirect:" + ownPath + "?tab=ALL";
+            }
+            return "redirect:" + ownPath;
+        }
+        String referer = req.getHeader("Referer");
+        if (StringUtils.hasText(referer)) {
+            try {
+                String path = java.net.URI.create(referer).getRawPath();
+                if ("/compare".equals(path) || "/wishlist".equals(path)) {
+                    return "redirect:" + ownPath;
+                }
+            } catch (IllegalArgumentException ignored) {}
+        }
+        return safeRedirectBack(req, ownPath);
     }
 
     private boolean warnAboutRemovedItems(HttpSession session, RedirectAttributes ra) {
