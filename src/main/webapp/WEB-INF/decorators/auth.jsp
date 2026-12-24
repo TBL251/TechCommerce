@@ -8,17 +8,7 @@
     <meta name="theme-color" content="#F8FAFC">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v3h-5.5v10h-3V14H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2314B8A6'/%3E%3C/svg%3E">
     <title><sitemesh:write property="title" default="Tài khoản - TechCommerce"/></title>
-    <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('tc-theme');
-                if (t === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (_) {}
-        })();
-    </script>
+    <script src="${pageContext.request.contextPath}/assets/js/theme-init.js?v=1.0"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -113,20 +103,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script defer src="${ctx}/assets/js/lucian-components.js?v=6.8"></script>
 <script defer src="${ctx}/assets/js/tc-motion.js?v=1.1"></script>
-<script>
-    (function () {
-        const key = 'tc_scroll_' + location.pathname + location.search;
-        const saved = sessionStorage.getItem(key);
-        if (saved !== null) {
-            sessionStorage.removeItem(key);
-            const y = parseInt(saved, 10) || 0;
-            window.scrollTo({ top: y, behavior: 'instant' });
-            requestAnimationFrame(function () { window.scrollTo({ top: y, behavior: 'instant' }); });
-        }
-        function saveScroll() { sessionStorage.setItem(key, String(window.scrollY)); }
-        document.addEventListener('submit', function (e) { if (!e.defaultPrevented) saveScroll(); });
-        window.addEventListener('pagehide', saveScroll);
-    })();
-</script>
+<script defer src="${ctx}/assets/js/tc-pages.js?v=1.0"></script>
 </body>
 </html>
