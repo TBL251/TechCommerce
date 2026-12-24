@@ -9,17 +9,7 @@
     <meta name="theme-color" content="#F8FAFC">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M9 11h14v3h-5.5v10h-3V14H9z' fill='%23fff'/%3E%3Ccircle cx='23' cy='22' r='3' fill='%2314B8A6'/%3E%3C/svg%3E">
     <title><sitemesh:write property="title" default="Quản trị hệ thống - TechCommerce"/></title>
-    <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('tc-theme');
-                if (t === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (_) {}
-        })();
-    </script>
+    <script src="${pageContext.request.contextPath}/assets/js/theme-init.js?v=1.0"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -54,7 +44,7 @@
 
 <c:if test="${isAdminOrStaff}">
 <!-- Mobile Backdrop -->
-<div id="admin-backdrop" onclick="toggleAdminSidebar(false)" class="fixed inset-0 bg-slate-900/35 z-40 hidden lg:hidden"></div>
+<div id="admin-backdrop" data-admin-sidebar-toggle="close" class="fixed inset-0 bg-slate-900/35 z-40 hidden lg:hidden"></div>
 
 <!-- Unified 256px Light Admin & Staff Sidebar (9 consistent modules) -->
 <aside id="admin-sidebar" class="fixed left-0 top-0 h-full w-[256px] tc-shell-bar border-r z-50 hidden lg:flex flex-col justify-between">
@@ -67,7 +57,7 @@
                     <c:out value="${not empty currentUser ? currentUser.role : 'ADMIN'}"/>
                 </span>
             </a>
-            <button type="button" onclick="toggleAdminSidebar(false)" aria-label="Đóng menu"
+            <button type="button" data-admin-sidebar-toggle="close" aria-label="Đóng menu"
                     class="lg:hidden w-8 h-8 rounded-lg bg-surface-container-low text-on-surface inline-flex items-center justify-center border-0">
                 <span class="material-symbols-outlined text-[18px]">close</span>
             </button>
@@ -145,7 +135,7 @@
     <header class="sticky top-0 h-16 tc-shell-bar border-b z-30 px-4 sm:px-6 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
             <c:if test="${isAdminOrStaff}">
-                <button type="button" onclick="toggleAdminSidebar(true)" aria-label="Mở menu quản trị"
+                <button type="button" data-admin-sidebar-toggle="open" aria-label="Mở menu quản trị"
                         class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low text-on-surface border-0 shrink-0">
                     <span class="material-symbols-outlined text-[20px]">menu</span>
                 </button>
@@ -266,64 +256,6 @@
     <script defer src="${ctx}/assets/js/notifications.js?v=1.1"></script>
     <script defer src="${ctx}/assets/js/chat-realtime.js?v=1.3"></script>
 </c:if>
-<script>
-    function toggleAdminSidebar(open) {
-        var s = document.getElementById('admin-sidebar');
-        var b = document.getElementById('admin-backdrop');
-        if (!s) return;
-        if (open) {
-            s.classList.remove('hidden'); s.classList.add('flex');
-            if (b) b.classList.remove('hidden');
-        } else {
-            s.classList.add('hidden'); s.classList.remove('flex');
-            if (b) b.classList.add('hidden');
-        }
-    }
-
-    (function () {
-        function closeAdminModal(m) {
-            if (!m) return;
-            m.classList.remove('is-open');
-            m.hidden = true;
-            document.body.style.overflow = '';
-            if (window.location.search.indexOf('selectedId=') !== -1 && (m.id === 'admin-order-modal' || m.id === 'admin-return-modal')) {
-                var url = new URL(window.location.href);
-                url.searchParams.delete('selectedId');
-                window.history.replaceState({}, '', url.pathname + (url.search || ''));
-            }
-        }
-        function openAdminModal(m) {
-            if (!m) return;
-            m.hidden = false;
-            m.classList.add('is-open');
-            document.body.style.overflow = 'hidden';
-        }
-        window.tcCloseAdminModal = closeAdminModal;
-        window.tcOpenAdminModal = openAdminModal;
-
-        document.addEventListener('click', function (e) {
-            var closeBtn = e.target.closest('[data-close-modal]');
-            if (closeBtn) {
-                e.preventDefault();
-                closeAdminModal(document.getElementById(closeBtn.getAttribute('data-close-modal')));
-                return;
-            }
-            var openBtn = e.target.closest('[data-open-modal]');
-            if (openBtn) {
-                e.preventDefault();
-                openAdminModal(document.getElementById(openBtn.getAttribute('data-open-modal')));
-                return;
-            }
-            if (e.target.classList && (e.target.classList.contains('tc-admin-modal-overlay') || e.target.classList.contains('tc-admin-specs-overlay'))) {
-                closeAdminModal(e.target);
-            }
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key !== 'Escape') return;
-            document.querySelectorAll('.tc-admin-modal-overlay.is-open, .tc-admin-specs-overlay.is-open').forEach(closeAdminModal);
-        });
-    })();
-</script>
+<script defer src="${ctx}/assets/js/tc-pages.js?v=1.0"></script>
 </body>
 </html>

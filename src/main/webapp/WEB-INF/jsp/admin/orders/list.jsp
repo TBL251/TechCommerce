@@ -18,7 +18,7 @@
             <c:if test="${currentUser.role == 'ADMIN' && fn:length(stores) > 1}">
                 <form action="${ctx}/admin/orders" method="get" class="m-0 shrink-0">
                     <label for="admin-order-store-filter" class="sr-only">Lọc theo chi nhánh</label>
-                    <select id="admin-order-store-filter" name="storeCode" onchange="this.form.submit()"
+                    <select id="admin-order-store-filter" name="storeCode" data-auto-submit="true"
                             class="h-9 w-full sm:w-auto px-3 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface">
                         <option value="">Tất cả chi nhánh</option>
                         <c:forEach var="st" items="${stores}">
@@ -106,7 +106,7 @@
                         <p class="font-mono mb-0">Mã giao dịch: <c:out value="${not empty selectedOrder.paymentTxnRef ? selectedOrder.paymentTxnRef : 'Chưa có'}"/></p>
                         <c:if test="${currentUser.role == 'ADMIN'}">
                             <form action="${ctx}/admin/orders/${selectedOrder.id}/refunded" method="post" class="m-0"
-                                  onsubmit="return confirm('Xác nhận đã hoàn tiền cho khách trên cổng VNPay?')">
+                                  data-native-confirm="Xác nhận đã hoàn tiền cho khách trên cổng VNPay?">
                                 <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                 <button type="submit" class="h-9 px-4 rounded-xl bg-primary text-white font-semibold border-0">Đã hoàn tiền</button>
                             </form>
@@ -115,7 +115,7 @@
                 </c:if>
 
                 <form action="${ctx}/admin/orders/${selectedOrder.id}/status" method="post" class="space-y-3 m-0"
-                      onsubmit="if (${selectedOrder.paymentStatus == 'PAID'} && this.status.value === 'CANCELLED') { return confirm('Đơn hàng này đã thanh toán. Bạn chắc chắn muốn hủy và chuyển sang trạng thái chờ hoàn tiền?'); } return true;">
+                      data-paid-cancel-confirm="${selectedOrder.paymentStatus == 'PAID' ? 'true' : 'false'}">
                     <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                     <div>
                         <label for="order-serial-note" class="block font-semibold text-on-surface mb-1">Số Serial / IMEI xuất kho</label>

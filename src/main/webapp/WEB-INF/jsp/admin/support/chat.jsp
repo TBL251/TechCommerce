@@ -213,7 +213,7 @@
                     class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low border-0 bg-transparent text-lg leading-none shrink-0"
                     style="cursor:pointer;">×</button>
         </div>
-        <form id="admin-qa-answer-form" action="${ctx}/admin/questions/0/answer" method="post" class="p-5 space-y-3 text-xs m-0">
+        <form id="admin-qa-answer-form" data-ctx="${ctx}" action="${ctx}/admin/questions/0/answer" method="post" class="p-5 space-y-3 text-xs m-0">
             <c:if test="${not empty _csrf}">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             </c:if>
@@ -238,58 +238,5 @@
         </form>
     </div>
 </div>
-
-<script>
-(function () {
-    var ctx = '${ctx}';
-    var threadList = document.getElementById('tc-thread-list');
-    var popup = document.getElementById('tc-messenger-popup');
-    var popupClose = document.getElementById('tc-messenger-close-btn');
-    var stream = document.getElementById('tc-chat-stream');
-    var chatInput = document.getElementById('chat-reply-message');
-
-    var qaModal = document.getElementById('admin-qa-answer-modal');
-    var qaForm = document.getElementById('admin-qa-answer-form');
-    var qaProduct = document.getElementById('admin-qa-modal-product');
-    var qaQuestion = document.getElementById('admin-qa-modal-question');
-    var qaAnswer = document.getElementById('admin-qa-modal-answer');
-
-    if (threadList && popup) {
-        threadList.addEventListener('click', function (e) {
-            if (!e.target.closest('[data-thread-btn]')) return;
-            popup.hidden = false;
-            setTimeout(function () {
-                if (stream) stream.scrollTop = stream.scrollHeight;
-                if (chatInput) chatInput.focus();
-            }, 30);
-        });
-    }
-    if (popupClose && popup) {
-        popupClose.addEventListener('click', function () {
-            popup.hidden = true;
-        });
-    }
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && popup && !popup.hidden) popup.hidden = true;
-    });
-
-    document.addEventListener('click', function (e) {
-        var btn = e.target.closest('.js-open-qa-answer-modal');
-        if (!btn) return;
-        var id = btn.getAttribute('data-qa-id');
-        if (qaForm) qaForm.action = ctx + '/admin/questions/' + id + '/answer';
-        if (qaProduct) qaProduct.textContent = btn.getAttribute('data-qa-product') || '';
-        if (qaQuestion) qaQuestion.textContent = btn.getAttribute('data-qa-question') || '';
-        if (qaAnswer) qaAnswer.value = '';
-        if (window.tcOpenAdminModal) {
-            window.tcOpenAdminModal(qaModal);
-        } else if (qaModal) {
-            qaModal.hidden = false;
-            qaModal.classList.add('is-open');
-        }
-        if (qaAnswer) qaAnswer.focus();
-    });
-})();
-</script>
 </body>
 </html>

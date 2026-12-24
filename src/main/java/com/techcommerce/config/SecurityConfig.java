@@ -41,19 +41,6 @@ public class SecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-            "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
-            "img-src 'self' data: https:",
-            "connect-src 'self' ws: wss: https://cloudflareinsights.com",
-            "frame-ancestors 'self'",
-            "base-uri 'self'",
-            "form-action 'self'"
-    );
-
-    // RSK-01 staged rollout: monitor inline script/handler violations without breaking legacy JSP interactions.
-    private static final String CONTENT_SECURITY_POLICY_REPORT_ONLY = String.join("; ",
-            "default-src 'self'",
             "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
@@ -86,7 +73,6 @@ public class SecurityConfig {
                         .contentTypeOptions(cto -> {})
                         .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()"))
-                        .addHeaderWriter(new StaticHeadersWriter("Content-Security-Policy-Report-Only", CONTENT_SECURITY_POLICY_REPORT_ONLY))
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 )
                 .authorizeHttpRequests(auth -> auth

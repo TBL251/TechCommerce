@@ -158,24 +158,5 @@
         </c:choose>
     </div>
 </div>
-<script>
-(function () {
-    var toggle = document.getElementById('tc-compare-diff-only');
-    var tbody = document.getElementById('tc-compare-tbody');
-    if (!toggle || !tbody) return;
-    function applyDiff() {
-        var onlyDiff = toggle.checked;
-        tbody.querySelectorAll('tr[data-compare-row="spec"]').forEach(function (tr) {
-            var cells = Array.prototype.slice.call(tr.querySelectorAll('td'), 1);
-            var vals = cells.map(function (td) { return (td.textContent || '').trim().toLowerCase(); });
-            var isDiff = new Set(vals).size > 1;
-            tr.classList.toggle('is-diff-highlight', isDiff);
-            tr.classList.toggle('is-diff-hidden', onlyDiff && !isDiff);
-        });
-    }
-    toggle.addEventListener('change', applyDiff);
-    applyDiff();
-})();
-</script>
 </body>
 </html>
