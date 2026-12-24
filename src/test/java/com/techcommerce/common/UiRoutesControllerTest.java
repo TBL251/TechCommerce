@@ -191,9 +191,18 @@ class UiRoutesControllerTest {
         var tabletModel = tabletRes.getModelAndView().getModel();
         List<com.techcommerce.commerce.Brand> tabletBrands =
                 (List<com.techcommerce.commerce.Brand>) tabletModel.get("brands");
+        var expectedTablets = productRepository.findAll().stream()
+                .filter(p -> p.isActive() && p.getCategory() != null && "may-tinh-bang".equals(p.getCategory().getSlug()))
+                .toList();
+        var expectedTabletBrandSlugs = expectedTablets.stream()
+                .map(p -> p.getBrand().getSlug())
+                .distinct()
+                .toList();
         assertThat(tabletBrands).extracting(com.techcommerce.commerce.Brand::getSlug)
-                .containsExactlyInAnyOrder("apple", "samsung", "xiaomi");
-        assertThat((int) tabletModel.get("totalProducts")).isEqualTo(4);
+                .containsExactlyInAnyOrderElementsOf(expectedTabletBrandSlugs)
+                .contains("apple", "samsung", "xiaomi")
+                .doesNotContain("dell");
+        assertThat((int) tabletModel.get("totalProducts")).isEqualTo(expectedTablets.size());
         List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup> tabletGroups =
                 (List<com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup>) tabletModel.get("filterGroups");
         assertThat(tabletGroups).extracting(com.techcommerce.commerce.CategoryFilterCatalog.FilterGroup::label)

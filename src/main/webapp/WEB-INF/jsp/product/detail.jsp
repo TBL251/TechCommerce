@@ -54,7 +54,7 @@
                         <c:if test="${fn:length(product.galleryList) > 1}">
                             <div class="grid grid-cols-4 gap-2">
                                 <c:forEach var="img" items="${product.galleryList}" varStatus="st">
-                                    <button type="button" onclick="document.getElementById('detail-main-img').src='<c:out value="${img}"/>'"
+                                    <button type="button" data-gallery-src="<c:out value='${img}'/>"
                                             aria-label="Xem ảnh sản phẩm thứ ${st.count}"
                                             class="rounded-lg overflow-hidden border border-outline-variant hover:border-primary aspect-square p-0 bg-white">
                                         <img src="<c:out value='${img}'/>" alt="" width="120" height="120" class="w-full h-full object-contain p-1" loading="lazy"/>
@@ -125,8 +125,7 @@
                                             data-price="<c:out value='${v.priceFormatted}'/>"
                                             data-price-raw="${v.price}"
                                             data-image="<c:out value='${vThumb}'/>"
-                                            data-specs="<c:out value='${v.specsJson}'/>"
-                                            onclick="window.tcSelectVariant && window.tcSelectVariant(this)">
+                                            data-specs="<c:out value='${v.specsJson}'/>">
                                         <span class="tc-variant-check" aria-hidden="true">
                                             <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.3 4.8 8.9 9.8 3.2"/></svg>
                                         </span>
@@ -193,14 +192,12 @@
                         <label for="detail-qty-input" class="text-xs font-semibold text-on-surface-variant shrink-0">Số lượng</label>
                         <div class="inline-flex items-center rounded-xl border border-outline-variant bg-surface overflow-hidden">
                             <button type="button" aria-label="Giảm số lượng"
-                                    onclick="var i=document.getElementById('detail-qty-input');var v=Math.max(1,(parseInt(i.value,10)||1)-1);i.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                    data-qty-step="-1"
                                     class="w-9 h-9 inline-flex items-center justify-center text-sm font-bold text-on-surface hover:bg-surface-container-low border-0 bg-transparent">−</button>
                             <input id="detail-qty-input" type="number" min="1" max="20" value="1" aria-label="Số lượng mua"
-                                   oninput="var v=Math.max(1,Math.min(20,parseInt(this.value,10)||1));document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
-                                   onblur="var v=Math.max(1,Math.min(20,parseInt(this.value,10)||1));this.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
                                    class="w-12 h-9 text-center font-mono text-xs font-bold text-on-surface bg-transparent border-0 focus:outline-none"/>
                             <button type="button" aria-label="Tăng số lượng"
-                                    onclick="var i=document.getElementById('detail-qty-input');var v=Math.min(20,(parseInt(i.value,10)||1)+1);i.value=v;document.querySelectorAll('.js-detail-qty').forEach(function(el){el.value=v;});"
+                                    data-qty-step="1"
                                     class="w-9 h-9 inline-flex items-center justify-center text-sm font-bold text-on-surface hover:bg-surface-container-low border-0 bg-transparent">+</button>
                         </div>
                     </div>
@@ -746,323 +743,6 @@
                 </div>
             </c:if>
 
-            <script>
-                (function () {
-                    var modal = document.getElementById('specs-detail-modal');
-                    var openBtn = document.getElementById('open-specs-modal-btn');
-                    var closeBtn = document.getElementById('close-specs-modal-btn');
-                    var closeFooterBtn = document.getElementById('close-specs-modal-footer-btn');
-                    if (!modal || !openBtn) return;
-                    function openModal() {
-                        modal.classList.add('is-open');
-                        document.body.style.overflow = 'hidden';
-                        if (closeBtn) closeBtn.focus();
-                    }
-                    function closeModal() {
-                        modal.classList.remove('is-open');
-                        document.body.style.overflow = '';
-                        openBtn.focus();
-                    }
-                    openBtn.addEventListener('click', openModal);
-                    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-                    if (closeFooterBtn) closeFooterBtn.addEventListener('click', closeModal);
-                    modal.addEventListener('click', function (e) {
-                        if (e.target === modal) closeModal();
-                    });
-                    document.addEventListener('keydown', function (e) {
-                        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
-                    });
-                })();
-                window.tcSelectVariant = function (btn) {
-                    if (!btn) return;
-                    document.querySelectorAll('#variant-selector .variant-pill').forEach(function (el) {
-                        el.classList.remove('is-active');
-                        el.setAttribute('aria-pressed', 'false');
-                    });
-                    btn.classList.add('is-active');
-                    btn.setAttribute('aria-pressed', 'true');
-                    document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = btn.getAttribute('data-id'); });
-                    var sku = btn.getAttribute('data-sku');
-                    var color = (btn.getAttribute('data-color') || '').trim();
-                    var storage = (btn.getAttribute('data-storage') || '').trim();
-                    var price = btn.getAttribute('data-price');
-                    var priceRaw = Number(btn.getAttribute('data-price-raw') || 0);
-                    var img = btn.getAttribute('data-image');
-                    var specsRaw = btn.getAttribute('data-specs');
-                    var titleEl = document.getElementById('detail-product-title');
-                    if (titleEl) {
-                        var baseName = titleEl.getAttribute('data-base-name') || titleEl.textContent || '';
-                        var normalizedStorage = storage.replace(/\s*\/\s*/g, '/');
-                        var nextTitle = baseName;
-                        if (normalizedStorage) {
-                            var storageRegex = /\b\d+\s*GB\s*\/\s*\d+\s*(?:GB|TB)\b/i;
-                            if (storageRegex.test(baseName)) {
-                                nextTitle = baseName.replace(storageRegex, normalizedStorage);
-                            } else if (baseName.toLowerCase().indexOf(normalizedStorage.toLowerCase()) < 0) {
-                                nextTitle = baseName + ' · ' + normalizedStorage;
-                            }
-                        }
-                        if (color && nextTitle.toLowerCase().indexOf(color.toLowerCase()) < 0) {
-                            nextTitle = nextTitle + ' (' + color + ')';
-                        }
-                        titleEl.textContent = nextTitle;
-                    }
-                    var priceEl = document.getElementById('detail-price-display');
-                    if (priceEl && price) priceEl.textContent = price;
-                    var origEl = document.getElementById('detail-original-price');
-                    var discEl = document.getElementById('detail-discount-badge');
-                    if (origEl) {
-                        var origRaw = Number(origEl.getAttribute('data-original-price') || 0);
-                        var hasDiscount = origRaw > 0 && priceRaw > 0 && priceRaw < origRaw;
-                        origEl.hidden = !hasDiscount;
-                        if (discEl) {
-                            discEl.hidden = !hasDiscount;
-                            if (hasDiscount) {
-                                discEl.textContent = 'Giảm ' + Math.round(((origRaw - priceRaw) * 100) / origRaw) + '%';
-                            }
-                        }
-                    }
-                    var skuEl = document.getElementById('detail-spec-sku');
-                    if (skuEl && sku) skuEl.textContent = sku;
-                    var skuCopy = document.getElementById('detail-sku-copy');
-                    if (skuCopy && sku) {
-                        skuCopy.setAttribute('data-copy-value', sku);
-                        skuCopy.querySelector('.u008-cmd').textContent = sku;
-                    }
-                    var imgEl = document.getElementById('detail-main-img');
-                    if (imgEl && img) imgEl.src = img;
-                    var specsBox = document.getElementById('variant-extra-specs');
-                    if (specsBox && specsRaw) {
-                        var labelMap = {
-                            cpu: 'Vi xử lý (CPU)',
-                            ram: 'Dung lượng RAM',
-                            ssd: 'Ổ cứng lưu trữ',
-                            storage: 'Bộ nhớ lưu trữ',
-                            display: 'Màn hình',
-                            gpu: 'Card đồ họa (GPU)',
-                            battery: 'Pin',
-                            weight: 'Trọng lượng',
-                            os: 'Hệ điều hành',
-                            color: 'Màu sắc'
-                        };
-                        var rowMatchers = {
-                            cpu: /cpu|vi xử lý|chip/i,
-                            ram: /\bram\b|bộ nhớ(?!.*lưu trữ)/i,
-                            ssd: /ổ cứng|ssd|lưu trữ|bộ nhớ trong/i,
-                            storage: /ổ cứng|ssd|lưu trữ|bộ nhớ trong/i,
-                            display: /màn hình|kích thước màn hình|hiển thị/i,
-                            gpu: /gpu|đồ họa/i
-                        };
-                        try {
-                            var obj = JSON.parse(specsRaw);
-                            var keys = Object.keys(obj || {});
-                            var specRows = Array.prototype.slice.call(document.querySelectorAll('.tc-specs-row'));
-                            specsBox.innerHTML = '';
-                            var extraCount = 0;
-                            keys.forEach(function (k) {
-                                var val = String(obj[k] || '').trim();
-                                if (!val) return;
-                                var lk = k.toLowerCase();
-                                var matched = false;
-                                if (rowMatchers[lk]) {
-                                    specRows.forEach(function (sr) {
-                                        var spans = sr.querySelectorAll('span');
-                                        if (spans.length >= 2 && rowMatchers[lk].test(spans[0].textContent || '')) {
-                                            spans[1].textContent = val;
-                                            matched = true;
-                                        }
-                                    });
-                                }
-                                if (!matched) {
-                                    var row = document.createElement('div');
-                                    row.className = 'flex justify-between gap-4';
-                                    var dt = document.createElement('span');
-                                    dt.className = 'text-on-surface-variant text-[11px]';
-                                    dt.textContent = labelMap[lk] || (k.charAt(0).toUpperCase() + k.slice(1));
-                                    var dd = document.createElement('span');
-                                    dd.className = 'font-medium text-on-surface text-right';
-                                    dd.textContent = val;
-                                    row.appendChild(dt);
-                                    row.appendChild(dd);
-                                    specsBox.appendChild(row);
-                                    extraCount++;
-                                }
-                            });
-                            specsBox.hidden = extraCount === 0;
-                        } catch (e) {
-                            specsBox.hidden = true;
-                        }
-                    }
-                };
-                (function () {
-                    var sourcePills = Array.prototype.slice.call(document.querySelectorAll('#variant-selector .variant-pill'));
-                    var splitUi = document.getElementById('variant-split-ui');
-                    var fallbackWrap = document.getElementById('variant-fallback-wrap');
-                    var storageSection = document.getElementById('variant-storage-section');
-                    var storageList = document.getElementById('variant-storage-list');
-                    var colorSection = document.getElementById('variant-color-section');
-                    var colorList = document.getElementById('variant-color-list');
-                    if (!sourcePills.length || !splitUi || !storageList || !colorList) return;
-
-                    var checkSvg = '<span class="tc-variant-check" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.3 4.8 8.9 9.8 3.2"/></svg></span>';
-                    var items = sourcePills.map(function (el) {
-                        return {
-                            el: el,
-                            id: el.getAttribute('data-id'),
-                            color: (el.getAttribute('data-color') || '').trim(),
-                            storage: (el.getAttribute('data-storage') || '').trim(),
-                            price: el.getAttribute('data-price') || '',
-                            image: el.getAttribute('data-image') || ''
-                        };
-                    });
-
-                    var storages = [];
-                    var colors = [];
-                    var colorThumbs = {};
-                    items.forEach(function (it) {
-                        if (it.storage && storages.indexOf(it.storage) < 0) storages.push(it.storage);
-                        if (it.color) {
-                            if (colors.indexOf(it.color) < 0) colors.push(it.color);
-                            if (!colorThumbs[it.color] && it.image) colorThumbs[it.color] = it.image;
-                        }
-                    });
-
-                    var selectedStorage = '';
-                    var selectedColor = '';
-                    var activeAxis = '';
-                    var reqHint = document.getElementById('variant-required-hint');
-
-                    function clearVariantId() {
-                        document.querySelectorAll('.js-variant-id').forEach(function (el) { el.value = ''; });
-                    }
-
-                    function syncMatchedVariant() {
-                        var match = null;
-                        if (storages.length > 0 && colors.length > 0) {
-                            if (selectedStorage && selectedColor) {
-                                match = items.find(function (x) { return x.storage === selectedStorage && x.color === selectedColor; });
-                            }
-                        } else if (storages.length > 0 && selectedStorage) {
-                            match = items.find(function (x) { return x.storage === selectedStorage; });
-                        } else if (colors.length > 0 && selectedColor) {
-                            match = items.find(function (x) { return x.color === selectedColor; });
-                        }
-                        if (match) {
-                            window.tcSelectVariant(match.el);
-                            if (reqHint) reqHint.hidden = true;
-                        } else {
-                            clearVariantId();
-                        }
-                    }
-
-                    document.querySelectorAll('.js-pdp-cart-form').forEach(function (f) {
-                        f.addEventListener('submit', function (e) {
-                            var vidInput = f.querySelector('.js-variant-id');
-                            if (vidInput && !vidInput.value) {
-                                e.preventDefault();
-                                if (reqHint) reqHint.hidden = false;
-                                if (splitUi) splitUi.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            }
-                        });
-                    });
-
-                    function renderSplit() {
-                        storageList.innerHTML = '';
-                        colorList.innerHTML = '';
-
-                        if (storages.length > 0) {
-                            storageSection.hidden = false;
-                            storages.forEach(function (st) {
-                                var btn = document.createElement('button');
-                                btn.type = 'button';
-                                var active = selectedStorage === st;
-                                var availableForColor = !selectedColor || items.some(function (x) {
-                                    return x.storage === st && x.color === selectedColor;
-                                });
-                                var showUnavailable = activeAxis === 'color' && selectedColor && !availableForColor;
-                                btn.className = 'tc-variant-pill'
-                                    + (active ? ' is-active' : '')
-                                    + (showUnavailable ? ' is-unavailable' : '');
-                                btn.style.padding = '7px 16px';
-                                btn.style.minWidth = '0';
-                                btn.setAttribute('aria-pressed', String(active));
-                                if (showUnavailable) {
-                                    btn.title = 'Không có phiên bản ' + st + ' với màu ' + selectedColor;
-                                }
-                                btn.innerHTML = checkSvg + '<span class="tc-variant-label"></span>';
-                                btn.querySelector('.tc-variant-label').textContent = st;
-                                btn.addEventListener('click', function () {
-                                    activeAxis = 'storage';
-                                    selectedStorage = st;
-                                    if (selectedColor && !items.some(function (x) { return x.storage === st && x.color === selectedColor; })) {
-                                        selectedColor = '';
-                                    }
-                                    syncMatchedVariant();
-                                    renderSplit();
-                                });
-                                storageList.appendChild(btn);
-                            });
-                        } else {
-                            storageSection.hidden = true;
-                        }
-
-                        if (colors.length > 0) {
-                            colorSection.hidden = false;
-                            colors.forEach(function (colorName) {
-                                var exactMatch = selectedStorage
-                                    ? items.find(function (x) { return x.color === colorName && x.storage === selectedStorage; })
-                                    : null;
-                                var active = selectedColor === colorName;
-                                var availableForStorage = !selectedStorage || Boolean(exactMatch);
-                                var showUnavailable = activeAxis === 'storage' && selectedStorage && !availableForStorage;
-                                var thumbUrl = (exactMatch && exactMatch.image) || colorThumbs[colorName] || '';
-
-                                var btn = document.createElement('button');
-                                btn.type = 'button';
-                                btn.className = 'tc-variant-pill'
-                                    + (active ? ' is-active' : '')
-                                    + (showUnavailable ? ' is-unavailable' : '');
-                                btn.style.minWidth = '104px';
-                                btn.setAttribute('aria-pressed', String(active));
-                                if (showUnavailable) {
-                                    btn.title = 'Không có màu ' + colorName + ' ở phiên bản ' + selectedStorage;
-                                }
-                                btn.innerHTML = checkSvg
-                                    + '<img class="tc-variant-thumb" width="36" height="36" alt="" loading="eager"/>'
-                                    + '<span class="tc-variant-label"></span>';
-                                btn.querySelector('.tc-variant-thumb').src = thumbUrl;
-                                btn.querySelector('.tc-variant-label').textContent = colorName;
-                                btn.addEventListener('click', function () {
-                                    activeAxis = 'color';
-                                    selectedColor = colorName;
-                                    if (selectedStorage && !items.some(function (x) { return x.color === colorName && x.storage === selectedStorage; })) {
-                                        selectedStorage = '';
-                                    }
-                                    var imgEl = document.getElementById('detail-main-img');
-                                    if (imgEl && thumbUrl) imgEl.src = thumbUrl;
-                                    syncMatchedVariant();
-                                    renderSplit();
-                                });
-                                colorList.appendChild(btn);
-                            });
-                        } else {
-                            colorSection.hidden = true;
-                        }
-                    }
-
-                    splitUi.hidden = false;
-                    if (fallbackWrap) fallbackWrap.hidden = true;
-                    var forceChoose = new URLSearchParams(window.location.search).has('chooseVariant');
-                    if (!forceChoose && items.length > 0) {
-                        selectedStorage = items[0].storage || '';
-                        selectedColor = items[0].color || '';
-                        syncMatchedVariant();
-                    } else {
-                        clearVariantId();
-                    }
-                    renderSplit();
-                })();
-            </script>
             <c:if test="${not empty relatedProducts}">
                 <section class="pt-6 border-t border-outline-variant/50 space-y-4">
                     <div class="flex items-center justify-between gap-2">
@@ -1086,7 +766,7 @@
                         </div>
                     </div>
                     <button type="button"
-                            onclick="var c=document.getElementById('pdp-primary-cta');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});}"
+                            data-scroll-to="pdp-primary-cta"
                             class="h-10 px-4 sm:px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold inline-flex items-center gap-1.5 border-0 shrink-0 shadow-sm"
                             style="cursor:pointer;">
                         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">shopping_cart</span>
